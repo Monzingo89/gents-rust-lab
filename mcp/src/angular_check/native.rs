@@ -158,7 +158,7 @@ fn capture(context: &ToolContext<'_>, id: &str) -> Result<Prepared> {
     }
     let snapshot = Snapshot::prepare_deferred(spec.clone(), sdk.clone(), files)?;
     let identity = crate::digest(&serde_json::to_vec(
-        &json!({"run":context.scope.run,"company":context.scope.company,"owner":context.scope.owner,"actor":context.scope.actor,"phase":context.scope.phase,"policy_revision":context.policy.revision,"parent_approval":approval,"snapshot":snapshot.source_identity(),"host_sdk_paths":[sdk.node,sdk.angular,sdk.driver,sdk.browser],"implementation":crate::digest(concat!(include_str!("native.rs"),include_str!("../registry_angular.rs"),include_str!("../functions/angular_check.rs"),include_str!("../authority.rs")).as_bytes())}),
+        &json!({"run":context.scope.run,"company":context.scope.company,"owner":context.scope.owner,"actor":context.scope.actor,"phase":context.scope.phase,"policy_revision":context.policy.revision,"parent_approval":approval,"snapshot":snapshot.source_identity(),"host_sdk_paths":[sdk.node,sdk.angular,sdk.driver,sdk.browser],"shared_services":crate::service::implementation_identity(),"implementation":crate::digest(concat!(include_str!("native.rs"),include_str!("../registry_angular.rs"),include_str!("../functions/angular_check.rs"),include_str!("../authority.rs")).as_bytes())}),
     )?);
     Ok(Prepared {
         snapshot,

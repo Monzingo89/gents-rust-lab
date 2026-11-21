@@ -19,12 +19,7 @@ pub struct Feedback {
     pub diagnostics_excerpt: String,
 }
 
-fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use crate::service::integrity::is_sha256 as hash;
 
 pub fn from_intake(intake: &Value) -> Result<Option<Feedback>> {
     let Some(value) = intake.get("candidate_feedback") else {

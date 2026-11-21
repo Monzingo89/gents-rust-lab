@@ -52,10 +52,7 @@ impl Tool for AudioInspect {
             "audio_inspect requires a WAV workspace path"
         );
         ensure!(
-            expected.len() == 64
-                && expected
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+            crate::service::integrity::is_sha256(expected),
             "expected_sha256 must be lowercase SHA-256"
         );
         let root = context.authority.workspace(context.scope)?;

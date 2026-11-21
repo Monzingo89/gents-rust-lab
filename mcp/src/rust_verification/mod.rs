@@ -42,11 +42,7 @@ fn specs(intake: &Value) -> Result<Vec<Spec>> {
                         && crate::workspace_path::is_safe_relative_path(p))
                 && spec.source_path != spec.tests_path
                 && paths.insert(&spec.source_path)
-                && spec.tests_sha256.len() == 64
-                && spec
-                    .tests_sha256
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+                && crate::service::integrity::is_sha256(&spec.tests_sha256),
             "invalid frozen Rust check"
         );
     }

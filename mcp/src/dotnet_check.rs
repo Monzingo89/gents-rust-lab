@@ -56,12 +56,8 @@ struct Spec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     api: Option<api::Contract>,
 }
-fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use crate::service::integrity::is_sha256 as hash;
+
 fn component(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 80
@@ -581,7 +577,7 @@ fn prepare_mode(context: &ToolContext<'_>, id: &str, mode: Mode) -> Result<Prepa
     }
     let identity = crate::digest(json!({"run":context.scope.run,"actor":context.scope.actor,
         "policy_revision":context.policy.revision,"contract":spec,"inputs":hashes,"execution_mode":mode.tool(),
-        "implementation":crate::digest(concat!(include_str!("dotnet_check.rs"),include_str!("dotnet_check/sandbox.rs"),include_str!("dotnet_check/api.rs"),include_str!("strict_json.rs"),include_str!("functions/dotnet_check.rs"), include_str!("registry_dotnet.rs")).as_bytes())}).to_string().as_bytes());
+        "shared_services":crate::service::implementation_identity(),"implementation":crate::digest(concat!(include_str!("dotnet_check.rs"),include_str!("dotnet_check/sandbox.rs"),include_str!("dotnet_check/api.rs"),include_str!("strict_json.rs"),include_str!("functions/dotnet_check.rs"), include_str!("registry_dotnet.rs")).as_bytes())}).to_string().as_bytes());
     Ok(Prepared {
         mode,
         spec,

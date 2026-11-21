@@ -278,7 +278,7 @@ impl Snapshot {
         );
         project(&contract, &files)?;
         let identity = crate::digest(&serde_json::to_vec(
-            &json!({"contract":contract,"inputs":hashes,"implementation":crate::digest(concat!(include_str!("../angular_check.rs"),include_str!("runtime.rs"),include_str!("browser.mjs"),
+            &json!({"contract":contract,"inputs":hashes,"shared_services":crate::service::implementation_identity(),"implementation":crate::digest(concat!(include_str!("../angular_check.rs"),include_str!("runtime.rs"),include_str!("browser.mjs"),
                     include_str!("browser_profile.mjs"),include_str!("../dotnet_check/sandbox.rs"),include_str!("../strict_json.rs"),include_str!("../safety.rs")).as_bytes())}),
         )?);
         Ok(Self {
@@ -459,7 +459,7 @@ pub fn evaluate(snapshot: &Snapshot) -> Result<Evaluation> {
 #[cfg(target_os = "macos")]
 mod mac {
     use super::*;
-    use crate::dotnet_check::sandbox::mac::{Process, Watchdog};
+    use crate::service::process_group::{Process, Watchdog};
     use std::{
         io::Write,
         os::unix::{
@@ -484,27 +484,6 @@ mod mac {
             .open(path)?;
         file.write_all(bytes)?;
         Ok(())
-    }
-    fn reader(
-        mut stream: impl Read + Send + 'static,
-        cap: usize,
-    ) -> std::thread::JoinHandle<(Vec<u8>, bool)> {
-        std::thread::spawn(move || {
-            let mut saved = vec![];
-            let mut truncated = false;
-            let mut buffer = [0; 4096];
-            loop {
-                match stream.read(&mut buffer) {
-                    Ok(0) | Err(_) => break,
-                    Ok(n) => {
-                        let keep = n.min(cap.saturating_sub(saved.len()));
-                        saved.extend_from_slice(&buffer[..keep]);
-                        truncated |= keep < n;
-                    }
-                }
-            }
-            (saved, truncated)
-        })
     }
     fn usage(scratch: &Path, group: u32) -> Result<(u64, u64)> {
         let output = Command::new("/bin/ps")
@@ -588,8 +567,10 @@ mod mac {
         let start = Instant::now();
         let mut child = Process(command.spawn()?);
         let watchdog = Watchdog::new(child.0.id() as i32)?;
-        let stdout = reader(child.0.stdout.take().unwrap(), cap);
-        let stderr = reader(child.0.stderr.take().unwrap(), 16384);
+        let stdout =
+            crate::service::process_output::drain_prefix(child.0.stdout.take().unwrap(), cap);
+        let stderr =
+            crate::service::process_output::drain_prefix(child.0.stderr.take().unwrap(), 16384);
         let mut limit = None;
         let mut peaks = (0, 0);
         let mut samples = 0;
@@ -625,12 +606,10 @@ mod mac {
             std::thread::sleep(Duration::from_millis(10));
         };
         drop(watchdog);
-        let (out, ot) = stdout
-            .join()
-            .map_err(|_| anyhow::anyhow!("SDK stdout reader failed"))?;
-        let (err, et) = stderr
-            .join()
-            .map_err(|_| anyhow::anyhow!("SDK stderr reader failed"))?;
+        let (out, ot) =
+            crate::service::process_output::collect(stdout, "SDK stdout reader failed")?;
+        let (err, et) =
+            crate::service::process_output::collect(stderr, "SDK stderr reader failed")?;
         if ot || et {
             limit = Some("bounded_output_exceeded".into());
         }

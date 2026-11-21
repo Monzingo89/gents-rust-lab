@@ -22,12 +22,8 @@ struct Spec {
     #[serde(default)]
     scratch_bytes: u64,
 }
-fn hash(text: &str) -> bool {
-    text.len() == 64
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use crate::service::integrity::is_sha256 as hash;
+
 fn specs(intake: &Value) -> Result<Vec<Spec>> {
     let specs: Vec<Spec> = serde_json::from_value(
         intake
@@ -193,7 +189,7 @@ fn prepare(context: &ToolContext<'_>, id: &str) -> Result<Prepared> {
     );
     let identity = crate::digest(json!({"run":context.scope.run,"actor":context.scope.actor,
         "policy_revision":context.policy.revision,"contract":spec,"inputs":hashes,
-        "implementation":crate::digest(concat!(include_str!("python_check.rs"),
+        "shared_services":crate::service::implementation_identity(),"implementation":crate::digest(concat!(include_str!("python_check.rs"),
             include_str!("functions/python_check.rs"), include_str!("python_custody.rs"), include_str!("../../scripts/python_snapshot_check.py")).as_bytes())
     }).to_string().as_bytes());
     Ok(Prepared {

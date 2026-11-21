@@ -69,12 +69,7 @@ fn component(value: &str) -> bool {
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
 }
-fn digest(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-}
+use crate::service::integrity::is_sha256 as digest;
 fn version(value: &str) -> bool {
     value.len() <= 24
         && value.split('.').count() == 3

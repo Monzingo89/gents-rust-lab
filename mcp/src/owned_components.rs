@@ -22,12 +22,8 @@ pub struct Spec {
     /// Provenance declaration by the approving owner, not native qualification.
     pub owner_declared_review_package_id: String,
 }
-fn hash(text: &str) -> bool {
-    text.len() == 64
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use crate::service::integrity::is_sha256 as hash;
+
 pub fn specs(intake: &Value) -> Result<Vec<Spec>> {
     let specs: Vec<Spec> = serde_json::from_value(
         intake

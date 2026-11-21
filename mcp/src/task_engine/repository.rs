@@ -157,10 +157,7 @@ impl<'a> Repository<'a> {
             source.dependencies.len() <= 8
                 && source.dependencies.iter().all(|(path, hash)| {
                     crate::workspace_path::is_safe_relative_path(path)
-                        && hash.len() == 64
-                        && hash
-                            .bytes()
-                            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                        && crate::service::integrity::is_sha256(hash)
                 }),
             "bounded safe source dependency paths and SHA-256 values required"
         );

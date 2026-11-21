@@ -34,10 +34,7 @@ pub trait Workspace {
     fn write_if(&self, path: &str, content: &str, expected: Option<&str>) -> Result<Value> {
         if let Some(expected) = expected {
             anyhow::ensure!(
-                expected.len() == 64
-                    && expected
-                        .bytes()
-                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)),
+                crate::service::integrity::is_sha256(expected),
                 "invalid expected_sha256"
             );
             // Paged reads fingerprint the complete bounded file; do not request
@@ -265,10 +262,7 @@ mod unix {
         fn rename(&self, path: &str, destination: &str, expected: &str) -> Result<Value> {
             anyhow::ensure!(path != destination, "rename requires distinct paths");
             anyhow::ensure!(
-                expected.len() == 64
-                    && expected
-                        .bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+                crate::service::integrity::is_sha256(expected),
                 "invalid expected_sha256"
             );
             let (source_parent, source_name) = self.parent(path, false)?;

@@ -1,0 +1,4188 @@
+{
+  "date": "2026-11-21",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "6c3033ef51a7bb989542e92183dfcfce8e0b914a",
+    "prior_dirty_changes_preserved": true
+  },
+  "scope": "All original first-party MCP Rust files; Python follow-up checks cover all 170 first-party Python files. No inference, downloads, paid runtime calls, Git history changes or live-company restart.",
+  "method": "Read every inventoried Rust file; lexical function/concern inventory and repeated function/multiline-block detection; manual review of extraction candidates, callers and transaction contracts. Heuristic duplicate detection is not AST equivalence or proof that all future abstractions were found.",
+  "original_rust_files": 132,
+  "original_source_files": 93,
+  "original_test_support_files": 39,
+  "original_lines": 35682,
+  "changed_original_files": 26,
+  "current_rust_files": 142,
+  "services": {
+    "audit": "One transaction-aware metadata INSERT implementation; constructor-injected AuditSink with SqliteAudit default.",
+    "detached": "Shared .NET/Angular admission, dispatch, out-of-lock computation, approval/policy revalidation, receipt commit and uncertain failure bookkeeping.",
+    "failure": "Rejected/uncertain classification and cause-preserving external write/rename recovery context.",
+    "rpc": "Shared native receipt, MCP/JSON-RPC response/error encoding and bounded frame validation; transports keep I/O and sessions.",
+    "integrity": "Canonical SHA-256 encoding and strict lowercase validation; distinct optimization hex contract retained.",
+    "process_output": "Bounded retained pipe prefix while draining to EOF, Interrupted retry, cause-preserving reader error collection.",
+    "process_group": "Existing macOS SDK owned process-group/watchdog implementation relocated intact; no Angular dependency on .NET internals.",
+    "verification": "Shared diagnostic-only SDK schema constants; domain evaluators/statuses remain independent."
+  },
+  "files": [
+    {
+      "path": "mcp/src/angular_check/native.rs",
+      "role": "library",
+      "original_sha256": "a71cb240e73d9949ef4a80109fcdb1a08df83514b7d4439800b2365b90813c67",
+      "current_sha256": "25d157ca6adb0fe98a4e22dc48a0bd633d41c1de612218e02fbc0492fd6df604",
+      "original_lines": 452,
+      "current_lines": 452,
+      "function_tokens": [
+        "has_contract",
+        "for_scope",
+        "open",
+        "workspace",
+        "discover_models",
+        "angular_sdk_seal",
+        "capture",
+        "request_identity",
+        "runtime_bindings",
+        "source_read_identity",
+        "prepare_call",
+        "compute",
+        "finish",
+        "current_with_sdk",
+        "references_current",
+        "reference_current",
+        "reference"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 15,
+        "integrity": 22,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local. Observation identity now includes shared-service source identity so extraction cannot hide implementation changes from invalidation."
+    },
+    {
+      "path": "mcp/src/angular_check/runtime.rs",
+      "role": "library",
+      "original_sha256": "a5052ccc5d2b696cb4d9118c49f72e3351978b69013412aa5ad28834d862b0df",
+      "current_sha256": "3ff0f6c913b1694d1df962cf8f5cdbe054fd998ad12b121a5a675f0296d25cf6",
+      "original_lines": 1073,
+      "current_lines": 1052,
+      "function_tokens": [
+        "file_hash",
+        "metadata_tree",
+        "tree_hash",
+        "seal",
+        "configured",
+        "canonical",
+        "pins",
+        "verify",
+        "prepare",
+        "prepare_deferred",
+        "source_identity",
+        "project",
+        "evaluate",
+        "evaluate",
+        "drop",
+        "write",
+        "reader",
+        "usage",
+        "run",
+        "node",
+        "literal",
+        "build_profile",
+        "assets",
+        "evaluate",
+        "actual_compiler_profile_denies_owner_io_network_exec_and_frozen_writes",
+        "sdk_metadata_seal_detects_equal_size_edits_with_restored_mtime",
+        "tree_identity_checks_contents_permissions_and_symlink_confinement"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 2,
+        "failure": 52,
+        "integrity": 15,
+        "subprocess": 7
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: process_output, process_group, integrity. Domain rules, registration and configuration remain local. Observation identity now includes shared-service source identity so extraction cannot hide implementation changes from invalidation."
+    },
+    {
+      "path": "mcp/src/angular_check.rs",
+      "role": "library",
+      "original_sha256": "e8bde2c076e51ec560171e3f2af5cdc09f51a8e4aa0c650a5aa685ff43f2f5c1",
+      "current_sha256": "7e0f6c49c0e60e89ac2d2073364812d876584c643237a3d653762551f80ca5f3",
+      "original_lines": 290,
+      "current_lines": 285,
+      "function_tokens": [
+        "component",
+        "digest",
+        "version",
+        "validate",
+        "validate",
+        "contracts",
+        "validate",
+        "valid",
+        "owner_contract_cannot_choose_a_command_endpoint_or_sdk_path",
+        "inputs_versions_criteria_and_budgets_are_frozen_and_bounded"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 17,
+        "integrity": 12,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/artifact_bindings.rs",
+      "role": "library",
+      "original_sha256": "48e1f6e44621761d3d97d9bcc19e7f789d56af847915db5be6de6c80150f7ac1",
+      "current_sha256": "48e1f6e44621761d3d97d9bcc19e7f789d56af847915db5be6de6c80150f7ac1",
+      "original_lines": 485,
+      "current_lines": 485,
+      "function_tokens": [
+        "is_placeholder",
+        "parse",
+        "intake",
+        "encoded",
+        "capture",
+        "check",
+        "observed_pure_call",
+        "next_call"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 28,
+        "integrity": 42,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/audio.rs",
+      "role": "library",
+      "original_sha256": "683e85fea1dc14c2b3264dd7e2146be2c622cd549baffe11dad11ac55560d1e8",
+      "current_sha256": "db02042b194020e29bc4569239bd8cd8d8d7b066b214d7445b1f304b6a783d6f",
+      "original_lines": 233,
+      "current_lines": 232,
+      "function_tokens": [
+        "u16le",
+        "u32le",
+        "inspect_pcm16",
+        "signed_extrema_zero_adjacency_and_exact_duration",
+        "stereo_interleaving_and_empty_samples_are_distinct_from_speech",
+        "unknown_metadata_padding_and_data_order_do_not_leak_payload",
+        "malformed_unsupported_ambiguous_and_partial_inputs_fail_closed",
+        "chunk_budget_and_missing_odd_padding_are_rejected_without_identifier_echo",
+        "maximum_file_handles_negative_full_scale_without_overflow"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 10,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Reuse existing audio fixture via the one shared test-support module to avoid duplicate module loading; production parsing unchanged."
+    },
+    {
+      "path": "mcp/src/authority.rs",
+      "role": "library",
+      "original_sha256": "f7319aec21957e5ae605069d7458bb46dbd2cfa370e06d36a4d2e0a888ed6cf6",
+      "current_sha256": "f7319aec21957e5ae605069d7458bb46dbd2cfa370e06d36a4d2e0a888ed6cf6",
+      "original_lines": 97,
+      "current_lines": 97,
+      "function_tokens": [
+        "open",
+        "angular_sdk_seal",
+        "discover_models",
+        "workspace",
+        "new",
+        "discover_models",
+        "workspace",
+        "open"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 6,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/bin/gents-rust-acceptance-check.rs",
+      "role": "binary",
+      "original_sha256": "9413010ff0c646a3c7c371ff4e1fb7ee5c5cf6a6bd3e4d57b3696e1f7f0a5076",
+      "current_sha256": "9413010ff0c646a3c7c371ff4e1fb7ee5c5cf6a6bd3e4d57b3696e1f7f0a5076",
+      "original_lines": 25,
+      "current_lines": 25,
+      "function_tokens": [
+        "main"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain independent component/acceptance/SQLite entrypoint and its existing channel/lifecycle; readiness and protocol stdout are not interchangeable with durable audit logging."
+    },
+    {
+      "path": "mcp/src/bin/gents-rust-component.rs",
+      "role": "binary",
+      "original_sha256": "8575970c923e52baa53fb75f0b3722a0c609cc071999862a679adfe28d9223f3",
+      "current_sha256": "8575970c923e52baa53fb75f0b3722a0c609cc071999862a679adfe28d9223f3",
+      "original_lines": 81,
+      "current_lines": 81,
+      "function_tokens": [
+        "execute",
+        "main"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 12,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain independent component/acceptance/SQLite entrypoint and its existing channel/lifecycle; readiness and protocol stdout are not interchangeable with durable audit logging."
+    },
+    {
+      "path": "mcp/src/bin/gents-sqlite-bridge.rs",
+      "role": "binary",
+      "original_sha256": "3897eb2f8247532337066c5f55e4252c95abe3b6ec3d0cb956f9dbe22c2d0c8b",
+      "current_sha256": "3897eb2f8247532337066c5f55e4252c95abe3b6ec3d0cb956f9dbe22c2d0c8b",
+      "original_lines": 321,
+      "current_lines": 321,
+      "function_tokens": [
+        "metadata",
+        "sql_checked",
+        "dml",
+        "parameter",
+        "cell",
+        "apply",
+        "safe_error",
+        "run",
+        "main"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 2,
+        "failure": 20,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain independent component/acceptance/SQLite entrypoint and its existing channel/lifecycle; readiness and protocol stdout are not interchangeable with durable audit logging."
+    },
+    {
+      "path": "mcp/src/bound_sources.rs",
+      "role": "library",
+      "original_sha256": "9118d866ecee3661aa3d8729ea4b4798bf89b6b166e0e3acd7fe0020d5423e1a",
+      "current_sha256": "9118d866ecee3661aa3d8729ea4b4798bf89b6b166e0e3acd7fe0020d5423e1a",
+      "original_lines": 120,
+      "current_lines": 120,
+      "function_tokens": [
+        "arguments",
+        "observe"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/client.rs",
+      "role": "library",
+      "original_sha256": "ed3bf63f8a3d0f2cfd4d7d46fc092bc493b69cee6fda729955104304727ebedf",
+      "current_sha256": "ed3bf63f8a3d0f2cfd4d7d46fc092bc493b69cee6fda729955104304727ebedf",
+      "original_lines": 254,
+      "current_lines": 254,
+      "function_tokens": [
+        "transport_label",
+        "handles",
+        "runtime_binding",
+        "invoke",
+        "normalize",
+        "invoke_http"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 13,
+        "failure": 21,
+        "integrity": 1,
+        "subprocess": 2
+      },
+      "changed": false,
+      "decision": "Retain existing MCP communication client, bounded transport lifecycle, cancellation and remote authority boundary; server encoding service does not replace client state."
+    },
+    {
+      "path": "mcp/src/completion.rs",
+      "role": "library",
+      "original_sha256": "9b4e7aabf34b37f0451ed832292b57e0dbe7b2be0f42ea06553f402595ee64a4",
+      "current_sha256": "9b4e7aabf34b37f0451ed832292b57e0dbe7b2be0f42ea06553f402595ee64a4",
+      "original_lines": 102,
+      "current_lines": 102,
+      "function_tokens": [
+        "parse",
+        "validate",
+        "check"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 3,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/component_api/connections.rs",
+      "role": "library",
+      "original_sha256": "b98128e8a801c0b4570cf693d91f2912deeeb9519c2b7466c651df05f253fc2e",
+      "current_sha256": "b98128e8a801c0b4570cf693d91f2912deeeb9519c2b7466c651df05f253fc2e",
+      "original_lines": 226,
+      "current_lines": 226,
+      "function_tokens": [
+        "projected",
+        "canonical_index",
+        "describe",
+        "validate_output",
+        "project_output",
+        "make",
+        "use_values",
+        "inspected_edges_bind_exact_interfaces_without_running_candidates",
+        "make",
+        "use_values",
+        "use_values",
+        "projections_select_only_declared_tags_and_bounded_canonical_indices",
+        "take",
+        "make",
+        "runtime_outputs_retain_tag_range_size_and_canonical_integer_checks",
+        "make",
+        "absent_tags_and_elements_never_become_defaults_or_coercions",
+        "make"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 6,
+        "integrity": 9,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/component_api/metadata.rs",
+      "role": "library",
+      "original_sha256": "b7bb80538325032af80c85bc8ca5a81a724cfb73cc8b8f267a0f99a705fde201",
+      "current_sha256": "b7bb80538325032af80c85bc8ca5a81a724cfb73cc8b8f267a0f99a705fde201",
+      "original_lines": 286,
+      "current_lines": 286,
+      "function_tokens": [
+        "wire_type",
+        "validate_schema",
+        "validate_value",
+        "validate_projection",
+        "metadata_projection_matches_native_source_edge_checks_without_runtime_values",
+        "protocol_value",
+        "consume",
+        "metadata_matches_real_marshalling_across_wire_shapes_and_boundaries",
+        "protocol_value",
+        "altered_generic_oversized_or_foreign_width_metadata_fails_closed",
+        "protocol_value"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 11,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/component_api/mod.rs",
+      "role": "library",
+      "original_sha256": "5877a3b38e37d12bd95a6491ffb13102b508ad064fed03f23e00d12f1a8b5cf7",
+      "current_sha256": "5877a3b38e37d12bd95a6491ffb13102b508ad064fed03f23e00d12f1a8b5cf7",
+      "original_lines": 192,
+      "current_lines": 192,
+      "function_tokens": [
+        "functions",
+        "describe",
+        "validate_arguments",
+        "validate_template",
+        "driver",
+        "invoke"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 12,
+        "integrity": 12,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/component_api/tests.rs",
+      "role": "library",
+      "original_sha256": "48feafd534728555ba8ad123ee1003a1e36a8b163aba9066825f728cfc9f44a7",
+      "current_sha256": "48feafd534728555ba8ad123ee1003a1e36a8b163aba9066825f728cfc9f44a7",
+      "original_lines": 182,
+      "current_lines": 182,
+      "function_tokens": [
+        "interface_identity_is_not_source_identity_or_authority",
+        "protocol_value",
+        "protocol_value",
+        "protocol_value",
+        "unsupported_or_effectful_apis_and_wire_injection_fail_closed",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "protocol_value",
+        "machine_integer_width_is_part_of_the_described_interface",
+        "protocol_value",
+        "protocol_value",
+        "unit_values_empty_containers_and_slice_arguments_compile_without_special_cases",
+        "protocol_value",
+        "protocol_value",
+        "protocol_value",
+        "protocol_value",
+        "protocol_value",
+        "tags_preserve_nested_none_and_decimal_integer_extremes",
+        "protocol_value",
+        "real_isolated_codec_roundtrips_losslessly_and_checks_both_pins",
+        "protocol_value",
+        "nontermination_and_unrepresentable_output_never_pass",
+        "protocol_value",
+        "protocol_value",
+        "partial_input_validation_checks_fixed_literals_without_executing_or_filling_slots",
+        "protocol_template"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 14,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/component_api/types.rs",
+      "role": "library",
+      "original_sha256": "43c7ec73e21d78230f31f887a3c6c5144444799383661a98610d64cf0e79a307",
+      "current_sha256": "43c7ec73e21d78230f31f887a3c6c5144444799383661a98610d64cf0e79a307",
+      "original_lines": 251,
+      "current_lines": 251,
+      "function_tokens": [
+        "parse",
+        "checked",
+        "schema",
+        "literal",
+        "encode",
+        "integer_bits",
+        "object"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 18,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/contract_execution.rs",
+      "role": "library",
+      "original_sha256": "4f73c955e7b484b2bf1bcfa5954085dcd218c2a57acc5bf187a5836ea723c362",
+      "current_sha256": "3f020a4dba070c6a965e141af5009f7a5556cc9d7b49cdbeaa3ba78a25c06228",
+      "original_lines": 214,
+      "current_lines": 212,
+      "function_tokens": [
+        "enabled",
+        "frozen",
+        "scope_authority",
+        "hash",
+        "source_allowed",
+        "check",
+        "authorize_call"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 12,
+        "integrity": 14,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/contracts.rs",
+      "role": "library",
+      "original_sha256": "c8c8421851adcff4f947fafdcfb4c563b915a23b912a0e16681f49e792294c61",
+      "current_sha256": "c8c8421851adcff4f947fafdcfb4c563b915a23b912a0e16681f49e792294c61",
+      "original_lines": 418,
+      "current_lines": 418,
+      "function_tokens": [
+        "input_schema",
+        "validate",
+        "serialize",
+        "serialize",
+        "inputs",
+        "input_schema",
+        "validate",
+        "validate_value",
+        "range",
+        "arguments",
+        "operator_schema",
+        "assessed_operator_schema",
+        "unassessed_proposal",
+        "restrict_actions",
+        "signed_arithmetic_schema_preserves_existing_nonnegative_guards",
+        "inference_wire_keeps_discriminators_before_argument_payloads",
+        "decoder_narrowing_keeps_the_shared_contract_and_removes_ungranted_actions",
+        "typed_calls_and_legacy_checkpoints_share_validation",
+        "argument_contracts_only_reference_registered_tools",
+        "assessment_is_not_tool_authority_or_an_argument_override"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 11,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/cosmos_check/runtime.rs",
+      "role": "library",
+      "original_sha256": "64af566557ffafa4ec1a66ea199af6a66976d71b1960a2b6c37ba161ce32db11",
+      "current_sha256": "64af566557ffafa4ec1a66ea199af6a66976d71b1960a2b6c37ba161ce32db11",
+      "original_lines": 422,
+      "current_lines": 422,
+      "function_tokens": [
+        "new",
+        "prepare",
+        "identity",
+        "check",
+        "request",
+        "header",
+        "rows_digest",
+        "run_case",
+        "evaluate"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 3,
+        "failure": 14,
+        "integrity": 18,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/cosmos_check.rs",
+      "role": "library",
+      "original_sha256": "2263b044957faf4c79e97c01e70472f515a7604b72a95f3cd5007f6de9ad1215",
+      "current_sha256": "2263b044957faf4c79e97c01e70472f515a7604b72a95f3cd5007f6de9ad1215",
+      "original_lines": 195,
+      "current_lines": 195,
+      "function_tokens": [
+        "explicit_partition",
+        "component",
+        "validate",
+        "parse"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 13,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/dotnet_check/api.rs",
+      "role": "library",
+      "original_sha256": "ef23f694ff39309666c3306e4e0d2c765fe67f7cc1581b5d730c6c7d19f452b3",
+      "current_sha256": "ef23f694ff39309666c3306e4e0d2c765fe67f7cc1581b5d730c6c7d19f452b3",
+      "original_lines": 323,
+      "current_lines": 323,
+      "function_tokens": [
+        "validate",
+        "pending",
+        "requests",
+        "valid",
+        "api_contract_cannot_select_an_endpoint_or_unbounded_work",
+        "serve",
+        "http_oracle_rejects_duplicate_keys_wrong_media_and_oversized_bodies",
+        "http_oracle_does_not_follow_redirects_or_retry_mutations",
+        "http_oracle_has_a_finite_first_response_deadline"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 6,
+        "failure": 8,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/dotnet_check/sandbox.rs",
+      "role": "library",
+      "original_sha256": "a7dd706681f73b51f5335ca4fc8f66b07758b8ff78467790c0c34c19f3af5373",
+      "current_sha256": "e4e17ee0a87d99032220cee7e485deb05d4f3c08013324788e05f0f5c6724256",
+      "original_lines": 661,
+      "current_lines": 572,
+      "function_tokens": [
+        "build",
+        "drop",
+        "write",
+        "literal",
+        "profile",
+        "reader",
+        "new",
+        "drop",
+        "drop",
+        "usage",
+        "command",
+        "run",
+        "run_api",
+        "build",
+        "watchdog_kills_owned_process_group_when_server_exits_without_drop"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 23,
+        "integrity": 1,
+        "subprocess": 11
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: process_output, process_group. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/dotnet_check.rs",
+      "role": "library",
+      "original_sha256": "e5f6c749b4670bd39cd1416706f0bc1aab969886793d60cd420a14bd07d3e029",
+      "current_sha256": "87c1d648a8d2abf5693d080f51629cc305facb751289674afe2f35cebe3e0b75",
+      "original_lines": 846,
+      "current_lines": 842,
+      "function_tokens": [
+        "tool",
+        "validator",
+        "from_tool",
+        "hash",
+        "component",
+        "specs",
+        "validate",
+        "has_contract",
+        "bindings",
+        "runtime_bindings",
+        "reference_current",
+        "reference",
+        "compile_reference",
+        "project",
+        "executable_path",
+        "executable_hash",
+        "prepare_mode",
+        "request_identity",
+        "api_request_identity",
+        "request_identity_mode",
+        "source_read_identity",
+        "prepare_call_mode",
+        "compute",
+        "finish",
+        "execute",
+        "execute_mode",
+        "observations",
+        "current_observation",
+        "executable_msbuild_and_misleading_apphost_claims_are_rejected"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 42,
+        "integrity": 37,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local. Observation identity now includes shared-service source identity so extraction cannot hide implementation changes from invalidation."
+    },
+    {
+      "path": "mcp/src/functions/angular_check.rs",
+      "role": "library",
+      "original_sha256": "279099991b04e68ab3fe049d8081f62e9b261ee247973676f2db9cdb36c3ddcc",
+      "current_sha256": "0fac6618f903d7f72cf98d79d096d33353bdee265fa9e68bffaeb667006d8103",
+      "original_lines": 58,
+      "current_lines": 52,
+      "function_tokens": [
+        "name",
+        "source",
+        "description",
+        "schema",
+        "result_schema",
+        "phases",
+        "read_only",
+        "external_effects",
+        "runtime_requirements",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: verification. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/functions/arithmetic.rs",
+      "role": "library",
+      "original_sha256": "18ce822f582b5b6f69449bd9310e10511f00a86b74bdd15a2ec9391de590f0e6",
+      "current_sha256": "18ce822f582b5b6f69449bd9310e10511f00a86b74bdd15a2ec9391de590f0e6",
+      "original_lines": 78,
+      "current_lines": 78,
+      "function_tokens": [
+        "source",
+        "name",
+        "description",
+        "result_schema",
+        "deterministic",
+        "read_only",
+        "schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 3,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/audio_inspect.rs",
+      "role": "library",
+      "original_sha256": "a1ba8fca99f10d1c9e55aba1ceae293dc966630e8d9769b02ca8ea7f156a4480",
+      "current_sha256": "8aa5d884e4fe24eb9fdeb1237128bad1e8d65ff4b3598ea1486a8ad9db3db0ee",
+      "original_lines": 75,
+      "current_lines": 72,
+      "function_tokens": [
+        "name",
+        "source",
+        "description",
+        "schema",
+        "read_only",
+        "file_input_fields",
+        "result_schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 3,
+        "integrity": 5,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/functions/dotnet_check.rs",
+      "role": "library",
+      "original_sha256": "2f95ab74df04ada9703962c1584744bc6c15253a936a1f3b2dd3985d14eee1f8",
+      "current_sha256": "a8eb02c65fbc3efaa5626c20814998a8c568552ee59278395c12eb157f49f9a7",
+      "original_lines": 74,
+      "current_lines": 68,
+      "function_tokens": [
+        "name",
+        "source",
+        "description",
+        "schema",
+        "result_schema",
+        "phases",
+        "read_only",
+        "external_effects",
+        "runtime_requirements",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: verification. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/functions/files.rs",
+      "role": "library",
+      "original_sha256": "99d51b8cce4525edab6309c572b6efe2a40d3ff198630a46d9566f20661d960a",
+      "current_sha256": "99d51b8cce4525edab6309c572b6efe2a40d3ff198630a46d9566f20661d960a",
+      "original_lines": 142,
+      "current_lines": 142,
+      "function_tokens": [
+        "page_size",
+        "source",
+        "external_effects",
+        "name",
+        "schema",
+        "scoped_schema",
+        "description",
+        "read_only",
+        "read_only_call",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 2,
+        "integrity": 9,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/host_resources.rs",
+      "role": "library",
+      "original_sha256": "60ced95837414113d701c5ad3c24f49ba452299d2daa513db87d3ed113b6115e",
+      "current_sha256": "60ced95837414113d701c5ad3c24f49ba452299d2daa513db87d3ed113b6115e",
+      "original_lines": 42,
+      "current_lines": 42,
+      "function_tokens": [
+        "name",
+        "source",
+        "schema",
+        "description",
+        "read_only",
+        "result_schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/media_generate.rs",
+      "role": "library",
+      "original_sha256": "4dacfb153446ddcd15f790fedb66c73be0c553ed645cc0ed1a153526c3b177db",
+      "current_sha256": "4dacfb153446ddcd15f790fedb66c73be0c553ed645cc0ed1a153526c3b177db",
+      "original_lines": 68,
+      "current_lines": 68,
+      "function_tokens": [
+        "generate",
+        "name",
+        "source",
+        "description",
+        "schema",
+        "result_schema",
+        "read_only",
+        "external_effects",
+        "file_output_fields",
+        "phases",
+        "runtime_requirements",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/memory.rs",
+      "role": "library",
+      "original_sha256": "b4f33a0dd8f8df9d17545ec0b4619750ce6f577480fb112e3c08be013ebe955b",
+      "current_sha256": "b4f33a0dd8f8df9d17545ec0b4619750ce6f577480fb112e3c08be013ebe955b",
+      "original_lines": 187,
+      "current_lines": 187,
+      "function_tokens": [
+        "limit",
+        "readable",
+        "source",
+        "name",
+        "description",
+        "read_only",
+        "schema",
+        "execute",
+        "source",
+        "recovery_arguments",
+        "name",
+        "description",
+        "read_only",
+        "schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/mod.rs",
+      "role": "library",
+      "original_sha256": "fc6dedd760c40f97662a0b1f16ddd5ea973b59b5ecc12714de6bf529e8dc50a5",
+      "current_sha256": "fc6dedd760c40f97662a0b1f16ddd5ea973b59b5ecc12714de6bf529e8dc50a5",
+      "original_lines": 69,
+      "current_lines": 69,
+      "function_tokens": [
+        "builtins",
+        "is_task_capability"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/owned_rust_call.rs",
+      "role": "library",
+      "original_sha256": "27f20a6ff0a72ed6a184a4d8195ec1939b50465f7f68d37fef2db224383d2b09",
+      "current_sha256": "27f20a6ff0a72ed6a184a4d8195ec1939b50465f7f68d37fef2db224383d2b09",
+      "original_lines": 53,
+      "current_lines": 53,
+      "function_tokens": [
+        "source",
+        "name",
+        "description",
+        "schema",
+        "read_only",
+        "frozen_source_admission",
+        "runtime_requirements",
+        "data_input_fields",
+        "external_effects",
+        "phases",
+        "execute",
+        "result_schema"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/python_check.rs",
+      "role": "library",
+      "original_sha256": "860695816e53361a64961eaf7914e597934ecee9814a82cd37654767e3df0eee",
+      "current_sha256": "860695816e53361a64961eaf7914e597934ecee9814a82cd37654767e3df0eee",
+      "original_lines": 69,
+      "current_lines": 69,
+      "function_tokens": [
+        "name",
+        "source",
+        "description",
+        "schema",
+        "read_only",
+        "result_schema",
+        "external_effects",
+        "phases",
+        "runtime_requirements",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/rust_verify.rs",
+      "role": "library",
+      "original_sha256": "945582a2ac3fe5d49312c363428ea94be4549ae517d5ec8ae52ce56b47b46a69",
+      "current_sha256": "945582a2ac3fe5d49312c363428ea94be4549ae517d5ec8ae52ce56b47b46a69",
+      "original_lines": 54,
+      "current_lines": 54,
+      "function_tokens": [
+        "source",
+        "name",
+        "description",
+        "schema",
+        "result_schema",
+        "read_only",
+        "runtime_requirements",
+        "external_effects",
+        "phases",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/skills.rs",
+      "role": "library",
+      "original_sha256": "a6fe88179efd9ff40219ad19da943b570f5c623d2babda7bf1126b9587dd17b2",
+      "current_sha256": "a6fe88179efd9ff40219ad19da943b570f5c623d2babda7bf1126b9587dd17b2",
+      "original_lines": 110,
+      "current_lines": 110,
+      "function_tokens": [
+        "phase",
+        "assigned",
+        "source",
+        "name",
+        "schema",
+        "description",
+        "read_only",
+        "execute",
+        "source",
+        "scoped_schema",
+        "name",
+        "schema",
+        "description",
+        "read_only",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/table.rs",
+      "role": "library",
+      "original_sha256": "c372e0193866084cfabe4c3c20d2c46a77177269d4b37b889e0275c2c92e5a99",
+      "current_sha256": "c372e0193866084cfabe4c3c20d2c46a77177269d4b37b889e0275c2c92e5a99",
+      "original_lines": 115,
+      "current_lines": 115,
+      "function_tokens": [
+        "field",
+        "source",
+        "name",
+        "schema",
+        "description",
+        "data_input_fields",
+        "deterministic",
+        "read_only",
+        "result_schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/table_join.rs",
+      "role": "library",
+      "original_sha256": "8bfddb456b6b62da39834a834f88b5f5c43b543ee069539c9237128efef9a86e",
+      "current_sha256": "8bfddb456b6b62da39834a834f88b5f5c43b543ee069539c9237128efef9a86e",
+      "original_lines": 161,
+      "current_lines": 161,
+      "function_tokens": [
+        "source",
+        "name",
+        "schema",
+        "description",
+        "data_input_fields",
+        "deterministic",
+        "read_only",
+        "result_schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 9,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/functions/table_read.rs",
+      "role": "library",
+      "original_sha256": "8e8146add4283f9181ea8cd650ae4f4d7ce8e938fbd3d42146a4328f2e43ee46",
+      "current_sha256": "17ed19886488f853c7f98e8fafca652bee6ac214fb4fd90e7dbb232f9c519b96",
+      "original_lines": 140,
+      "current_lines": 137,
+      "function_tokens": [
+        "deserialize",
+        "expecting",
+        "visit_map",
+        "rows_schema",
+        "source",
+        "name",
+        "schema",
+        "description",
+        "read_only",
+        "file_input_fields",
+        "result_schema",
+        "execute",
+        "validate_text"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 9,
+        "integrity": 10,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/functions/tasks.rs",
+      "role": "library",
+      "original_sha256": "cf0a7bd07c6e1202dd8198b2b4b86f7cecfc209f64395ed263dabb8d438495cb",
+      "current_sha256": "cf0a7bd07c6e1202dd8198b2b4b86f7cecfc209f64395ed263dabb8d438495cb",
+      "original_lines": 287,
+      "current_lines": 287,
+      "function_tokens": [
+        "input_schema",
+        "status_view",
+        "name",
+        "source",
+        "schema",
+        "description",
+        "read_only",
+        "result_schema",
+        "execute"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 3,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain tool adapter, registration and schema; domain validation is not a generic exception handler and pure tools need no injected logger field."
+    },
+    {
+      "path": "mcp/src/governance.rs",
+      "role": "library",
+      "original_sha256": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+      "current_sha256": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+      "original_lines": 310,
+      "current_lines": 310,
+      "function_tokens": [
+        "epochs",
+        "subscribe",
+        "publish",
+        "within",
+        "permits",
+        "validate",
+        "authorize",
+        "delegate",
+        "filter",
+        "load",
+        "save"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 16,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/host_memory.rs",
+      "role": "library",
+      "original_sha256": "2ae87009dca75bcdbf880c54b36fc85c4e83addffa49fb80a47422b4d9a54693",
+      "current_sha256": "2ae87009dca75bcdbf880c54b36fc85c4e83addffa49fb80a47422b4d9a54693",
+      "original_lines": 215,
+      "current_lines": 215,
+      "function_tokens": [
+        "read",
+        "read",
+        "process_limit",
+        "process_limit",
+        "capture",
+        "effective_total",
+        "read",
+        "process_limits_and_pressure_bound_host_ram_without_inventing_gpu_memory",
+        "actual_host_probe_returns_only_bounded_capacity_observations"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 3,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing domain owner; audit and duplicate-block review found no additional demonstrated interchangeable behavior warranting a new service."
+    },
+    {
+      "path": "mcp/src/lib.rs",
+      "role": "library",
+      "original_sha256": "0250718d58f61a63c4fdd991800c1e2e6915ed6a456c4092b6a3f22b414cf33b",
+      "current_sha256": "cc348d70f989fde93de1ec23539770fbf556534026e81f2bab5a1cf520d9b86f",
+      "original_lines": 587,
+      "current_lines": 593,
+      "function_tokens": [
+        "frozen_input_path",
+        "validate",
+        "digest",
+        "now_ms",
+        "default",
+        "isolated_rust",
+        "is_false",
+        "name",
+        "source",
+        "schema",
+        "result_schema",
+        "scoped_schema",
+        "description",
+        "runtime_requirements",
+        "read_only",
+        "frozen_source_admission",
+        "deterministic",
+        "data_input_fields",
+        "file_input_fields",
+        "file_output_fields",
+        "read_only_call",
+        "external_effects",
+        "recovery_arguments",
+        "phases",
+        "execute",
+        "default",
+        "file_inputs",
+        "recovery",
+        "catalog",
+        "deterministic",
+        "read_only_call",
+        "approved_source",
+        "validate_projection",
+        "contains",
+        "runtime_requirements",
+        "new",
+        "list",
+        "call",
+        "default_authority"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 3,
+        "transport": 0,
+        "failure": 20,
+        "integrity": 13,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: audit, failure, rpc, integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/main.rs",
+      "role": "binary",
+      "original_sha256": "6be2b6c2158b5729ad9d25d9c362b35cc485466ae302fc16e2d4199591d4ac21",
+      "current_sha256": "ac310de9f76e63516ecbce91736f70c45ca39222237312dcd35ef72610e712f8",
+      "original_lines": 106,
+      "current_lines": 108,
+      "function_tokens": [
+        "run",
+        "main"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 6,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: audit. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/media.rs",
+      "role": "library",
+      "original_sha256": "1b154cebe24eccebdff5a8533e87cf60ef5c4ecb97e4ea911d522fb47f675ad7",
+      "current_sha256": "1b154cebe24eccebdff5a8533e87cf60ef5c4ecb97e4ea911d522fb47f675ad7",
+      "original_lines": 496,
+      "current_lines": 496,
+      "function_tokens": [
+        "result_schema",
+        "capabilities",
+        "generate",
+        "generate",
+        "publish",
+        "generate",
+        "drop",
+        "drop",
+        "literal",
+        "watchdog",
+        "local_path",
+        "generate",
+        "run_program",
+        "media_watchdog_eof_stops_the_owned_renderer",
+        "media_sandbox_denies_private_files_network_and_shell"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 2,
+        "failure": 26,
+        "integrity": 8,
+        "subprocess": 11
+      },
+      "changed": false,
+      "decision": "Retain existing domain owner; audit and duplicate-block review found no additional demonstrated interchangeable behavior warranting a new service."
+    },
+    {
+      "path": "mcp/src/owned_components.rs",
+      "role": "library",
+      "original_sha256": "250b39c6d77784a87e2f54fe52b0af7be04c76a4dbfb013eef3e622843faec6f",
+      "current_sha256": "1ef00ea38a2a4064326064318dd6539301c3a86247cc002dfc97fa347318b21f",
+      "original_lines": 376,
+      "current_lines": 372,
+      "function_tokens": [
+        "hash",
+        "specs",
+        "install",
+        "prepare",
+        "prepare_with_cache",
+        "source",
+        "admit",
+        "admit_cached",
+        "execute",
+        "completion",
+        "governance_resolution"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 18,
+        "integrity": 68,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/owned_recipes.rs",
+      "role": "library",
+      "original_sha256": "a7ca846ea8ee6a79c40326bf94f41d9bfaf25e83081bff39b9493dd9a1f091a2",
+      "current_sha256": "a7ca846ea8ee6a79c40326bf94f41d9bfaf25e83081bff39b9493dd9a1f091a2",
+      "original_lines": 480,
+      "current_lines": 480,
+      "function_tokens": [
+        "validate",
+        "digest",
+        "same_sources",
+        "validate_bindings",
+        "resolve",
+        "observation_matches",
+        "lineage_record",
+        "intake",
+        "recipe_is_explicit_separate_identity_and_native_graph_admission_is_strict",
+        "unsupported_cycles_fields_sizes_and_indices_never_admit_a_recipe"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 10,
+        "integrity": 26,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain component/contract public boundary, schemas and evaluator assertions; no registration or speculative forwarding service added."
+    },
+    {
+      "path": "mcp/src/owner_inputs.rs",
+      "role": "library",
+      "original_sha256": "c03ab468819e548b1c757bef46d937794cf480f055ed5d1f75feae8140353c15",
+      "current_sha256": "c03ab468819e548b1c757bef46d937794cf480f055ed5d1f75feae8140353c15",
+      "original_lines": 114,
+      "current_lines": 114,
+      "function_tokens": [
+        "paths",
+        "protected",
+        "write_protected",
+        "angular_owner_controls_are_protected_through_hardlink_aliases"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 3,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/packet_budget.rs",
+      "role": "library",
+      "original_sha256": "55862f4a28363e77132b46c0001ac070e8bc03e20d3ae357cad86e62f4f78477",
+      "current_sha256": "55862f4a28363e77132b46c0001ac070e8bc03e20d3ae357cad86e62f4f78477",
+      "original_lines": 69,
+      "current_lines": 69,
+      "function_tokens": [
+        "packet_budget",
+        "test_basic_calculation",
+        "test_requested_exceeds_remaining",
+        "test_reserved_exhausts_context",
+        "test_reserved_exceeds_context",
+        "test_zero_context_limit",
+        "test_zero_requested",
+        "test_usize_max_safe"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/proposal_feedback.rs",
+      "role": "library",
+      "original_sha256": "ebd347c2c6dfbdabce521deb2e5035f08cae3929b39144e236537335125481e9",
+      "current_sha256": "5ca4f4e1e13d50be977588558078b9b5965c47824b7b7363b1411b06d7eefb1e",
+      "original_lines": 95,
+      "current_lines": 90,
+      "function_tokens": [
+        "hash",
+        "from_intake",
+        "intake",
+        "f",
+        "f",
+        "feedback_is_optional_and_strictly_bounded_reference_data"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 12,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/proposals.rs",
+      "role": "library",
+      "original_sha256": "fc0f68cdbbb5c59e71326010bb3f2fd6b1d64e5a3ca56fcfcfa92125fedb3ad2",
+      "current_sha256": "fc0f68cdbbb5c59e71326010bb3f2fd6b1d64e5a3ca56fcfcfa92125fedb3ad2",
+      "original_lines": 499,
+      "current_lines": 499,
+      "function_tokens": [
+        "is_full",
+        "from_intake",
+        "default",
+        "author_schema",
+        "open",
+        "exists",
+        "spec",
+        "admitted",
+        "validate_state",
+        "load_from",
+        "state",
+        "change",
+        "begin_author",
+        "accept_source",
+        "author_failed",
+        "prepare_write",
+        "receipt",
+        "wrote",
+        "read_arguments",
+        "read",
+        "submit"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 33,
+        "integrity": 21,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/protocol.rs",
+      "role": "library",
+      "original_sha256": "55368355455d6777cdd2b95d8d373019dcf940e43bff155bad1c4218007c6e52",
+      "current_sha256": "12aa50f0bdb454e4354b07786b152d1c6a790cb1b9b01215866bcc7c962962b5",
+      "original_lines": 209,
+      "current_lines": 200,
+      "function_tokens": [
+        "tool_page",
+        "new",
+        "handle",
+        "error",
+        "pages_fit_native_frames_and_reject_catalog_changes"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 4,
+        "failure": 14,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: rpc. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/python_check.rs",
+      "role": "library",
+      "original_sha256": "feda60c6571d675ed0b3f5f84373bf83f25051fa4d881b7730cb22eb6a89001f",
+      "current_sha256": "d7a2bcdd7e4a8abc70d383f7e14a0dc0fc7167460c35adcd7c2111f43705d012",
+      "original_lines": 454,
+      "current_lines": 450,
+      "function_tokens": [
+        "hash",
+        "specs",
+        "validate",
+        "source_for_actor",
+        "install",
+        "interpreter_path",
+        "interpreter_hash",
+        "prepare",
+        "request_identity",
+        "source_read_identity",
+        "execute",
+        "observations",
+        "run",
+        "run",
+        "drop"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 22,
+        "integrity": 17,
+        "subprocess": 3
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local. Observation identity now includes shared-service source identity so extraction cannot hide implementation changes from invalidation."
+    },
+    {
+      "path": "mcp/src/python_custody.rs",
+      "role": "library",
+      "original_sha256": "2f10e5750c4a6e26fb0e201e1e0e1ac086cb898351615e1a6dccf208e7947f8f",
+      "current_sha256": "2f10e5750c4a6e26fb0e201e1e0e1ac086cb898351615e1a6dccf208e7947f8f",
+      "original_lines": 151,
+      "current_lines": 151,
+      "function_tokens": [
+        "install",
+        "capture",
+        "check"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 9,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/registry_angular.rs",
+      "role": "library",
+      "original_sha256": "deb076670cceb0fe51e7d9b70d494c39bf8579cde2e48ec5f6bbabd07d834ac1",
+      "current_sha256": "adf367797c427d11c13696de241b8bbbbb42884c07c96559882014cd013e0262",
+      "original_lines": 142,
+      "current_lines": 35,
+      "function_tokens": [
+        "call_angular",
+        "angular_authorize"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 3,
+        "transport": 1,
+        "failure": 6,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: audit, detached, failure, rpc. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/registry_dotnet.rs",
+      "role": "library",
+      "original_sha256": "61d3af2ea37e07b59039d4092e994bbf638da930c6195108cc1bb535cbc4bedc",
+      "current_sha256": "6208984349935f4f7a95c9b24aeb858513d816cbed10214b920f318936422f70",
+      "original_lines": 143,
+      "current_lines": 40,
+      "function_tokens": [
+        "call_dotnet",
+        "dotnet_authorize"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 3,
+        "transport": 1,
+        "failure": 6,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: audit, detached, failure, rpc. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/runtime_bundle.rs",
+      "role": "library",
+      "original_sha256": "15f5e5c59a3549785161716a9efbb44549e899a06c540387622b176c4db3876e",
+      "current_sha256": "bdda7f9a495cc07083294611f452a0de390b5ce6d562c16dc5ef762a1b975b8e",
+      "original_lines": 304,
+      "current_lines": 300,
+      "function_tokens": [
+        "hash",
+        "owned",
+        "owned",
+        "ordinary",
+        "unchanged",
+        "open",
+        "filename",
+        "mcp_binary",
+        "select",
+        "new",
+        "folder",
+        "drop",
+        "selected_copy_survives_build_directory_replacement",
+        "tampered_bytes_manifest_and_partial_configuration_never_fall_back",
+        "symlink_and_writable_copies_are_rejected",
+        "invalid_namespace_and_legacy_selection_stay_distinct"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 14,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/rust_verification/diagnostics.rs",
+      "role": "library",
+      "original_sha256": "8844d61dfb5d001453a5b21a1da214601af5693d957bc2bfe4c848ac3c182abf",
+      "current_sha256": "8844d61dfb5d001453a5b21a1da214601af5693d957bc2bfe4c848ac3c182abf",
+      "original_lines": 43,
+      "current_lines": 43,
+      "function_tokens": [
+        "excerpt",
+        "focuses_real_failure_without_retaining_a_large_test_banner"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/rust_verification/failure_context.rs",
+      "role": "library",
+      "original_sha256": "71aad9604d733ef934b28eb397b4615aaf6e9326ea21d3ecde1aaee4cec15b14",
+      "current_sha256": "71aad9604d733ef934b28eb397b4615aaf6e9326ea21d3ecde1aaee4cec15b14",
+      "original_lines": 60,
+      "current_lines": 60,
+      "function_tokens": [
+        "extract",
+        "excerpt_uses_only_reported_frozen_input_and_stays_bounded"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/rust_verification/identity.rs",
+      "role": "library",
+      "original_sha256": "e24e7697ea2d465baf40c3d3a3b1a2ea8135fa69488660f995a4c950bf8c55bd",
+      "current_sha256": "410081ea9f071fc83debdc260cb48bb75a92b42e29b20b90c58c637e1fee1c12",
+      "original_lines": 48,
+      "current_lines": 48,
+      "function_tokens": [
+        "request_identity"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 6,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local. Observation identity now includes shared-service source identity so extraction cannot hide implementation changes from invalidation."
+    },
+    {
+      "path": "mcp/src/rust_verification/mod.rs",
+      "role": "library",
+      "original_sha256": "b52b0eb5b21fb617b40d83c1ad46a1c7bca285cc949e555d870920980aaf70d5",
+      "current_sha256": "5f726b4bcabedd87ee55b61d283d51bdb982a9db2fea4ef3730af7bbc3a95ba9",
+      "original_lines": 282,
+      "current_lines": 278,
+      "function_tokens": [
+        "specs",
+        "validate",
+        "install",
+        "capture_readback",
+        "execute",
+        "verify_snapshot",
+        "completion",
+        "compiler_path"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 8,
+        "integrity": 48,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/rust_verification/preflight.rs",
+      "role": "library",
+      "original_sha256": "06ed9b7e737da461012bdd4be9d40fe3c494814a4d0eeef38a1d5a249607218f",
+      "current_sha256": "06ed9b7e737da461012bdd4be9d40fe3c494814a4d0eeef38a1d5a249607218f",
+      "original_lines": 78,
+      "current_lines": 78,
+      "function_tokens": [
+        "acceptance_policy_observation",
+        "source_policy_observation",
+        "acceptance_preflight_uses_exact_native_policy_without_echoing_source",
+        "check",
+        "check",
+        "not_a_test",
+        "secret_marker_123",
+        "vector_methods_are_not_macros_and_neither_implies_acceptance",
+        "zeros",
+        "zeros",
+        "bad",
+        "source_syntax_feedback_preserves_a_bounded_underlying_parser_cause",
+        "broken"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/rust_verification/progress.rs",
+      "role": "library",
+      "original_sha256": "275895c1966fed96ed5c4c30fa0fb6aedba3e7933f25a2d8b826a0a4a34fc755",
+      "current_sha256": "275895c1966fed96ed5c4c30fa0fb6aedba3e7933f25a2d8b826a0a4a34fc755",
+      "original_lines": 106,
+      "current_lines": 106,
+      "function_tokens": [
+        "rank",
+        "summarize",
+        "view",
+        "changed_bytes_and_retries_do_not_hide_stage_regressions"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 9,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/rust_verification/sandbox.rs",
+      "role": "library",
+      "original_sha256": "d0062a4d3a8ab06d072f804c2db79948fe14e93ffebf0aca99501741eac1611e",
+      "current_sha256": "d0062a4d3a8ab06d072f804c2db79948fe14e93ffebf0aca99501741eac1611e",
+      "original_lines": 365,
+      "current_lines": 365,
+      "function_tokens": [
+        "verify",
+        "invoke",
+        "drop",
+        "new",
+        "drop",
+        "write",
+        "literal",
+        "profile",
+        "run",
+        "verify",
+        "invoke",
+        "execute",
+        "sandbox_independently_denies_host_io_network_and_subprocesses",
+        "denied",
+        "boundary",
+        "nonterminating_code_is_stopped_and_cannot_pass",
+        "spin",
+        "bounded"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 10,
+        "integrity": 0,
+        "subprocess": 6
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/rust_verification/source_policy.rs",
+      "role": "library",
+      "original_sha256": "5de3d3f4a0c29968fc5c42c3f6cb35a8916884b68bd8e1d459f4663363a2f522",
+      "current_sha256": "5de3d3f4a0c29968fc5c42c3f6cb35a8916884b68bd8e1d459f4663363a2f522",
+      "original_lines": 224,
+      "current_lines": 224,
+      "function_tokens": [
+        "reject",
+        "visit_item",
+        "visit_attribute",
+        "visit_path",
+        "visit_macro",
+        "visit_expr",
+        "visit_type",
+        "visit_expr_unsafe",
+        "visit_expr_async",
+        "validate",
+        "rejection_names_the_construct_without_supplying_candidate_code",
+        "f",
+        "f",
+        "rejects_code_execution_and_macro_or_alias_escape_routes",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "f",
+        "t",
+        "accepts_pure_helpers_and_trusted_assertions",
+        "f",
+        "helper",
+        "t"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 5,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain domain verification/source/sandbox/evaluator owner; platform support, custody, limits and acceptance differ. No generic command executor."
+    },
+    {
+      "path": "mcp/src/safety.rs",
+      "role": "library",
+      "original_sha256": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+      "current_sha256": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+      "original_lines": 251,
+      "current_lines": 251,
+      "function_tokens": [
+        "default",
+        "luhn",
+        "looks_like_email",
+        "looks_like_ssn",
+        "has_pan",
+        "assess",
+        "require_persistable",
+        "pan_detection_distinguishes_standalone_values_from_identifier_substrings",
+        "classifies_without_treating_policy_words_as_live_data",
+        "public_scoped_package_urls_are_not_addresses_but_embedded_addresses_still_are"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/skills.rs",
+      "role": "library",
+      "original_sha256": "14680169a170f1290a45038f37261be8fa2da142e0434632ebb828104c9bd66f",
+      "current_sha256": "14680169a170f1290a45038f37261be8fa2da142e0434632ebb828104c9bd66f",
+      "original_lines": 311,
+      "current_lines": 311,
+      "function_tokens": [
+        "global_domain",
+        "for_role",
+        "for_role",
+        "body",
+        "for_role",
+        "for_role",
+        "for_phase",
+        "for_assignment",
+        "capabilities_for_phase",
+        "scope_sdk_capabilities",
+        "unrelated_prompts_do_not_advertise_unavailable_angular_execution",
+        "department_skills_are_assigned_without_expanding_old_job_context",
+        "skills_are_phase_scoped_and_never_cross_assigned"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/src/strict_json.rs",
+      "role": "library",
+      "original_sha256": "6f33d28e7586f49d5fb21b1a399c86496e727380f9a4603c7bb1064b805e77e4",
+      "current_sha256": "6f33d28e7586f49d5fb21b1a399c86496e727380f9a4603c7bb1064b805e77e4",
+      "original_lines": 77,
+      "current_lines": 77,
+      "function_tokens": [
+        "deserialize",
+        "expecting",
+        "visit_map",
+        "visit_seq",
+        "visit_bool",
+        "visit_i64",
+        "visit_u64",
+        "visit_f64",
+        "visit_str",
+        "visit_string",
+        "visit_unit",
+        "parse"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing strict JSON parsing owner; source-specific schemas remain separate."
+    },
+    {
+      "path": "mcp/src/task_engine/adaptive.rs",
+      "role": "library",
+      "original_sha256": "53b1ecec722c323d19cf70fc41753becf8a90f6f146ad062494313cd2db7211b",
+      "current_sha256": "53b1ecec722c323d19cf70fc41753becf8a90f6f146ad062494313cd2db7211b",
+      "original_lines": 613,
+      "current_lines": 613,
+      "function_tokens": [
+        "validate",
+        "intake",
+        "plan",
+        "run",
+        "analyze"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 20,
+        "integrity": 1,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/contracts.rs",
+      "role": "library",
+      "original_sha256": "732655c3f6086079274d0692140746918ece55c593c8cd4f6eb9832dafdbbe42",
+      "current_sha256": "732655c3f6086079274d0692140746918ece55c593c8cd4f6eb9832dafdbbe42",
+      "original_lines": 437,
+      "current_lines": 437,
+      "function_tokens": [
+        "default",
+        "from_input",
+        "validate",
+        "read_only",
+        "validate"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 17,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/grounded.rs",
+      "role": "library",
+      "original_sha256": "bd6e7133023f0acc002670d4ad66aea1f332f25382e9dc3abfabb780319ca67d",
+      "current_sha256": "bd6e7133023f0acc002670d4ad66aea1f332f25382e9dc3abfabb780319ca67d",
+      "original_lines": 481,
+      "current_lines": 481,
+      "function_tokens": [
+        "reply_schema",
+        "eligible",
+        "install",
+        "scope_hash",
+        "corpus_hash",
+        "update",
+        "load",
+        "admit",
+        "running_result",
+        "prompt",
+        "validate_draft",
+        "finish",
+        "job_for_task",
+        "cancel"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 17,
+        "integrity": 11,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/intake.rs",
+      "role": "library",
+      "original_sha256": "378a79aeaee0cd4806844bc730f0d9b92145c3864b448f640bb4700462ecdcd5",
+      "current_sha256": "378a79aeaee0cd4806844bc730f0d9b92145c3864b448f640bb4700462ecdcd5",
+      "original_lines": 321,
+      "current_lines": 321,
+      "function_tokens": [
+        "analyze",
+        "schema",
+        "new",
+        "validate",
+        "mandatory_evidence",
+        "apply"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 9,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/mod.rs",
+      "role": "library",
+      "original_sha256": "95a28536b93879122a498ef34d28da9a4741faa13012475295e6cb760d2c1089",
+      "current_sha256": "95a28536b93879122a498ef34d28da9a4741faa13012475295e6cb760d2c1089",
+      "original_lines": 21,
+      "current_lines": 21,
+      "function_tokens": [],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/models.rs",
+      "role": "library",
+      "original_sha256": "4d658692b6c7c18c552413dfb72705c014d1c356f9086219eb191d32df1d3e68",
+      "current_sha256": "4d658692b6c7c18c552413dfb72705c014d1c356f9086219eb191d32df1d3e68",
+      "original_lines": 344,
+      "current_lines": 344,
+      "function_tokens": [
+        "files",
+        "ollama",
+        "bounded_json",
+        "select",
+        "default_roots",
+        "configured",
+        "visit"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 5,
+        "failure": 9,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/native.rs",
+      "role": "library",
+      "original_sha256": "d17e3a52fc7ec7b5d2522d30c58e7dd7878e66e12b92811a38ffe3830cbf7164",
+      "current_sha256": "d17e3a52fc7ec7b5d2522d30c58e7dd7878e66e12b92811a38ffe3830cbf7164",
+      "original_lines": 409,
+      "current_lines": 409,
+      "function_tokens": [
+        "install",
+        "lease",
+        "publish",
+        "subject",
+        "workspace",
+        "access",
+        "refresh",
+        "check",
+        "authorize",
+        "enqueue",
+        "packet",
+        "observe"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 12,
+        "integrity": 17,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/optimization.rs",
+      "role": "library",
+      "original_sha256": "28e447ed8044613c619ee28e068e83d0432785d0df7aedaf7a5a7f6fc2128b8f",
+      "current_sha256": "28e447ed8044613c619ee28e068e83d0432785d0df7aedaf7a5a7f6fc2128b8f",
+      "original_lines": 133,
+      "current_lines": 133,
+      "function_tokens": [
+        "check_candidate",
+        "promotion"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 8,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain task optimization/budget owner and its uppercase-permitting hexadecimal predicate, which differs from strict lowercase SHA validation."
+    },
+    {
+      "path": "mcp/src/task_engine/progress.rs",
+      "role": "library",
+      "original_sha256": "213b3fe1cc442c52807bfa30e1c8feb3073aafd29d0eebd5f9ee887a766ad566",
+      "current_sha256": "213b3fe1cc442c52807bfa30e1c8feb3073aafd29d0eebd5f9ee887a766ad566",
+      "original_lines": 159,
+      "current_lines": 159,
+      "function_tokens": [
+        "attach",
+        "read"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/project_metadata.rs",
+      "role": "library",
+      "original_sha256": "c33e175f136951ed751c02f5c998813991efc3881c19d5d4dd142fb46a9e36e7",
+      "current_sha256": "c33e175f136951ed751c02f5c998813991efc3881c19d5d4dd142fb46a9e36e7",
+      "original_lines": 267,
+      "current_lines": 267,
+      "function_tokens": [
+        "observation",
+        "literal",
+        "inspect",
+        "msbuild",
+        "unavailable"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 12,
+        "integrity": 5,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/read_tools.rs",
+      "role": "library",
+      "original_sha256": "3ed0449e4728bfc9d0c3315a7de7b94b6ea5697a47af88d91ca1f42174da3b3e",
+      "current_sha256": "3ed0449e4728bfc9d0c3315a7de7b94b6ea5697a47af88d91ca1f42174da3b3e",
+      "original_lines": 84,
+      "current_lines": 84,
+      "function_tokens": [
+        "validate",
+        "schema",
+        "schemas"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/repository.rs",
+      "role": "library",
+      "original_sha256": "d8e2d47015ffe519e5605eace4ce4077ce851ff033e4c07b363687517471c2b4",
+      "current_sha256": "d05c20520c12c8ea8ca2e4e113b395a8dc5e1df67846c04e4086f056372dd46d",
+      "original_lines": 938,
+      "current_lines": 935,
+      "function_tokens": [
+        "new",
+        "index_source",
+        "source_ids",
+        "knowledge_snapshot",
+        "replace_result",
+        "ingest",
+        "delete_source",
+        "sources",
+        "search",
+        "execute",
+        "prune_cache",
+        "pending_native_guard",
+        "record",
+        "workspace_status_root",
+        "status",
+        "dependency_paths",
+        "refresh_dependencies",
+        "require_dependencies",
+        "inspect_cache",
+        "invalidate_cache",
+        "answer_key",
+        "current_evidence",
+        "valid_id",
+        "tokens",
+        "quote",
+        "evidence",
+        "measurements",
+        "plan"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 19,
+        "integrity": 10,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/task_engine/resources.rs",
+      "role": "library",
+      "original_sha256": "f9f2ecf711fb140d52da88e6b966c39c23346759c7bf1a10a2959f99d15985c7",
+      "current_sha256": "f9f2ecf711fb140d52da88e6b966c39c23346759c7bf1a10a2959f99d15985c7",
+      "original_lines": 169,
+      "current_lines": 169,
+      "function_tokens": [
+        "total",
+        "new",
+        "check",
+        "reserve_call",
+        "reserve_tool",
+        "consumption",
+        "can_fit",
+        "new",
+        "reserve"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 9,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/routing.rs",
+      "role": "library",
+      "original_sha256": "bde603cc0b93b82b7e6899bc238eb937bb9c2a2559532a48d32ae518069a0f67",
+      "current_sha256": "bde603cc0b93b82b7e6899bc238eb937bb9c2a2559532a48d32ae518069a0f67",
+      "original_lines": 511,
+      "current_lines": 511,
+      "function_tokens": [
+        "default",
+        "register",
+        "entries",
+        "profiles",
+        "templates",
+        "factory",
+        "factory_with_profiles",
+        "destructure_task",
+        "destructure_with_profiles",
+        "domain_hint",
+        "validate_plan",
+        "validate_plan_with_profiles",
+        "configure_tools",
+        "capabilities"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 16,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/schemas.rs",
+      "role": "library",
+      "original_sha256": "269de8dffb269dc96eba6f545002bba56344fad4fa50abfc6fd07d4a97d8f65f",
+      "current_sha256": "269de8dffb269dc96eba6f545002bba56344fad4fa50abfc6fd07d4a97d8f65f",
+      "original_lines": 52,
+      "current_lines": 52,
+      "function_tokens": [
+        "input",
+        "request",
+        "hints",
+        "source",
+        "result",
+        "intake",
+        "search_hit",
+        "inline",
+        "expand",
+        "bundle"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/semantic.rs",
+      "role": "library",
+      "original_sha256": "f40fe3fbf301e4d966847e5bdc8f5edd6a8b0166f9f2a2efde47bf688177d327",
+      "current_sha256": "f40fe3fbf301e4d966847e5bdc8f5edd6a8b0166f9f2a2efde47bf688177d327",
+      "original_lines": 274,
+      "current_lines": 274,
+      "function_tokens": [
+        "only_ask",
+        "meaning_guards",
+        "install",
+        "scope_key",
+        "embedding",
+        "embed_cached",
+        "approve_equivalence",
+        "semantic_hit",
+        "semantic_capabilities"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 10,
+        "integrity": 3,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/validators.rs",
+      "role": "library",
+      "original_sha256": "a655355c2fee85d11f920e0105fe76ac29174d8c0a4a55ea6e9f52c62e7644e9",
+      "current_sha256": "a655355c2fee85d11f920e0105fe76ac29174d8c0a4a55ea6e9f52c62e7644e9",
+      "original_lines": 161,
+      "current_lines": 161,
+      "function_tokens": [
+        "check",
+        "receipts_current",
+        "validate_names",
+        "profile_checks",
+        "evaluate"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 4,
+        "integrity": 6,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/workflows.rs",
+      "role": "library",
+      "original_sha256": "b43f3afb11e997db253c875cd10dbbb3dd825651738439008bcf867956b401a3",
+      "current_sha256": "b43f3afb11e997db253c875cd10dbbb3dd825651738439008bcf867956b401a3",
+      "original_lines": 830,
+      "current_lines": 830,
+      "function_tokens": [
+        "for_node",
+        "generate",
+        "call",
+        "default",
+        "fmt",
+        "reply_schema",
+        "bound_reply_schema",
+        "bound_reply_schema_for_tools",
+        "stage_instruction",
+        "validate_reply",
+        "execute",
+        "execute_budgeted",
+        "run_node",
+        "from",
+        "prune_audit"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 36,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/task_engine/workspace_evidence.rs",
+      "role": "library",
+      "original_sha256": "697658fc95530ccb71cfbdbc01dcd03526d85202abe767f6eb062b31a9409e3e",
+      "current_sha256": "697658fc95530ccb71cfbdbc01dcd03526d85202abe767f6eb062b31a9409e3e",
+      "original_lines": 306,
+      "current_lines": 306,
+      "function_tokens": [
+        "install",
+        "root_identity",
+        "listing",
+        "capture_workspace",
+        "workspace_capture",
+        "capture_current",
+        "workspace_evidence_current",
+        "workspace_task_current"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 11,
+        "integrity": 17,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing scoped task engine owner: routing, policies, retries, RAG/cache freshness, budgets, cancellation or persistence have distinct contracts; no universal repository/executor wrapper."
+    },
+    {
+      "path": "mcp/src/transports/http.rs",
+      "role": "library",
+      "original_sha256": "15811e1ee6cd4b05e6e8c4ab846a83b17faa88ea51c65e18578d04b196d0a41e",
+      "current_sha256": "ee557dc0f9298d92f757e3caa31fd47c48a173f765ee39d0bba5a821aeba6fe9",
+      "original_lines": 162,
+      "current_lines": 162,
+      "function_tokens": [
+        "header",
+        "boundary",
+        "unsupported",
+        "message",
+        "listen",
+        "serve"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 10,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: rpc, audit. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/transports/mod.rs",
+      "role": "library",
+      "original_sha256": "5cb2cc25180df044cd65447a1b97121639ec9078ee985ecdca3552ebfbb6c195",
+      "current_sha256": "5cb2cc25180df044cd65447a1b97121639ec9078ee985ecdca3552ebfbb6c195",
+      "original_lines": 2,
+      "current_lines": 2,
+      "function_tokens": [],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain existing domain owner; audit and duplicate-block review found no additional demonstrated interchangeable behavior warranting a new service."
+    },
+    {
+      "path": "mcp/src/transports/stdio.rs",
+      "role": "library",
+      "original_sha256": "d387731c93c9846de7b456e2832a6a43e541bf2bf26f8297521d09caaed35d50",
+      "current_sha256": "c32e1fd081cdc96ff0a844392747f263165502b47f80014f3e45947ed5f2860d",
+      "original_lines": 58,
+      "current_lines": 51,
+      "function_tokens": [
+        "read_frame",
+        "serve"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 4,
+        "failure": 3,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: rpc. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/workspace.rs",
+      "role": "library",
+      "original_sha256": "f3f396cfb539be3f8b5e25e0feadc08d86fa66b046a324074d2fc9ffc3be6795",
+      "current_sha256": "53bbfb9690c454e0f61f9145609a208407491764a8c82c2e6803468640326212",
+      "original_lines": 555,
+      "current_lines": 549,
+      "function_tokens": [
+        "read",
+        "read_complete",
+        "read_bytes_complete",
+        "same_file",
+        "fingerprint",
+        "rename",
+        "write",
+        "create_bytes",
+        "write_if",
+        "list",
+        "open",
+        "errno",
+        "name",
+        "open_at",
+        "descend",
+        "parts",
+        "open",
+        "directory",
+        "parent",
+        "identity",
+        "bytes_bounded",
+        "stable_bytes",
+        "read_bounded",
+        "fingerprint",
+        "rename",
+        "create_bytes",
+        "read",
+        "read_complete",
+        "read_bytes_complete",
+        "same_file",
+        "write",
+        "list",
+        "drop"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 2,
+        "failure": 41,
+        "integrity": 10,
+        "subprocess": 0
+      },
+      "changed": true,
+      "decision": "Migrated demonstrated shared implementation to: integrity. Domain rules, registration and configuration remain local."
+    },
+    {
+      "path": "mcp/src/workspace_path.rs",
+      "role": "library",
+      "original_sha256": "26dae950ad455bba42875292d2145d1d5f6fcc551e977a1b1e6165df58b6acc7",
+      "current_sha256": "26dae950ad455bba42875292d2145d1d5f6fcc551e977a1b1e6165df58b6acc7",
+      "original_lines": 87,
+      "current_lines": 87,
+      "function_tokens": [
+        "is_safe_relative_path",
+        "test_valid_paths",
+        "test_invalid_paths"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retain authority, source custody, confinement, budget or acceptance invariant in its existing owner; matching error syntax does not establish shared authorization semantics."
+    },
+    {
+      "path": "mcp/tests/adaptive_tasks.rs",
+      "role": "test",
+      "original_sha256": "539993a9c7fc6691fad1f67fa6d87bdc754aba10a2ff91cde0da1d9daf7c5873",
+      "current_sha256": "539993a9c7fc6691fad1f67fa6d87bdc754aba10a2ff91cde0da1d9daf7c5873",
+      "original_lines": 904,
+      "current_lines": 904,
+      "function_tokens": [
+        "scope",
+        "input",
+        "source",
+        "memory",
+        "policy",
+        "database",
+        "rule",
+        "frozen_36_case_cache_routing_evaluation",
+        "semantic_review_cannot_waive_hard_invariants_and_scope_changes_miss",
+        "incremental_index_and_embedding_compatibility_never_return_old_source",
+        "new",
+        "generate",
+        "call",
+        "models",
+        "every_registered_workflow_has_distinct_real_graph_semantics_and_termination",
+        "tool_loop_consumes_real_turns_and_all_calls_share_global_budget",
+        "policy_rejects_graph_identity_tools_models_and_unsupported_thinking",
+        "oom_context_pressure_invalid_schema_cancel_and_deadline_terminate",
+        "fifteen_mixed_model_fixture_entries_are_not_fifteen_admitted_workers",
+        "experimental_candidate_regressions_and_disabled_track_cannot_promote",
+        "grounding_and_resolved_identity_remain_required_in_larger_workflows",
+        "reviewed_semantic_ttl_is_never_extended_by_hits",
+        "many_registered_profiles_share_one_model_identity_without_residency",
+        "generated_public_schemas_match_the_checked_in_version",
+        "a_custom_registered_profile_executes_on_the_existing_shared_worker",
+        "actual_repository_file_changes_invalidate_dependent_answers_before_reuse",
+        "embedding_storage_is_bounded_across_provider_identity_changes"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 10,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/angular_check.rs",
+      "role": "test",
+      "original_sha256": "db5b48ed54c40361b81f59a266a39b67218c3912f694cf33f7c53c8d22f59d67",
+      "current_sha256": "db5b48ed54c40361b81f59a266a39b67218c3912f694cf33f7c53c8d22f59d67",
+      "original_lines": 68,
+      "current_lines": 68,
+      "function_tokens": [
+        "actual_build_and_independent_browser_oracle_reject_bad_code_and_false_self_reports"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/angular_native_check.rs",
+      "role": "test",
+      "original_sha256": "604609eabe4d3b184a19883ffd5438af0206031da9a45851299e879d6782a2e8",
+      "current_sha256": "604609eabe4d3b184a19883ffd5438af0206031da9a45851299e879d6782a2e8",
+      "original_lines": 338,
+      "current_lines": 338,
+      "function_tokens": [
+        "angular_runtime_grants_and_host_source_binding_are_explicit",
+        "actual_native_angular_cases_recheck_sources_approval_audits_and_grants"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 1,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/artifact_bindings.rs",
+      "role": "test",
+      "original_sha256": "dd5b02cfb0f2bcad775a4d80f0e5c096b2dccd8e783e5e3d0c6e2ff2ca3af417",
+      "current_sha256": "dd5b02cfb0f2bcad775a4d80f0e5c096b2dccd8e783e5e3d0c6e2ff2ca3af417",
+      "original_lines": 214,
+      "current_lines": 214,
+      "function_tokens": [
+        "fixture",
+        "call",
+        "artifact_requires_actual_approved_source_and_writer_write_readback",
+        "projection_cannot_survive_failed_audit_or_launder_modified_data",
+        "compiled_calls_use_approved_source_arguments_and_actual_projected_bytes_without_executing",
+        "source_access_and_binding_contract_fail_closed",
+        "selected_value_encodings_preserve_types_instead_of_coercing",
+        "utf8_projection_is_copied_without_model_rewriting"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/audio_inspect.rs",
+      "role": "test",
+      "original_sha256": "95e47e5c2085eddd66b89cb6fbaef6b8ede45ebaa9d2a72e705162689592ba14",
+      "current_sha256": "95e47e5c2085eddd66b89cb6fbaef6b8ede45ebaa9d2a72e705162689592ba14",
+      "original_lines": 256,
+      "current_lines": 256,
+      "function_tokens": [
+        "fixture",
+        "receipts",
+        "actual_audio_bytes_bind_native_results_and_cross_actor_artifact_copies",
+        "source_digest_path_file_type_size_and_epoch_fail_without_success_receipts",
+        "frozen_audio_paths_and_actual_filesystem_aliases_cannot_be_overwritten",
+        "symlink_and_hardlink_audio_sources_are_rejected",
+        "actual_stdio_and_sse_audio_inspection_keep_authority_and_source_hashes"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/contract_execution.rs",
+      "role": "test",
+      "original_sha256": "324679b37fe6ac8e481d159e94669aa94d6789aa44948662f324734c80c4acf6",
+      "current_sha256": "324679b37fe6ac8e481d159e94669aa94d6789aa44948662f324734c80c4acf6",
+      "original_lines": 363,
+      "current_lines": 363,
+      "function_tokens": [
+        "fixture",
+        "successes",
+        "exact_owner_calls_execute_without_weakening_native_scope_or_artifact_checks",
+        "delegation_preserves_owner_mode_and_cannot_enable_it_or_escape_the_ceiling",
+        "nondeterministic_file_sources_require_a_complete_hash_pin",
+        "real_stdio_and_sse_enforce_exact_contracts_and_return_native_enforcement_receipts",
+        "owner_digest_epoch_active_state_and_missing_source_are_native_preconditions"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 5,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/cosmos_check.rs",
+      "role": "test",
+      "original_sha256": "f17d5ea0ef35da8d90c6fab632b1cabb150530014e5e2de448de6a7302d1fa57",
+      "current_sha256": "f17d5ea0ef35da8d90c6fab632b1cabb150530014e5e2de448de6a7302d1fa57",
+      "original_lines": 517,
+      "current_lines": 517,
+      "function_tokens": [
+        "contract",
+        "query",
+        "query_text",
+        "collection",
+        "plan",
+        "response",
+        "rows",
+        "fixture_request_reader_waits_for_delayed_bytes_on_an_accepted_nonblocking_stream",
+        "read_request",
+        "server",
+        "evaluate",
+        "happy",
+        "actual_paging_and_frozen_partition_oracle_preserve_unavailable_ru",
+        "wrong_rows_duplicates_order_and_partial_pages_cannot_pass",
+        "cross_partition_is_explicit_and_server_page_hint_is_not_a_hard_bound",
+        "container_mismatch_and_change_are_failures_without_claiming_data_snapshot",
+        "no_plan_or_metrics_response_is_never_upgraded_to_a_measurement",
+        "raw_or_escaped_private_rows_are_rejected_before_any_report",
+        "malformed_duplicates_oversize_redirects_and_http_errors_cannot_pass",
+        "schemas_sources_and_cancellation_cannot_create_authority_or_destinations",
+        "slow_response_is_bounded_and_cancellation_during_io_discards_result",
+        "actual_local_nosql_partition_rows_plan_metrics_and_negative_oracles"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 2,
+        "failure": 2,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/dotnet_api_check.rs",
+      "role": "test",
+      "original_sha256": "17f90acc69ca7743f4b7514724aeafad9fe860a08ecbdf9a3e3163cdcb027fa1",
+      "current_sha256": "17f90acc69ca7743f4b7514724aeafad9fe860a08ecbdf9a3e3163cdcb027fa1",
+      "original_lines": 248,
+      "current_lines": 248,
+      "function_tokens": [
+        "intake",
+        "api_contract_is_explicit_and_does_not_grant_candidate_execution",
+        "real_host_http_oracle_separates_compile_api_failure_and_self_reported_success"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/dotnet_check.rs",
+      "role": "test",
+      "original_sha256": "ca89bd2474fda4c1e53ec1cbe67b8ef40d684292f05d5f70cca67526ed633016",
+      "current_sha256": "ca89bd2474fda4c1e53ec1cbe67b8ef40d684292f05d5f70cca67526ed633016",
+      "original_lines": 337,
+      "current_lines": 337,
+      "function_tokens": [
+        "intake",
+        "contract_cannot_grant_access_or_weaken_project_identity",
+        "installed_sdk_builds_and_fails_exact_snapshot_over_both_mcp_transports"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 1,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 5,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/governed_tools.rs",
+      "role": "test",
+      "original_sha256": "8e3f5e11fddc4e96dbff3a3f09c6a1aa5d02c5f6c3616595ddff9a0cb72dcbdb",
+      "current_sha256": "8e3f5e11fddc4e96dbff3a3f09c6a1aa5d02c5f6c3616595ddff9a0cb72dcbdb",
+      "original_lines": 549,
+      "current_lines": 549,
+      "function_tokens": [
+        "harness_dispatch_is_derived_from_the_reviewed_native_registry",
+        "shared_governance_filters_catalog_and_rejects_impersonation",
+        "corrupt_canonical_sources_cannot_be_laundered_into_a_derived_note",
+        "bounded_recovery_only_proposes_an_authorized_read_and_never_executes_it",
+        "skills_are_shared_but_never_cross_the_assigned_phase_or_actor",
+        "completion_requires_real_receipts_from_the_frozen_actor_and_current_epoch",
+        "harness_adapter_uses_actual_stdio_and_prelaunch_cancel_cannot_mutate",
+        "private_memory_shares_only_allowed_current_epoch_sources",
+        "native_arithmetic_has_no_evaluation_or_boolean_coercion",
+        "protocol_requires_lifecycle_and_notifications_cannot_execute_tools",
+        "actual_stdio_process_speaks_only_json_rpc"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 1,
+        "transport": 10,
+        "failure": 0,
+        "integrity": 5,
+        "subprocess": 2
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/grounded_tasks.rs",
+      "role": "test",
+      "original_sha256": "255aa4a768bc0e93629b6b6b206084890b836604f8c4f313286374e6e6945f0b",
+      "current_sha256": "255aa4a768bc0e93629b6b6b206084890b836604f8c4f313286374e6e6945f0b",
+      "original_lines": 385,
+      "current_lines": 385,
+      "function_tokens": [
+        "scope",
+        "source",
+        "policy",
+        "request",
+        "repo",
+        "setup",
+        "admit",
+        "wire",
+        "usage",
+        "finish",
+        "duplicates_share_one_admission_and_reuse_stays_outside_verified_cache",
+        "model_cannot_invent_quotes_passages_authority_or_claim_missing_support_is_answered",
+        "insufficient_support_is_not_a_false_fact_or_an_accepted_answer",
+        "changed_corpus_revoked_scope_and_expired_sources_invalidate_generation",
+        "one_subscriber_cancel_does_not_cancel_another_subscriber",
+        "final_subscriber_cancel_requests_stop_and_late_reply_cannot_publish_answer",
+        "uncertain_admission_survives_reopening_without_dispatch_or_refund",
+        "deadline_failure_and_checkpoint_corruption_never_become_successful_reuse",
+        "no_evidence_actions_and_extra_constraints_do_not_admit_a_generator",
+        "active_task_records_survive_normal_history_eviction",
+        "untrusted_budget_and_excess_subscribers_cannot_expand_one_call_or_storage"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/host_resources.rs",
+      "role": "test",
+      "original_sha256": "0eea884ed149d491d6d74d842a9e8eda857424b7073a908a87ca699a983a4268",
+      "current_sha256": "0eea884ed149d491d6d74d842a9e8eda857424b7073a908a87ca699a983a4268",
+      "original_lines": 96,
+      "current_lines": 96,
+      "function_tokens": [
+        "host_observations_require_current_grants_and_leave_no_host_identity_payload",
+        "both_transport_catalogs_disclose_observation_limits_and_no_execution_authority"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/http_transport.rs",
+      "role": "test",
+      "original_sha256": "a660c3266cc0daf1ec5d45b635096282fc614334f4df0e7da5ec1601cb0f4499",
+      "current_sha256": "a660c3266cc0daf1ec5d45b635096282fc614334f4df0e7da5ec1601cb0f4499",
+      "original_lines": 250,
+      "current_lines": 250,
+      "function_tokens": [
+        "reply",
+        "sse_preserves_governance_and_rejects_network_boundary_attacks",
+        "managed_http_child_uses_same_receipts_and_cancellation"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 7,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/intake_replans.rs",
+      "role": "test",
+      "original_sha256": "351dcfb879bae8e3f156bf308a99c9af58c2560b61ed04a2cc3193bbd26db3bb",
+      "current_sha256": "351dcfb879bae8e3f156bf308a99c9af58c2560b61ed04a2cc3193bbd26db3bb",
+      "original_lines": 774,
+      "current_lines": 774,
+      "function_tokens": [
+        "request",
+        "proposal",
+        "packet",
+        "policy",
+        "memory",
+        "models",
+        "plan",
+        "new",
+        "output",
+        "analyze",
+        "generate",
+        "call",
+        "evidence",
+        "settings",
+        "proposal_cannot_create_authority_facts_or_cyclic_work",
+        "route_work_not_length_and_keep_constraints",
+        "intake_repairs_and_workers_share_one_budget",
+        "analysis_only_and_missing_intent_do_not_dispatch_workers",
+        "invalid_output_switches_compatible_model_without_resetting_budget",
+        "insufficient_evidence_escalates_and_retains_passages",
+        "stopping_conditions_never_authorize_replans",
+        "capacity_and_context_pressure_use_only_feasible_host_fallback",
+        "retrieval_miss_escalates_without_spending_a_rag_generation",
+        "plan",
+        "source_epoch_and_cancel_are_rechecked_before_dispatch",
+        "formatting_constraints_do_not_create_evidence_requirements",
+        "structured_bypass_retains_existing_intent_questions_and_annotations",
+        "structured_annotations_do_not_bypass_the_existing_data_gate"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 3,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/media_generate.rs",
+      "role": "test",
+      "original_sha256": "2dfb74223719ffbb82674ff0d24adb7e10cffc50e67be1182aa193c8fab4817f",
+      "current_sha256": "2dfb74223719ffbb82674ff0d24adb7e10cffc50e67be1182aa193c8fab4817f",
+      "original_lines": 178,
+      "current_lines": 178,
+      "function_tokens": [
+        "frozen_image_weight_baseline",
+        "generate",
+        "granted",
+        "generated_binary_publication_is_confined_create_only_and_format_checked",
+        "media_has_no_implicit_grants_or_planner_writes_and_frozen_inputs_are_preserved",
+        "actual_offline_audio_and_image_generators_publish_hash_bound_files"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/native_composition.rs",
+      "role": "test",
+      "original_sha256": "3d0914b995b8631d61075c73501b5ae0fef33cf1ac4a500e2bd43787d972e8df",
+      "current_sha256": "3d0914b995b8631d61075c73501b5ae0fef33cf1ac4a500e2bd43787d972e8df",
+      "original_lines": 344,
+      "current_lines": 344,
+      "function_tokens": [
+        "fixture",
+        "chained_arguments_require_real_upstream_receipts_and_copy_native_values_exactly",
+        "dependencies_reject_cycles_literal_overrides_and_unauthorized_recipients",
+        "changed_native_inputs_in_the_same_epoch_require_and_accept_fresh_consumer_evidence",
+        "repeated_pure_source_detection_requires_current_approved_canonical_evidence"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/native_task_queue.rs",
+      "role": "test",
+      "original_sha256": "80e9e69e91fe23da0a9be861022cdc90944578be9c6b4410d0a8f261662476ea",
+      "current_sha256": "80e9e69e91fe23da0a9be861022cdc90944578be9c6b4410d0a8f261662476ea",
+      "original_lines": 372,
+      "current_lines": 372,
+      "function_tokens": [
+        "setup",
+        "call",
+        "queue_freezes_native_custody_and_cancellation_never_creates_worker_authority",
+        "native_queue_is_actor_private_and_cancel_requires_its_own_current_grant",
+        "cache_fast_path_precedes_queue_and_absent_worker_is_explicit",
+        "analysis_queue_and_parent_allowance_are_bounded_and_epoch_frozen",
+        "structured_native_request_retains_host_identity_and_skips_model_intake",
+        "oversized_native_response_rolls_back_before_any_queue_admission",
+        "queued_and_completed_native_status_invalidates_all_source_snapshot_changes",
+        "pending_native_records_survive_unrelated_retention_cleanup"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 3,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/owned_component_edges.rs",
+      "role": "test",
+      "original_sha256": "75d350ab6b95a9e141a9089e21fea2545330e44f34d1b57fe70435d18ca7963e",
+      "current_sha256": "75d350ab6b95a9e141a9089e21fea2545330e44f34d1b57fe70435d18ca7963e",
+      "original_lines": 679,
+      "current_lines": 679,
+      "function_tokens": [
+        "protocol_source",
+        "protocol_consumer",
+        "setup",
+        "setup_with_source",
+        "root",
+        "child",
+        "canonical_component_result_fills_one_slot_and_preserves_the_other_literal",
+        "filenames_and_model_values_cannot_replace_producer_receipts_or_literal_slots",
+        "absent_branches_and_incompatible_wire_types_leave_consumer_unexecuted",
+        "protocol_consumer",
+        "source_changes_missing_audit_and_revoked_communication_invalidate_dependencies",
+        "changed",
+        "actual_stdio_and_sse_keep_typed_dependency_receipts_and_scope",
+        "a_deeper_consumer_rechecks_all_ancestor_source_pins",
+        "protocol_third",
+        "changed",
+        "modified_projection_or_lineage_digest_cannot_satisfy_a_dependent_check",
+        "copied_projection_without_new_run_audit_cannot_supply_a_consumer",
+        "failed_unit_result_is_not_a_successful_null_input_receipt",
+        "protocol_source",
+        "protocol_consumer",
+        "legacy_observations_survive_read_only_admission_and_additive_recipe_migration",
+        "receipt_only_intermediate_has_no_file_obligation_and_cannot_authorize_file_access",
+        "a_receipt_only_chain_needs_no_file_tool_grants"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 29,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/owned_rust_call.rs",
+      "role": "test",
+      "original_sha256": "db0079592ed05c66f1b48b2750370d82b8aaea16f4d94045155c1e150e889b95",
+      "current_sha256": "db0079592ed05c66f1b48b2750370d82b8aaea16f4d94045155c1e150e889b95",
+      "original_lines": 397,
+      "current_lines": 397,
+      "function_tokens": [
+        "protocol_value",
+        "prepare",
+        "request",
+        "call",
+        "gate",
+        "exact_owned_invocation_has_canonical_source_input_and_epoch_bound_evidence",
+        "actor_phase_input_epoch_grant_and_terminal_state_are_independent_denials",
+        "frozen_source_is_not_agent_writable_and_changed_source_or_api_cannot_reuse_receipts",
+        "replacement",
+        "protocol_value",
+        "a_failed_runtime_receipt_cannot_satisfy_the_frozen_invocation",
+        "protocol_value",
+        "revoked_epoch_never_borrows_the_previous_success",
+        "actual_stdio_and_sse_owned_calls_keep_process_scope_and_compiler_requirements",
+        "another_run_with_identical_source_and_input_cannot_borrow_a_receipt",
+        "approved_workflow_admits_only_exact_owner_bound_library_and_rechecks_it_for_the_writer",
+        "protocol_value"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/packet_budget.rs",
+      "role": "test",
+      "original_sha256": "a34ce47dbe65ecbf40e7ebd3f3eadb3daa40397df4a67473d5126104652c223d",
+      "current_sha256": "a34ce47dbe65ecbf40e7ebd3f3eadb3daa40397df4a67473d5126104652c223d",
+      "original_lines": 41,
+      "current_lines": 41,
+      "function_tokens": [
+        "exhaustive_edges_and_seeded_inputs_match_a_wider_integer_oracle"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/private_rust_acceptance.rs",
+      "role": "test",
+      "original_sha256": "b335f57a1762ac210539af906e1f313da55663292cd40f1af314c5d17d24a5aa",
+      "current_sha256": "b335f57a1762ac210539af906e1f313da55663292cd40f1af314c5d17d24a5aa",
+      "original_lines": 110,
+      "current_lines": 110,
+      "function_tokens": [
+        "request",
+        "call",
+        "hashes_and_private_request_shape_are_checked_before_execution",
+        "remaining",
+        "check",
+        "candidate_cannot_replace_acceptance_or_escape_through_imports_macros_and_exit",
+        "check",
+        "remaining",
+        "replacement",
+        "remaining",
+        "remaining",
+        "remaining",
+        "check",
+        "actual_isolated_acceptance_distinguishes_passing_failing_and_uncompilable_bytes",
+        "empty",
+        "spent",
+        "remaining",
+        "remaining",
+        "remaining"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 0,
+        "integrity": 8,
+        "subprocess": 2
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/proposals.rs",
+      "role": "test",
+      "original_sha256": "9d0a2a3e2c6f069e00f320cf87e1d88f75a8026ab3ec117706e716f932f0e336",
+      "current_sha256": "9d0a2a3e2c6f069e00f320cf87e1d88f75a8026ab3ec117706e716f932f0e336",
+      "original_lines": 266,
+      "current_lines": 266,
+      "function_tokens": [
+        "configured",
+        "invoke",
+        "author",
+        "write",
+        "read",
+        "proposal_mode_requires_an_explicit_frozen_proposal_only_contract",
+        "prompt_profile_is_an_owner_frozen_enum_with_legacy_full_default",
+        "actual_native_pages_submit_a_candidate_and_freeze_further_writes",
+        "a_lost_write_reply_is_reconciled_by_read_without_a_second_write",
+        "uncertain_missing_writes_and_changed_candidates_are_not_silently_replayed",
+        "forged_receipts_or_changed_read_pages_cannot_complete_stages",
+        "every_transition_rechecks_approval_epoch_and_checkpoint_integrity",
+        "attempts_are_bounded_across_reopen_and_source_cannot_choose_host_fields"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 5,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/python_check.rs",
+      "role": "test",
+      "original_sha256": "724c9b8136ad84119e618d12741c8bb4f41791da0c21ca40fe53ccf7aafd9ad9",
+      "current_sha256": "724c9b8136ad84119e618d12741c8bb4f41791da0c21ca40fe53ccf7aafd9ad9",
+      "original_lines": 420,
+      "current_lines": 420,
+      "function_tokens": [
+        "intake",
+        "contracts_fail_closed_and_do_not_add_grants_or_completion_requirements",
+        "installed_python",
+        "native_python_repair_receipts_revocation_and_both_transports"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 1,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 7,
+        "subprocess": 1
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/runtime_bundle.rs",
+      "role": "test",
+      "original_sha256": "96fdbfe418fde2bc9af9e105b2148246fbc10cb71f677bdd266d2052d2dadf9d",
+      "current_sha256": "96fdbfe418fde2bc9af9e105b2148246fbc10cb71f677bdd266d2052d2dadf9d",
+      "original_lines": 107,
+      "current_lines": 107,
+      "function_tokens": [
+        "drop",
+        "real_stdio_and_sse_use_verified_copy_after_build_path_changes_and_reject_tampering"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 1,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/rust_verification.rs",
+      "role": "test",
+      "original_sha256": "e097ee017b312030775cda6f89c96b539e2f7fc23a54ae7412cc2efe225ecfdf",
+      "current_sha256": "e097ee017b312030775cda6f89c96b539e2f7fc23a54ae7412cc2efe225ecfdf",
+      "original_lines": 336,
+      "current_lines": 336,
+      "function_tokens": [
+        "prepare",
+        "verification_identity_tracks_source_acceptance_and_policy_epoch",
+        "f",
+        "check",
+        "f",
+        "changed",
+        "call",
+        "failed_acceptance_context_is_frozen_source_and_requires_current_read_permission",
+        "f",
+        "acceptance_alone_cannot_replace_full_current_byte_readback",
+        "f",
+        "check",
+        "real_compilation_and_frozen_tests_are_bound_to_current_source_and_epoch",
+        "length",
+        "unicode",
+        "length",
+        "forbidden_source_and_changed_tests_never_qualify",
+        "f",
+        "check",
+        "changed",
+        "actual_stdio_and_sse_children_receive_only_explicit_compiler_configuration",
+        "twice",
+        "check"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 1,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/sqlite_runtime.rs",
+      "role": "test",
+      "original_sha256": "69a4b36231ca057798d9221b3ac32aef4c737fa427d82775b345eb56ee706531",
+      "current_sha256": "69a4b36231ca057798d9221b3ac32aef4c737fa427d82775b345eb56ee706531",
+      "original_lines": 11,
+      "current_lines": 11,
+      "function_tokens": [
+        "native_database_runtime_contains_the_advisory_fix"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/support/angular.rs",
+      "role": "test",
+      "original_sha256": "77ba20acf5129020d76d5dabcf1f7097a3a985ec660c6748c0edab8a473ac723",
+      "current_sha256": "77ba20acf5129020d76d5dabcf1f7097a3a985ec660c6748c0edab8a473ac723",
+      "original_lines": 86,
+      "current_lines": 86,
+      "function_tokens": [
+        "installed"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/support/audio.rs",
+      "role": "test",
+      "original_sha256": "2c8a8107cd93f1a5e220d01a0ddef2e0e380b097e298039e77f44457567b21f1",
+      "current_sha256": "2c8a8107cd93f1a5e220d01a0ddef2e0e380b097e298039e77f44457567b21f1",
+      "original_lines": 39,
+      "current_lines": 39,
+      "function_tokens": [
+        "chunk",
+        "riff",
+        "format",
+        "wav"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/support/mod.rs",
+      "role": "test",
+      "original_sha256": "1283c627ffc8d544694156803f327abd5a562b066a502f54728c3cc01d0d1aab",
+      "current_sha256": "1283c627ffc8d544694156803f327abd5a562b066a502f54728c3cc01d0d1aab",
+      "original_lines": 94,
+      "current_lines": 94,
+      "function_tokens": [
+        "new",
+        "actor",
+        "db",
+        "drop",
+        "install_files"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 1,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/table_aggregate.rs",
+      "role": "test",
+      "original_sha256": "a9c4b827a6f267870d19bd73f500759c753b52de8942ea33b8d59f638fb83230",
+      "current_sha256": "a9c4b827a6f267870d19bd73f500759c753b52de8942ea33b8d59f638fb83230",
+      "original_lines": 162,
+      "current_lines": 162,
+      "function_tokens": [
+        "fixture",
+        "args",
+        "typed_filter_grouping_zero_totals_and_duplicates_are_exact",
+        "scalar_keys_keep_types_and_have_deterministic_json_order",
+        "excluded_rows_cannot_hide_schema_errors_or_coercible_values",
+        "native_result_projection_types_are_declared_by_tools",
+        "projection_diagnostics_name_actual_tool_and_available_fields_without_source_data"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/table_join.rs",
+      "role": "test",
+      "original_sha256": "f781418f9eaeeda2eac9dea130a09a298e3d72b2b32fdaee71e43cebaec4b412",
+      "current_sha256": "f781418f9eaeeda2eac9dea130a09a298e3d72b2b32fdaee71e43cebaec4b412",
+      "original_lines": 251,
+      "current_lines": 251,
+      "function_tokens": [
+        "fixture",
+        "args",
+        "call",
+        "join_keys_preserve_scalar_types_duplicates_nulls_and_source_order",
+        "malformed_unmatched_rows_and_ambiguous_projection_fail_closed",
+        "cardinality_and_byte_limits_reject_without_partial_success_receipts",
+        "fan_in_requires_both_actual_source_receipts_before_binding_join_results",
+        "actual_stdio_join_preserves_typed_keys_and_explicit_aliases"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/table_read_json.rs",
+      "role": "test",
+      "original_sha256": "bc7fae05896a592115a86735a45fcbe41450a8e5a9ca152b77ee060a8622a20d",
+      "current_sha256": "bc7fae05896a592115a86735a45fcbe41450a8e5a9ca152b77ee060a8622a20d",
+      "original_lines": 341,
+      "current_lines": 341,
+      "function_tokens": [
+        "fixture",
+        "seed",
+        "complete_file_has_exact_hash_and_native_chained_rows",
+        "ambiguous_invalid_partial_and_sensitive_tables_fail_closed",
+        "read_authority_does_not_grant_general_files_or_other_actors",
+        "actual_stdio_import_preserves_types_and_rejects_duplicate_columns",
+        "approved_hash_rejects_changed_bytes_before_any_source_receipt",
+        "complete_reads_enforce_the_file_ceiling_before_page_decoding"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 9,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/task_engine.rs",
+      "role": "test",
+      "original_sha256": "101214bf0e686244d0a4913c5336c777745363282bebb0440ba64de451b97cb4",
+      "current_sha256": "101214bf0e686244d0a4913c5336c777745363282bebb0440ba64de451b97cb4",
+      "original_lines": 405,
+      "current_lines": 405,
+      "function_tokens": [
+        "scope",
+        "input",
+        "source",
+        "db",
+        "execute",
+        "first_lookup_then_exact_cache_retains_source_support_and_never_generates",
+        "exact_cache_hard_negatives_never_inherit_the_1976_binding",
+        "scope_revisions_partition_cache_and_revoked_access_cannot_read_old_status",
+        "caller_context_dates_outputs_actions_and_constraints_are_not_silently_discarded",
+        "changed_deleted_expired_sources_and_clock_reversal_never_serve_stale_cache",
+        "expired_evidence_search_extraction_conflicts_and_exact_utf8_coordinates",
+        "cache_eviction_expiry_invalidation_and_changed_revision_requirement",
+        "strict_requests_original_ask_and_transaction_preconditions",
+        "cache_corruption_is_rejected_instead_of_promoted_to_answer"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 4,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/task_mcp.rs",
+      "role": "test",
+      "original_sha256": "65235603c508b6dd842a24ca66402bceefb199650fe4d625462849188b3637e2",
+      "current_sha256": "65235603c508b6dd842a24ca66402bceefb199650fe4d625462849188b3637e2",
+      "original_lines": 107,
+      "current_lines": 107,
+      "function_tokens": [
+        "native_tasks_require_current_grants_and_keep_knowledge_actor_private"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 0,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/task_progress.rs",
+      "role": "test",
+      "original_sha256": "24dba427a4d09b6c31420e7d2b260de01135922443a9c6491ec05585aa58a1fe",
+      "current_sha256": "24dba427a4d09b6c31420e7d2b260de01135922443a9c6491ec05585aa58a1fe",
+      "original_lines": 227,
+      "current_lines": 227,
+      "function_tokens": [
+        "scope",
+        "fixture",
+        "event",
+        "projection_deduplicates_call_ids_preserves_parallel_pending_and_never_exports_payloads",
+        "subject_tenant_job_join_and_invalidated_evidence_cannot_borrow_metadata",
+        "malformed_or_truncated_journals_have_unknown_counts_not_false_idle_or_success",
+        "pending_and_cancelled_admissions_do_not_report_initial_zero_usage_as_measurement"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 2,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 2,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/task_validators.rs",
+      "role": "test",
+      "original_sha256": "dad47b817d9ac369e0eaeecdad6250180c80cbbbb924da637f83c6dd6d9e8cc4",
+      "current_sha256": "dad47b817d9ac369e0eaeecdad6250180c80cbbbb924da637f83c6dd6d9e8cc4",
+      "original_lines": 378,
+      "current_lines": 378,
+      "function_tokens": [
+        "request",
+        "policy",
+        "memory",
+        "models",
+        "generate",
+        "call",
+        "check",
+        "profile_checks_are_mandatory_and_unknown_names_fail_closed",
+        "host_pass_failure_missing_receipt_and_shared_budget_have_distinct_results",
+        "absent_host_and_unimplemented_specialists_never_claim_pass",
+        "an_available_host_cannot_bypass_the_trusted_validator_allowlist",
+        "check",
+        "cancellation_during_validation_preserves_budget_and_stops_delivery"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 1,
+        "integrity": 7,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/workspace_files.rs",
+      "role": "test",
+      "original_sha256": "63ae74091821ef42b429c6fcaa5c184f82255a7c9f5ea032d1706b816d9b9bbc",
+      "current_sha256": "63ae74091821ef42b429c6fcaa5c184f82255a7c9f5ea032d1706b816d9b9bbc",
+      "original_lines": 616,
+      "current_lines": 616,
+      "function_tokens": [
+        "work",
+        "call",
+        "hash_conditioned_replacement_rejects_stale_retries_and_allows_explicit_revision_return",
+        "hash_conditioned_replacement_accepts_a_multibyte_first_character",
+        "conditioned_mcp_writers_cannot_both_replace_the_same_revision",
+        "conditional_writes_require_read_permission_and_are_hidden_from_write_only_schemas",
+        "independent_path_contract_checks_unicode_controls_and_exact_boundaries",
+        "native_write_list_and_paged_read_preserve_source_hash_and_private_modes",
+        "granular_catalog_and_execution_reject_ungranted_operations_and_planner_writes",
+        "symlinks_hard_links_fifo_and_traversal_cannot_escape_the_workspace",
+        "limits_sensitive_patterns_completed_jobs_and_revocation_fail_closed",
+        "admitted_write_errors_are_not_falsely_audited_as_effect_free",
+        "filesystem_write_surviving_audit_failure_is_reported_uncertain_not_success",
+        "actual_stdio_preserves_escaped_source_and_returns_a_bounded_page",
+        "stale_source_epoch_cannot_write_even_when_the_tool_grant_is_unchanged",
+        "frozen_owner_sources_cannot_be_output_destinations_or_native_writes"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 13,
+        "subprocess": 1
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/workspace_rename.rs",
+      "role": "test",
+      "original_sha256": "ad0735b9c00aa4cfc286d4a176f23893ced4cc2e456d84fa48fb88ec2315aacc",
+      "current_sha256": "ad0735b9c00aa4cfc286d4a176f23893ced4cc2e456d84fa48fb88ec2315aacc",
+      "original_lines": 417,
+      "current_lines": 417,
+      "function_tokens": [
+        "root",
+        "grant",
+        "seed",
+        "args",
+        "rename",
+        "rename_visible",
+        "text_binary_and_empty_files_keep_bytes_inode_mode_and_hash_without_overwrite",
+        "rename_needs_its_own_grant_read_authority_worker_phase_current_epoch_and_active_job",
+        "stale_hash_paths_links_special_files_large_files_and_missing_parents_fail_closed",
+        "frozen_owner_inputs_are_protected_at_source_destination_and_case_aliases",
+        "competing_writers_cannot_replace_a_destination",
+        "lost_rename_audit_is_uncertain_and_reconciliation_does_not_repeat_the_move",
+        "actual_stdio_and_sse_return_canonical_rename_receipts_without_implicit_grants",
+        "external_creation_race_cannot_be_overwritten_by_the_rename",
+        "metadata_only_read_fingerprints_binary_without_text_and_never_accepts_pagination"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 0,
+        "transport": 1,
+        "failure": 1,
+        "integrity": 10,
+        "subprocess": 3
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    },
+    {
+      "path": "mcp/tests/workspace_tasks.rs",
+      "role": "test",
+      "original_sha256": "b61dfc7f67b5856212342247a59ae5af0cbb39a182482dd7a9cea51452659222",
+      "current_sha256": "b61dfc7f67b5856212342247a59ae5af0cbb39a182482dd7a9cea51452659222",
+      "original_lines": 499,
+      "current_lines": 499,
+      "function_tokens": [
+        "root",
+        "drop",
+        "request",
+        "scope",
+        "policy",
+        "db",
+        "read",
+        "evidence",
+        "task_file_observation_is_not_global_ingestion_and_changed_tail_invalidates",
+        "ttl_scope_root_and_forged_quote_are_checked_before_reuse",
+        "workspace_reads_require_host_grants_and_confined_paths",
+        "directory_observation_is_bounded_and_changed_listing_invalidates",
+        "symlinks_hardlinks_protected_content_and_invalid_utf8_do_not_become_evidence",
+        "factory_tools_are_intersection_of_host_policy_and_profile_not_model_authority",
+        "captures_are_bounded_tamper_evident_and_terminal_deletion_invalidates_result",
+        "declared_metadata_is_not_installed_versions_or_msbuild_evaluation",
+        "evidence",
+        "metadata_rejects_ambiguous_json_dtd_and_incomplete_xml_without_facts",
+        "cosmos_declared_schema_has_no_invented_api_partition_charge_or_runtime_state",
+        "malformed_metadata_keeps_a_typed_failure_and_unrelated_api_json_is_not_cosmos",
+        "task_audit_retention_cleans_only_orphaned_read_workflow_events"
+      ],
+      "heuristic_concern_counts": {
+        "audit": 4,
+        "transport": 0,
+        "failure": 0,
+        "integrity": 8,
+        "subprocess": 0
+      },
+      "changed": false,
+      "decision": "Retained byte-identical independent test/support source; no evaluator assertions or opt-in conditions weakened."
+    }
+  ],
+  "new_rust_files": [
+    {
+      "path": "mcp/src/service/audit.rs",
+      "sha256": "2ebbe1f472e080f5501248887e6d2f86b973b7cb8592177036d8d7af712ba894",
+      "lines": 66,
+      "purpose": "One transaction-aware metadata INSERT implementation; constructor-injected AuditSink with SqliteAudit default."
+    },
+    {
+      "path": "mcp/src/service/detached.rs",
+      "sha256": "9f551691b9e6f82152407779ee8afa17cb97ded9f9cd53735f8eee6917116b81",
+      "lines": 275,
+      "purpose": "Shared .NET/Angular admission, dispatch, out-of-lock computation, approval/policy revalidation, receipt commit and uncertain failure bookkeeping."
+    },
+    {
+      "path": "mcp/src/service/failure.rs",
+      "sha256": "e34d1d4996f7564265d6c8f645c017f424301fee07a9e21b4ea51d32665353c9",
+      "lines": 57,
+      "purpose": "Rejected/uncertain classification and cause-preserving external write/rename recovery context."
+    },
+    {
+      "path": "mcp/src/service/integrity.rs",
+      "sha256": "2d567cf9528c389e22c1eac727d1e7a266e4bbdb16e75c697d2fd489a611d9e3",
+      "lines": 35,
+      "purpose": "Canonical SHA-256 encoding and strict lowercase validation; distinct optimization hex contract retained."
+    },
+    {
+      "path": "mcp/src/service/mod.rs",
+      "sha256": "19c5d9546552e1d841ece7ca35367318c21a76226ace0afd62c1cf090fd047a3",
+      "lines": 31,
+      "purpose": "Shared service module exports and implementation identity binding."
+    },
+    {
+      "path": "mcp/src/service/process_group.rs",
+      "sha256": "19a9a0a6e1ff3ca305888227a74bd7cda42e4eac07fc998ce2488944fcad03c3",
+      "lines": 75,
+      "purpose": "Existing macOS SDK owned process-group/watchdog implementation relocated intact; no Angular dependency on .NET internals."
+    },
+    {
+      "path": "mcp/src/service/process_output.rs",
+      "sha256": "bf3372820b35ea58ab46374fc05a968bc4dfaeeb38e2c40ebc3cf0fbe819b684",
+      "lines": 109,
+      "purpose": "Bounded retained pipe prefix while draining to EOF, Interrupted retry, cause-preserving reader error collection."
+    },
+    {
+      "path": "mcp/src/service/rpc.rs",
+      "sha256": "e8e05d725930e6f0b79e29a4019367a8bba7133036934227805cb2e67ccf5e1e",
+      "lines": 87,
+      "purpose": "Shared native receipt, MCP/JSON-RPC response/error encoding and bounded frame validation; transports keep I/O and sessions."
+    },
+    {
+      "path": "mcp/src/service/verification.rs",
+      "sha256": "242fa1220e70cd930f88c94fbddd3801adc796338fe0752fcf618f8498503561",
+      "lines": 31,
+      "purpose": "Shared diagnostic-only SDK schema constants; domain evaluators/statuses remain independent."
+    },
+    {
+      "path": "mcp/tests/service_injection.rs",
+      "sha256": "946812e47a66039a7afb6ad7cbd8e57f6b8399466783cffb6a263bcdddf617c9",
+      "lines": 75,
+      "purpose": "Independent injected-sink uncertain-write regression."
+    }
+  ],
+  "compatibility": {
+    "catalog_equal": true,
+    "catalog_command": "target/debug/gents-local-mcp --implementation-catalog",
+    "tool_declarations": [
+      {
+        "name": "angular_check",
+        "source": "mcp/src/functions/angular_check.rs",
+        "sha256": "83ccffa62fb34ac16e90f71ef116b9ccf54857d9888ef94913ee8d6fdf76cd19"
+      },
+      {
+        "name": "audio_generate",
+        "source": "mcp/src/functions/media_generate.rs",
+        "sha256": "5cff6f43a102b751a83fef0e13af4c2500505332f416a00451784f06576cfbb1"
+      },
+      {
+        "name": "audio_inspect",
+        "source": "mcp/src/functions/audio_inspect.rs",
+        "sha256": "9b9cd4acdae44a2f6db23e7fce46e5aca3c267e7f6bd7af0b5996ec15d717503"
+      },
+      {
+        "name": "cancel_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "9982fdbd95ad2fb05e0e5dc7bc491ebf6c3d73c526ae9c971952de8ad94c4d23"
+      },
+      {
+        "name": "destructure_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "4fe6728a0686cfb39a3dc03d1b8effb23d5cb8275b4f09e06336ce6a7d4c2040"
+      },
+      {
+        "name": "discover_models",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "a645fabba9abcd8ba9623c7bd18e5a4b22d298a3848a63fff639fabad1bf1a44"
+      },
+      {
+        "name": "dotnet_api_check",
+        "source": "mcp/src/functions/dotnet_check.rs",
+        "sha256": "e22acd61b0b1a923a9a11b0c6f37f522330a0966b3ade1363e6c8df92433fcf9"
+      },
+      {
+        "name": "dotnet_check",
+        "source": "mcp/src/functions/dotnet_check.rs",
+        "sha256": "b368b942246635881f1967affedc7cb9f556c46a04dae3522956da4cf7055c79"
+      },
+      {
+        "name": "execute_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "760bd8c6baf375a263dbb56890fbc7a58b87e076c1394876238ce6d66db2ccce"
+      },
+      {
+        "name": "files",
+        "source": "mcp/src/functions/files.rs",
+        "sha256": "91a5c525450f0c158023ba67d8104bad5d9df6fb0b851decbe685b5d7dfd6567"
+      },
+      {
+        "name": "get_task_status",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "a0fb1f1b136abce92640ea490acb380f63c1f9e5f86e91f3feb54095f5c3a054"
+      },
+      {
+        "name": "host_resources",
+        "source": "mcp/src/functions/host_resources.rs",
+        "sha256": "a308486eb64eace3ba95badc258d40c4870ac2dd526f7a592974ba3269be8aa5"
+      },
+      {
+        "name": "image_generate",
+        "source": "mcp/src/functions/media_generate.rs",
+        "sha256": "04580b2c3cc3f20f200fc0f6c50cba1fd17f497dc163f2f2b37544de5dd1b7d2"
+      },
+      {
+        "name": "ingest_sources",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "cf803936bf356fc51937b77f983673b29f5806b01302aac723ce055d0016ec8a"
+      },
+      {
+        "name": "inspect_cache",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "f56c3915279acfda87378b9d8d10b20692681969cf1c84b23bbf65fab1bd2056"
+      },
+      {
+        "name": "integer_arithmetic",
+        "source": "mcp/src/functions/arithmetic.rs",
+        "sha256": "fcf9278d7b9e2c8434e17add0b64a419e2ffbf57cc64bf5a8f512e3de070de76"
+      },
+      {
+        "name": "invalidate_cache",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "13879d003384af578fba4f8a468023f31fb7e219bd1df1e9ae35fd3ac840bdcd"
+      },
+      {
+        "name": "list_capabilities",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "4816fa4fe440c13cf43f9f7a3e1ffdbe09dcc96112c8ee9bd94b89b68da207da"
+      },
+      {
+        "name": "memory_append",
+        "source": "mcp/src/functions/memory.rs",
+        "sha256": "2f562f7fc09f67f9c707b164b75323f33a4c494b77a2d8e73b29ee7f188dff32"
+      },
+      {
+        "name": "memory_search",
+        "source": "mcp/src/functions/memory.rs",
+        "sha256": "5a41815772dd6cd334537096076d5d4b69eb1eddb522062aac13ef901a786596"
+      },
+      {
+        "name": "owned_rust_call",
+        "source": "mcp/src/functions/owned_rust_call.rs",
+        "sha256": "7964fd07ef9b0b387ba6031d7e99dacb1ecd9a66ec6967d4917cf24b6a1f16d3"
+      },
+      {
+        "name": "python_check",
+        "source": "mcp/src/functions/python_check.rs",
+        "sha256": "f1d7f72b5d8e4cb7ebb2893de9ab12ef236e2e7718bfa1a7f80a136eb5b5cbc0"
+      },
+      {
+        "name": "rust_verify",
+        "source": "mcp/src/functions/rust_verify.rs",
+        "sha256": "746d60098f8b84ed25312d0d7e62e0e3ed59824abacc77a92252d3d2474f47db"
+      },
+      {
+        "name": "search_knowledge",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "71a0648e750b6625d274a995797a650542cfb57bbd45a07a6b3eb80475279918"
+      },
+      {
+        "name": "skill_list",
+        "source": "mcp/src/functions/skills.rs",
+        "sha256": "6fa5c17055771f4bb479206b4ed48ea79401d3fd32599b877f8ac94711731121"
+      },
+      {
+        "name": "skill_read",
+        "source": "mcp/src/functions/skills.rs",
+        "sha256": "cd58f89500c5a24352a6ea7af4a5580c79c6e33a426cd8008dc51135a9c6a79b"
+      },
+      {
+        "name": "table_aggregate",
+        "source": "mcp/src/functions/table.rs",
+        "sha256": "87eebf38ce9f339ae22739c4a85269de190081dddd588eff5534eba5db857046"
+      },
+      {
+        "name": "table_join",
+        "source": "mcp/src/functions/table_join.rs",
+        "sha256": "e16fa6d10240f0e90ce32b70563458adc1a6c64a5a3bc8847db224835bb3e73c"
+      },
+      {
+        "name": "table_read_json",
+        "source": "mcp/src/functions/table_read.rs",
+        "sha256": "f7254f41b85e5b675b24455f96a581b0ad34ba85a55810481fca613edfba3375"
+      }
+    ],
+    "catalog_binaries": {
+      "before": {
+        "path": "data/mcp-runtime-bundles/84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0/gents-local-mcp",
+        "sha256": "2afbf7829f78c05b70ea815bc501a036f92849c7780cbf0e3c7f8db53474e826"
+      },
+      "after": {
+        "path": "target/debug/gents-local-mcp",
+        "sha256": "020beaca581a288de7ef4a28eb56ac0bbd034b986a086f82fa4c19187b5f224f"
+      }
+    },
+    "catalog_before_sha256": "7051238ac406d26b9d7aed79fa21be6be76ca7de2f2a594cef4e75a991d524a9",
+    "catalog_after_sha256": "7051238ac406d26b9d7aed79fa21be6be76ca7de2f2a594cef4e75a991d524a9",
+    "original_mcp_integration_tests_byte_identical": true,
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "cargo_dependencies_changed": false,
+    "registration_and_model_policies_changed_by_this_slice": false,
+    "public_compatibility": [
+      "Registry::new/Default",
+      "crate::digest",
+      "protocol::error",
+      "tool names and schemas",
+      "stdio/SSE framing/session ownership"
+    ]
+  },
+  "intentional_consequences": [
+    "Shared service implementation identity conservatively invalidates verifier observations; historical receipts/qualification hashes are not rewritten.",
+    "Non-Interrupted subprocess pipe read errors propagate with context and their I/O cause instead of silently reporting EOF.",
+    "Response encoder rejects a caller-supplied budget too small even for the error envelope; production frame maximum is unchanged."
+  ],
+  "validation": {
+    "baseline_mcp": {
+      "command": "cargo test -p gents-local-mcp --offline --locked",
+      "log": "/tmp/gents-mcp-services-baseline.log",
+      "log_sha256": "de858d105f26b99c63570bf2be6a8c3287da5bace3f83b5731fcbaa5427d9ef6",
+      "passed_tests": 284,
+      "failed_tests": 0,
+      "ignored_tests": 10,
+      "test_binary_summaries": 42,
+      "doc_tests_finished": true
+    },
+    "mcp_serial_before_final_reader_context_change": {
+      "command": "cargo test -p gents-local-mcp --offline --locked -- --test-threads=1",
+      "log": "/tmp/gents-mcp-services-final-tests.log",
+      "log_sha256": "f1f0066c25a1d9afc7f92beac528c3f0b92337cecce633e79900cc6a8e45f08f",
+      "passed_tests": 292,
+      "failed_tests": 0,
+      "ignored_tests": 10,
+      "test_binary_summaries": 43,
+      "doc_tests_finished": true
+    },
+    "workspace_final": {
+      "command": "cargo test --workspace --offline --locked -- --test-threads=1",
+      "log": "/tmp/gents-mcp-services-workspace-tests.log",
+      "log_sha256": "54d65f9f66b6ff3f0568e38b33e1a3692149ec6e180b9f808499e517883bbd78",
+      "passed_tests": 723,
+      "failed_tests": 0,
+      "ignored_tests": 34,
+      "test_binary_summaries": 44,
+      "doc_tests_finished": true
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --offline --locked -- -D warnings",
+      "passed": true,
+      "log": "/tmp/gents-mcp-services-final-clippy.log",
+      "log_sha256": "42a4d52f4f17f4a9fa5c519b1c0e84a426cc23ad609df73d779b0b335b36a5b3"
+    },
+    "format": {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "passed": true
+    },
+    "retained_intermediate_failure": {
+      "log": "/tmp/gents-mcp-services-slice2.log",
+      "log_sha256": "d586a7f32ef223f9a07b47abf7ae053f2e4964e030d99f7c58760822ad99d1c1",
+      "reason": "Native component invocation reached its original wall-time bound while heavyweight baseline/lib suites overlapped. Limits and original evaluator were preserved; final checks run serially."
+    },
+    "python": {
+      "command": "npm run check:python",
+      "files": 170,
+      "checks": 13,
+      "all_passed": true,
+      "report": "data/python-checks/8ef867bd-1848-4eb4-b8c4-53406614c627/report.json",
+      "report_sha256": "d771a22ea3569b2dc4bf5d740f04def83ccd0024c7cefdd7cbe1eec5f4572310",
+      "ruff_format_passed": true,
+      "pyright_standard_errors": 0,
+      "pyright_standard_warnings": 0,
+      "mypy_check_untyped_defs_and_follow_untyped_imports": true,
+      "suppressions_added": 0,
+      "prior_python_sources_unchanged": true,
+      "unit_tests": [
+        {
+          "environment": ".venv-media",
+          "tests": 285,
+          "log": "/tmp/gents-python-current-tests.log",
+          "log_sha256": "e82b0611807bc69d11a8de1999a067fd17151f98f74e828fb560e9c251445368"
+        },
+        {
+          "environment": ".venv-inference",
+          "tests": 4,
+          "log": "/tmp/gents-python-current-document-tests.log",
+          "log_sha256": "f85465b6dbd69a1a84e98aeadc1530d1d61204b324c5f4cd64386b4e8f503787"
+        }
+      ]
+    }
+  },
+  "limits_and_separate_decisions": [
+    "Opt-in installed SDK/model tests remain ignored by their existing conditions; ordinary tests do not establish all installed SDK behavior or model competence.",
+    "Linux compilation/runtime was not executed on this macOS host. Existing macOS-only process watchdog platform support was preserved.",
+    "No new real-model, browser, deployment or CodeQL acceptance is claimed.",
+    "Original SDK/platform-specific source, sandbox, domain validation and governance remain separate owners; further consolidation needs contract parity.",
+    "Earlier changed historical Python evaluator identities still require independent requalification before identity-bound production use; lint success is not qualification."
+  ]
+}

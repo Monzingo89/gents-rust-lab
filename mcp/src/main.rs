@@ -89,7 +89,9 @@ async fn run() -> Result<()> {
         }
         _ => bail!("transport must be stdio or sse"),
     }
-    let registry = Registry::new();
+    let registry = Registry::with_audit(std::sync::Arc::new(
+        gents_local_mcp::service::audit::SqliteAudit,
+    ));
     let mut session = protocol::Session::new(&registry, &authority, &scope);
     protocol::serve(
         &mut std::io::stdin().lock(),

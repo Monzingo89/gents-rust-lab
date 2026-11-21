@@ -35,13 +35,7 @@ impl Tool for DotnetCheck {
         } else {
             serde_json::json!(["build_passed", "build_failed", "indeterminate"])
         };
-        for field in ["qualified", "promoted", "authority_granted"] {
-            schema["properties"][field]["const"] = serde_json::json!(false);
-        }
-        for field in ["model_calls", "provider_cost_usd"] {
-            schema["properties"][field]["const"] = serde_json::json!(0);
-        }
-        Some(schema)
+        Some(crate::service::verification::diagnostic_schema(schema))
     }
     fn phases(&self) -> &'static [Phase] {
         &[Phase::Worker]

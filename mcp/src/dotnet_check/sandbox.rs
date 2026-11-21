@@ -32,7 +32,6 @@ pub(crate) mod mac {
     use anyhow::{ensure, Context};
     use std::{
         fs,
-        io::Read,
         os::unix::{
             fs::{OpenOptionsExt, PermissionsExt},
             process::CommandExt,
@@ -85,95 +84,7 @@ pub(crate) mod mac {
     }
     // Keep only a bounded prefix but drain to EOF, avoiding a candidate-induced
     // blocked pipe or SIGPIPE being misreported as a normal compiler failure.
-    fn reader(mut stream: impl Read + Send + 'static) -> std::thread::JoinHandle<(Vec<u8>, bool)> {
-        std::thread::spawn(move || {
-            let mut saved = Vec::new();
-            let mut buffer = [0u8; 4096];
-            let mut truncated = false;
-            loop {
-                match stream.read(&mut buffer) {
-                    Ok(0) | Err(_) => break,
-                    Ok(n) => {
-                        let keep = n.min(OUTPUT.saturating_sub(saved.len()));
-                        saved.extend_from_slice(&buffer[..keep]);
-                        truncated |= keep < n;
-                    }
-                }
-            }
-            (saved, truncated)
-        })
-    }
-    // A separate trusted watchdog owns only a pipe and the child PGID. EOF on
-    // server termination/cancellation kills that group even when Rust Drop
-    // cannot run. The child has already entered its new session before fork.
-    pub(crate) struct Watchdog {
-        write: i32,
-        pid: i32,
-    }
-    impl Watchdog {
-        pub(crate) fn new(group: i32) -> Result<Self> {
-            let mut fds = [-1; 2];
-            // SAFETY: pipe/fcntl/fork; the child branch uses only async-signal-safe libc.
-            unsafe {
-                ensure!(libc::pipe(fds.as_mut_ptr()) == 0, "watchdog pipe failed");
-                for fd in fds {
-                    if libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) != 0 {
-                        libc::close(fds[0]);
-                        libc::close(fds[1]);
-                        anyhow::bail!("watchdog close-on-exec failed");
-                    }
-                }
-                let descriptor_ceiling = libc::getdtablesize();
-                let pid = libc::fork();
-                if pid < 0 {
-                    libc::close(fds[0]);
-                    libc::close(fds[1]);
-                    anyhow::bail!("watchdog fork failed");
-                }
-                if pid == 0 {
-                    libc::close(fds[1]);
-                    // Close inherited DB, transport and output descriptors. Retain
-                    // only the pipe read endpoint; never keep the MCP session alive.
-                    for fd in 0..descriptor_ceiling {
-                        if fd != fds[0] {
-                            libc::close(fd);
-                        }
-                    }
-                    let mut byte = 0u8;
-                    loop {
-                        let n = libc::read(fds[0], (&mut byte as *mut u8).cast(), 1);
-                        if n >= 0 {
-                            break;
-                        }
-                        if *libc::__error() != libc::EINTR {
-                            break;
-                        }
-                    }
-                    libc::kill(-group, libc::SIGKILL);
-                    libc::_exit(0);
-                }
-                libc::close(fds[0]);
-                Ok(Self { write: fds[1], pid })
-            }
-        }
-    }
-    impl Drop for Watchdog {
-        fn drop(&mut self) {
-            unsafe {
-                libc::close(self.write);
-                libc::waitpid(self.pid, std::ptr::null_mut(), 0);
-            }
-        }
-    }
-    pub(crate) struct Process(pub(crate) std::process::Child);
-    impl Drop for Process {
-        fn drop(&mut self) {
-            unsafe {
-                libc::kill(-(self.0.id() as i32), libc::SIGKILL);
-            }
-            let _ = self.0.wait();
-        }
-    }
+    use crate::service::process_group::{Process, Watchdog};
     fn usage(scratch: &Path, pgid: u32) -> Result<(u64, u64, u64)> {
         let output = Command::new("/bin/ps")
             .args(["-axo", "pgid=,rss="])
@@ -278,8 +189,10 @@ pub(crate) mod mac {
                 .context("isolated dotnet process could not start")?,
         );
         let watchdog = Watchdog::new(child.0.id() as i32)?;
-        let stdout = reader(child.0.stdout.take().unwrap());
-        let stderr = reader(child.0.stderr.take().unwrap());
+        let stdout =
+            crate::service::process_output::drain_prefix(child.0.stdout.take().unwrap(), OUTPUT);
+        let stderr =
+            crate::service::process_output::drain_prefix(child.0.stderr.take().unwrap(), OUTPUT);
         let mut limit = None;
         let mut last = Instant::now();
         let mut peaks = (0, 0, 0);
@@ -316,12 +229,10 @@ pub(crate) mod mac {
             std::thread::sleep(Duration::from_millis(10));
         };
         drop(watchdog); // Kill any compiler descendants before joining output readers.
-        let (out, out_truncated) = stdout
-            .join()
-            .map_err(|_| anyhow::anyhow!("dotnet stdout reader failed"))?;
-        let (err, err_truncated) = stderr
-            .join()
-            .map_err(|_| anyhow::anyhow!("dotnet stderr reader failed"))?;
+        let (out, out_truncated) =
+            crate::service::process_output::collect(stdout, "dotnet stdout reader failed")?;
+        let (err, err_truncated) =
+            crate::service::process_output::collect(stderr, "dotnet stderr reader failed")?;
         Ok(PhaseResult {
             phase: phase.into(),
             passed: status.success() && limit.is_none() && !out_truncated && !err_truncated,
@@ -400,8 +311,10 @@ pub(crate) mod mac {
                 .context("isolated API process could not start")?,
         );
         let watchdog = Watchdog::new(child.0.id() as i32)?;
-        let stdout = reader(child.0.stdout.take().unwrap());
-        let stderr = reader(child.0.stderr.take().unwrap());
+        let stdout =
+            crate::service::process_output::drain_prefix(child.0.stdout.take().unwrap(), OUTPUT);
+        let stderr =
+            crate::service::process_output::drain_prefix(child.0.stderr.take().unwrap(), OUTPUT);
         let frozen = contract.clone();
         let (send, receive) = std::sync::mpsc::channel();
         // Blocking HTTP owns its runtime on this thread, outside MCP's Tokio
@@ -467,12 +380,10 @@ pub(crate) mod mac {
                 0,
             )
         });
-        let (out, out_truncated) = stdout
-            .join()
-            .map_err(|_| anyhow::anyhow!("API stdout reader failed"))?;
-        let (err, err_truncated) = stderr
-            .join()
-            .map_err(|_| anyhow::anyhow!("API stderr reader failed"))?;
+        let (out, out_truncated) =
+            crate::service::process_output::collect(stdout, "API stdout reader failed")?;
+        let (err, err_truncated) =
+            crate::service::process_output::collect(stderr, "API stderr reader failed")?;
         let passed = limit.is_none()
             && !out_truncated
             && !err_truncated

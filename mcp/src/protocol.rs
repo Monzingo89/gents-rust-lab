@@ -151,14 +151,7 @@ impl<'a> Session<'a> {
                 let result =
                     self.registry
                         .call(self.authority, self.scope, &call.name, call.arguments);
-                Ok(match result {
-                    Ok(value) => {
-                        json!({"content":[{"type":"text","text":value.to_string()}],"structuredContent":value,"isError":false})
-                    }
-                    Err(error) => {
-                        json!({"content":[{"type":"text","text":format!("Local tool rejected: {error}")}],"isError":true})
-                    }
-                })
+                Ok(crate::service::rpc::tool_response(result))
             }
             _ => Err((-32601, "Method not supported")),
         };
@@ -168,9 +161,7 @@ impl<'a> Session<'a> {
         })
     }
 }
-pub fn error(id: Value, code: i64, message: &str) -> Value {
-    json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}})
-}
+pub use crate::service::rpc::error;
 
 #[cfg(test)]
 mod catalog_tests {
