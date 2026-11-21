@@ -22,11 +22,11 @@ def _validate_evidence_name(name: Any) -> str:
     if not isinstance(name, str):
         raise TypeError("evidence name must be a string")
     if not name or name in {".", ".."}:
-        raise ValueError("evidence name must not be empty or a dot name")
+        raise ObservationError("evidence name must not be empty or a dot name")
     if "\x00" in name or "/" in name or "\\" in name:
-        raise ValueError("evidence name must not contain separators or traversal")
-    if name.startswith("/") or name.startswith("\\"):
-        raise ValueError("evidence name must not be absolute")
+        raise ObservationError("evidence name must not contain separators or traversal")
+    if name.startswith(("/", "\\")):
+        raise ObservationError("evidence name must not be absolute")
     return name
 
 
@@ -38,8 +38,14 @@ def _canonical_json_bytes(value: dict[str, Any]) -> bytes:
             value, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
-        raise ValueError("evidence value must be JSON-serializable and finite") from exc
+        raise ObservationError(
+            "evidence value must be JSON-serializable and finite"
+        ) from exc
     return encoded
+
+
+class ObservationError(ValueError):
+    """Invalid observation/evidence data; retains the public ValueError contract."""
 
 
 class EvidenceStore:
@@ -53,27 +59,27 @@ class EvidenceStore:
 
     def _ensure_directory(self) -> None:
         if self._directory.is_symlink():
-            raise ValueError("evidence directory must not be a symlink")
+            raise ObservationError("evidence directory must not be a symlink")
         if not self._directory.exists():
             self._directory.mkdir(parents=True)
         if not self._directory.is_dir():
-            raise ValueError("evidence directory must be a directory")
+            raise ObservationError("evidence directory must be a directory")
 
     def write_if_changed(self, name: str, value: dict[str, Any]) -> bool:
         name = _validate_evidence_name(name)
         target = self._target(name)
         self._ensure_directory()
         if target.is_symlink():
-            raise ValueError("evidence target must not be a symlink")
+            raise ObservationError("evidence target must not be a symlink")
         new_bytes = _canonical_json_bytes(value)
         if target.exists():
             if target.is_symlink():
-                raise ValueError("evidence target must not be a symlink")
+                raise ObservationError("evidence target must not be a symlink")
             existing_bytes = target.read_bytes()
             if existing_bytes == new_bytes:
                 return False
         fd: int
-        tmp_path: Path
+        tmp_path: Path | None = None
         try:
             fd, tmp_name = tempfile.mkstemp(
                 dir=self._directory, prefix=f".{name}.", suffix=".tmp"
@@ -86,7 +92,7 @@ class EvidenceStore:
             os.replace(tmp_path, target)
         except BaseException:
             try:
-                if "tmp_path" in locals() and tmp_path.exists():
+                if tmp_path is not None and tmp_path.exists():
                     tmp_path.unlink()
             except OSError:
                 pass
@@ -96,10 +102,10 @@ class EvidenceStore:
 
 def _validate_run_id(run_id: Any) -> str:
     if not isinstance(run_id, str) or not run_id:
-        raise ValueError("run_id must be a non-empty safe path segment")
+        raise ObservationError("run_id must be a non-empty safe path segment")
     for char in run_id:
         if not (char.isalnum() or char in "-_"):
-            raise ValueError(
+            raise ObservationError(
                 "run_id must contain only alphanumeric characters, hyphens, or underscores"
             )
     return run_id
@@ -107,61 +113,61 @@ def _validate_run_id(run_id: Any) -> str:
 
 def _validate_positive_finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not _is_finite_number(value):
-        raise ValueError(f"{label} must be a finite number")
+        raise ObservationError(f"{label} must be a finite number")
     number = float(value)
     if number <= 0:
-        raise ValueError(f"{label} must be positive")
+        raise ObservationError(f"{label} must be positive")
     return number
 
 
 def _validate_nonnegative_finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not _is_finite_number(value):
-        raise ValueError(f"{label} must be a finite number")
+        raise ObservationError(f"{label} must be a finite number")
     number = float(value)
     if number < 0:
-        raise ValueError(f"{label} must be non-negative")
+        raise ObservationError(f"{label} must be non-negative")
     return number
 
 
 def _as_dict(value: Any, label: str) -> dict[str, Any]:
     if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a dict")
+        raise ObservationError(f"{label} must be a dict")
     return value
 
 
 def _get_dict(value: Any, key: str, label: str) -> dict[str, Any]:
     if not isinstance(value, dict) or key not in value:
-        raise ValueError(f"{label} is missing")
+        raise ObservationError(f"{label} is missing")
     return _as_dict(value[key], f"{label}.{key}")
 
 
 def _get_list(value: Any, key: str, label: str) -> list[Any]:
     if not isinstance(value, dict) or key not in value:
-        raise ValueError(f"{label} is missing")
+        raise ObservationError(f"{label} is missing")
     item = value[key]
     if not isinstance(item, list):
-        raise ValueError(f"{label}.{key} must be a list")
+        raise ObservationError(f"{label}.{key} must be a list")
     return item
 
 
 def _get_string(value: Any, key: str, label: str) -> str:
     if not isinstance(value, dict) or key not in value:
-        raise ValueError(f"{label} is missing")
+        raise ObservationError(f"{label} is missing")
     item = value[key]
     if not isinstance(item, str):
-        raise ValueError(f"{label}.{key} must be a string")
+        raise ObservationError(f"{label}.{key} must be a string")
     return item
 
 
 def _get_cost(value: Any, key: str, label: str) -> float:
     if not isinstance(value, dict) or key not in value:
-        raise ValueError(f"{label} is missing")
+        raise ObservationError(f"{label} is missing")
     item = value[key]
     if isinstance(item, bool) or not _is_finite_number(item):
-        raise ValueError(f"{label}.{key} must be a finite number")
+        raise ObservationError(f"{label}.{key} must be a finite number")
     number = float(item)
     if number != 0:
-        raise ValueError(f"{label}.{key} must be exactly zero")
+        raise ObservationError(f"{label}.{key} must be exactly zero")
     return number
 
 
@@ -178,7 +184,7 @@ def _extract_cost(reply: dict[str, Any]) -> float:
     _as_dict(reply, "reply")
     usage = reply.get("usage")
     if usage is None:
-        raise ValueError("Missing usage key")
+        raise ObservationError("Missing usage key")
     _as_dict(usage, "usage")
     return _get_cost(usage, "cost_usd", "usage")
 
@@ -196,7 +202,7 @@ def _summarize_snapshot(snapshot: dict[str, Any]) -> tuple[str, int, float]:
         model_calls += 1
         provider_cost_usd += _extract_cost(reply)
     if not _is_finite_number(provider_cost_usd):
-        raise ValueError("provider_cost_usd must be finite")
+        raise ObservationError("provider_cost_usd must be finite")
     return runtime_status, model_calls, float(provider_cost_usd)
 
 
@@ -204,16 +210,16 @@ def _attention_is_unanswered(attention: dict[str, Any]) -> bool:
     if attention is None:
         return False
     if not isinstance(attention, dict):
-        raise ValueError("attention must be a dict")
+        raise ObservationError("attention must be a dict")
     if "attention" not in attention:
-        raise ValueError("attention.attention is missing")
+        raise ObservationError("attention.attention is missing")
     nested = attention["attention"]
     if nested is None:
         return False
     if not isinstance(nested, dict):
-        raise ValueError("attention.attention must be a dict")
+        raise ObservationError("attention.attention must be a dict")
     if "answer" not in nested:
-        raise ValueError("attention.attention.answer is missing")
+        raise ObservationError("attention.attention.answer is missing")
     return nested["answer"] is None
 
 

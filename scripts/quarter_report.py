@@ -106,7 +106,7 @@ def render(source):
                 ],
             )
         )
-    pages = []
+    pages: list[str] = []
     for title, paragraphs in slides:
         chunks = [
             str(p)[i : i + 240] for p in paragraphs for i in range(0, len(str(p)), 240)

@@ -6,7 +6,7 @@ from prepare_weight_output_intent import ORDER, fixture
 
 class OutputIntentFixtureTests(unittest.TestCase):
     def test_frozen_cases_are_disjoint_and_cannot_grant_authority(self):
-        prompts = set()
+        prompts: set[str] = set()
         for rows in fixture().values():
             for row in rows:
                 messages = row["messages"]

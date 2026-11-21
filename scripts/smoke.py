@@ -78,11 +78,14 @@ try:
     run = request(
         base, "/api/runs", {"task": "Compare the supplied vendors", "consent": False}
     )["id"]
+    result = None
     for _ in range(100):
         result = request(base, "/api/runs/" + run)
         if result["status"] != "running":
             break
         time.sleep(0.1)
+    if result is None:
+        raise AssertionError("Polling loop produced no observation")
     assert result["status"] == "completed", result
     calls = [e for e in result["events"] if e["reply"]]
     assert len(calls) == 6, len(calls)

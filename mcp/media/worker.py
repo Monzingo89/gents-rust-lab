@@ -79,7 +79,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as error:
         # Host retains bounded diagnostics privately, never inside MCP receipts.
         import traceback
 
@@ -88,4 +88,4 @@ if __name__ == "__main__":
             "Local media generation failed; inspect the configured engine and model manifest.",
             file=sys.stderr,
         )
-        sys.exit(1)
+        raise SystemExit(1) from error

@@ -166,6 +166,8 @@ def prepare(root, company, package=None):
         "Extracting timestamped video frames and local OCR observations...", flush=True
     )
     video = originals / "task/onboarding-screen-demo.mp4"
+    if video_duration is None:
+        raise ValueError("Task video duration was not observed")
     # Select frames at exact integer timestamps, avoiding ambiguous fps-filter offsets.
     for second in range(int(video_duration) + 1):
         if second >= video_duration:
@@ -222,7 +224,7 @@ def prepare(root, company, package=None):
         ],
         timeout=600,
     )
-    corrections = {}
+    corrections: dict[str, dict[str, str | float]] = {}
     for frame in observations:
         text = "\n".join(
             line["text"] for line in frame["lines"] if line["confidence"] >= 0.95
@@ -563,7 +565,7 @@ def execute(root, company, run, package, expected_hash):
     unknown_corrections = set(policy["corrections"]) - set(employees)
     if unknown_corrections:
         raise ValueError("Visual correction references an unknown employee")
-    evidence = []
+    evidence: list[dict[str, str]] = []
 
     def cite(source, locator, fact):
         eid = f"EV{len(evidence) + 1:03d}"

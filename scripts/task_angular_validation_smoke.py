@@ -62,7 +62,7 @@ def main():
         folder = Path(temporary)
         run = str(uuid.uuid4())
         model = {"provider": "mock", "model": "mock-task-stage"}
-        memory = {
+        memory: dict[str, int | str] = {
             name: 1
             for name in [
                 "weights_bytes",
@@ -422,7 +422,7 @@ def main():
             )
             cancelled_task = launch("Cancel the running Angular browser fixture")
             deadline = time.monotonic() + 30
-            owned = []
+            owned: list[tuple[int, int]] = []
             while not owned:
                 processes = []
                 for line in subprocess.check_output(

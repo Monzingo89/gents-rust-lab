@@ -4,6 +4,34 @@ use std::sync::{
     atomic::{AtomicU64, AtomicUsize, Ordering},
     Arc,
 };
+
+#[test]
+fn review_brief_uses_owner_requirements_and_excludes_repair_diagnostics() {
+    let original = "Use these exact inputs:\n    A = 2\n    B = 3";
+    let clarification = "Publish only allocation.json. Report in the final message.";
+    let session = json!({"messages":[
+        {"role":"user","message":original},
+        {"role":"ceo","message":{"status":"ready","question":"","invented":"not owner facts"}},
+        {"role":"user","kind":"planning_repair","message":"Rejected old staffing needs a producer."},
+        {"role":"user","kind":"requirements","message":clarification},
+        {"role":"user","kind":"planning_repair","message":"Fix the prior native projection."}
+    ]});
+    assert_eq!(
+        crate::ceo_contracts::owner_facts(&session),
+        format!("{original}\n{clarification}")
+    );
+    assert_eq!(
+        user_brief(&session),
+        json!([{"role":"user","message":original},{"role":"user","message":clarification}])
+    );
+    let planning = crate::ceo_planning::planning_conversation(&session);
+    assert_eq!(planning[1]["kind"], "planning_repair");
+    assert_eq!(
+        planning[1]["message"],
+        "Rejected old staffing needs a producer."
+    );
+}
+
 struct Hardware(AtomicUsize);
 #[async_trait]
 impl HardwarePort for Hardware {

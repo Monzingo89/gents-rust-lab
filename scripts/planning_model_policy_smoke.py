@@ -165,17 +165,17 @@ with tempfile.TemporaryDirectory(prefix="gents-planning-policy-") as temporary:
             (root / f"data/companies/{company}/brain.sqlite3").as_uri() + "?mode=ro",
             uri=True,
         ) as db:
-            assert db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0
+            assert db.execute("SELECT COUNT(*) FROM jobs").fetchone_required()[0] == 0
             assert (
                 db.execute(
                     "SELECT COUNT(*) FROM audit WHERE kind='mcp_tool_call'"
-                ).fetchone()[0]
+                ).fetchone_required()[0]
                 == 0
             )
             assert (
                 db.execute(
                     "SELECT COUNT(*) FROM audit WHERE kind='ceo_planning_completed'"
-                ).fetchone()[0]
+                ).fetchone_required()[0]
                 == 1
             )
         with socket.socket() as probe:

@@ -72,6 +72,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
 
     def wait_for(action, predicate):
         deadline = time.monotonic() + 35
+        value = None
         while time.monotonic() < deadline:
             try:
                 value = action()
@@ -98,6 +99,8 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
         return child
 
     def stop():
+        if process is None:
+            return
         process.terminate()
         assert process.wait(timeout=15) == 0
 

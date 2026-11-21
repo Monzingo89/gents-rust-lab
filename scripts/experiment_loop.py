@@ -20,10 +20,12 @@ import urllib.request
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import experiment_continuation
 import experiment_evaluation
 import local_sqlite as sqlite3
+from company_client import CompanyClient, RequestPort
 from showcase_observer import observe_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,41 +118,15 @@ def evidence(root, paths):
     }
 
 
-class LoopbackAPI:
+class LoopbackAPI(CompanyClient):
     def __init__(self, server):
-        parsed = urllib.parse.urlsplit(server)
-        if (
-            parsed.scheme != "http"
-            or parsed.hostname != "127.0.0.1"
-            or parsed.username
-            or parsed.password
-            or parsed.path
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("plain 127.0.0.1 harness URL required")
-        self.server = server
-
-        # Never follow an API redirect or inherit a proxy to another host.
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                return None
-
-        self.opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({}), NoRedirect()
+        super().__init__(
+            server,
+            allowed_hosts=("127.0.0.1",),
+            plain_origin=True,
+            response_limit=8 * 1024 * 1024,
+            serialize=canonical,
         )
-
-    def __call__(self, path, body=None, *, timeout=30):
-        request = urllib.request.Request(
-            self.server + path,
-            data=None if body is None else canonical(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with self.opener.open(request, timeout=timeout) as response:
-            data = response.read(8 * 1024 * 1024 + 1)
-        if len(data) > 8 * 1024 * 1024:
-            raise ValueError("API response too large")
-        return json.loads(data)
 
 
 def validate_plan(plan, config):
@@ -197,7 +173,7 @@ def validate_plan(plan, config):
         raise ValueError("1..32 frozen experiments required")
     actors = {a["id"]: a for a in config["agents"]}
     identifiers = set()
-    earlier = {}
+    earlier: dict[str, dict] = {}
     calls = 0
     for trial in experiments:
         keys = {"id", "actor", "task", "criteria", "tools", "max_model_calls"}
@@ -282,7 +258,7 @@ def validate_plan(plan, config):
 
 
 class Controller:
-    def __init__(self, root, identifier, api):
+    def __init__(self, root, identifier, api: RequestPort):
         if not IDENTIFIER.fullmatch(identifier):
             raise ValueError("invalid loop ID")
         self.root = Path(root).resolve(strict=True)
@@ -456,7 +432,7 @@ class Controller:
                     raise ValueError("predecessor result integrity mismatch")
         return plan, config, baseline
 
-    def status(self):
+    def status(self) -> dict[str, Any]:
         with self.locked() as db:
             if db is None:
                 return {"status": "busy"}
@@ -468,19 +444,17 @@ class Controller:
             for (body,) in db.execute(
                 "SELECT body FROM skipped_trials ORDER BY position"
             ):
-                if isinstance(body, (str, bytes, bytearray)):
-                    skipped.append(json.loads(body))
-                elif isinstance(body, dict):
-                    skipped.append(body)
-                else:
-                    raise ValueError("invalid skipped trial body")
+                try:
+                    skipped.append(sqlite3.json_cell(body))
+                except TypeError as error:
+                    raise ValueError("invalid skipped trial body") from error
             return {
                 "status": "exhausted"
                 if len(rows) + len(skipped) == len(plan["experiments"])
                 and all(r[3] == "result" for r in rows)
                 else "watching",
                 "plan_sha256": digest(plan),
-                "reserved_model_calls": sum(r[4] for r in rows),
+                "reserved_model_calls": sum(sqlite3.integer_cell(r[4]) for r in rows),
                 "max_model_calls": plan["max_model_calls"],
                 "trials": [
                     dict(
@@ -493,14 +467,16 @@ class Controller:
                                 "reserved_calls",
                                 "result",
                             ),
-                            (*r[:5], json.loads(r[5]) if r[5] else None),
+                            (*r[:5], sqlite3.json_cell(r[5]) if r[5] else None),
                         )
                     )
                     for r in rows
                 ],
                 "independently_accepted_trials": sum(
                     bool(
-                        r[5] and json.loads(r[5]).get("independently_accepted") is True
+                        r[5]
+                        and sqlite3.json_cell(r[5]).get("independently_accepted")
+                        is True
                     )
                     for r in rows
                 ),
@@ -508,7 +484,7 @@ class Controller:
                 "promotion_authorized": False,
             }
 
-    def observe(self, db, run):
+    def observe(self, db, run) -> dict[str, Any]:
         directory = self.folder / run
         directory.mkdir(mode=0o700, exist_ok=True)
         try:
@@ -539,14 +515,14 @@ class Controller:
             plan, _, _ = self.state(db)
             position = db.execute(
                 "SELECT position FROM trials WHERE run_id=?", (run,)
-            ).fetchone()[0]
+            ).fetchone_required()[0]
             trial = plan["experiments"][position]
             if "after" in trial:
                 trial = copy.deepcopy(trial)
                 trial["candidate_feedback"] = json.loads(
                     db.execute(
                         "SELECT body FROM trial_feedback WHERE position=?", (position,)
-                    ).fetchone()[0]
+                    ).fetchone_required()[0]
                 )
             if "evaluation" in trial:
                 if runtime == "candidate_submitted":
@@ -588,7 +564,7 @@ class Controller:
         if final:
             position = db.execute(
                 "SELECT position FROM trials WHERE run_id=?", (run,)
-            ).fetchone()[0]
+            ).fetchone_required()[0]
             db.execute(
                 "INSERT OR REPLACE INTO trial_outcomes VALUES(?,?)",
                 (position, digest(result)),
@@ -600,7 +576,7 @@ class Controller:
             "result": result,
         }
 
-    def poll(self):
+    def poll(self) -> dict[str, Any]:
         with self.locked() as db:
             if db is None:
                 return {"status": "busy"}
@@ -644,7 +620,7 @@ class Controller:
                         if feedback_row is None or not isinstance(feedback_row[0], str):
                             raise ValueError("stored trial feedback must be JSON text")
                         parent_trial["candidate_feedback"] = json.loads(feedback_row[0])
-                    parent_result = json.loads(parent[2])
+                    parent_result = sqlite3.json_cell(parent[2])
                     prior_sources = set()
                     ancestor = parent_trial
                     while "after" in ancestor:
@@ -655,7 +631,7 @@ class Controller:
                         ).fetchone()
                         if prior:
                             value = (
-                                json.loads(prior[0])
+                                sqlite3.json_cell(prior[0])
                                 .get("evaluation", {})
                                 .get("custody", {})
                                 .get("source_sha256")
@@ -694,6 +670,10 @@ class Controller:
                     )
                     db.commit()
                     return {"status": "skipped", **body}
+                if parent is None:
+                    raise ValueError(
+                        "Continuation requires its retained predecessor record"
+                    )
                 feedback = decision["feedback"]
                 current = {
                     "kind": "independent_trial_result",
@@ -715,7 +695,9 @@ class Controller:
             company = self.api(route, {"op": "status"})
             if any(j["state"] in ("approved", "running") for j in company["jobs"]):
                 return {"status": "yielding_to_company_work"}
-            reserved = sum(r[4] for r in rows) + trial["max_model_calls"]
+            reserved = (
+                sum(sqlite3.integer_cell(r[4]) for r in rows) + trial["max_model_calls"]
+            )
             if reserved > plan["max_model_calls"]:
                 raise ValueError("frozen total call allowance exhausted")
             run = str(uuid.uuid4())

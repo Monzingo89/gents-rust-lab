@@ -9,6 +9,7 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 from local_trial import local_trial, port
 
@@ -81,7 +82,7 @@ def main(
         "evaluated_profiles": ["general", "history"],
         "evaluation_reference": "bounded trial only; this isolated harness creates evaluation evidence, not production admission",
     }
-    config = {
+    config: dict[str, Any] = {
         "company_mode": True,
         "company_tools": True,
         "admin_judge": model,
@@ -134,7 +135,7 @@ def main(
             route = "/api/companies/" + company + "/tasks"
             now = int(time.time() * 1000) if observed_at is None else observed_at
             text = "Gerald Ford held the US presidency from August 9, 1974 until January 20, 1977, following election loss to Jimmy Carter."
-            source = {
+            source: dict[str, Any] = {
                 "source_id": "ford-library-paraphrase",
                 "revision": "2026-11-18-trial-v1",
                 "title": "Ford Library facts page; bounded paraphrase; https://www.fordlibrarymuseum.gov/the-fords/gerald-r-ford/facts-and-favorites",
@@ -338,11 +339,12 @@ def compare():
     frozen = (json.dumps(plan, sort_keys=True, indent=2) + "\n").encode()
     (folder / "criteria.json").write_bytes(frozen)
     (folder / "probe-source.py").write_bytes(Path(__file__).read_bytes())
+    phase_reports: list[str] = []
     record = {
         "schema_version": 1,
         "passed": False,
         "criteria_sha256": hashlib.sha256(frozen).hexdigest(),
-        "phase_reports": [],
+        "phase_reports": phase_reports,
         "generative_model_calls": None,
         "paid_calls": None,
         "actual_provider_cost_usd": None,
@@ -370,7 +372,7 @@ def compare():
                 f"Owner frozen literal trial only: {phase / 'report.json'} sha256:{file_sha(phase / 'report.json')}; not general profile qualification"
             )
             measured[key] = descriptor
-            record["phase_reports"].append(str(phase / "report.json"))
+            phase_reports.append(str(phase / "report.json"))
         expected = min(
             measured,
             key=lambda key: (
@@ -397,10 +399,10 @@ def compare():
             resident_budget=plan["resident_budget_bytes"],
             output_dir=phase,
         )
-        record["phase_reports"].append(str(phase / "report.json"))
+        phase_reports.append(str(phase / "report.json"))
         criteria = [
             json.loads(Path(p).with_name("criteria.json").read_bytes())
-            for p in record["phase_reports"]
+            for p in phase_reports
         ]
         for key in (
             "input",

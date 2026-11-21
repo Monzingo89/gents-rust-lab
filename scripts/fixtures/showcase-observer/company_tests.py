@@ -16,38 +16,34 @@ def _attention_response(attention):
     return {"attention": attention}
 
 
-def _fake_api(routes):
-    calls = []
+class _FakeAPI:
+    def __init__(self, routes):
+        self.routes = routes
+        self.calls = []
 
-    def api(path):
-        calls.append(path)
-        if path not in routes:
+    def __call__(self, path):
+        self.calls.append(path)
+        if path not in self.routes:
             raise AssertionError(f"unexpected api path: {path}")
-        return routes[path]
-
-    api.calls = calls
-    return api
+        return self.routes[path]
 
 
-def _fake_clock(start, step):
-    state = {"value": start}
+class _FakeClock:
+    def __init__(self, start, step):
+        self.state = {"value": start}
+        self.step = step
 
-    def clock():
-        state["value"] += step
-        return state["value"]
-
-    clock.state = state
-    return clock
+    def __call__(self):
+        self.state["value"] += self.step
+        return self.state["value"]
 
 
-def _fake_sleep():
-    calls = []
+class _FakeSleep:
+    def __init__(self):
+        self.calls = []
 
-    def sleep(seconds):
-        calls.append(seconds)
-
-    sleep.calls = calls
-    return sleep
+    def __call__(self, seconds):
+        self.calls.append(seconds)
 
 
 class ShowcaseObserverTests(unittest.TestCase):
@@ -82,9 +78,12 @@ class ShowcaseObserverTests(unittest.TestCase):
             original = b'{"original": true}'
             target.write_bytes(original)
 
-            with mock.patch.object(
-                m.os, "replace", side_effect=OSError("replace failed")
-            ), self.assertRaises(OSError):
+            with (
+                mock.patch.object(
+                    m.os, "replace", side_effect=OSError("replace failed")
+                ),
+                self.assertRaises(OSError),
+            ):
                 store.write_if_changed("test.json", {"changed": True})
 
             self.assertEqual(target.read_bytes(), original)
@@ -95,9 +94,9 @@ class ShowcaseObserverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
             for status in ("completed", "blocked", "candidate_submitted"):
-                calls = []
+                calls: list[str] = []
 
-                def api(path, status=status):
+                def api(path, status=status, calls=calls):
                     calls.append(path)
                     if path.endswith("/attention"):
                         return {"attention": None}
@@ -130,14 +129,14 @@ class ShowcaseObserverTests(unittest.TestCase):
             directory = pathlib.Path(tmp)
             run_path = "/api/runs/run-2"
             attention_path = "/api/runs/run-2/attention"
-            api = _fake_api(
+            api = _FakeAPI(
                 {
                     run_path: _run_response("running", []),
                     attention_path: _attention_response(None),
                 }
             )
-            clock = _fake_clock(0.0, 10.0)
-            sleep = _fake_sleep()
+            clock = _FakeClock(0.0, 10.0)
+            sleep = _FakeSleep()
 
             report = m.observe_run(
                 api,
@@ -255,13 +254,17 @@ class ShowcaseObserverTests(unittest.TestCase):
                     poll_seconds=1,
                 ), calls
 
-            for bad in (True, False, 1, -1, float("nan"), float("inf"), "0", None):
+            for bad_cost in (True, False, 1, -1, float("nan"), float("inf"), "0", None):
                 with self.assertRaises(ValueError):
-                    run(bad)
-            for bad in ({}, {"usage": {}}):
+                    run(bad_cost)
+            invalid_replies: tuple[dict[str, dict[str, object]], ...] = (
+                {},
+                {"usage": {}},
+            )
+            for bad in invalid_replies:
                 with self.assertRaises(ValueError):
 
-                    def api(path):
+                    def api(path, bad=bad):
                         if path.endswith("/attention"):
                             return {"attention": None}
                         return {"status": "completed", "events": [{"reply": bad}]}

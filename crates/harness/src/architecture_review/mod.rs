@@ -23,6 +23,12 @@ pub trait JournalPort: Send {
     fn current_revision(&self) -> Result<u64>;
 }
 
+fn user_brief(session: &Value) -> Value {
+    json!(crate::ceo_planning::requirement_messages(session)
+        .map(|m| json!({"role":"user","message":m["message"]}))
+        .collect::<Vec<_>>())
+}
+
 pub async fn run(
     models: &dyn ModelPort,
     hardware: &dyn HardwarePort,
@@ -256,35 +262,16 @@ async fn classify_output(
 struct NativeModels<'a> {
     root: &'a Path,
     pool: &'a crate::runtime_pool::RuntimePool,
+    pins: &'a crate::model_pins::ModelPins,
     candidates: [crate::planning_models::Candidate; 2],
     scope: String,
 }
 #[async_trait]
 impl ModelPort for NativeModels<'_> {
     async fn complete(&self, judge: bool, packet: &Value) -> Result<Reply> {
-        let candidate = self.candidates[usize::from(judge)].clone();
-        let root = self.root.to_path_buf();
-        tokio::task::spawn_blocking(move || -> Result<()> {
-            let memory = gents_local_mcp::host_memory::Snapshot::capture(
-                &gents_local_mcp::host_memory::NativeMemoryProbe,
-            )?;
-            ensure!(
-                memory.effective_total()? >= candidate.minimum_memory_mib * 1024 * 1024,
-                "current host/process capacity below reviewed model floor"
-            );
-            crate::model_artifact::verify(
-                &root,
-                candidate
-                    .model
-                    .path
-                    .as_deref()
-                    .context("local path missing")?,
-                &candidate.sha256,
-            )
-            .map_err(anyhow::Error::msg)?;
-            Ok(())
-        })
-        .await??;
+        self.pins
+            .verify_candidate(self.root, &self.candidates[usize::from(judge)])
+            .await?;
         let routing = packet["output_intent_only"] == true;
         let scope = crate::context::session_key(
             &self.scope,
@@ -365,13 +352,7 @@ pub async fn assess(
         crate::company_factory::repositories::InstalledRepositories::new(&app.config)?
             .architectures()?
     };
-    let users = session["messages"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|m| m["role"] == "user")
-        .map(|m| json!({"role":"user","message":m["message"]}))
-        .collect::<Vec<_>>();
+    let users = user_brief(&session);
     let context = json!({"user_brief":users,"proposal":session["proposal"],"proposal_sha256":crate::company_factory::digest(&session["proposal"])?,"media_capabilities":gents_local_mcp::media::capabilities(),
         "available_actors":app.config.agents.iter().map(|a|&a.id).collect::<Vec<_>>(),"architecture_menu":menu,
         "configured_max_run_seconds":app.config.max_run_seconds,"scope":"Architecture recommendation only. No task solution, staffing rewrite, tool grant, execution, compliance verdict or task acceptance."});
@@ -382,6 +363,7 @@ pub async fn assess(
     let workers = NativeModels {
         root,
         pool: &app.gateway.local,
+        pins: &app.model_pins,
         candidates: [ceo, judge],
         scope: format!("{company}:{assessment}"),
     };

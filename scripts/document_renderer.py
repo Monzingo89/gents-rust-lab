@@ -107,9 +107,9 @@ def validate_shape(shape):
 
 
 def render(source, output):
-    import reportlab.lib.colors  # type: ignore[import-untyped]
-    import reportlab.pdfgen.canvas  # type: ignore[import-untyped]
-    from reportlab.pdfbase.pdfmetrics import stringWidth  # type: ignore[import-untyped]
+    import reportlab.lib.colors
+    import reportlab.pdfgen.canvas
+    from reportlab.pdfbase.pdfmetrics import stringWidth
 
     source, output = Path(source), Path(output)
     if (
@@ -227,4 +227,4 @@ if __name__ == "__main__":
         print(json.dumps(render(request["source"], request["output"])))
     except Exception as error:
         print(json.dumps({"error": str(error)}))
-        sys.exit(1)
+        raise SystemExit(1) from error

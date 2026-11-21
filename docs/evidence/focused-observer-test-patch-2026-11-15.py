@@ -10,9 +10,9 @@ def test_terminal_run_counts_calls_and_reports_zero_cost(self):
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         for status in ("completed", "blocked", "candidate_submitted"):
-            calls = []
+            calls: list[str] = []
 
-            def api(path, status=status):
+            def api(path, status=status, calls=calls):
                 calls.append(path)
                 if path.endswith("/attention"):
                     return {"attention": None}
@@ -131,13 +131,14 @@ def test_rejects_invalid_costs_and_unsafe_paths(self):
                 poll_seconds=1,
             ), calls
 
-        for bad in (True, False, 1, -1, float("nan"), float("inf"), "0", None):
+        for bad_cost in (True, False, 1, -1, float("nan"), float("inf"), "0", None):
             with self.assertRaises(ValueError):
-                run(bad)
-        for bad in ({}, {"usage": {}}):
+                run(bad_cost)
+        invalid_replies: tuple[dict[str, dict[str, object]], ...] = ({}, {"usage": {}})
+        for bad in invalid_replies:
             with self.assertRaises(ValueError):
 
-                def api(path):
+                def api(path, bad=bad):
                     if path.endswith("/attention"):
                         return {"attention": None}
                     return {"status": "completed", "events": [{"reply": bad}]}

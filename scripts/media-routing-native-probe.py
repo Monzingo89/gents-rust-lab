@@ -104,7 +104,7 @@ try:
             with urllib.request.urlopen(base + "/health", timeout=1) as r:
                 if r.status == 200:
                     break
-        except Exception:
+        except OSError:
             if time.monotonic() > deadline:
                 raise RuntimeError("Owned judge startup deadline")
             time.sleep(0.2)

@@ -150,6 +150,17 @@ def main():
         HF_HUB_OFFLINE="1",
         TRANSFORMERS_OFFLINE="1",
     )
+    checks: list[dict[str, object]] = []
+    measurements: dict[str, int | None] = {
+        "verified_real_tasks": None,
+        "generative_model_calls": 0,
+        "paid_calls": 0,
+        "actual_provider_cost_usd": 0,
+        "estimated_total_cost_usd": None,
+        "resident_bytes": None,
+        "model_context_tokens": None,
+        "cache_hit_ratio": None,
+    }
     report = {
         "schema_version": 1,
         "scope": "synthetic integration fixtures; not real-model task qualification",
@@ -159,24 +170,15 @@ def main():
         "git_status": subprocess.check_output(
             ["git", "status", "--short"], cwd=ROOT, text=True
         ),
-        "measurements": {
-            "verified_real_tasks": None,
-            "generative_model_calls": 0,
-            "paid_calls": 0,
-            "actual_provider_cost_usd": 0,
-            "estimated_total_cost_usd": None,
-            "resident_bytes": None,
-            "model_context_tokens": None,
-            "cache_hit_ratio": None,
-        },
-        "checks": [],
+        "measurements": measurements,
+        "checks": checks,
     }
     started = time.perf_counter()
     try:
         for name, command, timeout in CHECKS:
             print(f"Checking {name}...", flush=True)
             result = run_check(name, command, timeout, folder, env)
-            report["checks"].append(result)
+            checks.append(result)
             if not result["passed"]:
                 break
     finally:
@@ -187,21 +189,20 @@ def main():
                     stream, "sha256"
                 ).hexdigest()
         report["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 3)
-        report["passed"] = len(report["checks"]) == len(CHECKS) and all(
-            r["passed"] for r in report["checks"]
-        )
+        passed = len(checks) == len(CHECKS) and all(r["passed"] for r in checks)
+        report["passed"] = passed
         # Do not claim zero runtime usage when the expected suite was not run.
-        if not report["passed"]:
+        if not passed:
             for key in (
                 "generative_model_calls",
                 "paid_calls",
                 "actual_provider_cost_usd",
             ):
-                report["measurements"][key] = None
+                measurements[key] = None
         target = folder / "report.json"
         target.write_text(json.dumps(report, indent=2) + "\n")
         print(target.relative_to(ROOT), flush=True)
-    return 0 if report["passed"] else 1
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

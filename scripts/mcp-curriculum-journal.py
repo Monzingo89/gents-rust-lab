@@ -51,7 +51,7 @@ def native_authority(root, company, run):
         ).fetchone()
         if not job or not job[1] or job[3] == "draft":
             raise ValueError("approved frozen job missing")
-        approval = json.loads(job[1])
+        approval = sqlite3.json_cell(job[1])
         owner = db.execute("SELECT owner FROM company LIMIT 1").fetchone()
         if (
             not owner
@@ -70,7 +70,7 @@ def native_authority(root, company, run):
         ).fetchall()
         if len(rows) > 128:
             raise ValueError("native audit exceeds challenge bound")
-        intake = json.loads(job[2])
+        intake = sqlite3.json_cell(job[2])
         attempts = []
         started_revisions = []
         phase_boundaries = []
@@ -80,7 +80,7 @@ def native_authority(root, company, run):
                 "SELECT body FROM audit WHERE run_id=? AND kind='ceo_planning_completed' ORDER BY seq",
                 (intake["ceo_planning_id"],),
             ):
-                audit = json.loads(body)
+                audit = sqlite3.json_cell(body)
                 if audit["revision"] > intake["ceo_planning_revision"]:
                     continue
                 response = audit.get("response") or {}
@@ -110,14 +110,14 @@ def native_authority(root, company, run):
                 "SELECT body FROM audit WHERE run_id=? AND kind='ceo_planning_started' ORDER BY seq",
                 (intake["ceo_planning_id"],),
             ):
-                revision = json.loads(body)["revision"]
+                revision = sqlite3.json_cell(body)["revision"]
                 if revision <= intake["ceo_planning_revision"]:
                     started_revisions.append(revision)
             if len(started_revisions) > 16:
                 raise ValueError("planning starts exceed challenge bound")
         if intake.get("ceo_planning_id"):
             phase_boundaries = [
-                json.loads(row[0])
+                sqlite3.json_cell(row[0])
                 for row in db.execute(
                     "SELECT body FROM audit WHERE run_id=? AND kind='ceo_owned_selection_adopted' ORDER BY seq LIMIT 2",
                     (intake["ceo_planning_id"],),
@@ -126,7 +126,7 @@ def native_authority(root, company, run):
             if len(phase_boundaries) > 1:
                 raise ValueError("ambiguous planning phase boundary")
         staging = [
-            json.loads(row[0])
+            sqlite3.json_cell(row[0])
             for row in db.execute(
                 "SELECT body FROM audit WHERE run_id=? AND kind='owner_source_files_staged' ORDER BY seq",
                 (run,),
@@ -137,7 +137,7 @@ def native_authority(root, company, run):
         owned = []
         if db.execute(
             "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='owned_rust_call_results'"
-        ).fetchone()[0]:
+        ).fetchone_required()[0]:
             fields = [
                 "policy_revision",
                 "actor",
@@ -170,7 +170,7 @@ def native_authority(root, company, run):
             if len(owned) > 128:
                 raise ValueError("owned invocation observations exceed challenge bound")
         owned_staging = [
-            json.loads(row[0])
+            sqlite3.json_cell(row[0])
             for row in db.execute(
                 "SELECT body FROM audit WHERE run_id=? AND kind='owner_component_sources_staged' ORDER BY seq LIMIT 5",
                 (run,),
@@ -186,8 +186,10 @@ def native_authority(root, company, run):
                 "SELECT CASE WHEN length(CAST(manifest AS BLOB))<=16384 THEN manifest END,CASE WHEN length(CAST(content AS BLOB))<=8192 THEN content END FROM ceo_owned_inputs WHERE session=? ORDER BY id LIMIT 9",
                 (session,),
             ):
-                if not isinstance(manifest, str) or not isinstance(content, str):
+                if manifest is None or content is None:
                     raise ValueError("owned custody record exceeds bounds")
+                manifest = sqlite3.text_cell(manifest)
+                content = sqlite3.text_cell(content)
                 custody.append(
                     {
                         "manifest": json.loads(manifest),
@@ -204,8 +206,8 @@ def native_authority(root, company, run):
             "digest": job[0],
             "intake": intake,
             "policy_revision": policy[0],
-            "policy": json.loads(policy[1]),
-            "receipts": [json.loads(row[0]) for row in rows],
+            "policy": sqlite3.json_cell(policy[1]),
+            "receipts": [sqlite3.json_cell(row[0]) for row in rows],
             "owned_rust_invocations": owned,
             "planning_attempts": attempts,
             "planning_started_revisions": started_revisions,
@@ -229,7 +231,7 @@ def planning_authority(root, company, session):
             raise ValueError(
                 "planning continuation requires an authoritative terminal turn"
             )
-        body = json.loads(row[2])
+        body = sqlite3.json_cell(row[2])
         if (
             body.get("id") != session
             or body.get("revision") != row[0]
@@ -239,7 +241,7 @@ def planning_authority(root, company, session):
         if db.execute(
             "SELECT COUNT(*) FROM jobs WHERE json_extract(intake,'$.ceo_planning_id')=?",
             (session,),
-        ).fetchone()[0]:
+        ).fetchone_required()[0]:
             raise ValueError("planning already issued a job; use its existing run")
         return {"planning": body}
 
@@ -249,9 +251,8 @@ class Journal:
         no_symlinks(path)
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         os.umask(0o077)
-        self.db = sqlite3.connect(path, timeout=5)
+        self.db = sqlite3.connect(path, timeout=5, row_factory=sqlite3.Row)
         os.chmod(path, 0o600)
-        self.db.row_factory = sqlite3.Row
         self.db.executescript("""
         PRAGMA foreign_keys=ON;
         CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY,level INTEGER NOT NULL,fixture_sha TEXT NOT NULL,prerequisites TEXT NOT NULL);
@@ -284,7 +285,7 @@ class Journal:
         return bool(row) and all(
             self.qualified(prior)
             and self.prerequisites_pass(prior, visiting | {case_id})
-            for prior in json.loads(row[0])
+            for prior in sqlite3.json_cell(row[0])
         )
 
     def status(self):
@@ -292,7 +293,7 @@ class Journal:
             dict(row) for row in self.db.execute("SELECT * FROM cases ORDER BY level")
         ]
         for row in cases:
-            row["prerequisites"] = json.loads(row["prerequisites"])
+            row["prerequisites"] = sqlite3.json_cell(row["prerequisites"])
             row["qualified_fixture"] = self.qualified(row["id"])
             row["eligible"] = self.prerequisites_pass(row["id"])
         attempts = []
@@ -300,7 +301,7 @@ class Journal:
             "SELECT id,case_id,fixture_sha,origin,state,created,finished,proof FROM attempts ORDER BY created DESC LIMIT 50"
         ):
             item = dict(row)
-            item["proof"] = json.loads(item["proof"]) if item["proof"] else None
+            item["proof"] = sqlite3.json_cell(item["proof"]) if item["proof"] else None
             attempts.append(item)
         return {
             "version": 1,
@@ -309,7 +310,7 @@ class Journal:
             "attempts": attempts,
             "attempt_count": self.db.execute(
                 "SELECT COUNT(*) FROM attempts"
-            ).fetchone()[0],
+            ).fetchone_required()[0],
             "active": next(
                 (row for row in attempts if row["state"] == "running"), None
             ),
@@ -457,4 +458,4 @@ if __name__ == "__main__":
         main()
     except Exception as error:
         print(json.dumps({"error": str(error)}))
-        sys.exit(1)
+        raise SystemExit(1) from error

@@ -153,11 +153,11 @@ pub fn prepare(
         "architecture model policy changed"
     );
     let stages = crate::ceo_team::parse(&session["proposal"])?;
-    let messages = session["messages"]
-        .as_array()
-        .ok_or_else(|| anyhow::anyhow!("planning conversation missing"))?
-        .iter()
-        .filter(|m| m["role"] == "user" && m["kind"] != "planning_repair")
+    ensure!(
+        session["messages"].is_array(),
+        "planning conversation missing"
+    );
+    let messages = crate::ceo_planning::requirement_messages(&session)
         .map(|m| {
             m["message"]
                 .as_str()

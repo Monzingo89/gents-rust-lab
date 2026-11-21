@@ -100,6 +100,8 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
         return child
 
     def stop():
+        if process is None:
+            return
         process.terminate()
         assert process.wait(timeout=15) == 0
 

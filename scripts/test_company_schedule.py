@@ -26,7 +26,7 @@ class ScheduleTests(unittest.TestCase):
             "task": "Perform the authorized recurring task",
             "acceptance": "Actual evidence required",
         }
-        self.jobs = [
+        self.jobs: list[dict[str, str | None]] = [
             {
                 "run_id": "parent",
                 "state": "completed",
@@ -139,7 +139,7 @@ class ScheduleTests(unittest.TestCase):
         due = self.now + dt.timedelta(hours=2)
         calls = []
 
-        def api(args, path, body):
+        def api(args, path, body, *, client=None):
             calls.append(body)
             next(j for j in self.jobs if j["run_id"] == body["run_id"])["state"] = (
                 "running"

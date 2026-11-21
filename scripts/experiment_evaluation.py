@@ -182,17 +182,17 @@ def custody(root, company, run, trial, read_file):
             raise ValueError("local owner identity mismatch")
         intake, contract, approval, jobstate = db.execute(
             "SELECT intake,digest,approval,state FROM jobs WHERE run_id=?", (run,)
-        ).fetchone()
-        approved = json.loads(approval)
+        ).fetchone_required()
+        approved = sqlite3.json_cell(approval)
         if (
-            sha(intake.encode()) != contract
+            sha(sqlite3.text_cell(intake).encode()) != contract
             or approved.get("sha256") != contract
             or approved.get("owner") != "local-developer"
             or approved.get("type") != "local_operator_approval"
             or jobstate != "candidate_submitted"
         ):
             raise ValueError("candidate lacks current owner-approved submission")
-        frozen_intake = json.loads(intake)
+        frozen_intake = sqlite3.json_cell(intake)
         if (
             frozen_intake.get("candidate_workflow") != trial["candidate_workflow"]
             or frozen_intake.get("idea") != trial["task"]
@@ -203,8 +203,8 @@ def custody(root, company, run, trial, read_file):
             raise ValueError("candidate intake differs from frozen experiment")
         revision, manifest = db.execute(
             "SELECT revision,manifest FROM run_governance WHERE run_id=?", (run,)
-        ).fetchone()
-        policy = json.loads(manifest)
+        ).fetchone_required()
+        policy = sqlite3.json_cell(manifest)
         tools = policy.get("grants", {}).get(trial["actor"], {}).get("tools", [])
         if policy.get("revision") != revision or not (
             "files" in tools or {"files:read", "files:write"} <= set(tools)
@@ -213,14 +213,14 @@ def custody(root, company, run, trial, read_file):
         saved_contract, epoch, encoded, checksum = db.execute(
             "SELECT contract,revision,state,state_sha256 FROM candidate_workflows WHERE run_id=?",
             (run,),
-        ).fetchone()
+        ).fetchone_required()
         if (
             saved_contract != contract
             or epoch != revision
-            or sha(encoded.encode()) != checksum
+            or sha(sqlite3.text_cell(encoded).encode()) != checksum
         ):
             raise ValueError("candidate checkpoint identity mismatch")
-        state = json.loads(encoded)
+        state = sqlite3.json_cell(encoded)
         relative = (
             "data/companies/"
             + company
@@ -277,11 +277,11 @@ def custody(root, company, run, trial, read_file):
                     "SELECT seq,body FROM audit WHERE run_id=? AND kind='mcp_tool_call'",
                     (run,),
                 )
-                if json.loads(body) == receipt
+                if sqlite3.json_cell(body) == receipt
             ]
             if not matches:
                 raise ValueError("candidate receipt absent from canonical journal")
-            sequences.append(min(matches))
+            sequences.append(min(sqlite3.integer_cell(value) for value in matches))
     return source.decode(), {
         "intake_sha256": contract,
         "policy_revision": revision,

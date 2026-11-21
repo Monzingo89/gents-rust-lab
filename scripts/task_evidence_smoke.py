@@ -136,11 +136,14 @@ try:
     ):
         gents.main()
     assert "Deterministic audit verified" in captured.getvalue()
+    saved = None
     for _ in range(100):
         saved = request("/api/runs/" + run)
         if saved["status"] != "running":
             break
         time.sleep(0.05)
+    if saved is None:
+        raise AssertionError("Polling loop produced no observation")
     assert any(
         e["kind"] == "tool_result" and e["agent"] == "Audit Tool"
         for e in saved["events"]

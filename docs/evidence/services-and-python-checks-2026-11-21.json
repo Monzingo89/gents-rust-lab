@@ -1,0 +1,999 @@
+{
+  "date": "2026-11-21",
+  "git_root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+  "head": "6c3033ef51a7bb989542e92183dfcfce8e0b914a",
+  "worktree_dirty": true,
+  "scope": "first-party Rust service admission and Python diagnostics; no workspace migration",
+  "python": {
+    "files": 170,
+    "ruff_passed": true,
+    "format_passed": true,
+    "pyright_mode": "standard",
+    "pyright_errors": 0,
+    "mypy_flags": [
+      "--python-version",
+      "3.12",
+      "--check-untyped-defs",
+      "--follow-untyped-imports"
+    ],
+    "static_report": "data/python-checks/ac51b20c-c9fa-4df2-8ca7-1c282088b8d6/report.json",
+    "static_report_sha256": "4a42094c8ade9dd672752ca616f621f6ee58a267f9bb0f42a645e1994e30abce",
+    "all_checks_passed": true,
+    "unit_tests": {
+      "media": 285,
+      "document": 4,
+      "failed": 0,
+      "runtime_environments": [
+        ".venv-media",
+        ".venv-inference"
+      ]
+    },
+    "diagnostic_suppressions_added": 0
+  },
+  "rust": {
+    "fmt_passed": true,
+    "strict_workspace_clippy_passed": true,
+    "workspace_tests": {
+      "passed": 715,
+      "failed": 0,
+      "ignored": 34
+    },
+    "test_log_sha256": "a98f427d98f79d1c269eaece588e4de03c1bc1860bf40d189bdfc3fda2a534dd",
+    "clippy_log_sha256": "8e236da42da5b3285773c01cde8714a8fe9570cf32df062e016dd26bca5e0180"
+  },
+  "integration": {
+    "passed": true,
+    "checks": 11,
+    "elapsed_ms": 139067.889,
+    "report": "data/local-evaluation/1b1f7cb1-1ec3-4940-85f0-88c75100f844/report.json",
+    "report_sha256": "36451c1eec40b4adc5f67dd484d21cc7f46e777e339da3a52147603be5510dc6",
+    "scope": "synthetic integration fixtures; not real-model task qualification",
+    "harness_sha256": "f409e4a9184c90ca453d5a2110604f85e6f6161a1878d09f0ad94557d97578e7"
+  },
+  "local_trial": {
+    "planning_id": "853fbe4c-8767-4375-a1fb-f5d3fa7b8370",
+    "status": "failed",
+    "attempts": [
+      {
+        "revision": 1,
+        "model": "Qwen3-8B Admin Judge",
+        "validation_error": "unused native source ids [\"smoke_sum\"]; remove declarations that contribute no approved artifact projection",
+        "native_execution": {
+          "backend_pid": 32203,
+          "dispatched_at_ms": 1795282076232,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795282089724,
+          "resident_kib": 9891360,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "ad85d18138c7a953e3e87bd5c91ad1aa35b7bcae28f6d3610445bb73eeadbfdb"
+        },
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0,
+          "input": 3562,
+          "output": 481,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "selected_candidate": "configured_local_1"
+      },
+      {
+        "revision": 2,
+        "model": "Qwen3-8B Admin Judge",
+        "validation_error": "unused native source ids [\"smoke_sum\"]; remove declarations that contribute no approved artifact projection",
+        "native_execution": {
+          "backend_pid": 32203,
+          "dispatched_at_ms": 1795282124985,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795282137359,
+          "resident_kib": 10477616,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "0b366cc0d6630d809b643871958e75311c6bf568123b47f3a32723382eaf32ed"
+        },
+        "usage": {
+          "cached_input": 1274,
+          "cost_usd": 0,
+          "input": 3825,
+          "output": 475,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "selected_candidate": "configured_local_1"
+      },
+      {
+        "revision": 3,
+        "model": "Phi-4",
+        "validation_error": "unused native source ids [\"smoke_sum\"]; remove declarations that contribute no approved artifact projection",
+        "native_execution": {
+          "backend_pid": 32798,
+          "dispatched_at_ms": 1795282181731,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795282205930,
+          "resident_kib": 12343952,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "2b2dc59ba83409e3d7a4d806ae0f3e774bb5fc1e3dd9157c19917513941f53ff"
+        },
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0,
+          "input": 3692,
+          "output": 450,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "selected_candidate": "configured_local_2"
+      }
+    ],
+    "verified_real_task_completions": 0,
+    "real_worker_dispatches": 0,
+    "real_task_mcp_tool_completion_verified": false,
+    "reported_provider_cost_usd": 0,
+    "electricity_and_development_cost": "not measured",
+    "retained_private_records": "data/service-layer-verification",
+    "live_log": "/tmp/gents-services-local-launch-current.log",
+    "live_log_sha256": "94211942eefdf57e77ed0ae192e183ce65cd19a36908dffcad1921385550b778"
+  },
+  "monorepo": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "frontend": "existing root npm package; no npm workspaces",
+    "git_metadata_removed": false,
+    "external_repositories_moved": false,
+    "separate_decisions": [
+      "independent requalification of changed historical evaluator source identities",
+      "local CEO/model-policy qualification and real worker/tool acceptance",
+      "Open WebUI ownership remains unknown per architecture audit"
+    ]
+  },
+  "source_sha256": {
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "config/document-requirements.txt": "9611ed5f56801c1e93f54908a3a115b7b315ddce412456b0dabfd601014781e1",
+    "config/python-check-requirements.txt": "3b55022bebee9abe1a6b5a82718111adf53107bb8d81f5a0fc8ceb86b03f656e",
+    "crates/harness/src/architecture_review/mod.rs": "9b815556b3eda2341e3ad9d4753f78531644b5634ebe8deb3a8d704331cf1065",
+    "crates/harness/src/architecture_review/tests.rs": "1dda5d36223e53af92106b643989fcbf5e81af5fa2770afd46b8d39a12a732d6",
+    "crates/harness/src/ceo_contracts.rs": "464bed3b68a17f387231e8c9fbcba15f5dc372dd268a525990fea8a5df2bd23f",
+    "crates/harness/src/ceo_planning.rs": "924ab1388975983f6f7a7c314ccf658506b1ad9def02f841d364490d30003444",
+    "crates/harness/src/company_factory/guided.rs": "87615ee9d05c4348bdec527b4b3d8dfecd50c3bc3036e795c6a20194dae0773b",
+    "crates/harness/src/coordination/company.rs": "0913989407c3255e191f81805593f3779614a37b63a71d88185d704c801c15ad",
+    "crates/harness/src/coordination/native.rs": "219d62a8fe5164b1bb243961ed3475f82107a9e3ac17a172a6d57f328e57462c",
+    "crates/harness/src/coordination/native_probe.rs": "444b3e212ffaf6a527651d02a82bf60eb4e8486cbdcbcbbc6447371614c50e74",
+    "crates/harness/src/coordination/review/native.rs": "a9b48b0aee28a6e427d8f8d249480624793fb2fe37137e43fc2335fa2bfa1311",
+    "crates/harness/src/coordination/review/native_probe.rs": "b17d2377220e40481ebec627d31c5c81e6868c12301c532502f38d5efddf5163",
+    "crates/harness/src/main.rs": "306be66ddccc12bbe365ed90bb6290893c7b65d5e58303829217e83ca1234313",
+    "crates/harness/src/model_pins.rs": "3a625626fab18e0af8e19516f3e73c998baa5810b153cc5f4e6e09d7f388e378",
+    "docs/162-local-execution-baseline.md": "15a85f8c5a7fd37b0517106b8eb73d21a0476ca6522f883cd26246b1b6261d37",
+    "docs/178-services-and-python-diagnostics.md": "17d87025d7b219391507a80cfa3ca5794c3cf02921dc67ed71ce876a3df7ab38",
+    "docs/companies/we-need-getns-llc/owner-evaluation/evaluate.py": "944be897fb05fb725bb5320af411fb4f3dd44fdeb8394b4757d566a92b2c2ffd",
+    "docs/evidence/focused-observer-test-patch-2026-11-15.py": "508fa6ba894a466bd65f5c8c7423e8f0ce9393c06ff18c4068cfc40567968fe8",
+    "docs/evidence/python-review-candidate-2026-11-15.py": "9e22a17fc6d13de5e1cb5bb45fb21b3d5f7ba5b8fd4e638274f5a66cc6ef2e07",
+    "docs/evidence/python-review-host-checks-2026-11-15.py": "71b9cab7e1cb0648dc30a90c5fa6bd4b1f8bc62c010468bb270f005526663feb",
+    "mcp/media/worker.py": "9eb4d8b93378c5b2c6ad2efe4af42a4a2fbc0cad1c255031eef166ca3a434239",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "pyrightconfig.json": "8405a471f49e1c0b5cadc3b232403ffc7e1af362f1bcff7189959c0ad62133c6",
+    "scripts/acquire_audio_training_checkpoint.py": "985b1d58742932e460cf8fe55cffffb0773b3d1357e6e269dfc993ab7da73596",
+    "scripts/architecture_native_probe.py": "ecfb4af2c33f0f416a2422aa01281face16be3b615654a2b8d142aa2a5b56f29",
+    "scripts/audio_checkpoint_conversion.py": "61032176be19a413f9c4505283faab0b8646a0a6efbe09214ec83c03fb828da9",
+    "scripts/audio_inspect_interop.py": "241f52bae20ab731a1a9b60fb7ba17b91730e2ec7888f2a053e14ee0c982bbd2",
+    "scripts/audio_monotonic_alignment.py": "810ddca0567c3ca75683c811da66e6483003a415c5712ff2ac1c724c15bf6f12",
+    "scripts/audio_reconstruction_probe.py": "a330bccdf7a873d21a00f8c244149ea61a8ae343f9cc4cae5c42ba0cd602ede9",
+    "scripts/audio_timing_experiment.py": "87d866793f1a59c340f7c5e0704c5b679d42e3d8b4740398c7eb1e8c096fb991",
+    "scripts/audio_timing_gate.py": "d1ba7a331ae44825e0dcbedbfbe17cb5775a9d5d2e2dc8080cc595ba83066077",
+    "scripts/audio_timing_synthesis.py": "3f8866116b51dd2133f904acc2249f00eeed3c9de73e0f450238d4b35cfa5c6e",
+    "scripts/audio_voice_parity_probe.py": "a6cf95d7a8553b6aa55673b42b7d59e776c4d90c296f5438439f4230217ccc62",
+    "scripts/audio_weight_interpolation.py": "44d39398eedfdd21de65be50181fa9baf79fff497eb3feb0ee70413865acf0c3",
+    "scripts/audit-desktop-dependencies.py": "7ff0ba683e42131059295ab8b89019a83aa7fb6e19ec2b69686e9d46e03ddac6",
+    "scripts/autonomy_live_smoke.py": "d528c230b90014dd430239eda211e233ae600c0523c8542086dfc784810c6aba",
+    "scripts/autonomy_smoke.py": "b29aa0305ea69b47502f50bcc5042d574e04416ce07b82d008f2d6fab98e7e62",
+    "scripts/build-brand-icon.py": "b4ddd4fc3807339cf1ae7c1db4557e1785d91f8ab8a19189f2a9e80229aaa83f",
+    "scripts/build-mcp-cookbook.py": "dc40bf9c96e74d2deb473dacc1051338c8bb454f4c132c3d57329473fa8bb4a1",
+    "scripts/build_guide.py": "3f1c4f7c31065d9754f5f26b74e9a9216adb143b156a66136ce58115b95caa77",
+    "scripts/check_python.py": "5c24367a94bfe829e91d942fe7a0e29af744fa480b049d9069753b84da23c0b8",
+    "scripts/company_client.py": "12a7a8768d3761e8a7470a483614b14393ce6d899777371d752b3afaa8459041",
+    "scripts/company_factory_smoke.py": "0933822793205d09e884960d98b09f1ac5c4608772d9768aeb4c3b6e685d9339",
+    "scripts/company_inbox.py": "16e8ac0dfa86941f9ca951a12e94009785ea93dc4c18722db1bdb49b61951064",
+    "scripts/company_research.py": "556649a5b4073a16f8b08e2aee3a23a74504c3856e6fe5b745275d064b064a24",
+    "scripts/company_schedule.py": "57e8a772ac822a3dd1d69510860054bfa9bc908830bb118be1f27d31c2e3deb4",
+    "scripts/company_smoke.py": "2cd7172fdccd7922f7d7d9b1a23361a5b1c3d90e6c4d68da53a1f14e23048859",
+    "scripts/company_tools.py": "e0e257be7827de6edb1e26c6c13f1a2157f5db404b84f334c092568c82aae973",
+    "scripts/completed_memory_proof.py": "aeb78c3abf5910ee77f3772ff552544d1a703dd6bbf3bfe264e9c98183f590e9",
+    "scripts/convert_audio_checkpoint_sandboxed.py": "c5f8808088beb4937ed3b6ddf1f46e7cf1c39682dac639217bcffe466fdfa541",
+    "scripts/coordination_smoke.py": "fc40bef0b6a114b6e2f20f83fdc6a12672b8e9d18d20b9c555d8841ed9c5ef50",
+    "scripts/document_renderer.py": "234a588a7dafb3905b2c7c83283691f0b2d47bf554cb3f436b4d0946191fa1c3",
+    "scripts/enterprise_campaign.py": "d96c0244fca1f2ebbd3482cdae5755dd875b72cbd2527540b2a5aea0a2c57b59",
+    "scripts/evaluate_image_weight_baseline.py": "d12778934d48ae89c583036712adfe8f7bf53f1fc9f51328843432b3e9e4b816",
+    "scripts/evaluate_image_weight_candidate.py": "c65449916902aa77a9adb4f4dde1ba303d6675437b5818eabcea49541270cb21",
+    "scripts/experiment_continuation.py": "673ad6db183e58df517b2863459b1c39aa3fbb5bf6685f55f43f9fd883d5b4f9",
+    "scripts/experiment_evaluation.py": "8ae7a0f48f50d5c6343b0c1bd31fd835c07c02ce145ccfbbc25cb0c999034e0a",
+    "scripts/experiment_evaluation_smoke.py": "d0225fef666fb5a63bbe153dab51e4234582908d06bffc551dd497a4cc21f3ad",
+    "scripts/experiment_loop.py": "da7ea67e620677d084d2cddd4e7cd535f5948826df96b44b79b480e581ca34e2",
+    "scripts/experiment_loop_smoke.py": "f7463a7238eafab0924379eff6451497a91baf1f80d3a0934b24352eb89521bd",
+    "scripts/fixtures/public-research/acceptance.py": "00e317f07e8da6e8f0b027fb8e2004c867d43a620acf1f9c7710e2a6fe762547",
+    "scripts/fixtures/showcase-observer/acceptance.py": "6ae4d0216d968c1163e0163767cce2701b536c0f6d9ce25bdbdfb302f41cd276",
+    "scripts/fixtures/showcase-observer/company_quality.py": "9e83037374d70f5c482587717dc6737ca94c33bf8cce6183a22ca5cf6cce5da4",
+    "scripts/fixtures/showcase-observer/company_tests.py": "063dd0cbe06558ce5de0e4585025668d40755144bb3ee8349fd332a610eb903c",
+    "scripts/frozen_artifact_gate_smoke.py": "1ff1b8a86ed7e2823117c6e93d1e80b8f909e0c769ff3d71be4fc183b701b17d",
+    "scripts/gents.py": "2787a2376cb56a35b4273c857e1cecd35ec789a1174ceb459bf80f55b2fbb340",
+    "scripts/image_count_evaluation.py": "4bc28fec5db83ce8ed045d76aeb6f357791106bd5f7f417df4bb794b0945e7e0",
+    "scripts/image_geometry_evaluation.py": "787ab1095df1c84bd0c149b396cb2ec32657cc6cc9d22be3a1ca5acaf5eacbee",
+    "scripts/inference_budget_smoke.py": "864d3f54cdcd8de9d704933da8c2c7dd6a09a276c1b28762b782dbb520fab6d0",
+    "scripts/intent_retention_smoke.py": "18f5f97d80c2a126294219a55a876e589d852a1816d99d8c96086adf3d5f9c75",
+    "scripts/interactive_owner_ui_fixture.py": "f838091272be1d3f4af52bd37ec8929db6f66ff22bc1a096c8d2e36f77f066a1",
+    "scripts/local-showcase-task.py": "b6ce15189b86a8348c9c6886c41d408f4840b45ad4e1976e6bbe8ea7f3d908b4",
+    "scripts/local_evaluate.py": "30312aed2b64a84451d385f7fe7903de3ee10e76b29a31de4f29d92d8ac8f68d",
+    "scripts/local_sqlite.py": "97ca35853c434634313dcacbaffa7762641ad8ca8bcfe1128617341f14f96824",
+    "scripts/local_trial.py": "09cbac5aa1b99bf1d13df6fa82ee4e6da2b6dbd96af056c5d154bfaae40f6a6f",
+    "scripts/mcp-curriculum-journal.py": "14bc0535bd213602137657abd8406bcfb350a59bc41c632c89764f5c754e1828",
+    "scripts/media-routing-native-probe.py": "a355fcba9147398d34977aa3a40d7665f44b1430cffcb2e577c3fe1cb7fde6d9",
+    "scripts/mlx_prompt_tokens.py": "a6d63ac57da644b1fba93e79778c0cd77a045a41f0af7789a3dd6bc0fae3ed73",
+    "scripts/model_capability_report.py": "c7bce7c2f204c076b43407f0c82022af9a74e910e4b37e256e78ccbba8ba32b5",
+    "scripts/model_improvement_inventory.py": "ce6808d955a14652ab5961b74eb1a7b747fc207e10274cd4b53a029579e66b76",
+    "scripts/model_inventory.py": "d6137a81e82f12c0065f6c5954dbb2e3f8ee6d84214a82970fab3d9e738e2b2f",
+    "scripts/model_provenance.py": "02fbc4baa229cb5d2bd7d1df1db2da7714ce82b70f9b249ff32f55f9b5faa578",
+    "scripts/model_security_inspection.py": "f848c9ca15a587ea1a2fc7073b40a2105d41f9f833016d0180ff496327771f60",
+    "scripts/model_security_scan.py": "1aa33291c57fbc65bd55edbcee87980676e5bccb89146141b8ec3b6f4392473f",
+    "scripts/owned_discovery_smoke.py": "260919aef40229412378f58207341fdb75abb5cf983673ad4b1947a72f2343aa",
+    "scripts/paired_campaign.py": "5e2ac2316998cb77b9b733e0811424e444f8ccd18594c33b943ccbfe744d2491",
+    "scripts/pdf_tools.py": "095fc056da9717e47f160c43c0ad954d7fac20bbdd19ac6fb9400b06fd72fceb",
+    "scripts/planning_model_policy_smoke.py": "cc73412114b10a53150aa8bc4bf05af39753cac8bc8045563ee6facb756e9e0a",
+    "scripts/prepare_audio_weight_dataset.py": "b0c9f06933c2a90c6c4d0f904aca8c55ccb9b6e3ce3d094828fc9baecc4d4cf3",
+    "scripts/prepare_image_count_experiment.py": "5a7071c9e501e2a94fc54e246e07f415caf87615dd3240a49ad1e3695afeb78f",
+    "scripts/prepare_image_weight_experiment.py": "55d9b5f5c0ed95da930c16d5917a1130866c07579dfcc417655d2c17793e3873",
+    "scripts/prepare_phi_weight_experiment.py": "61ca5ee4742df41e7f3d19ce22003b4eb6771e90f16fab707bb705b82657e8c6",
+    "scripts/prepare_task_angular_sdk.py": "9baf42d65b5eb5c9ff3226d9145f71db6653b775b60a1beade766f636e311295",
+    "scripts/prepare_weight_diverse_events.py": "f2936f13f246afc8d6f593908f207f5a0d409893eb6f4fac6d6480369c48ac48",
+    "scripts/prepare_weight_experiment.py": "193e083c8f12f17b0734f219294e956163a3f579c93cb916ddbdfbed5409667a",
+    "scripts/prepare_weight_output_intent.py": "498c21fd1e21d2a1767c08270c4b6e4b3b507edf6f02664653b5b0bdbf37c2c5",
+    "scripts/prepare_weight_reconciliation.py": "bbca99cb6f9a612418d31e16ec237d16845aa7f7604c5d2274197b6d834c4e26",
+    "scripts/public_network.py": "1a05eaa886c32d7ddc33f7a901cd387dab4035a23263d0257857d812914963f6",
+    "scripts/public_research.py": "23469c61d23d13fee5187288c38c62dd526a2492e563c6b81917391d397ea6f0",
+    "scripts/python_snapshot_check.py": "ff6e05fa4c54082f0c1604162d0b9a98c6c985de3d5134482d1a94774b04d6da",
+    "scripts/qa_recovery_smoke.py": "15285dabac836d025b93f99ccea7b35fbb4917980e4f59a629df17b0c2a90503",
+    "scripts/quarter_report.py": "a132aa100c6774bd8139770d6a9e5e8dfffdfb87a61b251c85ad09c9a7059e07",
+    "scripts/reasoning-completion-trial.py": "5741da743f406dbaaa70de4e9352844757ed59ec65dcd94d1717eb5f7012ad5a",
+    "scripts/reliability_smoke.py": "6fc528541440c6e1004374baae0e32137d6e512a8a76829be8f7ff7c1d5fb8a7",
+    "scripts/rename_reconciliation_smoke.py": "1de0865e26452b57bdda3c218c79be6b17c16d12a615794b7f6f08bf0056c1d6",
+    "scripts/research_agenda.py": "de3327fadd83d7089cde84e3aacef2156aceae3686adc3732b2e8a589507b163",
+    "scripts/review_protocol_smoke.py": "20f5102325b6dc1ba0afc2805ce0ca8a5ea0c6ebe1fa8b848e81fcf9d8d58a2c",
+    "scripts/role_probe_campaign.py": "af186f90fd550b380a66aaa3ecc344c0c0eab1dfc36b9168e8e41af80ef3ca68",
+    "scripts/run_audio_reconstruction.py": "bbc4b7fcc61362448361e5e4aea9a9a0853055f435db54ae7439abcd0e46b3fc",
+    "scripts/run_audio_timing_experiment.py": "beeea1f9bf41e17d835df9eb27a479c0e6b808ee86330f479a7f60054f02b31b",
+    "scripts/run_audio_timing_synthesis.py": "e5623266c5313a2eded439a83de953040822394cb8d462291de1275c5bd69cbf",
+    "scripts/run_audio_voice_parity.py": "1ff364778afe6a727305b46378bd559eddd08c916b5b1eb2419632d5ac127d1e",
+    "scripts/run_audio_weight_interpolation.py": "9df824d856c9f805778f18befa86a81a4c58dd7a006f9e57a9693344fcab4fb2",
+    "scripts/run_image_weight_training.py": "f9e9381647e3dd2e9d87cc99500f90e3ac267c28bb38427cf503b7992182ece2",
+    "scripts/rust_candidate_live.py": "643bbc1bdbb47ea1c69779e347860b6bfbc3acf3a4c76e6af4601a3cc93f3069",
+    "scripts/rust_proposal_feedback_smoke.py": "b98c44f6c779ea60be9b1caaa899239b5c46fe7f03e13f08609e390bd85dbdac",
+    "scripts/rust_submission_smoke.py": "01c214e2cbae0ab97fee1fe59bef9f114c0d7854d9bfe1b3e94e4d1d6a688d5a",
+    "scripts/setup-local-media.py": "ec7f8d830a5ee92d7cce670ac14edae24307986dbe1f5298de55e904f518f255",
+    "scripts/showcase_observer.py": "b5b906bd17ecb697c0db1d7933f1c6331974ce5aa01e91fb212d952ae8420008",
+    "scripts/smoke.py": "59d43a3a5a6d0083b734b4b7b949d1cadc50af93b8690f53eeb77344a4cfb3b0",
+    "scripts/task_angular_boundary_smoke.py": "9b1169b7a9371df22b0d351ebcad7bbd38ab1368c4c69b798cc1246a88494bad",
+    "scripts/task_angular_validation_smoke.py": "2d35a280242b562a44fc3dbc53d2eef008b1b301220fac30c78e4792ea0d3e4c",
+    "scripts/task_cosmos_emulator_live.py": "664ac703422f7ef187b1fbfcacd0cc3f025f15347e2323146779bce039511eaa",
+    "scripts/task_engine_live.py": "44dbab3844aeeb8889e12928ff444e65b9158be04a1cff1b848c51a79f075545",
+    "scripts/task_evidence.py": "98a086e0804866f370d7d98c7e3f535a391760a35a1fec1f87a2a457411bccba",
+    "scripts/task_evidence_smoke.py": "22efe552818cce4ee1231203f9c4488d2476d13330a28c799ef7bef089f62a1d",
+    "scripts/task_frontdoor_smoke.py": "1927ab687e94b1fa5e602b1a16c9aea436bcab54535d0c10e5337299bd9ed616",
+    "scripts/task_intake_live.py": "b7f6a7b472cd7428194d23175555bc5e751b211bb3846745c7c14364eb2a9290",
+    "scripts/task_mlx_live.py": "5113a6217f46a9247892d657dde2323917ee5c9369c750882f30ad367ae9d2e0",
+    "scripts/task_model_discovery.py": "2fe853c751a812b5c3757fae5fcbe8d3657c9d3f815d09b6484a17ec6cdcd88c",
+    "scripts/task_native_smoke.py": "5ed96a3fc7e9b059e817c7d15c09e4910a4eb989307dd163b5a5ce4c337418d8",
+    "scripts/task_validation_smoke.py": "995aab6103f38aa09ac8421798e3ca9245c77ce879997a06943e66e7d66a4678",
+    "scripts/task_workflows_smoke.py": "7f4b410c9b8d23fe582a9170f5618015cf84520d5aed4f5adbf8918804b8d7af",
+    "scripts/task_workspace_live.py": "5cb5901bddb752d459ac5bdb5045cb94809cacc9d00f3b402692b1f6f8c3b555",
+    "scripts/test_audio_checkpoint_conversion.py": "196e08fc2b377ad188cfc5c3e400a4647dbdcf789cb2ff6440651f82d97d526c",
+    "scripts/test_audio_monotonic_alignment.py": "70d5b5fc921a3f0567cc2ef64dbfe5fc84543fd113a02de573b3683e974b5860",
+    "scripts/test_audio_timing_gate.py": "e12e65b359f3f86a9c86eccda9ad98a7a5cc5e734b3ac74a0543fb5fdac7ecbf",
+    "scripts/test_audio_weight_dataset.py": "8f60939ca28afc080bfb3dc8fc230821a5df71b2390e1c7fc92903366a9abbf8",
+    "scripts/test_check_python.py": "ac190e797f36069c748cf5b82aee400fbe814c2f48767adfc4c5e5aec9544146",
+    "scripts/test_company_client.py": "2520beb501c275b4470e78ddb4ccbc11518efc91277ef0f4c4fd3e1e97d9f815",
+    "scripts/test_company_research.py": "72d4a5b46a240ee59a2de90e6d38e83a4d1fee28e5cef0c6b7620eb5aaff192f",
+    "scripts/test_company_schedule.py": "035fe04105a2239a11e744d562e2a6a66f7e130bc28bf2db734770fa9a5c8789",
+    "scripts/test_company_tools.py": "fd7bfa9ead575f8a51002bd41996634b04132c8339f5f14bcb83281142c8a06e",
+    "scripts/test_completed_memory_proof.py": "dbb296edc5b1798fcdd7f318c1688d73b0be969166189b79ebec33096500da1a",
+    "scripts/test_desktop_backports.py": "d77fdbd32d94f0962943285f8fea8bd477ba5d58e04dc66e936ca964f100c9c4",
+    "scripts/test_document_renderer.py": "74edee86b6b6ee6f5b07c6adcbb3a37f59462e1158bc3e6d8f2016b0a7ea7752",
+    "scripts/test_enterprise_campaign.py": "494163e5b59fab6b920ef14c350bbe7c6b698939a26150e094eb90c5c56954da",
+    "scripts/test_experiment_evaluation.py": "9b03f5cd5a59bfb13e7a1de7ef5005de217be903256769ad809b3ceb3e9361c0",
+    "scripts/test_experiment_loop.py": "1487716cc0c5ef80eebe1b432542208a6fa66881599e2a17b1acedabb221109f",
+    "scripts/test_gents.py": "54c9abdc7e583e4cbfb4dce46858322e3d859879714a34e0b3c99333667a0bf4",
+    "scripts/test_image_count_evaluation.py": "e9955fd9ca843efed32bc0a12f00ebeeed5716600776dd8d8aa5647d3f070c3b",
+    "scripts/test_image_geometry_evaluation.py": "8c884becf516076351e94e4c18f4f3ee1a73263fc569bb3b20008026af33ae98",
+    "scripts/test_local_evaluate.py": "6ad8d44513cbde100d86f7a6d8fa8218bada64071d35cba42334ca33e92bab15",
+    "scripts/test_local_sqlite.py": "3c4a51bd8dbd6e34c385d179daadfa63f51e58772dc62eb322811b8371c345d0",
+    "scripts/test_local_trial.py": "337cbbe9022e6d70fdd076bb919884c262d8032df56da1dc966003ecc634a528",
+    "scripts/test_mcp_curriculum.py": "d64c027478caea7374bb8bff49b7a0080ad7ab72c1ff1774175bed70b4aa4df0",
+    "scripts/test_model_capability_report.py": "78003b3a578a1a8ce188d9bf3b7420d595792a14e81cb982a41bd32b6dd2b5f9",
+    "scripts/test_model_inventory.py": "4debc4b82b05688232bad2d09bd71557ba5bca678c151191e2824637894feb2c",
+    "scripts/test_model_provenance.py": "09a059e7053076af0c471112d7e837a6fde35a59bc56eb610dfbe15bbe16c947",
+    "scripts/test_model_security_scan.py": "004d0161bb13dfeb352a9579a9c65e9c7087f969db374459e22ad1a62da27d93",
+    "scripts/test_paired_campaign.py": "79d55067edf2a48b7d615fe16f9b54ac512421803c2e676686136e8b0b03f542",
+    "scripts/test_pdf_tools.py": "033eee29548bf79b61f8d11e253d64a652fb574dd8ac599c2c2b7e2ce433aaee",
+    "scripts/test_public_network.py": "7f26b55e6dba3ecaff2eda8683f445182a03bff66e77c0e2e5714c3f8eb44e3c",
+    "scripts/test_python_snapshot_check.py": "2876d182db107f4e8e35d1dbeb5d1dfde271b4a93c371953d24a130c86a0c345",
+    "scripts/test_research_agenda.py": "56c532c76c023a15b9b5ba3213395972c2a38f47a6539fcaf9083f3e599b1cfc",
+    "scripts/test_role_probe_campaign.py": "907e3d72590916a76a8490f025c350f2c04f0c79b0b89867ec54fa233550bc5c",
+    "scripts/test_showcase_observer.py": "3563409f1c107036ff74e80209a7b6325a0d74d02cceb40bd12c78f921a70ca3",
+    "scripts/test_task_evidence.py": "9354ab82a0058221381ef276ce6cccfa6182f24460b523cefb911dcdb32c831c",
+    "scripts/test_task_model_discovery.py": "f22112d2224273a8559e10e0608e51914832512206972542d0aebb15620667b5",
+    "scripts/test_training.py": "78997b72fbf4a2d39f0a3a781a6e0f24d8355be2ddfdeaae9d4fc92b1e6e6767",
+    "scripts/test_verify_weight_experiment.py": "383821cf43f76abcfaab6aa4eee2136b821d6b23641fe987c08d42fba32f14c5",
+    "scripts/test_vision_tools.py": "a54209753ed58ea285a50ed0d9149e4fc47252ad8387563bffec8c1b422021ff",
+    "scripts/test_weight_output_intent.py": "e275005d0e56b5648668d336ab1d50126c2f7d94966ace8a519d5e7ae9855ec9",
+    "scripts/test_weight_prompt_formats.py": "e383aca0f1a44e3bac8985a531184267926bd0c8b25f4befb3cf5afb6dd0df4a",
+    "scripts/test_weight_reconciliation.py": "bec277fbb5638c7dd58e487a571319db7878732335b9473d1799194da1736b26",
+    "scripts/test_weight_task_evaluation.py": "96a29ecf24b0d67dc5c6c84ff684efc1111d03c3fb739b9448955f3894ee9204",
+    "scripts/train_role.py": "5e8ad417d953a56f7e95e48a3a44c17abbe2491716e9a6464855df21e54e120e",
+    "scripts/verify_architecture_assessment.py": "2dea72c50d1626c23517d7dccc46c30d17607da5cdab79b9e9de19d8ea15dec2",
+    "scripts/verify_coordination_candidate.py": "4bd9e16fb059c4d8718ebdd0fc25fe88898e675c43c7d2b3cad877e404107118",
+    "scripts/verify_introduction.py": "4f354c24c792e2c33510ea13752a921214a8574d16a0722108e71feb1339857f",
+    "scripts/verify_reasoning_completion.py": "7b958ea91f86eb663bee3d6b24d69c8a792ab76dbead6aa06e0e14c5135c14ff",
+    "scripts/verify_task_angular_reports.py": "3a30b626b942f4b149057fbb50e52703339456b28365d386bab5e3e5fe6683ff",
+    "scripts/verify_task_cosmos_report.py": "b5d41f7d2076b51b71a9b222c933e75abd36213baff02994cc1bbc8892eaeb4b",
+    "scripts/verify_weight_experiment.py": "a778f896398e7a6bc8e2efb311edbc57948c9b2e78b0edc77139450c6a6e758e",
+    "scripts/vision_tools.py": "e1c70e2954e96f6134199bd4428b471298c7bf9b88f31087bd2b406eda32740f",
+    "scripts/weight_prompt_formats.py": "5e811cff2ca4b76343e077b39eda3788aaf219166ad7241f16cb2af276dc095e",
+    "scripts/weight_task_evaluation.py": "30020f6e2532ec05673fcf70f3f5e2e0884fe718b4803bac65da6e61ce0bd1f7",
+    "scripts/weight_training_profiles.py": "31106c9298dd47d2c9587427dfb484071a24b620e9a703ef6bc6e982666c2498"
+  },
+  "limitations": [
+    "synthetic workers in offline integration suite",
+    "real CEO trial rejected before worker/tool execution",
+    "optional audio/model/platform execution and CodeQL not rerun",
+    "historical source hashes not rewritten to claim acceptance"
+  ],
+  "final_startup": {
+    "ready": true,
+    "local_only": true,
+    "auth": "local",
+    "company_tools": true,
+    "startup_id": "e6b5f90c-a965-432e-9599-1735e83ea4a1",
+    "transport": "stdio",
+    "task_url": "http://127.0.0.1:8788/?autoconnect=1",
+    "live_log": "/tmp/gents-services-requirements-launch.log"
+  },
+  "requirements_projection": {
+    "owning_function": "ceo_planning::requirement_messages",
+    "callers": [
+      "architecture_review::user_brief",
+      "ceo_contracts::owner_facts",
+      "company_factory::guided::prepare",
+      "ceo_planning legacy task-request migration"
+    ],
+    "regression_failed_before_fix": true,
+    "regression_before_log_sha256": "c3f285f35676ab316d477f51475f3105899d8b14f95a357a5221832a7b1d8dcd",
+    "all_harness_tests_after": 431,
+    "before_brief_messages": 4,
+    "after_brief_messages": 2,
+    "proposal_unchanged": true,
+    "proposal_sha256_unchanged": true,
+    "diagnostics_retained_in_planning_and_journal": true,
+    "judge_contract_unchanged": true,
+    "model_policy_configuration_unchanged": true
+  },
+  "prepared_component_trial": {
+    "planning_id": "dfde2b16-5702-4eb9-8552-63d31433c3a1",
+    "planning_status": "ready",
+    "planning_revision": 4,
+    "requested_output": "allocation.json",
+    "selected_actors": [
+      "Engineer Gent"
+    ],
+    "planning_calls": [
+      {
+        "revision": 1,
+        "status": "failed",
+        "model": "Qwen3-8B Admin Judge",
+        "validation_error": "artifact allocation.json source allocation: result projection field is not declared by native owned_rust_call; this object exposes output, passed, promotion_authorized, provider_cost_usd",
+        "local_execution": {
+          "backend_pid": 39290,
+          "dispatched_at_ms": 1795283041050,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795283052166,
+          "resident_kib": 9912016,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "37e8812fc5f8ce9c496521d75b4c03129880da0ad6cf89b5d3bae28a5a7daf21"
+        },
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 2924,
+          "output": 397,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "planning_protocol": {
+          "id": "typed_prepared_roots_v1",
+          "reason": "All retained root projections are non-array values; every installed eligible transform requires an array input, so no transform is reachable.",
+          "scope": "Planning grammar and prompt selection only. CEO still selects owners, staffing and artifact mappings. No data, permissions, invocation, source promotion or acceptance created."
+        },
+        "planning_model_selection": {
+          "candidate_id": "configured_local_1",
+          "candidate_index": 0,
+          "host_memory": {
+            "architecture": "aarch64",
+            "available_parallelism": 14,
+            "effective_available_bytes": 25506856960,
+            "effective_limit_bytes": 38654705664,
+            "gpu_memory_bytes": null,
+            "host_available_bytes": 25506856960,
+            "host_total_bytes": 38654705664,
+            "observed_at_ms": 1795283031114,
+            "os": "macos",
+            "probe": "sysinfo 0.40.1: RAM and current-process Linux cgroup; available parallelism from Rust std. Estimates, not model fit or GPU capacity.",
+            "process_available_bytes": null,
+            "process_limit_bytes": null,
+            "process_limit_status": "not_observed_on_this_platform"
+          },
+          "phase_scope": {
+            "kind": "session",
+            "start_revision": 1
+          },
+          "policy_sha256": "52a2d4cdcaa5e9d88aa1c12b8146758af32d7fc1d1457b8cfa0c91969a1ea474",
+          "requested_index": 0,
+          "scope": "Owner-listed local planning model only; capacity floor is not GPU fit, model competence or tool authority. Native runtime still fits actual device/context.",
+          "skipped": [],
+          "structural_failures": 0,
+          "weight_bytes": 5027783488,
+          "weight_sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+        }
+      },
+      {
+        "revision": 2,
+        "status": "ready",
+        "model": "Qwen3-8B Admin Judge",
+        "validation_error": null,
+        "local_execution": {
+          "backend_pid": 39290,
+          "dispatched_at_ms": 1795283110808,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795283120941,
+          "resident_kib": 10402624,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "c2f06c18c3d031473307e4afa52196ff6f552731f6cdd34abc67ffd3c6dc20f6"
+        },
+        "usage": {
+          "cached_input": 972,
+          "cost_usd": 0.0,
+          "input": 3160,
+          "output": 399,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "planning_protocol": {
+          "id": "typed_prepared_roots_v1",
+          "reason": "All retained root projections are non-array values; every installed eligible transform requires an array input, so no transform is reachable.",
+          "scope": "Planning grammar and prompt selection only. CEO still selects owners, staffing and artifact mappings. No data, permissions, invocation, source promotion or acceptance created."
+        },
+        "planning_model_selection": {
+          "candidate_id": "configured_local_1",
+          "candidate_index": 0,
+          "host_memory": {
+            "architecture": "aarch64",
+            "available_parallelism": 14,
+            "effective_available_bytes": 16025894912,
+            "effective_limit_bytes": 38654705664,
+            "gpu_memory_bytes": null,
+            "host_available_bytes": 16025894912,
+            "host_total_bytes": 38654705664,
+            "observed_at_ms": 1795283101849,
+            "os": "macos",
+            "probe": "sysinfo 0.40.1: RAM and current-process Linux cgroup; available parallelism from Rust std. Estimates, not model fit or GPU capacity.",
+            "process_available_bytes": null,
+            "process_limit_bytes": null,
+            "process_limit_status": "not_observed_on_this_platform"
+          },
+          "phase_scope": {
+            "kind": "session",
+            "start_revision": 1
+          },
+          "policy_sha256": "52a2d4cdcaa5e9d88aa1c12b8146758af32d7fc1d1457b8cfa0c91969a1ea474",
+          "requested_index": 0,
+          "scope": "Owner-listed local planning model only; capacity floor is not GPU fit, model competence or tool authority. Native runtime still fits actual device/context.",
+          "skipped": [],
+          "structural_failures": 1,
+          "weight_bytes": 5027783488,
+          "weight_sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+        }
+      },
+      {
+        "revision": 3,
+        "status": "failed",
+        "model": "Qwen3-8B Admin Judge",
+        "validation_error": "each graph stage must own a source or output",
+        "local_execution": {
+          "backend_pid": 39290,
+          "dispatched_at_ms": 1795283167954,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795283179492,
+          "resident_kib": 10915664,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "10afdcfb60944410d26d18e6cd1b2fcf7c2afa995415bb0cd66f356561edd56a"
+        },
+        "usage": {
+          "cached_input": 1064,
+          "cost_usd": 0.0,
+          "input": 3138,
+          "output": 485,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "planning_protocol": {
+          "id": "typed_prepared_roots_v1",
+          "reason": "All retained root projections are non-array values; every installed eligible transform requires an array input, so no transform is reachable.",
+          "scope": "Planning grammar and prompt selection only. CEO still selects owners, staffing and artifact mappings. No data, permissions, invocation, source promotion or acceptance created."
+        },
+        "planning_model_selection": {
+          "candidate_id": "configured_local_1",
+          "candidate_index": 0,
+          "host_memory": {
+            "architecture": "aarch64",
+            "available_parallelism": 14,
+            "effective_available_bytes": 15979937792,
+            "effective_limit_bytes": 38654705664,
+            "gpu_memory_bytes": null,
+            "host_available_bytes": 15979937792,
+            "host_total_bytes": 38654705664,
+            "observed_at_ms": 1795283158871,
+            "os": "macos",
+            "probe": "sysinfo 0.40.1: RAM and current-process Linux cgroup; available parallelism from Rust std. Estimates, not model fit or GPU capacity.",
+            "process_available_bytes": null,
+            "process_limit_bytes": null,
+            "process_limit_status": "not_observed_on_this_platform"
+          },
+          "phase_scope": {
+            "kind": "session",
+            "start_revision": 1
+          },
+          "policy_sha256": "52a2d4cdcaa5e9d88aa1c12b8146758af32d7fc1d1457b8cfa0c91969a1ea474",
+          "requested_index": 0,
+          "scope": "Owner-listed local planning model only; capacity floor is not GPU fit, model competence or tool authority. Native runtime still fits actual device/context.",
+          "skipped": [],
+          "structural_failures": 1,
+          "weight_bytes": 5027783488,
+          "weight_sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+        }
+      },
+      {
+        "revision": 4,
+        "status": "ready",
+        "model": "Phi-4",
+        "validation_error": null,
+        "local_execution": {
+          "backend_pid": 40155,
+          "dispatched_at_ms": 1795283222181,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 2048,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 2048
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795283240319,
+          "resident_kib": 12342928,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "7f003299ebfa289eb09e9d2eabf5435ea22615e1107d78e4c948a678207d6f93"
+        },
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 3084,
+          "output": 324,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "planning_protocol": {
+          "id": "typed_prepared_roots_v1",
+          "reason": "All retained root projections are non-array values; every installed eligible transform requires an array input, so no transform is reachable.",
+          "scope": "Planning grammar and prompt selection only. CEO still selects owners, staffing and artifact mappings. No data, permissions, invocation, source promotion or acceptance created."
+        },
+        "planning_model_selection": {
+          "candidate_id": "configured_local_2",
+          "candidate_index": 1,
+          "host_memory": {
+            "architecture": "aarch64",
+            "available_parallelism": 14,
+            "effective_available_bytes": 15903244288,
+            "effective_limit_bytes": 38654705664,
+            "gpu_memory_bytes": null,
+            "host_available_bytes": 15903244288,
+            "host_total_bytes": 38654705664,
+            "observed_at_ms": 1795283202875,
+            "os": "macos",
+            "probe": "sysinfo 0.40.1: RAM and current-process Linux cgroup; available parallelism from Rust std. Estimates, not model fit or GPU capacity.",
+            "process_available_bytes": null,
+            "process_limit_bytes": null,
+            "process_limit_status": "not_observed_on_this_platform"
+          },
+          "phase_scope": {
+            "kind": "session",
+            "start_revision": 1
+          },
+          "policy_sha256": "52a2d4cdcaa5e9d88aa1c12b8146758af32d7fc1d1457b8cfa0c91969a1ea474",
+          "requested_index": 1,
+          "scope": "Owner-listed local planning model only; capacity floor is not GPU fit, model competence or tool authority. Native runtime still fits actual device/context.",
+          "skipped": [],
+          "structural_failures": 2,
+          "weight_bytes": 9053114560,
+          "weight_sha256": "5652b9be0ea4ae2842130d04fe31bc869fcb99a2b7106c53b4e754a343fd688f"
+        }
+      }
+    ],
+    "architecture_calls": [
+      {
+        "assessment_id": "5f79cd4a-648c-4536-ae21-4bf362a98f8c",
+        "phase": "ceo",
+        "candidate_id": "configured_local_1",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 1409,
+          "output": 58,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 40404,
+          "dispatched_at_ms": 1795283270273,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 1024,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 1024
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795283273228,
+          "resident_kib": 9848720,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "e24eded4729b09e9cdafed5a25dbffae1f19ea8e5e21ca7dddff354f2c9d350a"
+        }
+      },
+      {
+        "assessment_id": "5f79cd4a-648c-4536-ae21-4bf362a98f8c",
+        "phase": "judge",
+        "candidate_id": "configured_local_2",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 1416,
+          "output": 141,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 40539,
+          "dispatched_at_ms": 1795283294339,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 1024,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 1024
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795283302193,
+          "resident_kib": 12341728,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "89673070f17abefb2601a84207bbbfa275326ae1341fb95d229f380edb583e3c"
+        }
+      },
+      {
+        "assessment_id": "5f79cd4a-648c-4536-ae21-4bf362a98f8c",
+        "phase": "output_judge",
+        "candidate_id": "configured_local_2",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 539,
+          "output": 19,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 40521,
+          "dispatched_at_ms": 1795283291279,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 96,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 96
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795283293275,
+          "resident_kib": 12302912,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "cd0fa6fe9cb5c62c6911171a344f87948eb5722101c476b1d786d7132f964731"
+        }
+      },
+      {
+        "assessment_id": "06738a92-9b03-46d7-a2c8-2d9401cdad6e",
+        "phase": "ceo",
+        "candidate_id": "configured_local_1",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 1238,
+          "output": 79,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 43798,
+          "dispatched_at_ms": 1795283674605,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 1024,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 1024
+          },
+          "launch_policy": {
+            "configured_context_tokens": 32768,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 32768,
+          "port": 8791,
+          "received_at_ms": 1795283677601,
+          "resident_kib": 9860880,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "1ec29fbc9400f28fa6881b45eac8c9593562247354874b9b69c1f02347e203b2"
+        }
+      },
+      {
+        "assessment_id": "06738a92-9b03-46d7-a2c8-2d9401cdad6e",
+        "phase": "judge",
+        "candidate_id": "configured_local_2",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 1266,
+          "output": 156,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 43913,
+          "dispatched_at_ms": 1795283697449,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 1024,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 1024
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795283705226,
+          "resident_kib": 12340256,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "ead97d3b657404379ce61e9047721ade296799074cfdf118dea204c1f74337db"
+        }
+      },
+      {
+        "assessment_id": "06738a92-9b03-46d7-a2c8-2d9401cdad6e",
+        "phase": "output_judge",
+        "candidate_id": "configured_local_2",
+        "accepted_protocol": true,
+        "usage": {
+          "cached_input": 0,
+          "cost_usd": 0.0,
+          "input": 368,
+          "output": 15,
+          "reasoning": null,
+          "source": "local local response; provider charge is zero, electricity excluded"
+        },
+        "native_execution": {
+          "backend_pid": 43886,
+          "dispatched_at_ms": 1795283694963,
+          "finish_reason": "stop",
+          "generation_budget": {
+            "final_tokens_reserved": 96,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 96
+          },
+          "launch_policy": {
+            "configured_context_tokens": 16384,
+            "fit_margin_mib": 4096,
+            "requested_gpu_layers": "auto"
+          },
+          "observed_context_tokens": 16384,
+          "port": 8791,
+          "received_at_ms": 1795283696392,
+          "resident_kib": 12297376,
+          "separated_reasoning_observed": false,
+          "task_input_sha256": "318edecd1e2d9d49ac19839538faeccedc8fb9f0bc30d7361fdf68059e6ce2dd"
+        }
+      }
+    ],
+    "assessments": [
+      {
+        "id": "5f79cd4a-648c-4536-ae21-4bf362a98f8c",
+        "status": "review_required",
+        "recommendation": {
+          "agent_count": 1,
+          "architecture": "ordered",
+          "rationale": "Ordered flow ensures sequential execution of the owned_rust_call task with minimal agent count. The Engineer Gent is the sole actor required to execute, verify, and report the allocation.json output as per the definition of done."
+        },
+        "review": {
+          "agent_count": 1,
+          "architecture": "ordered",
+          "rationale": "The current proposal aligns with the ordered architecture and minimal agent count, which is appropriate for the sequential execution of the task. However, the staffing needs revision to ensure compliance with the native graph staffing stage requirements. The Engineer Gent must own the source or output, specifically the allocation.json file. The proposal should explicitly state that the Engineer Gent is responsible for both the source and the output, ensuring adherence to the host contract and existing policies. This adjustment maintains the smallest sufficient team and assembly-line flow for the predetermined work.",
+          "verdict": "revise"
+        }
+      },
+      {
+        "id": "06738a92-9b03-46d7-a2c8-2d9401cdad6e",
+        "status": "review_required",
+        "recommendation": {
+          "agent_count": 1,
+          "architecture": "ordered",
+          "rationale": "Ordered flow ensures sequential execution of the task using the Engineer Gent as the sole agent. The task requires invoking the allocate_cents function, saving the output to allocation.json, and verifying the readback. No parallelism or additional agents are needed, as the task is self-contained and adheres to the patient mode constraints."
+        },
+        "review": {
+          "agent_count": 1,
+          "architecture": "ordered",
+          "rationale": "The current architecture and agent count are appropriate for the task's sequential nature. However, the proposal needs revision to align with the user's clarified scope and constraints. The task involves invoking a function, saving the output, and verifying it, which fits an ordered flow with a single agent. The proposal should ensure no additional artifacts are created and that the final report strictly adheres to the verified output. The Engineer Gent is suitable for this task, given the tools and capabilities available. The architecture and agent count remain unchanged, but the proposal must be adjusted to reflect the user's specific requirements and constraints.",
+          "verdict": "revise"
+        }
+      }
+    ],
+    "reported_provider_cost_usd": 0.0,
+    "verified_worker_dispatches": 0,
+    "verified_task_mcp_invocations": 0,
+    "verified_real_task_completions": 0,
+    "retained_private_records": "data/service-layer-owned-trial",
+    "live_log": "/tmp/gents-services-requirements-launch.log",
+    "live_log_sha256": "f98235a0299294052f2209144e089c3ad6b4ba8180d8a102f1c6fb876752d076",
+    "independent_expected_output_was_frozen_outside_model_context": true,
+    "independent_expected_output_evaluated": false,
+    "selected_worker_profiles": [
+      {
+        "id": "Engineer Gent",
+        "worker_model": "Qwen3-Coder-30B-A3B-Instruct",
+        "worker_provider": "local"
+      }
+    ]
+  },
+  "goal_completion_audit": {
+    "implementation_complete": true,
+    "rust_and_python_checks_passed": true,
+    "real_ceo_local_inference_and_streamed_receipts_verified": true,
+    "real_ceo_to_worker_mcp_completion_verified": false,
+    "goal_complete": false,
+    "remaining_gate": "Independent local architecture judge still returns revise; no worker/tool execution may be represented as completed."
+  },
+  "blocking_audit": {
+    "planning_id": "dfde2b16-5702-4eb9-8552-63d31433c3a1",
+    "assessment_id": "06738a92-9b03-46d7-a2c8-2d9401cdad6e",
+    "assessment_status": "review_required",
+    "judge_verdict": "revise",
+    "prepare_http_status": 400,
+    "prepare_rejection": "Factory preparation unavailable: architecture assessment is stale or requires clarification/staffing review. No execution or permission granted.",
+    "job_ids_unchanged": true,
+    "worker_run_created": false,
+    "new_run_in_history": false,
+    "startup_id": "e6b5f90c-a965-432e-9599-1735e83ea4a1",
+    "local_only": true,
+    "source_hash_mismatches": [],
+    "static_check_report_passed": true,
+    "integration_report_passed": true,
+    "rust_results": {
+      "passed": 715,
+      "failed": 0,
+      "ignored": 34
+    },
+    "private_record": "data/service-layer-owned-trial/blocking-audit.json",
+    "private_record_sha256": "7da825ccc3b27f266d11508e6d46c9cce62ec68d45d4eebd259c52f4a58dd521",
+    "unchanged_model_review_blocker_revalidated": true,
+    "requires": "Valid independently accepted CEO plan or an owner-reviewed local judge/model-policy qualification change; no review-gate override."
+  }
+}

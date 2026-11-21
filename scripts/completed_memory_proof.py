@@ -33,16 +33,16 @@ def completed_archive(db, run):
         or not re.fullmatch(r"[a-f0-9]{64}", job[0] or "")
     ):
         raise ValueError("Completed job and installed policy required")
-    hot = db.execute("SELECT COUNT(*) FROM context WHERE run_id=?", (run,)).fetchone()[
-        0
-    ]
+    hot = db.execute(
+        "SELECT COUNT(*) FROM context WHERE run_id=?", (run,)
+    ).fetchone_required()[0]
     count, size = db.execute(
         "SELECT COUNT(*),COALESCE(SUM(LENGTH(CAST(body AS BLOB))),0) FROM context_archive WHERE run_id=?",
         (run,),
     ).fetchone()
     if hot or not 0 < count <= 1000 or size > 1024 * 1024:
         raise ValueError("Completed cold-only archive required within proof bounds")
-    groups = {}
+    groups: dict[str, tuple[hashlib._Hash, int]] = {}
     for actor, record, tier, source, body, created in db.execute(
         "SELECT agent,id,tier,source,body,created FROM context_archive WHERE run_id=? ORDER BY agent,id",
         (run,),

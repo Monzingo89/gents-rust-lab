@@ -173,6 +173,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rust-submission-http-") as tempor
         tests = "#[test]fn protocol(){std::assert_eq!(candidate::protocol_value(),1);}"
         source_hash = hashlib.sha256(source.encode()).hexdigest()
         tests_hash = hashlib.sha256(tests.encode()).hexdigest()
+        description = None
         if owned:
             source = "pub fn protocol_value(x:u64)->u64{x}"
             source_hash = hashlib.sha256(source.encode()).hexdigest()
@@ -208,6 +209,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rust-submission-http-") as tempor
             ],
         }
         if owned:
+            assert isinstance(description, dict), "owned source description must exist"
             intake.pop("required_rust_checks")
             intake["required_mcp_calls"] = [{"actor": actor, "tool": "owned_rust_call"}]
             intake["required_owned_rust_calls"] = [

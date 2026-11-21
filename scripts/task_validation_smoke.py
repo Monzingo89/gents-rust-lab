@@ -18,6 +18,7 @@ import time
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any
 
 from task_native_smoke import ROOT, Mcp
 
@@ -192,7 +193,7 @@ def main():
                     assert child.poll() is None and time.monotonic() < deadline
                     time.sleep(0.05)
             op("register", name="Task validator fixture")
-            intake = {
+            intake: dict[str, Any] = {
                 "idea": "Typed native validator fixture",
                 "acceptance": "Actual scoped receipts; no unrun check claims",
                 "exclusions": "Paid services, external network and execution outside frozen API checks"
@@ -204,7 +205,9 @@ def main():
                 "budget_usd": 0,
                 "max_model_calls": 64,
             }
+            bad = None
             if args.dotnet_live:
+                assert executable is not None
                 intake["dotnet_check_contracts"] = [
                     {
                         "id": "api-build",
@@ -622,9 +625,20 @@ def main():
                         compile_success_separate_from_api_failure=True,
                         compile_and_api_share_one_native_invocation=True,
                     )
+            if args.dotnet_live:
+                assert bad is not None, "live .NET probe must retain its failing source"
             assert hashlib.sha256(native_binary.read_bytes()).hexdigest() == binary_sha
             assert (
                 hashlib.sha256(harness_binary.read_bytes()).hexdigest() == harness_sha
+            )
+            source_inputs: dict[str, str | None] | None = (
+                {
+                    "api/Api.csproj": project,
+                    "good_program": good,
+                    "failed_program": bad,
+                }
+                if args.dotnet_live
+                else None
             )
             report = {
                 "schema_version": 1,
@@ -646,13 +660,7 @@ def main():
                     "approved_digest": job["digest"],
                     "intake": intake,
                 },
-                "source_inputs": {
-                    "api/Api.csproj": project,
-                    "good_program": good,
-                    "failed_program": bad,
-                }
-                if args.dotnet_live
-                else None,
+                "source_inputs": source_inputs,
                 "native_results": native_results,
                 "native_audits": native_audits,
                 "rejected_api_task": rejected_api_task,
@@ -663,7 +671,10 @@ def main():
                 "promoted": False,
             }
             if args.mixed_contract_live:
-                report["source_inputs"].update(
+                assert source_inputs is not None, (
+                    "Mixed contracts require source inputs"
+                )
+                source_inputs.update(
                     {
                         "library/Library.csproj": library_project,
                         "library/Value.cs": library_source,

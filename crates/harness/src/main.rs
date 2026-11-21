@@ -1769,7 +1769,9 @@ async fn main() -> Result<()> {
         training_cancels: Mutex::new(HashMap::new()),
         office: office_activity::Service::new(std::env::current_dir()?)?,
         task_answers: task_answers::Service::default(),
-        model_pins: model_pins::ModelPins::default(),
+        model_pins: model_pins::ModelPins::new(Arc::new(
+            gents_local_mcp::host_memory::NativeMemoryProbe,
+        )),
         task_workflows: task_workflows::Service::default(),
         gateway: Gateway {
             client: reqwest::Client::builder()

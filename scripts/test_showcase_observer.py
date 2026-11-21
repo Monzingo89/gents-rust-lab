@@ -15,6 +15,8 @@ def load_tests(loader, tests, pattern):
         ("company_quality.py", "showcase_observer_company_quality"),
     ]:
         spec = importlib.util.spec_from_file_location(name, FIXTURES / filename)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Observer fixture loader unavailable: {name}")
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
         spec.loader.exec_module(module)

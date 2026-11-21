@@ -95,6 +95,7 @@ with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
 
     def wait_for(action, predicate, seconds=40):
         deadline = time.monotonic() + seconds
+        value = None
         while time.monotonic() < deadline:
             value = action()
             if predicate(value):

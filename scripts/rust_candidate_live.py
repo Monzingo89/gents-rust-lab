@@ -180,7 +180,7 @@ def main():
             ) as db:
                 reservations = db.execute(
                     "SELECT COUNT(*) FROM inference_attempt_reservations"
-                ).fetchone()[0]
+                ).fetchone_required()[0]
             report["inference_attempt_reservations"] = reservations
             native = len(calls) == 1 and isinstance(
                 calls[0]["reply"].get("local_execution"), dict

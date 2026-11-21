@@ -1,3 +1,4 @@
 # Local workspace document generation and inspection; no model inference.
 reportlab==5.1.0
 pypdf==6.21.4
+Markdown==3.11.3

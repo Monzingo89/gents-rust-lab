@@ -10,6 +10,15 @@ import re
 import struct
 import tempfile
 from pathlib import Path
+from typing import TypedDict
+
+
+class IdentityGroup(TypedDict):
+    architecture: object
+    base_name_claim: object
+    size_claim: object
+    artifacts: list[str]
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCALARS = {
@@ -78,6 +87,8 @@ class GgufMetadata:
         fields = {}
         for _ in range(count):
             key = self.string()
+            if key is None:
+                raise ValueError("GGUF metadata key exceeds the text bound")
             keep = key.startswith("general.") or key.endswith(".context_length")
             value = self.value(self.number("I"), keep)
             if keep:
@@ -186,7 +197,7 @@ def inventory(fingerprint=False, root=None):
                 failures.append(
                     {"path": str(path.relative_to(root)), "error": str(error)[:300]}
                 )
-    grouped = {}
+    grouped: dict[str, IdentityGroup] = {}
     for row in records:
         key = json.dumps(
             [row.get("architecture"), row.get("base_name_claim"), row.get("size_claim")]

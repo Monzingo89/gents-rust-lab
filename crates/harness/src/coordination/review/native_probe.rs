@@ -48,6 +48,7 @@ async fn actual_local_reviewed_factory_programs() {
     let port = listener.local_addr().unwrap().port();
     drop(listener);
     let runtime = RuntimePool::serial_at_port(root.clone(), port).unwrap();
+    let pins = crate::model_pins::ModelPins::default();
     let probe = Uuid::new_v4();
     let company = format!("review-native-{}", probe.simple());
     let folder = root
@@ -78,14 +79,14 @@ async fn actual_local_reviewed_factory_programs() {
             fixture::install_prepared_reviewed(&root,&company,run,&program,&config,&review)?;
             active_run=Some(run);
             let scope=format!("{company}:{run}");
-            let workers=super::super::native::NativeWorkers::new(&root,&runtime,&program,program.roles.iter().map(|r|(r.actor.clone(),model.clone())).collect::<BTreeMap<_,_>>(),&scope)?;
+            let workers=super::super::native::NativeWorkers::new(&root,&runtime,&pins,&program,program.roles.iter().map(|r|(r.actor.clone(),model.clone())).collect::<BTreeMap<_,_>>(),&scope)?;
             let access=CompanyAccess::new(root.clone(),company.clone(),"coordination-fixture-owner".into(),run);
             let mut journal=journal::SqliteJournal::open(&root,&company,"coordination-fixture-owner",run)?;
             save(&folder,&format!("{pattern:?}-freeze.json"),&json!({"run":run,"program":program,"review":review,"actor_model":model,"scope":"Frozen synthetic fixture before inference. Private oracle is not supplied to any model."}))?;
             println!("{}",json!({"status":"STARTED","probe":probe,"pattern":pattern,"run":run}));
             let candidate=Engine {workers:&workers,access:&access,journal:&mut journal}.run(&program,&AtomicBool::new(false)).await?;
             save(&folder,&format!("{pattern:?}-candidate.json"),&candidate)?;
-            let reviewer=native::NativeReviewer {root:&root,runtime:&runtime,contract:&review,scope:&scope};
+            let reviewer=native::NativeReviewer {root:&root,runtime:&runtime,pins:&pins,contract:&review,scope:&scope};
             let snapshot=journal.snapshot(&review)?;
             let accepted=ReviewEngine {reviewer:&reviewer,access:&access,journal:&mut journal}.run(&review,1,&AtomicBool::new(false)).await?;
             save(&folder,&format!("{pattern:?}-review.json"),&accepted)?;

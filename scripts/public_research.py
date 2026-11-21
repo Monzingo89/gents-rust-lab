@@ -32,13 +32,13 @@ def redact_public_at_tokens(value):
             return cleaned, total
 
         if isinstance(item, list):
-            cleaned = []
+            cleaned_items = []
             total = 0
             for child in item:
                 cleaned_child, child_count = clean_value(child)
-                cleaned.append(cleaned_child)
+                cleaned_items.append(cleaned_child)
                 total += child_count
-            return cleaned, total
+            return cleaned_items, total
 
         if isinstance(item, str):
             return clean_string(item)

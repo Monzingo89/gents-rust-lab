@@ -1,4 +1,5 @@
 import unittest
+from typing import Any
 
 from weight_task_evaluation import compare, evaluate_tasks, score
 
@@ -39,7 +40,7 @@ class TaskEvaluationTests(unittest.TestCase):
             "passed": 1,
             "total": 3,
         }
-        after = {
+        after: dict[str, Any] = {
             "cases": [{"prompt_sha256": str(i), "passed": i != 0} for i in range(3)],
             "passed": 2,
             "total": 3,

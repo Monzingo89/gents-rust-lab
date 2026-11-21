@@ -21,8 +21,42 @@ class OwnedSQLiteTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_injected_row_factory_and_required_row_keep_cursor_and_transaction_scope(
+        self,
+    ):
+        with sql.connect(self.path, row_factory=sql.Row) as db:
+            cursor = db.execute("SELECT 17 AS value UNION ALL SELECT 23")
+            self.assertEqual(cursor.fetchone_required()["value"], 17)
+            self.assertEqual(cursor.fetchone_required()[0], 23)
+            self.assertIsNone(cursor.fetchone())
+            with self.assertRaisesRegex(sql.DatabaseError, "row is missing"):
+                cursor.fetchone_required()
+        with sql.connect(
+            ":memory:", row_factory=lambda cursor, row: {"value": row[0]}
+        ) as db:
+            self.assertEqual(db.execute("SELECT 31").fetchone_required(), {"value": 31})
+        self.assertEqual(sql.json_cell('{"value":17}'), {"value": 17})
+        self.assertEqual(sql.json_cell(b"[17]"), [17])
+        with self.assertRaises(TypeError):
+            sql.json_cell(17)
+
+    def test_factory_none_is_a_row_value_not_an_exhausted_native_result(self):
+        with sql.connect(":memory:", row_factory=lambda cursor, row: None) as db:
+            cursor = db.execute("SELECT 1 UNION ALL SELECT 2")
+            self.assertEqual(cursor.fetchall(), [None, None])
+            self.assertEqual(
+                list(db.execute("SELECT 3 UNION ALL SELECT 4")), [None, None]
+            )
+            self.assertIsNone(db.execute("SELECT 5").fetchone_required())
+
     def test_patched_runtime_scalars_blobs_row_factory_and_cursor_iteration(self):
-        with sql.connect(self.path) as db:
+        # This compatibility test deliberately changes result types mid-connection.
+        # Advertise object for that mutable factory; normal callers inject their
+        # precise factory at construction instead.
+        def initial_factory(cursor, values) -> object:
+            return values
+
+        with sql.connect(self.path, row_factory=initial_factory) as db:
             self.assertGreaterEqual(
                 tuple(map(int, db.runtime_info["sqlite_version"].split("."))),
                 (3, 54, 0),
@@ -39,11 +73,14 @@ class OwnedSQLiteTests(unittest.TestCase):
             self.assertTrue(db.in_transaction)
             db.row_factory = sql.Row
             row = db.execute("SELECT * FROM values_").fetchone()
+            assert isinstance(row, sql.Row)
             self.assertEqual(row["V"], "Unicode 尾\n")
             self.assertEqual(row[2], b"\x00\xff")
             self.assertEqual(dict(row)["n"], -(2**63))
             self.assertEqual(row["r"], 1.25)
-            self.assertEqual(next(iter(db.execute("SELECT id FROM values_")))[0], 1)
+            selected = next(iter(db.execute("SELECT id FROM values_")))
+            assert isinstance(selected, sql.Row)
+            self.assertEqual(selected[0], 1)
         db.close()
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
 
@@ -89,12 +126,12 @@ class OwnedSQLiteTests(unittest.TestCase):
         self.assertEqual(cursor.rowcount, 2)
         self.assertIsNone(cursor.lastrowid)
         db.rollback()
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM t").fetchone()[0], 0)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM t").fetchone_required()[0], 0)
         with self.assertRaises(sql.DatabaseError):
             db.executemany("DROP TABLE t", [()])
         with self.assertRaises(sql.DatabaseError):
             db.executemany("SELECT v FROM t", [])
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM t").fetchone()[0], 0)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM t").fetchone_required()[0], 0)
         cursor = db.execute("SELECT 1")
         cursor.close()
         with self.assertRaises(sql.ProgrammingError):
@@ -135,7 +172,9 @@ class OwnedSQLiteTests(unittest.TestCase):
         with self.assertRaises(sql.OperationalError):
             db.commit()
         with sql.connect(self.path) as check:
-            self.assertEqual(check.execute("SELECT COUNT(*) FROM t").fetchone()[0], 1)
+            self.assertEqual(
+                check.execute("SELECT COUNT(*) FROM t").fetchone_required()[0], 1
+            )
         check.close()
 
     def test_concurrent_unique_lease_and_no_inherited_credentials_or_fallback(self):

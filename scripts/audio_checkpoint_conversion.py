@@ -6,7 +6,7 @@ from pathlib import PosixPath
 
 
 def load_restricted(checkpoint, expected_sha256):
-    import torch  # type: ignore[import-not-found]
+    import torch
 
     if checkpoint.is_symlink() or not checkpoint.is_file():
         raise ValueError("ordinary checkpoint required")
@@ -24,8 +24,8 @@ def load_restricted(checkpoint, expected_sha256):
 
 
 def convert(checkpoint, output, expected_sha256):
-    import torch  # type: ignore[import-not-found]
-    from safetensors.torch import save_file  # type: ignore[import-not-found]
+    import torch
+    from safetensors.torch import save_file
 
     loaded, globals_found = load_restricted(checkpoint, expected_sha256)
     actual = expected_sha256

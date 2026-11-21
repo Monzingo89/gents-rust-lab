@@ -16,9 +16,14 @@ class Permission(enum.IntFlag):
 class PDFTools(unittest.TestCase):
     def reader(self, encrypted, password_result=1, permissions=Permission.PRINT):
         calls = []
+
+        def decrypt(value):
+            calls.append(value)
+            return password_result
+
         reader = SimpleNamespace(
             is_encrypted=encrypted,
-            decrypt=lambda value: calls.append(value) or password_result,
+            decrypt=decrypt,
             are_permissions_valid=True,
             user_access_permissions=permissions,
         )

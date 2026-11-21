@@ -48,7 +48,7 @@ class OracleTests(unittest.TestCase):
 
         from prepare_weight_diverse_events import fixture as diverse
 
-        seen = set()
+        seen: set[str] = set()
         for rows in diverse().values():
             for row in rows:
                 prompt, answer = [m["content"] for m in row["messages"]]
@@ -59,7 +59,7 @@ class OracleTests(unittest.TestCase):
                 events = json.loads(prompt.split("Events:\n", 1)[1])
                 # Independent reverse traversal, rather than overwrite-by-ID.
                 ids = set()
-                totals = {}
+                totals: dict[str, int] = {}
                 for event in reversed(events):
                     if event["id"] in ids:
                         continue

@@ -227,10 +227,13 @@ class HarnessTests(unittest.TestCase):
             self.assertNotEqual(record["startup_id"], rejected["startup_id"])
             with sqlite3.connect(first / "runs.sqlite3") as db:
                 self.assertEqual(
-                    db.execute("SELECT COUNT(*) FROM runs").fetchone()[0], 0
+                    db.execute("SELECT COUNT(*) FROM runs").fetchone_required()[0], 0
                 )
                 self.assertEqual(
-                    db.execute("SELECT COUNT(*) FROM run_events").fetchone()[0], 0
+                    db.execute("SELECT COUNT(*) FROM run_events").fetchone_required()[
+                        0
+                    ],
+                    0,
                 )
 
     def test_sigterm_of_the_probe_cleans_up_its_detached_harness(self):

@@ -10,6 +10,7 @@ import json
 import re
 import time
 from pathlib import Path
+from typing import Any
 
 import experiment_evaluation as evaluation
 import local_sqlite as sqlite3
@@ -103,8 +104,8 @@ def reference_trial(root, reference, case):
     with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
         encoded = db.execute(
             "SELECT intake FROM jobs WHERE run_id=?", (reference["run_id"],)
-        ).fetchone()[0]
-    intake = json.loads(encoded)
+        ).fetchone_required()[0]
+    intake = sqlite3.json_cell(encoded)
     trial = {
         "actor": reference["actor"],
         "task": case["task"],
@@ -144,7 +145,9 @@ class ChildDriver:
         with controller.locked() as db:
             if db is None:
                 return {"status": "busy"}, None
-            exists = db.execute("SELECT COUNT(*) FROM frozen").fetchone()[0] != 0
+            exists = (
+                db.execute("SELECT COUNT(*) FROM frozen").fetchone_required()[0] != 0
+            )
             if exists:
                 stored, public_config, _ = controller.state(db)
                 if stored != expected or public_config != config:
@@ -183,7 +186,7 @@ class ChildDriver:
             if not rows or rows[0][1] != "result":
                 return report, None
             run, _, encoded = rows[0]
-            result = json.loads(encoded)
+            result = sqlite3.json_cell(encoded)
             checksum = db.execute(
                 "SELECT sha256 FROM trial_outcomes WHERE position=0"
             ).fetchone()
@@ -420,7 +423,7 @@ class Agenda:
                 self.save(db, state)
             return self.public(frozen, state)
 
-    def status(self):
+    def status(self) -> dict[str, Any]:
         with self.storage.locked() as db:
             if db is None:
                 return {"status": "busy"}
@@ -528,7 +531,7 @@ class Agenda:
                     "previous trial custody changed; no further research admission"
                 )
 
-    def poll(self):
+    def poll(self) -> dict[str, Any]:
         with self.storage.locked() as db:
             if db is None:
                 return {"status": "busy"}

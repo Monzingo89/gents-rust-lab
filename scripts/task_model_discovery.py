@@ -63,7 +63,7 @@ def discover(root=ROOT, probe=False, endpoints=()):
     media = load("model_improvement_inventory").inventory(root=root)
     records = []
     indexed = {row["path"]: row for row in inventory["artifacts"]}
-    aliases = {}
+    aliases: dict[str, list[dict[str, object]]] = {}
     endpoints = set(endpoints)
 
     def visit(value, origin, depth=0):
@@ -174,7 +174,7 @@ def discover(root=ROOT, probe=False, endpoints=()):
             )
     roots = []
     hf = Path.home() / ".cache/huggingface/hub"
-    snapshots = []
+    snapshots: list[dict[str, object]] = []
     if hf.is_dir():
         for path in sorted(hf.glob("models--*/snapshots/*")):
             if len(snapshots) >= 512:

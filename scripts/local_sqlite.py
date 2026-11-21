@@ -4,6 +4,8 @@ Never imports the system sqlite3 driver, reconnects or replays requests. This is
 not an agent tool or general DB-API implementation. Unsupported modes fail closed.
 """
 
+from __future__ import annotations
+
 import json
 import math
 import os
@@ -11,12 +13,17 @@ import queue
 import stat
 import subprocess
 import threading
+import warnings
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
+from typing import Generic, TypeVar, cast, overload
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import url2pathname
 
 MAX_WIRE = 8 * 1024 * 1024
 MIN_SQLITE = (3, 54, 0)
+SqlValue = str | int | float | bytes | None
+RowT = TypeVar("RowT")
 
 
 class Error(Exception):
@@ -24,7 +31,7 @@ class Error(Exception):
 
 
 class DatabaseError(Error):
-    pass
+    sqlite_errorcode: int | None = None
 
 
 class IntegrityError(DatabaseError):
@@ -115,17 +122,42 @@ def _parameter(value):
     )
 
 
-def _cell(value):
+def _cell(value: object) -> SqlValue:
     if isinstance(value, dict) and set(value) == {"__blob_hex"}:
-        return bytes.fromhex(value["__blob_hex"])
+        encoded = value["__blob_hex"]
+        if not isinstance(encoded, str):
+            raise DatabaseError("Invalid owned SQLite blob")
+        return bytes.fromhex(encoded)
     if value is None or type(value) in (str, int, float):
-        return value
+        return cast(SqlValue, value)
     raise DatabaseError("Invalid owned SQLite result")
 
 
+def json_cell(value: SqlValue):
+    """Decode a selected JSON TEXT/BLOB column; schema checks stay with its owner."""
+    if not isinstance(value, (str, bytes)):
+        raise TypeError("SQLite JSON column must contain TEXT or BLOB")
+    return json.loads(value)
+
+
+def text_cell(value: SqlValue) -> str:
+    if not isinstance(value, str):
+        raise TypeError("SQLite column must contain TEXT")
+    return value
+
+
+def integer_cell(value: SqlValue) -> int:
+    if type(value) is not int:
+        raise TypeError("SQLite column must contain an INTEGER")
+    return value
+
+
 class Row:
-    def __init__(self, cursor, values):
-        self._names = tuple(c[0] for c in cursor.description)
+    def __init__(self, cursor: Cursor, values: Sequence[SqlValue]):
+        description = cursor.description
+        if description is None:
+            raise ProgrammingError("SQLite Row requires a result description")
+        self._names = tuple(c[0] for c in description)
         self._values = tuple(values)
 
     def keys(self):
@@ -137,9 +169,15 @@ class Row:
     def __len__(self):
         return len(self._values)
 
-    def __getitem__(self, key):
+    @overload
+    def __getitem__(self, key: str | int) -> SqlValue: ...
+
+    @overload
+    def __getitem__(self, key: slice) -> tuple[SqlValue, ...]: ...
+
+    def __getitem__(self, key: str | int | slice) -> SqlValue | tuple[SqlValue, ...]:
         if isinstance(key, str):
-            key = next(
+            index = next(
                 (
                     i
                     for i, name in enumerate(self._names)
@@ -147,20 +185,24 @@ class Row:
                 ),
                 None,
             )
-            if key is None:
+            if index is None:
                 raise IndexError("No SQLite column with that name")
+            return self._values[index]
         return self._values[key]
 
 
-class Cursor:
-    def __init__(self, connection):
+class Cursor(Generic[RowT]):
+    def __init__(self, connection: Connection[RowT]):
         self.connection = connection
         self.row_factory = connection.row_factory
-        self.description = None
+        self.description: (
+            tuple[tuple[str, None, None, None, None, None, None], ...] | None
+        ) = None
         self.rowcount = -1
         self.lastrowid = None
         self.arraysize = 1
-        self._rows, self._offset = [], 0
+        self._rows: list[tuple[SqlValue, ...]] = []
+        self._offset = 0
         self._closed = False
 
     def _check(self):
@@ -197,48 +239,61 @@ class Cursor:
         self.rowcount, self.lastrowid = total, previous_id
         return self
 
-    def fetchone(self):
+    def fetchone(self) -> RowT | None:
         self._check()
         if self._offset >= len(self._rows):
             return None
         row = self._rows[self._offset]
         self._offset += 1
-        return self.row_factory(self, row) if self.row_factory else row
+        # connect() binds the default tuple result type when no factory is
+        # supplied. A custom factory's return type follows the same cursor.
+        return self.row_factory(self, row) if self.row_factory else cast(RowT, row)
 
-    def fetchmany(self, size=None):
+    def fetchone_required(self) -> RowT:
+        """Consume one required row without reconnecting or replaying a query."""
+        self._check()
+        if self._offset >= len(self._rows):
+            raise DatabaseError("Required SQLite result row is missing")
+        # Presence is a property of the native row, not its factory result:
+        # a caller-supplied factory may legitimately return None.
+        return cast(RowT, self.fetchone())
+
+    def fetchmany(self, size=None) -> list[RowT]:
         self._check()
         size = self.arraysize if size is None else size
         if type(size) is not int or size < 0:
             raise ValueError("nonnegative fetch size required")
         rows = []
         for _ in range(min(size, len(self._rows) - self._offset)):
-            rows.append(self.fetchone())
+            rows.append(cast(RowT, self.fetchone()))
         return rows
 
     def fetchall(self):
         return self.fetchmany(len(self._rows) - self._offset)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[RowT]:
         return self
 
-    def __next__(self):
-        row = self.fetchone()
-        if row is None:
+    def __next__(self) -> RowT:
+        self._check()
+        if self._offset >= len(self._rows):
             raise StopIteration
-        return row
+        return self.fetchone_required()
 
     def close(self):
         self._rows, self._offset, self._closed = [], 0, True
 
 
-class Connection:
+class Connection(Generic[RowT]):
     def __init__(
         self,
         database,
         timeout=5.0,
-        isolation_level="",
+        isolation_level: str | None = "",
         check_same_thread=True,
         uri=False,
+        *,
+        row_factory: Callable[[Cursor[RowT], tuple[SqlValue, ...]], RowT] | None = None,
     ):
         if isolation_level not in ("", None):
             raise NotSupportedError(
@@ -278,11 +333,11 @@ class Connection:
         elif path != ":memory:":
             database_path = Path(path)
             path = str(database_path.parent.resolve(strict=True) / database_path.name)
-        self.row_factory = None
+        self.row_factory = row_factory
         self._closed, self._sequence, self._in_transaction = False, 0, False
         self._thread, self._check_same_thread = threading.get_ident(), check_same_thread
         self._lock = threading.RLock()
-        self._responses = queue.Queue(maxsize=2)
+        self._responses: queue.Queue[bytes | None] = queue.Queue(maxsize=2)
         self._process = subprocess.Popen(
             [str(_binary())],
             stdin=subprocess.PIPE,
@@ -348,8 +403,11 @@ class Connection:
             if len(wire) > MAX_WIRE:
                 raise DataError("SQLite request exceeds IPC bound")
             try:
-                self._process.stdin.write(wire)
-                self._process.stdin.flush()
+                writer = self._process.stdin
+                if writer is None:
+                    raise EOFError
+                writer.write(wire)
+                writer.flush()
                 raw = self._responses.get(timeout=65)
                 if raw is None:
                     raise EOFError
@@ -385,7 +443,7 @@ class Connection:
         self._check()
         return self._in_transaction
 
-    def cursor(self):
+    def cursor(self) -> Cursor[RowT]:
         self._check()
         return Cursor(self)
 
@@ -408,7 +466,8 @@ class Connection:
     def close(self):
         if not self._closed:
             self._request("close")
-            self._process.stdin.close()
+            if self._process.stdin is not None:
+                self._process.stdin.close()
             self._process.wait(timeout=5)
             self._closed = True
 
@@ -430,11 +489,50 @@ class Connection:
     def __del__(self):
         try:
             self._abort()
-        except Exception:
-            pass
+        except (OSError, subprocess.SubprocessError):
+            warnings.warn(
+                "Owned SQLite process cleanup did not finish", ResourceWarning
+            )
+
+
+@overload
+def connect(
+    database,
+    timeout=5.0,
+    isolation_level: str | None = "",
+    check_same_thread=True,
+    uri=False,
+    *,
+    row_factory: None = None,
+) -> Connection[tuple[SqlValue, ...]]: ...
+
+
+@overload
+def connect(
+    database,
+    timeout=5.0,
+    isolation_level: str | None = "",
+    check_same_thread=True,
+    uri=False,
+    *,
+    row_factory: Callable[[Cursor[RowT], tuple[SqlValue, ...]], RowT],
+) -> Connection[RowT]: ...
 
 
 def connect(
-    database, timeout=5.0, isolation_level="", check_same_thread=True, uri=False
+    database,
+    timeout=5.0,
+    isolation_level: str | None = "",
+    check_same_thread=True,
+    uri=False,
+    *,
+    row_factory=None,
 ):
-    return Connection(database, timeout, isolation_level, check_same_thread, uri)
+    return Connection(
+        database,
+        timeout,
+        isolation_level,
+        check_same_thread,
+        uri,
+        row_factory=row_factory,
+    )

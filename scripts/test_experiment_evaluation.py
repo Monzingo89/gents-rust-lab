@@ -6,6 +6,7 @@ import unittest
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 import experiment_continuation as continuation
@@ -18,9 +19,9 @@ class EvaluationTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name).resolve()
-        self.run = str(uuid.uuid4())
+        self.run_id = str(uuid.uuid4())
         self.company = "one"
-        self.trial = {
+        self.trial: dict[str, Any] = {
             "actor": "Engineer",
             "task": "Actual frozen task",
             "criteria": ["proposal-only"],
@@ -33,7 +34,7 @@ class EvaluationTests(unittest.TestCase):
                 "max_attempts": 1,
             },
         }
-        workspace = self.root / "data/companies/one/runs" / self.run / "workspace"
+        workspace = self.root / "data/companies/one/runs" / self.run_id / "workspace"
         workspace.mkdir(parents=True)
         self.source = workspace / "candidate.rs"
         self.source.write_text(
@@ -98,7 +99,7 @@ class EvaluationTests(unittest.TestCase):
             db.execute(
                 "INSERT INTO jobs VALUES(?,?,?,?,?)",
                 (
-                    self.run,
+                    self.run_id,
                     encoded,
                     contract,
                     canonical(approval),
@@ -110,14 +111,14 @@ class EvaluationTests(unittest.TestCase):
             )
             db.execute(
                 "INSERT INTO run_governance VALUES(?,1,?)",
-                (self.run, canonical(policy)),
+                (self.run_id, canonical(policy)),
             )
             db.execute(
                 "CREATE TABLE candidate_workflows(run_id TEXT,contract TEXT,revision INTEGER,state TEXT,state_sha256 TEXT)"
             )
             db.execute(
                 "INSERT INTO candidate_workflows VALUES(?,?,1,?,?)",
-                (self.run, contract, body, e.sha(body.encode())),
+                (self.run_id, contract, body, e.sha(body.encode())),
             )
             db.execute(
                 "CREATE TABLE audit(seq INTEGER,run_id TEXT,kind TEXT,body TEXT)"
@@ -125,14 +126,14 @@ class EvaluationTests(unittest.TestCase):
             for i, receipt in enumerate(receipts):
                 db.execute(
                     "INSERT INTO audit VALUES(?,?,'mcp_tool_call',?)",
-                    (i + 1, self.run, canonical(receipt)),
+                    (i + 1, self.run_id, canonical(receipt)),
                 )
 
     def tearDown(self):
         self.temporary.cleanup()
 
     def custody(self):
-        return e.custody(self.root, self.company, self.run, self.trial, bounded_file)
+        return e.custody(self.root, self.company, self.run_id, self.trial, bounded_file)
 
     def mutate(self, statement, args=()):
         with sql.connect(self.dbpath) as db:
@@ -200,7 +201,7 @@ class EvaluationTests(unittest.TestCase):
             patch.object(e, "run_native", side_effect=changed),
             self.assertRaises(ValueError),
         ):
-            e.evaluate(self.root, self.company, self.run, self.trial, bounded_file)
+            e.evaluate(self.root, self.company, self.run_id, self.trial, bounded_file)
 
     def test_frozen_tests_are_checked_before_execution(self):
         self.trial["evaluation"] = {
@@ -212,7 +213,7 @@ class EvaluationTests(unittest.TestCase):
             patch.object(e, "run_native") as execute,
             self.assertRaisesRegex(ValueError, "acceptance snapshot"),
         ):
-            e.evaluate(self.root, self.company, self.run, self.trial, bounded_file)
+            e.evaluate(self.root, self.company, self.run_id, self.trial, bounded_file)
         execute.assert_not_called()
 
     def test_native_runtime_pin_change_is_detected_before_subprocess(self):
@@ -362,7 +363,7 @@ class EvaluationTests(unittest.TestCase):
             return continuation.prepare(
                 self.root,
                 "one",
-                self.run,
+                self.run_id,
                 self.trial,
                 result,
                 condition,
@@ -378,7 +379,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(prepared["decision"], "continue")
         feedback = prepared["feedback"]
         self.assertEqual(feedback["source"], self.source.read_text())
-        self.assertEqual(feedback["prior_run"], self.run)
+        self.assertEqual(feedback["prior_run"], self.run_id)
         self.assertLessEqual(len(feedback["diagnostics_excerpt"].encode()), 1200)
         self.assertEqual(feedback["evaluation_sha256"], "e" * 64)
 

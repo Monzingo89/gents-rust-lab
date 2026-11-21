@@ -29,6 +29,15 @@ from email.message import EmailMessage
 from email.policy import default
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import TypedDict
+
+
+class OwnedProcess(TypedDict):
+    pid: int
+    identity: str
+    memory_kb: int
+    executable: str
+
 
 from public_network import public_address
 from public_research import redact_public_at_tokens
@@ -305,7 +314,7 @@ def source_checks(path, work):
         try:
             json.loads(path.read_text())
             return {"exit_code": 0, "output": "JSON parsed successfully"}
-        except Exception as error:
+        except (OSError, ValueError) as error:
             return {"exit_code": 1, "output": f"JSON validation failed: {error}"}
     return {
         "exit_code": 0,
@@ -1319,14 +1328,14 @@ def execute(company, run, action, args):
             if sys.platform == "darwin"
             else "unknown"
         )
-        rows = subprocess.run(
+        process_lines = subprocess.run(
             ["ps", "-axo", "pid=,uid=,lstart=,rss=,comm="],
             check=False,
             capture_output=True,
             text=True,
         ).stdout.splitlines()
-        processes = []
-        for row in rows:
+        processes: list[OwnedProcess] = []
+        for row in process_lines:
             fields = row.split(None, 8)
             if len(fields) == 9 and fields[1] == str(os.getuid()):
                 processes.append(
@@ -1454,15 +1463,15 @@ def execute(company, run, action, args):
                 or target.stat().st_size != available[name]
             ):
                 raise ValueError("downloaded PDF failed path/size verification")
-            digest = hashlib.sha256()
+            file_hash = hashlib.sha256()
             with target.open("rb") as stream:
                 for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-                    digest.update(block)
+                    file_hash.update(block)
             downloaded.append(
                 {
                     "path": str(target.relative_to(work)),
                     "bytes": target.stat().st_size,
-                    "sha256": digest.hexdigest(),
+                    "sha256": file_hash.hexdigest(),
                 }
             )
         return {"repo": repo, "revision": revision, "files": downloaded}
@@ -1536,11 +1545,13 @@ def execute(company, run, action, args):
             for filename in filenames:
                 target = confined(dest, filename)
                 if target.exists():
-                    digest = hashlib.sha256()
+                    file_hash = hashlib.sha256()
                     with target.open("rb") as stream:
                         for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-                            digest.update(block)
-                    if digest.hexdigest() != previous.get("sha256", {}).get(filename):
+                            file_hash.update(block)
+                    if file_hash.hexdigest() != previous.get("sha256", {}).get(
+                        filename
+                    ):
                         raise ValueError(
                             "existing model file changed; preserve it and choose a new download folder"
                         )
@@ -1717,7 +1728,8 @@ def execute(company, run, action, args):
             client.send_message(message)
         return {"sent": True, "to": recipient, "message_id": message["Message-ID"]}
     if action == "training_prepare":
-        from train_role import digest, samples
+        from train_role import digest as training_digest
+        from train_role import samples
 
         training = __import__("uuid").uuid4().hex
         # UUIDs are used by the existing training admission API.
@@ -1745,7 +1757,9 @@ def execute(company, run, action, args):
                 "training_id": training,
                 "role": args["role"],
                 "base_model": args["base_model"],
-                "dataset_sha256": {s: digest(dataset / f"{s}.jsonl") for s in rows},
+                "dataset_sha256": {
+                    s: training_digest(dataset / f"{s}.jsonl") for s in rows
+                },
                 "dataset_counts": {s: len(rows[s]) for s in rows},
                 "iterations": min(max(int(args.get("iterations", 100)), 1), 1000),
                 "sequence_length": 512,

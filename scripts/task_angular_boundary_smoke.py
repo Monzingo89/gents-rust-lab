@@ -76,6 +76,8 @@ def bounded(command, **kwargs):
         raise RuntimeError(
             f"boundary probe exit {process.returncode}; stdout={stdout[:2000]!r}; stderr={stderr[:1000]!r}"
         )
+    if not isinstance(stdout, bytes):
+        raise TypeError("Boundary probe requires binary subprocess output")
     return stdout
 
 

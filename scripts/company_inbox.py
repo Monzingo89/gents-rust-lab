@@ -12,13 +12,13 @@ import company_tools
 import gents
 
 
-def poll(args):
+def poll(args, *, client=None):
     marker = company_tools.confined(company_tools.ROOT, "data/company-inbox.json")
     marker.parent.mkdir(exist_ok=True)
     seen = json.loads(marker.read_text()) if marker.exists() else {}
     result = company_tools.mailbox({})
     messages = result.get("messages", [])
-    state = gents.company(args, "status")
+    state = gents.company(args, "status", client=client)
     if any(job["state"] == "running" for job in state["jobs"]):
         return
     for message in reversed(messages):
@@ -51,10 +51,14 @@ def poll(args):
             "source_email": identity,
         }
         if existing is None:
-            state = gents.company(args, "intake", run_id=run, intake=intake)
+            state = gents.company(
+                args, "intake", run_id=run, intake=intake, client=client
+            )
             existing = next(j for j in state["jobs"] if j["run_id"] == run)
         if existing["state"] == "draft":
-            gents.company(args, "approve", run_id=run, digest=existing["digest"])
+            gents.company(
+                args, "approve", run_id=run, digest=existing["digest"], client=client
+            )
         if existing["state"] in ("approved", "draft"):
             gents.api(
                 args,
@@ -66,6 +70,7 @@ def poll(args):
                     "consent": False,
                     "definition_of_done": existing["intake"]["acceptance"].splitlines(),
                 },
+                client=client,
             )
         seen[key] = {"run_id": run, "received_at": int(time.time())}
         temporary = marker.with_suffix(".tmp")
@@ -83,9 +88,10 @@ if __name__ == "__main__":
     parser.add_argument("--server", default="http://127.0.0.1:8788")
     parser.add_argument("--company", default="we-need-gents-lc")
     args = parser.parse_args()
+    client = gents.CompanyClient(args.server)
     while True:
         try:
-            poll(args)
+            poll(args, client=client)
         except (OSError, KeyError, RuntimeError, ValueError) as error:
             # Email/provider errors may include authentication details; log class only.
             print(

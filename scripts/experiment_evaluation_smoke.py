@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import experiment_evaluation as evaluation
@@ -44,7 +45,7 @@ def main(continuations=False, research=False):
             "#[test]fn empty(){std::assert_eq!(candidate::remaining(0,7),7);}\n#[test]fn spent(){std::assert_eq!(candidate::remaining(8,3),0);}"
         )
         model = {"provider": "mock", "model": "source-intent-fixture-not-inference"}
-        config = {
+        config: dict[str, Any] = {
             "company_mode": True,
             "company_tools": True,
             "admin_judge": model,
@@ -92,13 +93,14 @@ def main(continuations=False, research=False):
                 "prediction": "Both original owner tests will pass.",
             }
             sources = [passed_source, sources[1], json.dumps(note), passed_source]
-        seeded = []
+        seeded: list[str] = []
         mutations = []
 
         def request(path, body=None):
             if body is not None:
                 mutations.append((path, copy.deepcopy(body)))
             if path == "/api/runs":
+                assert body is not None
                 # Seed only the source intent, never write/read receipts or an
                 # acceptance result. Actual typed stages must execute those.
                 run = body["run_id"]
@@ -119,7 +121,7 @@ def main(continuations=False, research=False):
                 with sqlite3.connect(root / "data/companies/one/brain.sqlite3") as db:
                     contract = db.execute(
                         "SELECT digest FROM jobs WHERE run_id=?", (run,)
-                    ).fetchone()[0]
+                    ).fetchone_required()[0]
                     db.execute(
                         "CREATE TABLE IF NOT EXISTS candidate_workflows(run_id TEXT PRIMARY KEY,contract TEXT NOT NULL,revision INTEGER NOT NULL,state TEXT NOT NULL,state_sha256 TEXT NOT NULL)"
                     )
@@ -191,7 +193,7 @@ def main(continuations=False, research=False):
                     "tests_sha256": evaluation.sha(tests.read_bytes()),
                 },
             }
-            plan = {
+            plan: dict[str, Any] = {
                 "version": 1,
                 "company": "one",
                 "evidence_paths": ["data/experiment-inputs/signal.json"],
@@ -243,22 +245,25 @@ def main(continuations=False, research=False):
                 assert controller.poll()["status"] == "exhausted"
                 assert signal.read_bytes() == original_signal
                 with sqlite3.connect(root / "data/companies/one/brain.sqlite3") as db:
-                    intake = json.loads(
+                    intake = sqlite3.json_cell(
                         db.execute(
                             "SELECT intake FROM jobs WHERE run_id=?",
                             (followup["run_id"],),
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                     )
                     assert (
                         intake["candidate_feedback"]["prior_run"] == rejected["run_id"]
                     )
                     assert intake["candidate_feedback"]["source"] == sources[0]
                     assert intake["candidate_feedback"]["outcome"] == "rejected"
-                    assert db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 2
+                    assert (
+                        db.execute("SELECT COUNT(*) FROM jobs").fetchone_required()[0]
+                        == 2
+                    )
                     assert (
                         db.execute(
                             "SELECT COUNT(*) FROM audit WHERE kind='mcp_tool_call'"
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                         == 4
                     )
                 status = controller.status()
@@ -330,6 +335,7 @@ def main(continuations=False, research=False):
                 agenda.start()
                 deadline = time.monotonic() + 30
                 statuses = []
+                report = None
                 while time.monotonic() < deadline:
                     # Reconstruct on every poll: both source and call claims must survive.
                     agenda = Agenda(root, "native-fixture", request)
@@ -339,6 +345,10 @@ def main(continuations=False, research=False):
                         break
                     assert report["status"] in ("active", "reconciling"), report
                     time.sleep(0.1)
+                if report is None:
+                    raise AssertionError(
+                        "Polling deadline expired before the first observation"
+                    )
                 assert report["status"] == "accepted", report
                 assert "reconciling" in statuses
                 assert report["reserved_model_calls"] == 2
@@ -352,11 +362,14 @@ def main(continuations=False, research=False):
                 assert len(mutations) == before
                 assert sum(path == "/api/runs" for path, _ in mutations) == 4
                 with sqlite3.connect(root / "data/companies/one/brain.sqlite3") as db:
-                    assert db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 4
+                    assert (
+                        db.execute("SELECT COUNT(*) FROM jobs").fetchone_required()[0]
+                        == 4
+                    )
                     assert (
                         db.execute(
                             "SELECT COUNT(*) FROM audit WHERE kind='mcp_tool_call'"
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                         == 8
                     )
                 for run in seeded:
@@ -390,7 +403,7 @@ def main(continuations=False, research=False):
                 assert (
                     db.execute(
                         "SELECT COUNT(*) FROM audit WHERE kind='mcp_tool_call'"
-                    ).fetchone()[0]
+                    ).fetchone_required()[0]
                     == 6
                 )
             print(

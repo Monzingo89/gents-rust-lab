@@ -147,6 +147,7 @@ class EvidenceBoundaries(unittest.TestCase):
         with path.open(newline="") as stream:
             reader = csv.DictReader(stream)
             names, rows = reader.fieldnames, list(reader)
+        assert names is not None, "decisions CSV must have its frozen header"
         rows[0]["hr_gate"] = "HOLD" if rows[0]["hr_gate"] == "PASS" else "PASS"
         with path.open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=names)

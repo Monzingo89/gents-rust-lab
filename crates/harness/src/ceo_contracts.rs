@@ -731,11 +731,7 @@ pub fn compile_fixed_roots(raw: &Value, inputs: &Value) -> Result<(Value, Vec<Va
     Ok((proposal, additions))
 }
 pub fn owner_facts(session: &Value) -> String {
-    session["messages"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|v| v["role"] == "user" && v["kind"] != "planning_repair")
+    crate::ceo_planning::requirement_messages(session)
         .filter_map(|v| v["message"].as_str())
         .collect::<Vec<_>>()
         .join("\n")

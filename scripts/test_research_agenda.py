@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import research_agenda as m
@@ -22,7 +23,8 @@ PROPOSAL = {
 
 class Driver:
     def __init__(self, owner):
-        self.owner, self.calls, self.pending = owner, [], None
+        self.owner, self.calls = owner, []
+        self.pending: str | None = None
         self.proposals, self.sources = [json.dumps(PROPOSAL)] * 2, ["repaired"] * 2
         self.accepted = True
 
@@ -68,13 +70,13 @@ class AgendaTests(unittest.TestCase):
             "tests_path": "data/experiment-inputs/tests.rs",
             "tests_sha256": "c" * 64,
         }
-        self.sealed = {
+        self.sealed: dict[str, Any] = {
             **self.spec,
             "runtime": self.runtime,
             "frozen_tests": "owner tests",
             "parser_executable": {"path": "/parser", "sha256": "d" * 64},
         }
-        self.plan = {
+        self.plan: dict[str, Any] = {
             "version": 1,
             "company": "one",
             "researcher": "Researcher",
@@ -302,6 +304,7 @@ class AgendaTests(unittest.TestCase):
 
     def test_frozen_and_checkpoint_tamper_fail_without_budget_reset(self):
         with self.agenda.storage.locked() as db:
+            assert db is not None, "fixture ledger must be available"
             db.execute("UPDATE research_agenda SET state='{}'")
             db.commit()
         with self.assertRaisesRegex(ValueError, "integrity changed"):

@@ -13,6 +13,7 @@ import time
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any
 
 import local_sqlite as sqlite3
 
@@ -120,7 +121,7 @@ def trial(folder, candidate, variant, records, holdout=False):
     model = {"provider": "local", "model": model_name, "path": model_path}
     if model_name in CONTEXT_TOKENS:
         model["context_tokens"] = CONTEXT_TOKENS[model_name]
-    config = {
+    config: dict[str, Any] = {
         "company_mode": True,
         "company_tools": False,
         "campaign": {"variant": variant, "require_parallel": holdout},
@@ -274,12 +275,17 @@ def trial(folder, candidate, variant, records, holdout=False):
                 flush=True,
             )
             deadline = time.monotonic() + 620
+            saved = None
             while time.monotonic() < deadline:
                 saved = request(f"/api/runs/{run}")
                 peak_rss = max(peak_rss, model_rss(process.pid))
                 if saved["status"] != "running":
                     break
                 time.sleep(1)
+            if saved is None:
+                raise AssertionError(
+                    "Polling deadline expired before the first observation"
+                )
             run_dir = ROOT / "data/companies" / company / "runs" / run
             (folder / "snapshot.json").write_text(json.dumps(saved, indent=2) + "\n")
             evidence_path = run_dir / "workspace/reconciliation-evidence.json"
@@ -295,8 +301,11 @@ def trial(folder, candidate, variant, records, holdout=False):
             with sqlite3.connect(f"file:{brain}?mode=ro", uri=True) as database:
                 manifest, graph_sha = database.execute(
                     "SELECT manifest,sha256 FROM workflow_graphs WHERE run_id=?", (run,)
-                ).fetchone()
-                assert hashlib.sha256(manifest.encode()).hexdigest() == graph_sha
+                ).fetchone_required()
+                assert (
+                    hashlib.sha256(sqlite3.text_cell(manifest).encode()).hexdigest()
+                    == graph_sha
+                )
                 assert evidence["workflow"]["graph_sha256"] == graph_sha
                 checkpoints = database.execute(
                     "SELECT state,attempt,output,output_sha256 FROM workflow_nodes WHERE run_id=?",
@@ -304,9 +313,14 @@ def trial(folder, candidate, variant, records, holdout=False):
                 ).fetchall()
                 assert len(checkpoints) == 4
                 for state, attempt, body, sha in checkpoints:
-                    assert state == "completed" and 1 <= attempt <= 3
-                    assert hashlib.sha256(body.encode()).hexdigest() == sha
-                    assert json.loads(body)["calls"]
+                    assert (
+                        state == "completed" and 1 <= sqlite3.integer_cell(attempt) <= 3
+                    )
+                    assert (
+                        hashlib.sha256(sqlite3.text_cell(body).encode()).hexdigest()
+                        == sha
+                    )
+                    assert sqlite3.json_cell(body)["calls"]
             rows = [row for group in evidence["results"] for row in group["results"]]
             unique = len({row["case_id"] for row in rows}) == len(rows) == len(records)
             correct = (
@@ -340,7 +354,15 @@ def trial(folder, candidate, variant, records, holdout=False):
                 evidence_sha256=hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
             )
             (folder / "snapshot.json").write_text(json.dumps(saved, indent=2) + "\n")
-        except Exception as error:
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            AssertionError,
+            KeyError,
+            sqlite3.Error,
+            subprocess.SubprocessError,
+        ) as error:
             report["error"] = f"{type(error).__name__}: {error}"[:1000]
         finally:
             process.terminate()

@@ -13,6 +13,7 @@ import time
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any
 
 import local_sqlite as sqlite3
 from model_provenance import ROOT, ROSTER, local_path, private_json, validate_roster
@@ -55,14 +56,15 @@ def exercise_revocation(folder, company, run, stage, saved, children, op, reques
             raise RuntimeError(f"No governance manifest found for run {run}")
         manifest = row[0]
         if not isinstance(manifest, (str, bytes, bytearray)):
-            raise RuntimeError(f"Invalid governance manifest for run {run}")
+            raise TypeError(f"Invalid governance manifest for run {run}")
         policy = json.loads(manifest)
-        completed = dict(
-            db.execute(
+        completed = {
+            key: value
+            for key, value in db.execute(
                 "SELECT id,output_sha256 FROM workflow_nodes WHERE run_id=? AND state='completed'",
                 (run,),
             ).fetchall()
-        )
+        }
     assert policy["grants"][stage]["memory_from"] and len(completed) >= 2
     active = {
         e["call_id"]
@@ -128,11 +130,12 @@ def exercise_revocation(folder, company, run, stage, saved, children, op, reques
         assert current == revoked, (
             "unexpected concurrent policy update; do not restore over it"
         )
-        hashes = dict(
-            db.execute(
+        hashes = {
+            key: value
+            for key, value in db.execute(
                 "SELECT id,output_sha256 FROM workflow_nodes WHERE run_id=?", (run,)
             ).fetchall()
-        )
+        }
         assert all(hashes[k] == v for k, v in completed.items())
     result = {
         "stage": stage,
@@ -457,7 +460,7 @@ def main():
         suffix = ""
     port = unused_ports(4)
     api = f"http://127.0.0.1:{port + 3}"
-    config = {
+    config: dict[str, Any] = {
         "company_mode": True,
         "company_tools": False,
         "enterprise": {"profile": "synthetic-bank-reconciliation-v1"},
@@ -561,7 +564,7 @@ def main():
     before_calls = 0
     crash = None
     revocation = None
-    seen_native = set()
+    seen_native: set[int] = set()
     with (folder / f"backend{suffix}.log").open("xb") as log:
         os.chmod(folder / f"backend{suffix}.log", 0o600)
         process = subprocess.Popen(
@@ -898,14 +901,16 @@ def main():
                 for status, body, sha in checkpoints:
                     assert (
                         status == "completed"
-                        and hashlib.sha256(body.encode()).hexdigest() == sha
+                        and hashlib.sha256(sqlite3.text_cell(body).encode()).hexdigest()
+                        == sha
                     )
-                checkpoint_hashes = dict(
-                    db.execute(
+                checkpoint_hashes = {
+                    key: value
+                    for key, value in db.execute(
                         "SELECT id,output_sha256 FROM workflow_nodes WHERE run_id=?",
                         (run,),
                     )
-                )
+                }
                 if args.revoke_stage:
                     assert revocation is not None and revocation["verified"]
                     assert all(
@@ -934,10 +939,10 @@ def main():
                 for ref in references:
                     if ref["id"] in checkpoint_hashes:
                         assert ref["sha256"] == checkpoint_hashes[ref["id"]]
-                policy = json.loads(
+                policy = sqlite3.json_cell(
                     db.execute(
                         "SELECT manifest FROM run_governance WHERE run_id=?", (run,)
-                    ).fetchone()[0]
+                    ).fetchone_required()[0]
                 )
                 if args.triage_memory:
                     assert evidence["state"]["memory_handoff_protocol"] == 2
@@ -950,11 +955,11 @@ def main():
                         == {d["case_id"] for d in decisions}
                         == expected_ids
                     )
-                    checkpoint = json.loads(
+                    checkpoint = sqlite3.json_cell(
                         db.execute(
                             "SELECT output FROM workflow_nodes WHERE run_id=? AND id='triage'",
                             (run,),
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                     )
                     assert len(checkpoint["calls"]) == 10
                     native = [
@@ -966,12 +971,12 @@ def main():
                         body = db.execute(
                             "SELECT body FROM context WHERE id=? AND run_id=? AND agent='reconciliation' AND source='model_output' UNION ALL SELECT body FROM context_archive WHERE id=? AND run_id=? AND agent='reconciliation' AND source='model_output'",
                             (binding["source_id"], run, binding["source_id"], run),
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                         assert (
-                            hashlib.sha256(body.encode()).hexdigest()
+                            hashlib.sha256(sqlite3.text_cell(body).encode()).hexdigest()
                             == binding["source_sha256"]
                         )
-                        source = json.loads(body)
+                        source = sqlite3.json_cell(body)
                         assert (
                             source["policy_revision"] == policy["revision"]
                             and source["run_id"] == run
@@ -1014,8 +1019,8 @@ def main():
                 snapshots = db.execute(
                     "SELECT COUNT(DISTINCT agent) FROM memory_snapshots WHERE run_id=?",
                     (run,),
-                ).fetchone()[0]
-                assert snapshots >= 10
+                ).fetchone_required()[0]
+                assert sqlite3.integer_cell(snapshots) >= 10
                 if args.semantic_memory:
                     descriptors = evidence["semantic_memory"]["actors"]
                     assert {row["recipient"] for row in descriptors} == set(ORDER)
@@ -1030,7 +1035,7 @@ def main():
                         )
                         assert protocol == descriptor["protocol_version"] == 3
                         assert (
-                            hashlib.sha256(body.encode()).hexdigest()
+                            hashlib.sha256(sqlite3.text_cell(body).encode()).hexdigest()
                             == digest
                             == descriptor["sha256"]
                         )
@@ -1039,23 +1044,25 @@ def main():
                             == descriptor["policy_revision"]
                             == policy["revision"]
                         )
-                        receipt = json.loads(receipt_blob)
+                        receipt = sqlite3.json_cell(receipt_blob)
                         assert (
                             receipt["local_execution"]
                             and receipt["usage"]["cost_usd"] == 0
                         )
-                        assert json.loads(receipt["text"]) == json.loads(body)
+                        assert sqlite3.json_cell(receipt["text"]) == sqlite3.json_cell(
+                            body
+                        )
                         source_map = {
                             source["alias"]: source
-                            for source in json.loads(source_blob)
+                            for source in sqlite3.json_cell(source_blob)
                         }
                         for source in source_map.values():
                             if source["id"] == "frozen-task-contract":
                                 intake_blob, digest = db.execute(
                                     "SELECT intake,digest FROM jobs WHERE run_id=?",
                                     (run,),
-                                ).fetchone()
-                                intake = json.loads(intake_blob)
+                                ).fetchone_required()
+                                intake = sqlite3.json_cell(intake_blob)
                                 contract = {
                                     "intake_sha256": digest,
                                     "idea": intake["idea"],
@@ -1077,16 +1084,16 @@ def main():
                                 ).fetchone()
                                 assert original is not None
                                 expected_sha = hashlib.sha256(
-                                    original[0].encode()
+                                    sqlite3.text_cell(original[0]).encode()
                                 ).hexdigest()
-                                original_body = json.loads(original[0])
+                                original_body = sqlite3.json_cell(original[0])
                                 assert (
                                     original_body["policy_revision"] == revision
                                     and original_body["run_id"] == run
                                 )
                                 assert source["text"] == original_body["output"]
                             assert expected_sha == source["sha256"]
-                        summary = json.loads(body)
+                        summary = sqlite3.json_cell(body)
                         assert (
                             1
                             <= sum(
@@ -1122,7 +1129,7 @@ def main():
                         db.execute(
                             "SELECT COUNT(*) FROM context WHERE run_id=? AND source='model_output' AND json_extract(body,'$.phase') IN ('memory_select','memory_extract')",
                             (run,),
-                        ).fetchone()[0]
+                        ).fetchone_required()[0]
                         == 0
                     ), "derived audit replies must not feed canonical memory"
                     consumed = evidence["memory_consumption"]
@@ -1142,14 +1149,14 @@ def main():
                         body, sources = db.execute(
                             "SELECT result,source_refs FROM semantic_memos WHERE run_id=? AND actor=? AND input_sha256=? AND state='completed'",
                             (run, actor, item["memo_input_sha256"]),
-                        ).fetchone()
+                        ).fetchone_required()
                         assert (
-                            json.loads(body)["decisions"][0]["source_id"]
+                            sqlite3.json_cell(body)["decisions"][0]["source_id"]
                             == item["source_alias"]
                         )
                         source = next(
                             s
-                            for s in json.loads(sources)
+                            for s in sqlite3.json_cell(sources)
                             if s["alias"] == item["source_alias"]
                         )
                         assert source["sha256"] == item["source_sha256"]
@@ -1157,11 +1164,11 @@ def main():
                             json.loads(source["text"])[item["field"]]
                             == item["extraction"]["value"]
                         )
-                        checkpoint = json.loads(
+                        checkpoint = sqlite3.json_cell(
                             db.execute(
                                 "SELECT output FROM workflow_nodes WHERE run_id=? AND id=?",
                                 (run, "memory-" + actor),
-                            ).fetchone()[0]
+                            ).fetchone_required()[0]
                         )
                         assert (
                             checkpoint["data"] == item and len(checkpoint["calls"]) == 2
@@ -1218,7 +1225,15 @@ def main():
                 evidence=str(artifact),
                 evidence_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),
             )
-        except Exception as error:
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            AssertionError,
+            KeyError,
+            sqlite3.Error,
+            subprocess.SubprocessError,
+        ) as error:
             report["error"] = f"{type(error).__name__}: {error}"[:1000]
         finally:
             if process.poll() is None:

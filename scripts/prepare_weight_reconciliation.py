@@ -15,7 +15,7 @@ RULES = (
 
 def oracle(events):
     latest = {event["id"]: event for event in events}
-    totals = {}
+    totals: dict[str, int] = {}
     for event in latest.values():
         if event["op"] != "delete":
             totals[event["sku"]] = totals.get(event["sku"], 0) + event["qty"]

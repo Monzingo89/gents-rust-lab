@@ -88,6 +88,20 @@ class IsolatedChecks(unittest.TestCase):
         self.assertEqual(self.source.read_text(), "value = 2")
         self.assertFalse((self.root / "__pycache__").exists())
 
+    def test_resource_limits_are_installed_before_candidate_import(self):
+        source = (
+            "import resource\n"
+            "limits = [resource.getrlimit(k) for k in "
+            "(resource.RLIMIT_CORE, resource.RLIMIT_CPU, resource.RLIMIT_FSIZE, resource.RLIMIT_NOFILE)]\n"
+        )
+        tests = (
+            "import unittest,candidate\nclass T(unittest.TestCase):\n"
+            " def test_limits(self): self.assertEqual(candidate.limits, [(0,0),(3,3),(16385,16385),(64,64)])\n"
+        )
+        result = self.run_suite(source, tests)
+        self.assertEqual(result["status"], "reported_pass", result)
+        self.assertFalse(result["authority_granted"])
+
     def test_network_host_reads_writes_source_mutation_and_subprocesses_denied(self):
         outside = self.root / "outside.txt"
         outside.write_text("untouched")

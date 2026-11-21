@@ -19,6 +19,13 @@ import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any, TypedDict
+
+
+class TemplateRecord(TypedDict):
+    template: str
+    nodes: int
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,6 +72,12 @@ class Mcp:
             bufsize=1,
         )
         self.seq = 0
+        if (
+            self.child.stdin is None
+            or self.child.stdout is None
+            or self.child.stderr is None
+        ):
+            raise RuntimeError("Native MCP fixture requires all three owned pipes")
         self.selector = selectors.DefaultSelector()
         self.selector.register(
             self.child.stderr if transport == "sse" else self.child.stdout,
@@ -125,6 +138,8 @@ class Mcp:
                         if line.startswith("data: ")
                     )
                 )
+        if self.child.stdin is None or self.child.stdout is None:
+            raise RuntimeError("Native MCP fixture pipes are unavailable")
         self.child.stdin.write(json.dumps(frame) + "\n")
         self.child.stdin.flush()
         if "id" not in frame:
@@ -137,6 +152,7 @@ class Mcp:
         value = self.send(
             {"jsonrpc": "2.0", "id": self.seq, "method": method, "params": params}
         )
+        assert isinstance(value, dict), "native JSON-RPC reply must be an object"
         assert value["id"] == self.seq, value
         assert "error" not in value, value
         return value["result"]
@@ -153,7 +169,7 @@ class Mcp:
 
     def catalog(self):
         tools = []
-        params = {}
+        params: dict[str, str] = {}
         seen = set()
         while True:
             page = self.rpc("tools/list", params)
@@ -194,14 +210,14 @@ def main():
             "headroom_bytes": 1,
             "provenance": "mock fixture only",
         }
-        worker = {
+        worker: dict[str, Any] = {
             "model": model,
             "sha256": None,
             "memory_estimate": memory,
             "evaluated_profiles": ["general"],
             "evaluation_reference": "mock fixture only",
         }
-        config = {
+        config: dict[str, Any] = {
             "company_mode": True,
             "company_tools": True,
             "admin_judge": model,
@@ -501,7 +517,7 @@ def main():
                     flush=True,
                 )
                 return
-            records = []
+            records: list[TemplateRecord] = []
             for template in [
                 "direct/v1",
                 "rag/v1",

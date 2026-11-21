@@ -1,18 +1,60 @@
 //! Shared read-only pin admission for local file and MLX package models.
 //! No workflow settings, model selection, inference, downloads or grants.
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::host_memory::{MemoryProbe, NativeMemoryProbe, Snapshot};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
+    sync::Arc,
 };
 use tokio::sync::Mutex;
 
-#[derive(Default)]
 pub struct ModelPins {
     pins: Mutex<HashMap<(PathBuf, String, String), Value>>,
+    memory: Arc<dyn MemoryProbe + Send + Sync>,
+}
+impl Default for ModelPins {
+    fn default() -> Self {
+        Self::new(Arc::new(NativeMemoryProbe))
+    }
 }
 impl ModelPins {
+    pub fn new(memory: Arc<dyn MemoryProbe + Send + Sync>) -> Self {
+        Self {
+            pins: Mutex::new(HashMap::new()),
+            memory,
+        }
+    }
+
+    /// Admit an already-selected planning/review candidate. This neither
+    /// chooses a model nor grants a call, tool, budget or runtime slot.
+    pub async fn verify_candidate(
+        &self,
+        root: &Path,
+        candidate: &crate::planning_models::Candidate,
+    ) -> Result<()> {
+        ensure!(
+            candidate.model.provider == "local" && candidate.model.adapter.is_none(),
+            "candidate admission requires a pinned native local model"
+        );
+        let floor = candidate
+            .minimum_memory_mib
+            .checked_mul(1024 * 1024)
+            .context("reviewed model floor exceeds byte bounds")?;
+        let probe = self.memory.clone();
+        let memory =
+            tokio::task::spawn_blocking(move || Snapshot::capture(probe.as_ref())).await??;
+        ensure!(
+            memory.effective_total()? >= floor,
+            "current host/process capacity below reviewed model floor"
+        );
+        // Capacity is observed on every admission, including warm identity
+        // hits. verify() separately rechecks root/path security metadata.
+        self.verify(root, &candidate.model, Some(&candidate.sha256), None, "")
+            .await
+    }
+
     pub async fn verify(
         &self,
         root: &Path,
@@ -166,6 +208,24 @@ fn fingerprint(root: &Path, relative: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use gents_local_mcp::host_memory::{ProcessLimit, Reading};
+    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+
+    struct Capacity {
+        bytes: AtomicU64,
+        reads: AtomicUsize,
+    }
+    impl MemoryProbe for Capacity {
+        fn read(&self) -> Result<Reading> {
+            self.reads.fetch_add(1, Ordering::SeqCst);
+            let bytes = self.bytes.load(Ordering::SeqCst);
+            Ok(Reading {
+                total_bytes: bytes,
+                available_bytes: bytes,
+                process_limit: ProcessLimit::NotObservedOnPlatform,
+            })
+        }
+    }
     struct Root(PathBuf);
     impl Drop for Root {
         fn drop(&mut self) {
@@ -179,6 +239,53 @@ mod tests {
         std::fs::write(root.0.join("models/fixture/model.gguf"), bytes).unwrap();
         let model=serde_json::from_value(json!({"provider":"local","model":"identity-only fixture","path":"models/fixture/model.gguf"})).unwrap();
         (root, model, gents_local_mcp::digest(bytes))
+    }
+    #[tokio::test]
+    async fn injected_candidate_admission_rechecks_capacity_and_pins_without_selection_or_inference(
+    ) {
+        let (root, model, sha) = fixture();
+        let capacity = Arc::new(Capacity {
+            bytes: AtomicU64::new(1024 * 1024 * 1024),
+            reads: AtomicUsize::new(0),
+        });
+        let pins = ModelPins::new(capacity.clone());
+        let mut candidate = crate::planning_models::Candidate {
+            id: "fixture".into(),
+            model,
+            sha256: sha,
+            minimum_memory_mib: 512,
+        };
+        pins.verify_candidate(&root.0, &candidate).await.unwrap();
+        pins.verify_candidate(&root.0, &candidate).await.unwrap();
+        assert_eq!(capacity.reads.load(Ordering::SeqCst), 2);
+        capacity.bytes.store(256 * 1024 * 1024, Ordering::SeqCst);
+        assert!(pins
+            .verify_candidate(&root.0, &candidate)
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("floor"));
+        capacity.bytes.store(1024 * 1024 * 1024, Ordering::SeqCst);
+        std::fs::write(
+            root.0.join("models/fixture/model.gguf"),
+            b"changed candidate bytes",
+        )
+        .unwrap();
+        assert!(pins.verify_candidate(&root.0, &candidate).await.is_err());
+        candidate.minimum_memory_mib = u64::MAX;
+        assert!(pins
+            .verify_candidate(&root.0, &candidate)
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("byte bounds"));
+        candidate.model.provider = "mock".into();
+        assert!(pins
+            .verify_candidate(&root.0, &candidate)
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("native local"));
     }
     #[tokio::test]
     async fn cached_pin_rechecks_changed_bytes_and_expected_identity_without_inference() {

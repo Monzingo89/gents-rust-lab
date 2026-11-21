@@ -597,7 +597,7 @@ console.log(JSON.stringify(ids));
             root / "data/companies/discovery-owner/brain.sqlite3"
         ) as db:
             boundaries = [
-                json.loads(row[0])
+                local_sqlite.json_cell(row[0])
                 for row in db.execute(
                     "SELECT body FROM audit WHERE run_id=? AND kind='ceo_owned_selection_adopted'",
                     (adopted["id"],),

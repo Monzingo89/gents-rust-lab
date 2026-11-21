@@ -74,7 +74,10 @@ def parity(source, output, onnx, voice_config, onnx_sha):
                 "input_lengths": np.array([len(ids)], dtype=np.int64),
                 "scales": np.array([0, 1, 0], dtype=np.float32),
             },
-        )[0].flatten()
+        )[0]
+        if not isinstance(native, np.ndarray):
+            raise TypeError("ONNX audio output must be a dense array")
+        native = native.flatten()
         same = predicted.shape == native.shape
         finite = bool(np.isfinite(predicted).all() and np.isfinite(native).all())
         error = float(np.max(np.abs(predicted - native))) if same and finite else None
@@ -91,7 +94,12 @@ def parity(source, output, onnx, voice_config, onnx_sha):
                 "finite": finite,
                 "max_abs_error": error,
                 "rmse": rmse,
-                "passed": same and finite and error <= 1e-4 and rmse <= 1e-5,
+                "passed": same
+                and finite
+                and error is not None
+                and rmse is not None
+                and error <= 1e-4
+                and rmse <= 1e-5,
             }
         )
     report = {

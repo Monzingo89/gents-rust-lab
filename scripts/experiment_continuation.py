@@ -1,5 +1,7 @@
 """Owner-frozen continuation rules and bounded untrusted repair references."""
 
+from typing import Any
+
 import experiment_evaluation as evaluation
 
 
@@ -44,7 +46,7 @@ def prepare(
     result_hash,
     evaluation_hash,
     read_file,
-):
+) -> dict[str, Any]:
     checked = parent_result.get("evaluation", {})
     if (
         parent_result.get("runtime_status") != "candidate_submitted"

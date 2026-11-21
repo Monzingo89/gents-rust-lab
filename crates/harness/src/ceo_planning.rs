@@ -528,11 +528,8 @@ fn begin_with_owned_inputs(
         body["task_request"] = serde_json::to_value(task_request)?;
     } else {
         if body.get("task_request").is_none() {
-            let original = body["messages"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .find(|entry| entry["role"] == "user" && entry["kind"] != "planning_repair")
+            let original = requirement_messages(&body)
+                .next()
                 .and_then(|entry| entry["message"].as_str());
             if let Some(original) = original {
                 let request = gents_local_mcp::task_engine::contracts::TaskRequest::from_input(
@@ -722,6 +719,16 @@ pub(crate) fn task_context(body: &Value) -> Value {
     }
     json!({"schema_version":task["schema_version"],"task_id":task["task_id"],"input":task["input"],
         "assumptions":task["assumptions"],"confirmed_facts":task["confirmed_facts"],"clarification_questions":task["clarification_questions"]})
+}
+
+/// Original owner requirements and clarifications, in transcript order.
+/// Repair diagnostics stay in the journal/planning conversation, not the task.
+pub(crate) fn requirement_messages(body: &Value) -> impl Iterator<Item = &Value> {
+    body["messages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|entry| entry["role"] == "user" && entry["kind"] != "planning_repair")
 }
 
 pub(crate) fn planning_conversation(body: &Value) -> Value {

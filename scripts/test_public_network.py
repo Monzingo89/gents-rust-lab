@@ -24,6 +24,7 @@ class PublicNetworkTests(unittest.TestCase):
             )
         node = shutil.which("node")
         self.assertIsNotNone(node, "cross-runtime security verification requires Node")
+        assert node is not None
         code = "import {publicAddress} from './scripts/public-network.mjs';import {readFileSync} from 'node:fs';const rows=JSON.parse(readFileSync('./scripts/fixtures/public-addresses.json','utf8'));console.log(JSON.stringify(rows.map(r=>publicAddress(r.address))));"
         actual = json.loads(
             subprocess.check_output(

@@ -15,30 +15,23 @@ import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from company_client import CompanyClient
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_COMPANY = "we-need-gents-lc"
 MAX_TASK_BYTES = 10000  # Match the company intake API's field limit.
 
 
-def api(args, path, body=None):
-    url = urllib.parse.urlparse(args.server)
-    if url.scheme != "http" or url.hostname not in ("127.0.0.1", "localhost", "::1"):
-        raise ValueError("This operator CLI requires a loopback HTTP harness")
-    req = urllib.request.Request(
-        args.server.rstrip("/") + path,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return json.load(response)
+def api(args, path, body=None, *, client=None):
+    if client is None:
+        client = CompanyClient(args.server)
+    return client(path, body)
 
 
-def company(args, op, **data):
-    if not args.company or any(
-        c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in args.company
-    ):
-        raise ValueError("invalid company ID")
-    return api(args, f"/api/companies/{args.company}", {"op": op, **data})
+def company(args, op, *, client=None, **data):
+    if client is None:
+        client = CompanyClient(args.server)
+    return client.company(args.company, op, **data)
 
 
 def safe_path(args, *parts):
@@ -86,7 +79,7 @@ def doctor():
         raise ValueError("Missing model files: " + ", ".join(sorted(set(missing))))
 
 
-def onboard(args):
+def onboard(args, *, client=None):
     source = (ROOT / args.docs).absolute()
     allowed = (ROOT / "docs/companies").resolve()
     if source.is_symlink() or not source.resolve().is_relative_to(allowed):
@@ -95,7 +88,7 @@ def onboard(args):
     source = source / "company" if (source / "company").is_dir() else source
     if source.name != "company":
         raise ValueError("select the company/ document directory or its parent")
-    company(args, "register", name=args.name)
+    company(args, "register", name=args.name, client=client)
     count = 0
     for path in sorted(source.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in (
@@ -119,6 +112,7 @@ def onboard(args):
                 "ingest",
                 source=f"{path.relative_to(source)}#chunk-{index // 3000}",
                 text=text[index : index + 3000],
+                client=client,
             )
         count += 1
     print(
@@ -172,7 +166,7 @@ def task_answer(args):
     return task
 
 
-def intake(args):
+def intake(args, *, client=None):
     idea = task_answer(args)
     evidence = None
     package = getattr(args, "evidence_package", None)
@@ -193,7 +187,7 @@ def intake(args):
     print(
         "Enter measurable acceptance criteria, one per line. Blank line ends the list."
     )
-    criteria = []
+    criteria: list[str] = []
     while len(criteria) < 8:
         item = input(f"Criterion {len(criteria) + 1}: ").strip()
         if not item:
@@ -235,7 +229,7 @@ def intake(args):
             raise ValueError("deadline must include a timezone offset")
         data["deadline_ms"] = int(parsed.timestamp() * 1000)
     run = str(uuid.uuid4())
-    state = company(args, "intake", run_id=run, intake=data)
+    state = company(args, "intake", run_id=run, intake=data, client=client)
     job = next(j for j in state["jobs"] if j["run_id"] == run)
     directory = safe_path(args, "runs", run)
     directory.mkdir(parents=True, exist_ok=True)
@@ -254,15 +248,15 @@ def intake(args):
     )
 
 
-def job_for(args):
-    state = company(args, "status")
+def job_for(args, *, client=None):
+    state = company(args, "status", client=client)
     return next(j for j in state["jobs"] if j["run_id"] == args.run)
 
 
-def tail(args):
+def tail(args, *, client=None):
     seen = 0
     while True:
-        state = api(args, "/api/runs/" + args.run)
+        state = api(args, "/api/runs/" + args.run, client=client)
         if state.get("company_id") != args.company:
             raise ValueError("run belongs to a different company")
         for event in state["events"][seen:]:
@@ -294,8 +288,8 @@ def tail(args):
         time.sleep(1)
 
 
-def report(args, quarter=None):
-    state = company(args, "status")
+def report(args, quarter=None, *, client=None):
+    state = company(args, "status", client=client)
     now = dt.datetime.now(ZoneInfo("America/Chicago"))
     quarter = quarter or f"{now:%Y-%m-%d}-Q{now.hour // 6 + 1}"
     folder = safe_path(args, "reports")
@@ -315,7 +309,7 @@ def report(args, quarter=None):
     return path
 
 
-def daemon(args):
+def daemon(args, *, client=None):
     print(
         "Scheduler running. America/Chicago, 00:00/06:00/12:00/18:00. Dream housekeeping during 02:00-04:00."
     )
@@ -325,10 +319,10 @@ def daemon(args):
         try:
             directory = safe_path(args, "reports")
             if not (directory / f"{quarter}.pptx").exists():
-                report(args, quarter)
+                report(args, quarter, client=client)
             marker = safe_path(args, "dream", f"{now:%Y-%m-%d}.json")
             if 2 <= now.hour < 4 and not marker.exists():
-                state = company(args, "dream")
+                state = company(args, "dream", client=client)
                 marker.parent.mkdir(parents=True, exist_ok=True)
                 marker.write_text(json.dumps(state))
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
@@ -340,8 +334,8 @@ def daemon(args):
         time.sleep(30)
 
 
-def projection(args):
-    state = api(args, "/api/runs/" + args.run)
+def projection(args, *, client=None):
+    state = api(args, "/api/runs/" + args.run, client=client)
     if state.get("company_id") != args.company:
         raise ValueError("company mismatch")
     events = state["events"]
@@ -372,10 +366,10 @@ def projection(args):
     )
 
 
-def training_prepare(args, smoke=False):
+def training_prepare(args, smoke=False, *, client=None):
     from train_role import digest, samples
 
-    company(args, "status")
+    company(args, "status", client=client)
     run = str(uuid.uuid4())
     destination = safe_path(args, "training", "datasets", run)
     destination.mkdir(parents=True, exist_ok=False)
@@ -435,12 +429,12 @@ def training_prepare(args, smoke=False):
         "smoke": smoke,
         "reviewed_dataset": True,
     }
-    company(args, "training_register", manifest=manifest)
+    company(args, "training_register", manifest=manifest, client=client)
     print(
         f"Training ID: {run}\nRole: {args.role}\nDataset: {counts}\nSmoke only: {smoke}"
     )
     if smoke:
-        company(args, "training_start", training_id=run)
+        company(args, "training_start", training_id=run, client=client)
         print(
             "Synthetic one-step local training queued. This adapter cannot be promoted."
         )
@@ -450,7 +444,7 @@ def training_prepare(args, smoke=False):
         )
 
 
-def main():
+def main(*, client=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", default="http://127.0.0.1:8788")
     parser.add_argument("--company", default=DEFAULT_COMPANY)
@@ -528,12 +522,14 @@ def main():
         "manifest", help="Reviewed local JSON manifest to quarantine"
     )
     args = parser.parse_args()
+    if client is None and args.command not in {"doctor", "prepare-task", "review-task"}:
+        client = CompanyClient(args.server)
     if args.command == "doctor":
         doctor()
     elif args.command == "onboard":
-        onboard(args)
+        onboard(args, client=client)
     elif args.command == "intake":
-        intake(args)
+        intake(args, client=client)
     elif args.command == "prepare-task":
         import task_evidence
 
@@ -603,7 +599,7 @@ def main():
     elif args.command == "verify-audit":
         import task_evidence
 
-        job = job_for(args)
+        job = job_for(args, client=client)
         binding = job["intake"].get("task_evidence")
         if not binding:
             raise ValueError("Run has no frozen task evidence")
@@ -620,10 +616,13 @@ def main():
             )
         )
     elif args.command in ("training-prepare", "training-smoke"):
-        training_prepare(args, args.command == "training-smoke")
+        training_prepare(args, args.command == "training-smoke", client=client)
     elif args.command in ("training-start", "training-cancel", "training-retire"):
         state = company(
-            args, args.command.replace("-", "_"), training_id=args.training_id
+            args,
+            args.command.replace("-", "_"),
+            training_id=args.training_id,
+            client=client,
         )
         print(json.dumps(state["training"], indent=2))
     elif args.command == "training-promote":
@@ -632,10 +631,13 @@ def main():
             "training_promote",
             training_id=args.training_id,
             review=json.loads(Path(args.review).read_text()),
+            client=client,
         )
         print(json.dumps(state["training"], indent=2))
     elif args.command == "all-hands":
-        state = company(args, "all_hands", run_id=args.run, brief=args.brief)
+        state = company(
+            args, "all_hands", run_id=args.run, brief=args.brief, client=client
+        )
         print(json.dumps(state["meetings"], indent=2))
     elif args.command == "milestone":
         due = None
@@ -654,21 +656,28 @@ def main():
             due_ms=due,
             state=args.state,
             evidence=args.evidence,
+            client=client,
         )
         print(json.dumps(state["milestones"], indent=2))
     elif args.command == "approve":
         print(
             json.dumps(
-                company(args, "approve", run_id=args.run, digest=args.digest), indent=2
+                company(
+                    args, "approve", run_id=args.run, digest=args.digest, client=client
+                ),
+                indent=2,
             )
         )
     elif args.command == "start":
-        job = job_for(args)
+        job = job_for(args, client=client)
         binding = job["intake"].get("task_evidence")
         if binding:
             import task_evidence
 
-            if api(args, "/api/config").get("task_evidence_version") != 1:
+            if (
+                api(args, "/api/config", client=client).get("task_evidence_version")
+                != 1
+            ):
                 raise ValueError(
                     "Restart the harness with sh scripts/run-company.sh to enable task evidence"
                 )
@@ -689,6 +698,7 @@ def main():
                 manifest_sha256=binding["sha256"],
                 source="audit-verification",
                 text=json.dumps(summary),
+                client=client,
             )
             for path in sorted((directory / "originals/task").glob("*")):
                 if path.suffix in (".txt", ".csv"):
@@ -701,6 +711,7 @@ def main():
                             manifest_sha256=binding["sha256"],
                             source=f"task/{path.name}#chunk-{index // 3000}",
                             text=body[index : index + 3000],
+                            client=client,
                         )
             rows = task_evidence.read_csv(output / "decisions.csv", "employee_id")
             compact = [
@@ -714,6 +725,7 @@ def main():
                 manifest_sha256=binding["sha256"],
                 source="verified-decisions",
                 text=json.dumps(compact),
+                client=client,
             )
             company(
                 args,
@@ -722,6 +734,7 @@ def main():
                 manifest_sha256=binding["sha256"],
                 source="media-review",
                 text=(directory / "media-review.json").read_text(),
+                client=client,
             )
             print(
                 f"Deterministic audit verified: {output}; validated artifact cache hit: {hit}"
@@ -736,20 +749,29 @@ def main():
                 "consent": False,
                 "definition_of_done": job["intake"]["acceptance"].splitlines(),
             },
+            client=client,
         )
         print(f"Started {result['id']}. Open the office or use tail {args.run}")
     elif args.command == "tail":
-        tail(args)
+        tail(args, client=client)
     elif args.command == "projection":
-        projection(args)
+        projection(args, client=client)
     elif args.command == "cancel":
         # Verify company before mutation.
-        job_for(args)
-        print(api(args, "/api/runs/" + args.run + "/cancel", {}))
+        job_for(args, client=client)
+        print(api(args, "/api/runs/" + args.run + "/cancel", {}, client=client))
     elif args.command == "finish":
-        print(json.dumps(company(args, "finish", run_id=args.run), indent=2))
+        print(
+            json.dumps(
+                company(args, "finish", run_id=args.run, client=client), indent=2
+            )
+        )
     elif args.command == "recall":
-        print(json.dumps(company(args, "recall", target_run_id=args.run), indent=2))
+        print(
+            json.dumps(
+                company(args, "recall", target_run_id=args.run, client=client), indent=2
+            )
+        )
     elif args.command == "capability":
         print(
             json.dumps(
@@ -757,16 +779,17 @@ def main():
                     args,
                     "capability",
                     manifest=json.loads(Path(args.manifest).read_text()),
+                    client=client,
                 ),
                 indent=2,
             )
         )
     elif args.command == "report":
-        print(report(args))
+        print(report(args, client=client))
     elif args.command == "daemon":
-        daemon(args)
+        daemon(args, client=client)
     else:
-        print(json.dumps(company(args, args.command), indent=2))
+        print(json.dumps(company(args, args.command, client=client), indent=2))
 
 
 if __name__ == "__main__":

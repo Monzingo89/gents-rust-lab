@@ -141,16 +141,16 @@ class BankingDatasetTests(unittest.TestCase):
                         db.execute(
                             "INSERT INTO context VALUES('run','schema','model_output','fixture')"
                         )
-                operations = []
-                requests = []
+                operations: list[tuple[str, dict]] = []
+                requests: list[str] = []
 
                 def op(kind, brain=brain, operations=operations, **fields):
                     operations.append((kind, fields))
                     with sqlite3.connect(brain) as db:
-                        current = json.loads(
+                        current = sqlite3.json_cell(
                             db.execute(
                                 "SELECT manifest FROM run_governance"
-                            ).fetchone()[0]
+                            ).fetchone_required()[0]
                         )
                         self.assertEqual(
                             fields["expected_revision"], current["revision"]

@@ -10,6 +10,7 @@ use std::{
 pub struct NativeWorkers<'a> {
     root: PathBuf,
     runtime: &'a RuntimePool,
+    pins: &'a crate::model_pins::ModelPins,
     models: BTreeMap<String, (Model, String)>,
     scope: String,
 }
@@ -17,6 +18,7 @@ impl<'a> NativeWorkers<'a> {
     pub fn new(
         root: &Path,
         runtime: &'a RuntimePool,
+        pins: &'a crate::model_pins::ModelPins,
         contract: &Contract,
         models: BTreeMap<String, Model>,
         scope: &str,
@@ -51,6 +53,7 @@ impl<'a> NativeWorkers<'a> {
         Ok(Self {
             root: root.into(),
             runtime,
+            pins,
             models: bound,
             scope: scope.into(),
         })
@@ -72,13 +75,9 @@ impl WorkerPort for NativeWorkers<'_> {
             .models
             .get(&turn.actor)
             .context("native coordination actor missing")?;
-        let root = self.root.clone();
-        let path = model.path.clone().context("worker path missing")?;
-        let pin = pin.clone();
-        tokio::task::spawn_blocking(move || {
-            crate::model_artifact::verify(&root, &path, &pin).map_err(anyhow::Error::msg)
-        })
-        .await??;
+        self.pins
+            .verify(&self.root, model, Some(pin), None, "")
+            .await?;
         ensure!(
             !cancel.load(Ordering::Relaxed),
             "coordination cancelled before native inference"

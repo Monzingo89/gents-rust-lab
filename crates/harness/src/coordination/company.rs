@@ -218,6 +218,7 @@ pub async fn maybe_execute(
         native: native::NativeWorkers::new(
             &root,
             &app.gateway.local,
+            &app.model_pins,
             &contract,
             models,
             &format!("{company}:{id}"),
@@ -250,6 +251,7 @@ pub async fn maybe_execute(
             native: review::native::NativeReviewer {
                 root: &root,
                 runtime: &app.gateway.local,
+                pins: &app.model_pins,
                 contract: &review_contract,
                 scope: &scope,
             },

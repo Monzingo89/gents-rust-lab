@@ -49,7 +49,7 @@ def main():
     messages = packet["messages"]
     kwargs = packet["chat_template_kwargs"]
     if not isinstance(messages, list) or not isinstance(kwargs, dict):
-        raise RuntimeError("Invalid preflight shape")
+        raise TypeError("Invalid preflight shape")
     if tokenizer.has_chat_template:
         tokens = tokenizer.apply_chat_template(
             messages, add_generation_prompt=True, tools=None, tokenize=True, **kwargs
@@ -74,7 +74,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as error:
         # Do not echo source, prompts, tokenizer text or exception payloads.
         print("MLX tokenizer preflight unavailable or incompatible", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from error

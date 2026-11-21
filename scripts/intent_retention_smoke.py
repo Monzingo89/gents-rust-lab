@@ -68,6 +68,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
 
     def wait_for(action, predicate):
         deadline = time.monotonic() + 35
+        value = None
         while time.monotonic() < deadline:
             value = action()
             if predicate(value):
@@ -102,6 +103,8 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
         return child
 
     def stop():
+        if process is None:
+            return
         process.terminate()
         assert process.wait(timeout=15) == 0
 

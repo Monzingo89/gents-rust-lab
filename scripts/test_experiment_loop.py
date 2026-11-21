@@ -1,14 +1,16 @@
 """Durability, admission and no-inference checks; API decisions here are fixtures."""
 
 import copy
-import json
 import os
 import tempfile
 import threading
 import unittest
 import urllib.error
+from collections.abc import Callable
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import experiment_loop as m
@@ -19,7 +21,7 @@ class API:
         self.calls = []
         self.jobs = []
         self.runs = {}
-        self.config = {
+        self.config: dict[str, Any] = {
             "local_only": True,
             "company_mode": True,
             "company_tools": True,
@@ -32,7 +34,7 @@ class API:
                 }
             ],
         }
-        self.fail = None
+        self.fail: Callable[[str, dict[str, Any] | None], object] | None = None
         self.lost_dispatch_response = False
 
     def __call__(self, path, body=None):
@@ -42,6 +44,7 @@ class API:
         if path == "/api/config":
             return copy.deepcopy(self.config)
         if path.startswith("/api/companies/"):
+            assert body is not None
             if body["op"] == "intake":
                 self.jobs.append(
                     {
@@ -52,6 +55,7 @@ class API:
                 )
             return {"jobs": copy.deepcopy(self.jobs)}
         if path == "/api/runs":
+            assert body is not None
             run = body["run_id"]
             self.runs[run] = {
                 "status": "completed",
@@ -62,7 +66,7 @@ class API:
             return {"id": run}
         run = path.split("/")[3]
         if run not in self.runs:
-            raise urllib.error.HTTPError(path, 404, "absent", {}, None)
+            raise urllib.error.HTTPError(path, 404, "absent", Message(), None)
         if path.endswith("/attention"):
             return {"attention": None}
         return copy.deepcopy(self.runs[run])
@@ -84,7 +88,7 @@ class ControllerTests(unittest.TestCase):
             "tools": ["files:write", "files:read"],
             "max_model_calls": 1,
         }
-        self.plan = {
+        self.plan: dict[str, Any] = {
             "version": 1,
             "company": "one",
             "evidence_paths": ["data/experiment-inputs/research.json"],
@@ -300,6 +304,7 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already frozen"):
             self.controller.freeze(self.plan)
         with self.controller.locked() as db:
+            assert db is not None, "fixture ledger lock must be acquired"
             db.execute("UPDATE frozen SET baseline='{}'")
             db.commit()
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
@@ -310,6 +315,7 @@ class ControllerTests(unittest.TestCase):
         self.change()
         self.finish()
         with self.controller.locked() as db:
+            assert db is not None, "fixture ledger lock must be acquired"
             db.execute("UPDATE trials SET reserved_calls=0")
             db.commit()
         self.change("new signal")
@@ -507,8 +513,11 @@ class ControllerTests(unittest.TestCase):
     def test_corrupt_predecessor_result_cannot_choose_a_branch(self):
         controller, _ = self.continuation_controller()
         with controller.locked() as db:
-            result = json.loads(
-                db.execute("SELECT result FROM trials WHERE position=0").fetchone()[0]
+            assert db is not None, "fixture ledger lock must be acquired"
+            result = m.sqlite3.json_cell(
+                db.execute(
+                    "SELECT result FROM trials WHERE position=0"
+                ).fetchone_required()[0]
             )
             result["independently_accepted"] = True
             db.execute(
@@ -594,6 +603,7 @@ class ControllerTests(unittest.TestCase):
             controller.poll()
         count = len(self.api.calls)
         with controller.locked() as db:
+            assert db is not None, "fixture ledger lock must be acquired"
             db.execute("UPDATE trial_feedback SET body='{}'")
             db.commit()
         with self.assertRaisesRegex(ValueError, "feedback integrity"):
@@ -649,7 +659,7 @@ class ValidationTests(unittest.TestCase):
                 self.send_header("Location", "http://localhost:1/forbidden")
                 self.end_headers()
 
-            def log_message(self, *args):
+            def log_message(self, format, *args):
                 pass
 
         with HTTPServer(("127.0.0.1", 0), Redirect) as server:

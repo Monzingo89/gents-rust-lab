@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import role_probe_campaign as campaign
@@ -23,7 +24,7 @@ class ReadinessIndexTests(unittest.TestCase):
             "sha256": "b" * 64,
             "context_tokens": 8192,
         }
-        self.contract = {
+        self.contract: dict[str, Any] = {
             "id": "a",
             "instruction": "unit fixture, not real inference evidence",
             "cases": [

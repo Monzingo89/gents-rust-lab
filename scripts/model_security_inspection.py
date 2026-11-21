@@ -85,7 +85,7 @@ def validate_header(stream, suffix, size):
         if name == "__metadata__":
             continue
         if not isinstance(value, dict) or not isinstance(value.get("dtype"), str):
-            raise ValueError("invalid tensor descriptor")
+            raise TypeError("invalid tensor descriptor")
         shape, offsets = value.get("shape"), value.get("data_offsets")
         if (
             not isinstance(shape, list)
@@ -157,7 +157,7 @@ def inspect(root, pins, progress=lambda _: None):
                             raise ValueError("configuration exceeds bound")
                         config = json.loads(raw)
                         if not isinstance(config, dict):
-                            raise ValueError("configuration must be object")
+                            raise TypeError("configuration must be object")
                         if config.get("auto_map") or config.get("trust_remote_code"):
                             findings.append(
                                 {
@@ -165,7 +165,7 @@ def inspect(root, pins, progress=lambda _: None):
                                     "kind": "remote_code_configuration_requires_review",
                                 }
                             )
-                    except (ValueError, OSError):
+                    except (TypeError, ValueError, OSError):
                         findings.append({"path": path, "kind": "invalid_configuration"})
                 if suffix not in WEIGHTS:
                     continue
@@ -202,7 +202,7 @@ def inspect(root, pins, progress=lambda _: None):
                                 else "unreviewed_weight",
                             }
                         )
-                except (ValueError, OSError, UnicodeError, RecursionError):
+                except (TypeError, ValueError, OSError, UnicodeError, RecursionError):
                     # Never echo arbitrary model metadata or parser diagnostics.
                     findings.append(
                         {"path": path, "kind": "artifact_inspection_failed"}

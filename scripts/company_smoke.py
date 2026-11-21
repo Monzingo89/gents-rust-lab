@@ -105,12 +105,15 @@ with tempfile.TemporaryDirectory(prefix="gents-company-smoke-") as temporary:
         rejected(lambda: request("/api/runs", dict(payload, task="changed scope")))
         # Mismatched frozen criteria fail before any model call.
         request("/api/runs", dict(payload, definition_of_done=["different"]))
+        saved = None
         for _ in range(100):
             with urllib.request.urlopen(base + "/api/runs/" + run) as response:
                 saved = json.load(response)
             if saved["status"] != "running":
                 break
             time.sleep(0.05)
+        if saved is None:
+            raise AssertionError("Polling loop produced no observation")
         assert saved["status"] == "failed", saved
         assert all(
             e["company_id"] == "one" and e["run_id"] == run for e in saved["events"]

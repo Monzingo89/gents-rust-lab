@@ -74,13 +74,14 @@ class VisionTools(unittest.TestCase):
             observation(invocation, "<think>unfinished private scratchpad", 25)
 
     def test_traversal_symlinks_and_unbounded_requests_are_rejected(self):
-        for arguments in [
+        invalid_requests: list[dict[str, object]] = [
             {"paths": ["../outside.png"]},
             {"paths": [str(self.image)]},
             {"paths": ["page.png", "page.png"]},
             {"max_tokens": 1025},
             {"question": ""},
-        ]:
+        ]
+        for arguments in invalid_requests:
             with self.assertRaises(ValueError):
                 self.prepare(**arguments)
         (self.work / "alias.png").symlink_to(self.image)

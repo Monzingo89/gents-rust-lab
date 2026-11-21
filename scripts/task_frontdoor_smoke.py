@@ -104,6 +104,15 @@ def main():
                     )
                 now = time.time_ns() // 1_000_000
                 ask = "Who was US president in 1976?"
+                lookups = [
+                    {
+                        "exact_ask": ask,
+                        "temporal_scope": "1976",
+                        "context_independent": True,
+                        "start_byte": 0,
+                        "end_byte": 11,
+                    }
+                ]
                 source = {
                     "source_id": "chronology",
                     "revision": "fixture-v1",
@@ -113,17 +122,9 @@ def main():
                     "text": "Gerald Ford served in 1976. Carter won the election and took office in 1977.",
                     "observed_at_ms": now,
                     "valid_until_ms": now + 60000,
-                    "lookups": [
-                        {
-                            "exact_ask": ask,
-                            "temporal_scope": "1976",
-                            "context_independent": True,
-                            "start_byte": 0,
-                            "end_byte": 11,
-                        }
-                    ],
+                    "lookups": lookups,
                 }
-                source["lookups"].append({**source["lookups"][0], "temporal_scope": ""})
+                lookups.append({**lookups[0], "temporal_scope": ""})
                 request(route, {"op": "ingest", "source": source})
                 task = {
                     "original_ask": ask,

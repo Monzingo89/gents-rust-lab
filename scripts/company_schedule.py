@@ -27,8 +27,7 @@ def connect(company):
     folder = company_tools.confined(company_tools.ROOT, f"data/companies/{company}")
     folder.mkdir(parents=True, exist_ok=True)
     path = company_tools.confined(folder, "schedules.sqlite3")
-    db = sqlite3.connect(path, timeout=10)
-    db.row_factory = sqlite3.Row
+    db = sqlite3.connect(path, timeout=10, row_factory=sqlite3.Row)
     db.execute(
         "CREATE TABLE IF NOT EXISTS schedules(id TEXT PRIMARY KEY,spec TEXT NOT NULL,source_run TEXT NOT NULL,enabled INTEGER NOT NULL,created_at TEXT NOT NULL,next_at TEXT NOT NULL)"
     )
@@ -169,7 +168,7 @@ def operation(company, source_run, args):
         return {
             "schedules": [
                 dict(
-                    json.loads(r["spec"]),
+                    sqlite3.json_cell(r["spec"]),
                     source_run=r["source_run"],
                     enabled=bool(r["enabled"]),
                     next_run_at=r["next_at"],
@@ -192,7 +191,7 @@ def operation(company, source_run, args):
         }
 
 
-def poll(args, now=None):
+def poll(args, now=None, *, client=None):
     now = now or clock()
     with connect(args.company) as db:
         rows = db.execute(
@@ -200,7 +199,7 @@ def poll(args, now=None):
         ).fetchall()
         if not rows:
             return
-        state = gents.company(args, "status")
+        state = gents.company(args, "status", client=client)
         for job in state["jobs"]:
             if job["state"] not in ("draft", "approved", "running"):
                 db.execute(
@@ -208,9 +207,9 @@ def poll(args, now=None):
                     (job["state"], job["run_id"]),
                 )
         for row in rows:
-            if dt.datetime.fromisoformat(row["next_at"]) > now:
+            if dt.datetime.fromisoformat(sqlite3.text_cell(row["next_at"])) > now:
                 continue
-            spec = json.loads(row["spec"])
+            spec = sqlite3.json_cell(row["spec"])
             date = now.astimezone(ZoneInfo(spec["timezone"])).date()
             if at(spec, date) > now:
                 # We were offline on an earlier date. Do not send old reports now.
@@ -249,10 +248,18 @@ def poll(args, now=None):
                     "budget_usd": 0,
                     "deliverable_type": "agent",
                 }
-                state = gents.company(args, "intake", run_id=run, intake=intake)
+                state = gents.company(
+                    args, "intake", run_id=run, intake=intake, client=client
+                )
                 existing = next(j for j in state["jobs"] if j["run_id"] == run)
             if existing["state"] == "draft":
-                gents.company(args, "approve", run_id=run, digest=existing["digest"])
+                gents.company(
+                    args,
+                    "approve",
+                    run_id=run,
+                    digest=existing["digest"],
+                    client=client,
+                )
             db.execute(
                 "INSERT OR IGNORE INTO occurrences VALUES(?,?,?,'admitting')",
                 (row["id"], date.isoformat(), run),
@@ -271,6 +278,7 @@ def poll(args, now=None):
                             "acceptance"
                         ].splitlines(),
                     },
+                    client=client,
                 )
             db.execute(
                 "UPDATE occurrences SET state=? WHERE run_id=?",
@@ -294,6 +302,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--server", default="http://127.0.0.1:8788")
     args = parser.parse_args()
+    client = gents.CompanyClient(args.server)
     parent = os.getppid()
     while os.getppid() == parent:
         for path in (company_tools.ROOT / "data/companies").glob("*/schedules.sqlite3"):
@@ -301,8 +310,15 @@ def main():
                 if not re.fullmatch(r"[a-z0-9-]{1,80}", path.parent.name):
                     continue
                 args.company = path.parent.name
-                poll(args)
-            except Exception as error:
+                poll(args, client=client)
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                RuntimeError,
+                KeyError,
+                sqlite3.Error,
+            ) as error:
                 # Never echo provider bodies or credentials from an integration.
                 print(
                     f"Company scheduler waiting ({type(error).__name__}).", flush=True

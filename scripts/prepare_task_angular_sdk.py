@@ -14,9 +14,10 @@ import signal
 import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 ANGULAR = "21.2.26"
-MANIFEST = {
+MANIFEST: dict[str, Any] = {
     "name": "gents-isolated-angular-sdk",
     "private": True,
     "version": "1.0.0",

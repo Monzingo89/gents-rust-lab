@@ -7,8 +7,29 @@ import json
 import math
 import os
 import time
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TypeVar
+
+ModelT = TypeVar("ModelT")
+TokenizerT = TypeVar("TokenizerT")
+
+
+def load_owned_model(
+    loader: Callable[
+        ..., tuple[ModelT, TokenizerT] | tuple[ModelT, TokenizerT, object]
+    ],
+    model: Path,
+) -> tuple[ModelT, TokenizerT]:
+    result = loader(
+        str(model),
+        tokenizer_config={"trust_remote_code": False},
+        trust_remote_code=False,
+    )
+    if len(result) != 2:
+        raise RuntimeError("Owned MLX loader must return exactly a model and tokenizer")
+    return result
 
 
 def digest(path):
@@ -171,11 +192,7 @@ def execute(manifest_path):
     base_fingerprint = hashlib.sha256(
         json.dumps(base_files, sort_keys=True).encode()
     ).hexdigest()
-    loaded, tokenizer = load(
-        str(model),
-        tokenizer_config={"trust_remote_code": False},
-        trust_remote_code=False,
-    )
+    loaded, tokenizer = load_owned_model(load, model)
     parent = None
     if manifest.get("parent_training_id"):
         parent = confined(
@@ -212,6 +229,9 @@ def execute(manifest_path):
             -1,
             max_seq_length=manifest["sequence_length"],
         )
+        if not isinstance(value, (int, float)):
+            raise TypeError("MLX evaluation loss must be a real scalar")
+        value = float(value)
         if not math.isfinite(value):
             raise ValueError("non-finite evaluation loss")
         return value
@@ -261,21 +281,19 @@ def execute(manifest_path):
         del loaded
         gc.collect()
         mx.clear_cache()
-        loaded, tokenizer = load(
-            str(model),
-            tokenizer_config={"trust_remote_code": False},
-            trust_remote_code=False,
-        )
+        loaded, tokenizer = load_owned_model(load, model)
 
     class Progress(TrainingCallback):
-        def on_train_loss_report(self, info):
+        def on_train_loss_report(self, train_info):
             progress.update(
-                phase="training", metrics=info, updated_at_ms=int(time.time() * 1000)
+                phase="training",
+                metrics=train_info,
+                updated_at_ms=int(time.time() * 1000),
             )
             atomic_json(work / "progress.json", progress)
 
-        def on_val_loss_report(self, info):
-            progress.update(validation=info, updated_at_ms=int(time.time() * 1000))
+        def on_val_loss_report(self, val_info):
+            progress.update(validation=val_info, updated_at_ms=int(time.time() * 1000))
             atomic_json(work / "progress.json", progress)
 
     options = dict(CONFIG_DEFAULTS)
@@ -326,11 +344,7 @@ def execute(manifest_path):
         phase="adapter_reload_evaluation", updated_at_ms=int(time.time() * 1000)
     )
     atomic_json(work / "progress.json", progress)
-    loaded, tokenizer = load(
-        str(model),
-        tokenizer_config={"trust_remote_code": False},
-        trust_remote_code=False,
-    )
+    loaded, tokenizer = load_owned_model(load, model)
     load_adapters(loaded, str(work / "adapter"))
     reloaded_tasks = task_check()
     atomic_json(work / "task-reloaded.json", reloaded_tasks)

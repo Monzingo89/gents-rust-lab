@@ -3,10 +3,38 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from train_role import confined, samples
+from train_role import confined, load_owned_model, samples
 
 
 class TrainingBoundaries(unittest.TestCase):
+    def test_owned_model_loader_preserves_local_trust_flags_and_rejects_api_drift(self):
+        calls = []
+        model, tokenizer = object(), object()
+
+        def loader(path, **options):
+            calls.append((path, options))
+            return model, tokenizer
+
+        self.assertEqual(
+            load_owned_model(loader, Path("models/fixture")), (model, tokenizer)
+        )
+        self.assertEqual(
+            calls,
+            [
+                (
+                    "models/fixture",
+                    {
+                        "tokenizer_config": {"trust_remote_code": False},
+                        "trust_remote_code": False,
+                    },
+                )
+            ],
+        )
+        with self.assertRaises(RuntimeError):
+            load_owned_model(
+                lambda *args, **kwargs: (model, tokenizer, {}), Path("models/fixture")
+            )
+
     def test_training_profiles_are_bounded_and_copied(self):
         from weight_training_profiles import profile
 

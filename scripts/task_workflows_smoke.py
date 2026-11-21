@@ -9,9 +9,11 @@ import socket
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,7 +82,7 @@ def main():
             "integration",
             "evaluation",
         ]
-        settings = {
+        settings: dict[str, Any] = {
             "models": {
                 "fixture": {
                     "model": model,
@@ -245,7 +247,7 @@ def main():
                             assert time.monotonic() < deadline, result
                             time.sleep(0.05)
 
-                    operation = {
+                    operation: dict[str, Any] = {
                         "op": "execute_workflow",
                         "input": {
                             "original_ask": "Read declared Angular, .NET and Cosmos metadata from the three fixture files."

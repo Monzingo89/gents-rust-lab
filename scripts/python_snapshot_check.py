@@ -37,7 +37,7 @@ def snapshot(root, paths):
     total = 0
     for name in paths:
         if not isinstance(name, str):
-            raise ValueError("Input path must be text")
+            raise TypeError("Input path must be text")
         relative = PurePosixPath(name)
         if (
             str(relative) != name
@@ -112,14 +112,16 @@ def _profile(work, executable, runtime, scratch=None):
     return profile
 
 
-def _limits(file_bytes=MAX_OUTPUT + 1):
-    for kind, limit in (
+def _limit_prelude(file_bytes=MAX_OUTPUT + 1):
+    limits = (
         (resource.RLIMIT_CORE, 0),
         (resource.RLIMIT_CPU, 3),
         (resource.RLIMIT_FSIZE, file_bytes),
         (resource.RLIMIT_NOFILE, 64),
-    ):
-        resource.setrlimit(kind, (limit, limit))
+    )
+    return "import resource; " + "".join(
+        f"resource.setrlimit({kind}, ({limit}, {limit})); " for kind, limit in limits
+    )
 
 
 def _scratch_usage(root, maximum):
@@ -166,7 +168,14 @@ def _scratch_usage(root, maximum):
     return total, count
 
 
-def verify(root, paths, suite, suite_sha256, timeout_seconds=5, scratch_bytes=0):
+def verify(
+    root,
+    paths,
+    suite,
+    suite_sha256,
+    timeout_seconds: float = 5,
+    scratch_bytes: object = 0,
+):
     """Execute fresh copied bytes; only the caller can select/freeze acceptance.
 
     A result is untrusted experiment evidence, not a native company receipt.
@@ -195,7 +204,7 @@ def verify(root, paths, suite, suite_sha256, timeout_seconds=5, scratch_bytes=0)
     identity = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
     # -I excludes environment, user packages and the source checkout. Only the
     # copied tree is added explicitly. -S excludes installed site packages.
-    driver = (
+    driver = _limit_prelude(max(MAX_OUTPUT + 1, min(scratch_bytes, 1_048_576))) + (
         "import sys,unittest; sys.path.insert(0,sys.argv[1]); "
         "s=unittest.defaultTestLoader.discover(sys.argv[1],"
         "pattern=sys.argv[2],top_level_dir=sys.argv[1]); "
@@ -239,9 +248,6 @@ def verify(root, paths, suite, suite_sha256, timeout_seconds=5, scratch_bytes=0)
                 stdout=stdout,
                 stderr=stderr,
                 start_new_session=True,
-                preexec_fn=lambda: _limits(
-                    max(MAX_OUTPUT + 1, min(scratch_bytes, 1_048_576))
-                ),
             )
             timed_out = False
             memory_limit = False

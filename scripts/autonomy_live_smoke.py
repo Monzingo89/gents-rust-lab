@@ -147,6 +147,7 @@ with tempfile.TemporaryDirectory(prefix="gents-local-loop-") as temporary:
             flush=True,
         )
         deadline = time.monotonic() + 600
+        saved = None
         while time.monotonic() < deadline:
             saved = request(f"/api/runs/{run}")
             attention = request(f"/api/runs/{run}/attention")
@@ -158,6 +159,10 @@ with tempfile.TemporaryDirectory(prefix="gents-local-loop-") as temporary:
             if saved["status"] != "running":
                 break
             time.sleep(0.5)
+        if saved is None:
+            raise AssertionError(
+                "Polling deadline expired before the first observation"
+            )
         assert saved["status"] == "completed", f"Real loop ended {saved['status']}"
         assert (directory / "workspace/result.txt").read_text() == "READY"
         journals = [json.loads(p.read_text()) for p in directory.glob("tool-*.json")]

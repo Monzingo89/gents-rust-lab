@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, message, headers, newurl):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
 
@@ -76,6 +76,7 @@ def main():
             return json.loads(data) if data else None
 
     health = request("/ready", port=args.health_port)
+    assert isinstance(health, dict), "emulator readiness must return a JSON object"
     assert health["ready"] is True and health["checks"]["explorer"] == "disabled"
     args.report = args.report.resolve()
     args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +100,7 @@ def main():
                     },
                 },
             )
-            docs = [
+            docs: list[dict[str, str | int]] = [
                 {"id": "a1", "tenant": "alpha", "quantity": 2, "label": "Copper"},
                 {"id": "a2", "tenant": "alpha", "quantity": 5, "label": "Silver"},
                 {"id": "b1", "tenant": "beta", "quantity": 7, "label": "Gold"},

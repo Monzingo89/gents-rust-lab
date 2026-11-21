@@ -133,7 +133,7 @@ if __name__ == "__main__":
         )
     except InspectionError as error:
         print(json.dumps({"error": {"code": error.code, "message": str(error)}}))
-        sys.exit(1)
+        raise SystemExit(1) from error
     except subprocess.CalledProcessError as error:
         print(
             json.dumps(
@@ -145,7 +145,7 @@ if __name__ == "__main__":
                 }
             )
         )
-        sys.exit(1)
+        raise SystemExit(1) from error
     except Exception as error:
         print(
             json.dumps(
@@ -158,4 +158,4 @@ if __name__ == "__main__":
                 }
             )
         )
-        sys.exit(1)
+        raise SystemExit(1) from error

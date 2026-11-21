@@ -109,14 +109,15 @@ class CurriculumJournalTests(unittest.TestCase):
                     "proof": {},
                 }
             )
-        for change in [
+        changes: list[dict[str, object]] = [
             {"verified": False},
             {"provider_cost_usd": 1},
             {"provider_cost_usd": None},
             {"provider_cost_usd": False},
             {"fixture_sha": "f" * 64},
             {"evidence_sha256": ""},
-        ]:
+        ]
+        for change in changes:
             with self.assertRaises(ValueError):
                 self.finish(attempt, **change)
         self.assertFalse(self.journal.status()["cases"][0]["qualified_fixture"])

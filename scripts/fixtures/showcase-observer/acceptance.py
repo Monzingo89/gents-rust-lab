@@ -99,7 +99,7 @@ class Tests(unittest.TestCase):
     def test_provider_cost_fails_closed(self):
         for cost in [1, -1, float("nan"), float("inf")]:
 
-            def api(path):
+            def api(path, cost=cost):
                 return (
                     {"attention": None}
                     if path.endswith("/attention")
@@ -192,7 +192,7 @@ class Extra(unittest.TestCase):
             {"usage": {"cost_usd": None}},
         ]:
 
-            def api(p):
+            def api(p, reply=reply):
                 return (
                     {"attention": None}
                     if p.endswith("/attention")
@@ -255,7 +255,7 @@ class RuntimeStates(unittest.TestCase):
             "new_terminal_state",
         ]:
 
-            def api(path):
+            def api(path, status=status):
                 return (
                     {"attention": None}
                     if path.endswith("/attention")
@@ -301,7 +301,7 @@ class Priority(unittest.TestCase):
     def test_nonactive_precedes_timeout(self):
         for status in ["candidate_submitted", "blocked", "new_terminal_state"]:
 
-            def api(path):
+            def api(path, status=status):
                 return (
                     {"attention": None}
                     if path.endswith("/attention")
@@ -323,7 +323,7 @@ class Priority(unittest.TestCase):
     def test_nonactive_precedes_unanswered_attention(self):
         for status in ["candidate_submitted", "blocked", "new_terminal_state"]:
 
-            def api(path):
+            def api(path, status=status):
                 return (
                     {"attention": {"question": "q", "answer": None}}
                     if path.endswith("/attention")

@@ -50,7 +50,11 @@ class Acceptance(unittest.TestCase):
             out["items"], [{"snippet": MARK, "ok": True}, None, 3, 2.5, False]
         )
         self.assertEqual(out["text"], "normal")
-        self.assertEqual(value["items"][0]["snippet"], "x@y.invalid")
+        items = value["items"]
+        assert isinstance(items, list)
+        first = items[0]
+        assert isinstance(first, dict)
+        self.assertEqual(first["snippet"], "x@y.invalid")
 
     def test_whitespace_is_preserved_including_unicode(self):
         out, n = m.redact_public_at_tokens(
