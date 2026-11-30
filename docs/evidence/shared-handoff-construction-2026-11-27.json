@@ -1,0 +1,91 @@
+{
+  "scope": "Existing authorized handoff projection shared across two assignment constructors; no real-model or platform-completion qualification",
+  "passed": true,
+  "changed_existing": [
+    "crates/harness/src/autonomy.rs",
+    "crates/harness/src/worker_packet.rs",
+    "docs/162-local-execution-baseline.md"
+  ],
+  "source_sha256": {
+    "crates/harness/src/autonomy.rs": "7b6905a4937c7b5d1ca41b26301eaf5d46a398061244dcbff6889a1defa0cd85",
+    "crates/harness/src/worker_packet.rs": "9cfcf99c31791c80ae5bf589f30a7fe9e0cc6e478e328fe7073a49226a39f9a1",
+    "docs/162-local-execution-baseline.md": "ec7a9594b1336b5813f0456b66ff5a7e78e85338cfb2901105900da5c7f62252"
+  },
+  "original_test_assertions_preserved": true,
+  "existing_test_signature_only_updates": 2,
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "checks": {
+    "plan.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/plan.json",
+      "sha256": "fdb3e7b2a85a5c4267fd87a5f94fd35b13f13889223783dad1629df4213ac8d9"
+    },
+    "baseline.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/baseline.json",
+      "sha256": "45458cc6e0ec0545e3180e574a485977dab47b8264aeaeece909e1bd6b974f47"
+    },
+    "red-compilation.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/red-compilation.json",
+      "sha256": "4c7974972db2c1979ee6e0452b706df49f48f365c9f960db5f1677d6c10f45f4"
+    },
+    "red-assertion.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/red-assertion.json",
+      "sha256": "2e916589deffdf2d7270276323c2ddd18903e5adc1f49e21330cc35e20ad2eb2"
+    },
+    "targeted.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/targeted.json",
+      "sha256": "32fa9508074991db4fcd5a65ffcdd03fdc35471db163c92c6208c8569bc7933c"
+    },
+    "checks-initial.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/checks-initial.json",
+      "sha256": "c1a98560e69a175062517e2353fd34732e6ad94120f69bf4a959be368a155199"
+    },
+    "checks.json": {
+      "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/checks.json",
+      "sha256": "b029515bfaa788156c2f5b1eebbf7461dfbce6befc4645ecc38dacf442823349"
+    }
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/d9451969-8f66-4558-b742-4d8c21fbdae6/report.json",
+    "sha256": "0d312e5f4235c2dbdbe2afe957b0d1c911f2ecac462dfa49ef3be5d3fc05507d"
+  },
+  "unchanged_python_report": {
+    "path": "data/python-checks/f41a7be3-7fc0-400a-b3c9-e57daa86accc/report.json",
+    "sha256": "06fb42151fb2602a329b4d9a2e6a110655ee8ec4c49b5749574b8e8fe1016d06"
+  },
+  "full_goal_qualified": false,
+  "validation_counts": {
+    "worker_context": 24,
+    "handoff_authorization": 9,
+    "harness": 505,
+    "harness_opt_in_ignored": 27,
+    "denials": 46,
+    "offline_commands": 11
+  },
+  "model_calls": 0,
+  "paid_calls": 0,
+  "provider_fees_usd": 0,
+  "hardware_development_cost_usd": null,
+  "slice_diff": {
+    "path": "data/recovery-handoff-checks/b4093f34-79de-4e63-9880-0976383ac189/slice.diff",
+    "sha256": "730d8b2de423528840f76f7bde4542e43d3ebcd08974860f2b2c72171ba07043"
+  }
+}

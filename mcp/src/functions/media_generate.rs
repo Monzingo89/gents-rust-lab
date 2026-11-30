@@ -54,6 +54,8 @@ macro_rules! tool {
                     installed_python: false,
                     installed_dotnet: false,
                     installed_angular: false,
+                    installed_public_browser: false,
+                    exclusive_local_model: true,
                     call_timeout_seconds: 180,
                 }
             }

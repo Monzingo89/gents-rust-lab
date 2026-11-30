@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "First-party local structured JSON transport and worker diagnostics; complete generic item-research goal remains active.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "committed_or_pushed": false
+  },
+  "full_goal_qualified": false,
+  "item_identity_qualified": false,
+  "requirements": {
+    "path": "docs/item-research/requirements.md",
+    "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "changes": [
+    "Worker resource recovery reuses the existing closed native failure projection.",
+    "Existing LocalRuntime uses exact admitted native template tokens and original bound schema/limits for local nonreasoning structured JSON.",
+    "Terminal/truncation guards, known usage, original cutoff discard and whole-JSON final decoding."
+  ],
+  "unchanged_boundaries": [
+    "Root Cargo harness/MCP membership, separate frontend and excluded desktop package.",
+    "CEO model/staffing/orchestration ownership; native approval, grants, budget and evaluator owners.",
+    "Python source and checking configuration; model policy and complete item-research requirements."
+  ],
+  "new_pool_executor_di_container": false,
+  "fixed_production_model_or_workflow": false,
+  "source_sha256": {
+    "crates/harness/src/autonomy.rs": "e64de9e932678cd7929867145130790c418fc256c23d63969bec485503855519",
+    "crates/harness/src/local_runtime.rs": "ea1ca2845c1336ae88cc36b0cf384865ea78a468ee433e70d292179d1f8daf73",
+    "crates/harness/src/local_generation.rs": "849a5878f56db30b513ddbdc66bb364f848b4f0a819cae7191a5d7f0f6a95aef",
+    "mcp/src/functions/image_asset.rs": "2b2d3d2d72039f75a99a8bb3ca04a10d5c16eea2e66c00af0026ca298acce578",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a"
+  },
+  "source_custody": {
+    "before_normal_source_files": 1384,
+    "unchanged_existing_files": 1381,
+    "changed_existing_files": [
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/local_runtime.rs",
+      "docs/162-local-execution-baseline.md"
+    ],
+    "existing_files_missing": [],
+    "baseline_prior_bytes_preserved": true,
+    "new_normal_files": [
+      "docs/item-research/native-json.md",
+      "docs/evidence/native-json-2026-11-25.json"
+    ]
+  },
+  "final_checks": [
+    {
+      "name": "final-harness",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 37521.366,
+      "log": "final-harness.log",
+      "log_sha256": "cceb636a0dc0a52ece4d1380c38c9765e1afe930c937f54892fd9c7394586a73",
+      "observations": []
+    },
+    {
+      "name": "final-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 11059.83,
+      "log": "final-clippy.log",
+      "log_sha256": "7a88b7fc603f11fe904361238c3d1b0043bdd190e9dbab224efa2960c159b8c5",
+      "observations": []
+    },
+    {
+      "name": "final-fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 759.72,
+      "log": "final-fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": []
+    },
+    {
+      "name": "final-baseline",
+      "command": [
+        "python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 160240.203,
+      "log": "final-baseline.log",
+      "log_sha256": "36b6d90024825a92fab0936880894cb5898047c3f2f1ed8841f447362c8449e1",
+      "observations": []
+    },
+    {
+      "name": "final-autonomy",
+      "command": [
+        "python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 105429.956,
+      "log": "final-autonomy.log",
+      "log_sha256": "f168c75a56bacf82b33b189219164043a75a95fddc5686a9163f695eaf3ee8f1",
+      "observations": [],
+      "harness_binary_sha256": "c5e87ab41d5d5fdb43eae601333f2d5b2e07172acda208bb53b082af51acdb4f"
+    }
+  ],
+  "earlier_checks": {
+    "path": "data/native-json-checks/d506f489-3799-4d34-8268-ba69743a61cf/completed-checks.json",
+    "sha256": "f8318d5c4289e0cbb2b14b25847c1465f2f28bbea64a00f6a70053cc46fb0025"
+  },
+  "final_harness": {
+    "passed": 473,
+    "failed": 0,
+    "ignored_opt_in": 27
+  },
+  "final_baseline_report": {
+    "path": "data/local-evaluation/6ecf8b93-9630-4638-8dfb-2686c8527ca9/report.json",
+    "sha256": "a252f9042d21d99747703bee1244d03783aac91cbac26d847403e9bed1ac62de"
+  },
+  "python": {
+    "normal_first_party_files": 176,
+    "all_15_checks_passed": true,
+    "report": {
+      "path": "data/python-checks/19f7e762-2d0a-4a88-9008-a33f6b08e298/report.json",
+      "sha256": "407dc0c8d12407c4b163cc30ad12b75f6e1bab90d1c26c65845e51a26a34e2b9"
+    },
+    "source_or_check_configuration_changed_in_slice": false,
+    "every_optional_runtime_executed": false
+  },
+  "actual_closed_diagnostic_trial": {
+    "run_id": "93dd7405-bb50-4bfa-b41e-25c2b4302150",
+    "status": "cancelled",
+    "task_passed": false,
+    "elapsed_seconds": 270.53517716692295,
+    "event_counts": {
+      "memory_snapshot_created": 9,
+      "authorization_context": 3,
+      "inference_attempt_reserved": 7,
+      "loading": 7,
+      "call_started": 7,
+      "context_retrieved": 7,
+      "context_staged": 5,
+      "call_completed": 5,
+      "admin_decision": 3,
+      "tool_started": 2,
+      "tool_result": 2,
+      "call_failed": 2,
+      "resource_recovery": 1,
+      "cancelled": 1
+    },
+    "completed_reply_usage": {
+      "input": 19933,
+      "output": 713,
+      "cost_usd": 0.0
+    },
+    "known_failed_reply_usage": {
+      "input": 0,
+      "output": 0,
+      "cost_usd": 0
+    },
+    "failed_replies_without_usage": 2,
+    "failed_finish_reasons": [
+      null,
+      null
+    ],
+    "all_started_models_local": true,
+    "reports": [
+      {
+        "path": "data/ceo-public-research-trials/f2522c1d-c6ae-4499-b03a-a56fc4a340a0/freeze.json",
+        "sha256": "c4603220e59415ec43d86528db53cd79d792ad6ce833a59d993121c3ced8a55e"
+      },
+      {
+        "path": "data/ceo-public-research-trials/f2522c1d-c6ae-4499-b03a-a56fc4a340a0/report.json",
+        "sha256": "11abf7f6e0c0c14dee8ad41d4bbfa1d67e71ae55e785659b8458d27508731b2c"
+      },
+      {
+        "path": "data/ceo-public-research-trials/f2522c1d-c6ae-4499-b03a-a56fc4a340a0/final-run.json",
+        "sha256": "a49480669202e56ca0cd103964de0315f2b7b62381e5d6a68523428fbd30e86c"
+      },
+      {
+        "path": "data/ceo-public-research-trials/f2522c1d-c6ae-4499-b03a-a56fc4a340a0/lifecycle.json",
+        "sha256": "93abcdb6096d668e9798380a6493abe5d285430163868e904066f7b21aa65178"
+      }
+    ]
+  },
+  "actual_observed_native_http_failure": {
+    "status": 500,
+    "response_bytes": 133,
+    "private_record": {
+      "path": "data/ceo-public-research-trials/f2522c1d-c6ae-4499-b03a-a56fc4a340a0/observed-native-failure.json",
+      "sha256": "8f3cf4168ea0fc4d95a0a05240c70ff0121baecfadb50b8d96fad33f9f65ad85"
+    }
+  },
+  "rejected_sampler_candidate": {
+    "production_candidate_removed": true,
+    "retained_source": {
+      "path": "data/nonreasoning-controls-checks/657bc3da-d398-44c1-897f-71fd8ffa9109/rejected-control-candidate/crates/harness/src/local_runtime.rs",
+      "sha256": "2ec92a025d339ff6c356f478aa5e209cce97e795103495ea242da859dbb0d887"
+    },
+    "actual_negative_trial": {
+      "run_id": "4ab7085e-477f-49aa-bd47-98c38d040cc8",
+      "status": "cancelled",
+      "task_passed": false,
+      "elapsed_seconds": 1031.397112165927,
+      "event_counts": {
+        "memory_snapshot_created": 25,
+        "authorization_context": 11,
+        "inference_attempt_reserved": 29,
+        "loading": 29,
+        "call_started": 29,
+        "context_retrieved": 29,
+        "context_staged": 22,
+        "call_completed": 22,
+        "admin_decision": 11,
+        "tool_started": 8,
+        "tool_result": 8,
+        "loop_recovery": 3,
+        "loop_replanning": 7,
+        "capability_plan_created": 2,
+        "call_failed": 7,
+        "resource_recovery": 7,
+        "executive_recovery_decision": 3,
+        "capability_plan_step": 4,
+        "completion_review_protocol": 1,
+        "completion_review": 1,
+        "ceo_stage_accepted": 1,
+        "local_executive_ringing": 1,
+        "attention_required": 1,
+        "cancelled": 1
+      },
+      "completed_reply_usage": {
+        "input": 106438,
+        "output": 2969,
+        "cost_usd": 0.0
+      },
+      "known_failed_reply_usage": {
+        "input": 0,
+        "output": 0,
+        "cost_usd": 0
+      },
+      "failed_replies_without_usage": 7,
+      "failed_finish_reasons": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "all_started_models_local": true,
+      "reports": [
+        {
+          "path": "data/ceo-public-research-trials/d58c7319-d8bc-4439-9991-794c3521caef/freeze.json",
+          "sha256": "29e5223590511a58db1a3a11cce115012c32b9ed9c1f8353860c673935829ad5"
+        },
+        {
+          "path": "data/ceo-public-research-trials/d58c7319-d8bc-4439-9991-794c3521caef/report.json",
+          "sha256": "c2e5dcb372bf578f4c6696d9715ec141b869361d4d2ea7a4576bcc76fd228b88"
+        },
+        {
+          "path": "data/ceo-public-research-trials/d58c7319-d8bc-4439-9991-794c3521caef/final-run.json",
+          "sha256": "ba30d668767ff524d1beeafa0a3ee0c999aec93c10bc0640194443d227e860e4"
+        },
+        {
+          "path": "data/ceo-public-research-trials/d58c7319-d8bc-4439-9991-794c3521caef/lifecycle.json",
+          "sha256": "27915e27592837c4a21afd49ad983ed2496e254e0f8bbcca07f9c37617dcf94e"
+        }
+      ]
+    }
+  },
+  "actual_protocol_probe": {
+    "passed": false,
+    "complete_json_response": true,
+    "input_tokens": 97,
+    "output_tokens": 29,
+    "reported_provider_fees_usd": 0.0,
+    "expected_synthetic_content": "literal <think>inner</think>",
+    "actual_synthetic_content": "literal </think>",
+    "tool_calls": 0,
+    "report": {
+      "path": "data/native-json-checks/d506f489-3799-4d34-8268-ba69743a61cf/protocol-result.json",
+      "sha256": "e0ee570bc4f769246fae4b341549d37a524c33992c0aceaae36267aa2d4f25f7"
+    },
+    "original_oracle_unchanged": true,
+    "dispatch_precheck_failure_retained": {
+      "path": "data/native-json-checks/d506f489-3799-4d34-8268-ba69743a61cf/protocol-dispatch-precheck.json",
+      "sha256": "73506a0d96fa4525b66f51c940e8f6bc84fc8e4202b4fd305519a7c66c31aa1d"
+    }
+  },
+  "actual_ceo_trial": {
+    "run_id": "eda3c1da-125f-4ff1-a28f-ab955998b505",
+    "status": "cancelled",
+    "task_passed": false,
+    "elapsed_seconds": 769.6362662500469,
+    "event_counts": {
+      "memory_snapshot_created": 21,
+      "authorization_context": 8,
+      "inference_attempt_reserved": 22,
+      "loading": 22,
+      "call_started": 22,
+      "context_retrieved": 22,
+      "context_staged": 19,
+      "call_completed": 19,
+      "admin_decision": 8,
+      "tool_started": 5,
+      "tool_result": 5,
+      "call_failed": 3,
+      "loop_recovery": 8,
+      "loop_replanning": 8,
+      "capability_plan_created": 4,
+      "governance_denied": 3,
+      "executive_recovery_decision": 1,
+      "capability_plan_step": 2,
+      "completion_review_protocol": 1,
+      "completion_review": 1,
+      "ceo_stage_accepted": 1,
+      "local_executive_ringing": 1,
+      "attention_required": 1,
+      "cancelled": 1
+    },
+    "completed_reply_usage": {
+      "input": 95709,
+      "output": 3119,
+      "cost_usd": 0.0
+    },
+    "known_failed_reply_usage": {
+      "input": 23140,
+      "output": 12288,
+      "cost_usd": 0.0
+    },
+    "failed_replies_without_usage": 0,
+    "failed_finish_reasons": [
+      "length",
+      "length",
+      "length"
+    ],
+    "all_started_models_local": true,
+    "reports": [
+      {
+        "path": "data/ceo-public-research-trials/be37f5f6-9fea-4021-8279-7310138ad285/freeze.json",
+        "sha256": "39251fa5e98cdd5ca971fcf166dd3f67eee2a189acaef5f83096c001bfb1884e"
+      },
+      {
+        "path": "data/ceo-public-research-trials/be37f5f6-9fea-4021-8279-7310138ad285/report.json",
+        "sha256": "25bd4a78b108fd2c747d9f7fb81da170d1fa452c8c3a17b68b3695a10494e6be"
+      },
+      {
+        "path": "data/ceo-public-research-trials/be37f5f6-9fea-4021-8279-7310138ad285/final-run.json",
+        "sha256": "7bb7ebc2123c6826ce7d3d75cc82aee3b9be68b1547cede5862f0f318a8c3216"
+      },
+      {
+        "path": "data/ceo-public-research-trials/be37f5f6-9fea-4021-8279-7310138ad285/lifecycle.json",
+        "sha256": "4bf204a3af1cc84fd9b79763c878d809827dd1f2a9bfc490d92542f775f0ff34"
+      }
+    ],
+    "checks": {
+      "source_unchanged": true,
+      "page.png": true,
+      "item.png": false,
+      "complete_native_row": false,
+      "actual_required_actions": false,
+      "actual_crop": false,
+      "explicit_review": false,
+      "native_page_bytes": true,
+      "native_crop_bytes": false,
+      "native_export_bytes": false,
+      "native_crop_lineage": false,
+      "actual_vision_event": false,
+      "source_evidence_linked_to_exported_row": false
+    },
+    "all_reported_usage": {
+      "input": 118849,
+      "output": 15407,
+      "cost_usd": 0.0
+    },
+    "unanswered_question": "Confirm the intent to capture a genuine page screenshot as page.png and verify the file path is correct.",
+    "cleanup": {
+      "owned_pids_alive": [],
+      "owned_listeners": [],
+      "incumbent_pid": 43478,
+      "incumbent_health": 200,
+      "passed": true
+    },
+    "strict_json_replay": {
+      "path": "data/ceo-public-research-trials/be37f5f6-9fea-4021-8279-7310138ad285/strict-json-replay-observation.json",
+      "sha256": "0aa40d49e1948d14510462dc1f591e085afe011b7030a10e65207e542ba37c9e"
+    },
+    "frozen_native_bundle_id": "7045e49d4c607482996ecf76419edb88ef4cca9d4838fb5a48e004fa1f05b301"
+  },
+  "post_trial_full_json_guard": {
+    "real_task_rerun": false,
+    "unit_regressions_passed": true,
+    "all_19_retained_completed_replies_strict_json": true,
+    "frozen_source": {
+      "path": "data/native-json-checks/d506f489-3799-4d34-8268-ba69743a61cf/frozen-trial-source/crates/harness/src/local_runtime.rs",
+      "sha256": "8436b5e63bcccc72b20347a6202872ded40c66e0e1a9ecdd85406a7fd775352a"
+    },
+    "frozen_source_matches_original_protocol_freeze": true,
+    "final_runtime_source_sha256": "ea1ca2845c1336ae88cc36b0cf384865ea78a468ee433e70d292179d1f8daf73"
+  },
+  "raw_prompt_or_private_reasoning_published": false,
+  "remaining": [
+    "Current-stage assessment instruction ambiguity and redundant source-operation recovery.",
+    "Correct source-bound crop arguments and spatial localization; independent visual accuracy.",
+    "Real YouTube/ASR workflow, owner sessions/human challenge resume, explicitly authorized notifications and thousand-row qualification under the full unchanged requirements."
+  ],
+  "architecture_migration_required_for_slice": false,
+  "incumbent_restarted": false,
+  "launch": {
+    "command": "npm run company",
+    "task_input": "http://127.0.0.1:8788/?autoconnect=1",
+    "input_action": "Plan with the CEO",
+    "logs": "existing launcher terminal and runtime-backed building UI"
+  },
+  "incumbent_final_observation": {
+    "harness_pid": 43478,
+    "llama_pid": 43913,
+    "health_status": 200,
+    "original_bundle_id": "84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0",
+    "restarted": false
+  }
+}

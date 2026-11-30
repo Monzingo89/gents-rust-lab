@@ -908,6 +908,8 @@ mod tests {
                 local_execution: Some(LocalExecution {
                     finish_reason: None,
                     task_input_sha256: None,
+                    artifact_inputs: None,
+                    inventory_claim_inputs: None,
                     backend_pid: pid,
                     port,
                     dispatched_at_ms: start,

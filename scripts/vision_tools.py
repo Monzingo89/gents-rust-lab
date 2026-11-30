@@ -44,15 +44,63 @@ class VisionInvocation:
     images: list
     question: str
     output_limit: int
+    profile_id: str = ""
+    profile_sha256: str = ""
 
 
 class VisionBackend(Protocol):
     def prepare(self, root: Path, work: Path, arguments: dict) -> VisionInvocation: ...
 
 
+def profiles(root):
+    encoded = (root / "config/vision.local.json").read_bytes()
+    catalog = json.loads(encoded)
+    choices = catalog.get("profiles", {catalog.get("model_id"): catalog})
+    if not isinstance(choices, dict) or not 1 <= len(choices) <= 16:
+        raise ValueError("bounded configured vision profiles required")
+    return {
+        "profile_sha256": hashlib.sha256(encoded).hexdigest(),
+        "legacy_default_model_id": catalog.get(
+            "default_model_id", catalog.get("model_id")
+        ),
+        "profiles": [
+            {
+                "model_id": key,
+                "label": value["model_id"],
+                "model_sha256": value.get("sha256"),
+                "projector_sha256": value.get("projector_sha256"),
+                "installed": all(
+                    (root / "models" / value[name]).is_file()
+                    for name in ("model", "projector")
+                ),
+                "image_tokens": value.get("image_tokens", 2048),
+                "context_tokens": value.get("context_tokens", 16384),
+                "minimum_available_bytes": value.get("minimum_available_bytes"),
+            }
+            for key, value in sorted(choices.items())
+        ],
+        "loads_models": False,
+        "execution_authorized": False,
+        "provider_cost_usd": 0,
+    }
+
+
 class LlamaCppVisionBackend:
     def prepare(self, root, work, arguments):
-        profile = json.loads((root / "config/vision.local.json").read_text())
+        encoded = (root / "config/vision.local.json").read_bytes()
+        catalog = json.loads(encoded)
+        if catalog.get("version") == 1:
+            profile_id = arguments.get("model_id", catalog["default_model_id"])
+            if not isinstance(profile_id, str) or profile_id not in catalog["profiles"]:
+                raise ValueError("unknown configured vision model_id")
+            profile = catalog["profiles"][profile_id]
+        else:
+            # Existing external adapters/configuration retain their one-profile
+            # contract. Explicit new choices cannot select another profile.
+            profile = catalog
+            profile_id = profile["model_id"]
+            if arguments.get("model_id", profile_id) != profile_id:
+                raise ValueError("unknown configured vision model_id")
         model = scoped_file(root / "models", profile["model"], {".gguf"})
         projector = scoped_file(root / "models", profile["projector"], {".gguf"})
         paths = arguments.get("paths")
@@ -61,6 +109,7 @@ class LlamaCppVisionBackend:
         if (
             not isinstance(paths, list)
             or not 1 <= len(paths) <= 2
+            or not all(isinstance(path, str) for path in paths)
             or len(set(paths)) != len(paths)
         ):
             raise ValueError("review 1..2 distinct workspace PNGs")
@@ -73,6 +122,16 @@ class LlamaCppVisionBackend:
         if not isinstance(output_limit, int) or not 64 <= output_limit <= 1024:
             raise ValueError("vision max_tokens must be 64..1024")
         images, image_args = [], []
+        expected = arguments.get("expected_sha256")
+        if expected is not None and (
+            not isinstance(expected, dict)
+            or set(expected) != set(paths)
+            or not all(
+                isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value)
+                for value in expected.values()
+            )
+        ):
+            raise ValueError("pin exactly the selected vision images")
         for relative in paths:
             path = scoped_file(work, relative, {".png"})
             if path.stat().st_size > 10 * 1024 * 1024:
@@ -92,6 +151,8 @@ class LlamaCppVisionBackend:
                 raise ValueError("vision image dimensions exceed 4096 pixels")
             with path.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            if expected is not None and expected[relative] != digest:
+                raise ValueError("vision image hash changed")
             images.append(
                 {"path": relative, "sha256": digest, "width": width, "height": height}
             )
@@ -145,6 +206,8 @@ class LlamaCppVisionBackend:
             images,
             question,
             output_limit,
+            profile_id,
+            hashlib.sha256(encoded).hexdigest(),
         )
 
 
@@ -155,6 +218,8 @@ def observation(invocation, text, latency_ms):
         raise ValueError("local vision model returned no visible findings")
     return {
         "model": invocation.model_id,
+        "selected_model_id": invocation.profile_id,
+        "profile_sha256": invocation.profile_sha256,
         "provider": "local",
         "images": invocation.images,
         "question": invocation.question,
@@ -167,4 +232,6 @@ def observation(invocation, text, latency_ms):
             "source": "local multimodal CLI; exact token usage unavailable, electricity excluded",
         },
         "authority": "Model observation only. Corroborate uncertain findings; this is not final task QA.",
+        "generated_unverified": True,
+        "identity_verified": False,
     }

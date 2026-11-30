@@ -967,6 +967,8 @@ mod tests {
             local_execution: Some(crate::provider::LocalExecution {
                 finish_reason: None,
                 task_input_sha256: None,
+                artifact_inputs: None,
+                inventory_claim_inputs: None,
                 backend_pid: 1,
                 port: 1,
                 dispatched_at_ms: 1,

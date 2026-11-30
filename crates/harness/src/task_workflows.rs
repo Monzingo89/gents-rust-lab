@@ -7,7 +7,7 @@ use crate::{
 };
 use anyhow::{ensure, Context, Result};
 use gents_local_mcp::task_engine::{
-    adaptive,
+    adaptive, checkpoint,
     contracts::*,
     intake, native, read_tools,
     resources::{MemoryEstimate, Scheduler},
@@ -261,7 +261,8 @@ pub struct Service {
 fn install(db: &rusqlite::Connection) -> Result<()> {
     db.execute_batch("CREATE TABLE IF NOT EXISTS task_workflow_jobs_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,key TEXT NOT NULL,id TEXT NOT NULL UNIQUE,body TEXT NOT NULL,sha256 TEXT NOT NULL,state TEXT NOT NULL,result TEXT,expires INTEGER NOT NULL,retained_until INTEGER NOT NULL,PRIMARY KEY(tenant,subject,key));
         CREATE TABLE IF NOT EXISTS task_workflow_subscribers_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,task TEXT NOT NULL,job TEXT NOT NULL,cancelled INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(tenant,subject,task));
-        CREATE TABLE IF NOT EXISTS task_workflow_plan_revisions_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,job TEXT NOT NULL,revision INTEGER NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(tenant,subject,job,revision));")?;
+        CREATE TABLE IF NOT EXISTS task_workflow_plan_revisions_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,job TEXT NOT NULL,revision INTEGER NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(tenant,subject,job,revision));
+        CREATE TABLE IF NOT EXISTS task_workflow_checkpoints_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,job TEXT NOT NULL,job_sha256 TEXT NOT NULL,body TEXT NOT NULL,sha256 TEXT NOT NULL,PRIMARY KEY(tenant,subject,job));")?;
     let columns: Vec<String> = db
         .prepare("PRAGMA table_info(task_workflow_jobs_v1)")?
         .query_map([], |r| r.get(1))?
@@ -300,6 +301,37 @@ struct Job {
     workspace_relative_root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     native: Option<native::Custody>,
+}
+fn load_checkpoint(
+    db: &rusqlite::Connection,
+    tenant: &str,
+    subject: &str,
+    job: Uuid,
+    frozen: &Job,
+) -> Result<Option<checkpoint::Checkpoint>> {
+    let row: Option<(String, String, String)> = db.query_row(
+        "SELECT body,sha256,job_sha256 FROM task_workflow_checkpoints_v1 WHERE tenant=?1 AND subject=?2 AND job=?3",
+        params![tenant, subject, job.to_string()],
+        |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
+    ).optional()?;
+    let Some((body, sha, job_sha)) = row else {
+        return Ok(None);
+    };
+    ensure!(
+        body.len() <= checkpoint::MAX_BYTES
+            && gents_local_mcp::digest(body.as_bytes()) == sha
+            && gents_local_mcp::digest(&serde_json::to_vec(frozen)?) == job_sha,
+        "workflow continuation integrity or frozen admission changed; no replay"
+    );
+    let state: checkpoint::Checkpoint = serde_json::from_str(&body)?;
+    state.validate()?;
+    ensure!(
+        state.request.task_id == frozen.request.task_id
+            && state.request.input == frozen.request.input
+            && state.request.original_ask == frozen.request.original_ask,
+        "workflow continuation changed original task"
+    );
+    Ok(Some(state))
 }
 fn job_owner<'a>(subject: &'a str, native: Option<&'a native::Custody>) -> &'a str {
     native.map_or(subject, |n| n.scope.owner.as_str())
@@ -950,10 +982,127 @@ impl Service {
             let foreground = app.office.foreground();
             tokio::spawn(async move {
                 let _foreground = foreground;
-                run(app, root, tenant, subject, id, job, settings, cancel).await;
+                run(app, root, tenant, subject, id, job, settings, cancel, None).await;
             });
         }
         Ok(json!({"request":intake.request,"result":result,"job_id":id}))
+    }
+    pub async fn resume(
+        &self,
+        app: Shared,
+        root: PathBuf,
+        tenant: String,
+        subject: String,
+        task: Uuid,
+    ) -> Result<Value> {
+        let settings = app
+            .config
+            .task_workflows
+            .clone()
+            .context("workflow execution is not configured")?;
+        settings.validate()?;
+        let mut active = self.active.lock().await;
+        let db = company::connect(&root, &tenant, &subject, false)?;
+        install(&db)?;
+        let (id, body, sha, state): (String,String,String,String) = db.query_row(
+            "SELECT j.id,j.body,j.sha256,j.state FROM task_workflow_subscribers_v1 s JOIN task_workflow_jobs_v1 j ON j.id=s.job AND j.tenant=s.tenant AND j.subject=s.subject WHERE s.tenant=?1 AND s.subject=?2 AND s.task=?3 AND s.cancelled=0",
+            params![tenant,subject,task.to_string()], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?)),
+        ).context("uncancelled registered workflow task not found")?;
+        let id = Uuid::parse_str(&id)?;
+        ensure!(
+            state == "running",
+            "only an interrupted unfinished workflow may continue"
+        );
+        if active.contains_key(&id) {
+            return Ok(json!({"task_id":task,"job_id":id,"resumed":false,"already_running":true}));
+        }
+        ensure!(
+            active.len() < settings.max_pending_jobs,
+            "workflow pending capacity reached"
+        );
+        ensure!(
+            gents_local_mcp::digest(body.as_bytes()) == sha,
+            "workflow admission integrity changed; no replay"
+        );
+        let job: Job = serde_json::from_str(&body)?;
+        ensure!(
+            job.native.is_none(),
+            "native custody requires its own current actor/worker admission"
+        );
+        ensure!(
+            crate::now_ms() < job.deadline_ms,
+            "original task deadline exhausted; no automatic extension"
+        );
+        ensure!(
+            load_checkpoint(&db, &tenant, &subject, id, &job)?.is_some(),
+            "durable node continuation missing; no inference replay"
+        );
+        drop(db);
+        // An absent in-memory handle is insufficient evidence that another
+        // host has stopped. Reuse the existing OS-owned controller fence.
+        let controller = crate::workflow::ControllerLease::acquire(&root, &tenant, &subject, id)?;
+        let adapter = Adapter {
+            app: app.clone(),
+            settings: settings.clone(),
+            root: root.clone(),
+            tenant: tenant.clone(),
+            subject: subject.clone(),
+            session: format!("{tenant}:task:{id}:{subject}"),
+            job_id: id,
+            frozen: job.clone(),
+            validation_results: Mutex::new(BTreeMap::new()),
+        };
+        let prior = adaptive::Observer::restore(&adapter)
+            .await?
+            .context("durable continuation missing")?;
+        let mut db = company::connect(&root, &tenant, &subject, false)?;
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let repo = Repository::new(&tx)?;
+        let scope = execution_scope(
+            &repo,
+            &tx,
+            &root,
+            &tenant,
+            &subject,
+            &job.runtime,
+            &job.plan.nodes[0].profile,
+            None,
+        )?;
+        ensure!(tx.execute("UPDATE task_workflow_jobs_v1 SET result=NULL WHERE tenant=?1 AND subject=?2 AND id=?3 AND sha256=?4 AND state='running'",params![tenant,subject,id.to_string(),sha])? == 1, "workflow state changed during continuation");
+        let mut result = job.base.clone();
+        result.status = "running".into();
+        result.answer = None;
+        result.plan = Some(prior.checkpoint.plan.clone());
+        result.verification_state = "queued_not_executed".into();
+        result.measurements.generative_model_calls = None;
+        result.measurements.input_tokens = None;
+        result.measurements.output_tokens = None;
+        let tasks:Vec<String> = tx.prepare("SELECT task FROM task_workflow_subscribers_v1 WHERE tenant=?1 AND subject=?2 AND job=?3 AND cancelled=0")?.query_map(params![tenant,subject,id.to_string()],|row|row.get(0))?.collect::<rusqlite::Result<_>>()?;
+        for subscriber in tasks {
+            result.task_id = Uuid::parse_str(&subscriber)?;
+            repo.replace_result(&scope, &result)?;
+        }
+        tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'task_workflow_resumed',?2,?3)",params![id.to_string(),json!({"task_id":task,"completed_nodes":prior.checkpoint.receipts.len(),"budget_renewed":false,"verified_completion":false}).to_string(),crate::now_ms() as i64])?;
+        tx.commit()?;
+        let cancel = Arc::new(AtomicBool::new(false));
+        active.insert(id, cancel.clone());
+        let foreground = app.office.foreground();
+        tokio::spawn(async move {
+            let _foreground = foreground;
+            run(
+                app,
+                root,
+                tenant,
+                subject,
+                id,
+                job,
+                settings,
+                cancel,
+                Some(controller),
+            )
+            .await;
+        });
+        Ok(json!({"task_id":task,"job_id":id,"resumed":true,"budget_renewed":false}))
     }
     pub async fn observe(
         &self,
@@ -1238,7 +1387,7 @@ impl Adapter {
     fn checkpoint(
         &self,
         kind: &str,
-        body: Value,
+        mut body: Value,
         revision: Option<(&ExecutionPlan, &TaskRequest, Option<&TaskAnalysis>)>,
     ) -> Result<()> {
         let mut db = company::connect(
@@ -1327,6 +1476,19 @@ impl Adapter {
                 repo.replace_result(&scope, &result)?;
             }
         }
+        let execution = if kind == "task_checkpoint_saved" {
+            let state: checkpoint::Checkpoint = serde_json::from_value(body.clone())?;
+            state.validate()?;
+            ensure!(
+                state.request.input == self.frozen.request.input
+                    && state.request.task_id == self.frozen.request.task_id,
+                "checkpoint changed frozen task"
+            );
+            body = json!({"version":state.version,"completed_nodes":state.receipts.len(),"consumption":state.consumption,"trust":"advisory_not_task_acceptance"});
+            Some(state)
+        } else {
+            None
+        };
         tx.execute(
             "INSERT INTO audit(run_id,kind,body,created) VALUES(?1,?2,?3,?4)",
             params![
@@ -1336,11 +1498,118 @@ impl Adapter {
                 crate::now_ms() as i64
             ],
         )?;
+        if let Some(state) = execution {
+            let body = serde_json::to_string(&state)?;
+            tx.execute("INSERT INTO task_workflow_checkpoints_v1 VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(tenant,subject,job) DO UPDATE SET body=excluded.body,sha256=excluded.sha256",
+                params![self.tenant,self.subject,self.job_id.to_string(),gents_local_mcp::digest(&serde_json::to_vec(&self.frozen)?),body,gents_local_mcp::digest(body.as_bytes())])?;
+        }
         tx.commit()?;
         Ok(())
     }
 }
+impl checkpoint::Store for Adapter {
+    fn load(&self) -> Result<Option<checkpoint::Checkpoint>> {
+        self.checkpoint(
+            "task_checkpoint_read",
+            json!({"inference_dispatched":false}),
+            None,
+        )?;
+        let db = company::connect(
+            &self.root,
+            &self.tenant,
+            job_owner(&self.subject, self.frozen.native.as_ref()),
+            false,
+        )?;
+        let state = load_checkpoint(&db, &self.tenant, &self.subject, self.job_id, &self.frozen)?;
+        if let Some(state) = &state {
+            self.ensure_workspace_evidence(&state.evidence)?;
+            for receipt in state.receipts.values() {
+                self.ensure_workspace_evidence(&receipt.evidence)?;
+            }
+        }
+        Ok(state)
+    }
+    fn save(&self, state: &checkpoint::Checkpoint) -> Result<()> {
+        self.checkpoint("task_checkpoint_saved", serde_json::to_value(state)?, None)
+    }
+}
 impl adaptive::Observer for Adapter {
+    fn checkpoints(&self) -> Option<&dyn checkpoint::Store> {
+        Some(self)
+    }
+    fn restore<'a>(&'a self) -> FutureResult<'a, Option<adaptive::ResumeState>> {
+        Box::pin(async move {
+            let Some(state) = checkpoint::Store::load(self)? else {
+                return Ok(None);
+            };
+            let db = company::connect(
+                &self.root,
+                &self.tenant,
+                job_owner(&self.subject, self.frozen.native.as_ref()),
+                false,
+            )?;
+            let revisions: Vec<Value> = db.prepare("SELECT body FROM task_workflow_plan_revisions_v1 WHERE tenant=?1 AND subject=?2 AND job=?3 ORDER BY revision LIMIT 5")?
+                .query_map(params![self.tenant,self.subject,self.job_id.to_string()], |r| r.get::<_,String>(0))?
+                .map(|r| Ok(serde_json::from_str(&r?)?)).collect::<Result<_>>()?;
+            ensure!(
+                !revisions.is_empty() && revisions.len() <= 4,
+                "continuation plan history missing or excessive"
+            );
+            let current = revisions.last().unwrap();
+            ensure!(
+                current["plan"] == serde_json::to_value(&state.plan)?,
+                "continuation is not the current admitted plan"
+            );
+            let mut seen = BTreeSet::new();
+            for row in &revisions[..revisions.len() - 1] {
+                let plan: ExecutionPlan = serde_json::from_value(row["plan"].clone())?;
+                seen.insert((
+                    plan.template,
+                    plan.nodes
+                        .first()
+                        .and_then(|n| n.provider_model.clone())
+                        .context("prior plan model missing")?,
+                ));
+            }
+            // Unknown native checks require receipt reconciliation, never replay.
+            let mut pending = BTreeSet::new();
+            let mut statement = db.prepare("SELECT kind,body FROM audit WHERE run_id=?1 AND kind IN ('task_validation_started','task_validation_settled') ORDER BY seq LIMIT 65")?;
+            let events = statement
+                .query_map([self.job_id.to_string()], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            ensure!(
+                events.len() <= 64,
+                "continuation validation journal exceeds bound"
+            );
+            for (kind, body) in events {
+                let body: Value = serde_json::from_str(&body)?;
+                let call = body["call_id"]
+                    .as_str()
+                    .context("validation call identity missing")?
+                    .to_owned();
+                if kind == "task_validation_started" {
+                    ensure!(pending.insert(call), "duplicate validation dispatch");
+                } else {
+                    ensure!(pending.remove(&call), "unmatched validation return");
+                }
+            }
+            ensure!(
+                pending.is_empty(),
+                "unresolved native validation; reconcile its receipts before continuation"
+            );
+            let intake: Option<String> = db.query_row("SELECT body FROM audit WHERE run_id=?1 AND kind='task_intake' ORDER BY seq DESC LIMIT 1",[self.job_id.to_string()],|r|r.get(0)).optional()?;
+            Ok(Some(adaptive::ResumeState {
+                checkpoint: state,
+                analysis: serde_json::from_value(current["analysis"].clone())?,
+                intake: intake.map(|body| serde_json::from_str(&body)).transpose()?,
+                seen,
+                replans: (revisions.len() - 1) as u32,
+                trigger: serde_json::from_value(current["trigger"].clone())?,
+            }))
+        })
+    }
     fn intake<'a>(&'a self, receipt: &'a adaptive::IntakeReceipt) -> FutureResult<'a, ()> {
         Box::pin(
             async move { self.checkpoint("task_intake", serde_json::to_value(receipt)?, None) },
@@ -1355,7 +1624,7 @@ impl adaptive::Observer for Adapter {
         consumption: &'a gents_local_mcp::task_engine::resources::Consumption,
     ) -> FutureResult<'a, ()> {
         Box::pin(async move {
-            self.checkpoint("task_plan_revision",json!({"plan":plan,"analysis":analysis,"trigger":trigger,"consumption":consumption}),Some((plan,request,analysis)))
+            self.checkpoint("task_plan_revision",json!({"request":request,"plan":plan,"analysis":analysis,"trigger":trigger,"consumption":consumption}),Some((plan,request,analysis)))
         })
     }
 }
@@ -1581,8 +1850,14 @@ impl validators::Host for Adapter {
                 let _reservation = scheduler.reserve(&estimate, budget).await?;
                 let mut compile_report = validators::Report::default();
                 budget.check()?;
-                self.checkpoint("task_validation_dispatch",json!({"validator":name,"binding":binding,"scope":if name=="angular_build" {"Owner-frozen copied Angular application build and finite host DOM checks in an OS-confined browser; no promotion or general correctness"}else if name=="dotnet_api" {"Owner-frozen copied application and finite host HTTP cases through an inherited loopback socket; no promotion or general correctness"}else{"Owner-frozen scratch-only offline compilation; no app execution, promotion or independent acceptance"}}),None)?;
                 budget.reserve_tool()?;
+                if let Some(mut state) = checkpoint::Store::load(self)? {
+                    state.consumption = budget.consumption()?;
+                    checkpoint::Store::save(self, &state)?;
+                }
+                let validation_call = Uuid::new_v4();
+                self.checkpoint("task_validation_started",json!({"call_id":validation_call,"validator":name,"contract_id":binding.contract_id}),None)?;
+                self.checkpoint("task_validation_dispatch",json!({"validator":name,"binding":binding,"scope":if name=="angular_build" {"Owner-frozen copied Angular application build and finite host DOM checks in an OS-confined browser; no promotion or general correctness"}else if name=="dotnet_api" {"Owner-frozen copied application and finite host HTTP cases through an inherited loopback socket; no promotion or general correctness"}else{"Owner-frozen scratch-only offline compilation; no app execution, promotion or independent acceptance"}}),None)?;
                 if name == "dotnet_api" {
                     // A failed/lost API invocation may already have compiled.
                     // Its missing canonical receipt must not trigger another
@@ -1660,6 +1935,7 @@ impl validators::Host for Adapter {
                     serde_json::to_value(&reference)?,
                     None,
                 )?;
+                self.checkpoint("task_validation_settled",json!({"call_id":validation_call,"validator":name,"contract_id":binding.contract_id}),None)?;
                 let check=AcceptanceCheck{name:format!("{name}/v1"),status:reference.outcome.clone(),detail:format!("Contract {}: {}; canonical receipt {}, source identity {}. Explicit copied inputs and frozen cases only; no general correctness, expert qualification or promotion.",reference.contract_id,if name=="angular_build" {"actual installed Angular build and frozen host browser DOM checks"}else if name=="dotnet_api" {"actual host HTTP status/JSON checks against the isolated application"}else{"actual installed-SDK compilation"},reference.result_sha256,reference.source_identity)};
                 if name == "angular_build" {
                     self.validation_results.lock().await.insert(
@@ -1693,8 +1969,26 @@ async fn run(
     job: Job,
     settings: Settings,
     cancel: Arc<AtomicBool>,
+    controller: Option<crate::workflow::ControllerLease>,
 ) {
-    let result = async {
+    let _controller = match controller.map(Ok).unwrap_or_else(|| {
+        crate::workflow::ControllerLease::acquire(
+            &root,
+            &tenant,
+            job_owner(&subject, job.native.as_ref()),
+            id,
+        )
+    }) {
+        Ok(controller) => controller,
+        Err(_) => {
+            eprintln!(
+                "Workflow controller unavailable; no inference dispatched or admission replayed"
+            );
+            app.task_workflows.active.lock().await.remove(&id);
+            return;
+        }
+    };
+    let execution = async {
         let policy = {
             let mut db = company::connect(
                 &root,
@@ -1811,8 +2105,18 @@ async fn run(
             job.analysis_only,
         )
         .await
-    }
-    .await;
+    };
+    tokio::pin!(execution);
+    let result = loop {
+        tokio::select! {
+            result = &mut execution => break result,
+            _ = tokio::time::sleep(std::time::Duration::from_millis(20)), if job.native.is_none() => {
+                if app.shutting_down.load(Ordering::Relaxed) {
+                    cancel.store(true, Ordering::Relaxed);
+                }
+            }
+        }
+    };
     // Signal the native adapter before stopping only this job's owned session.
     cancel.store(true, Ordering::Relaxed);
     app.gateway
@@ -2025,7 +2329,22 @@ async fn run(
         {
             delivered.acceptance_checks.push(AcceptanceCheck{name:"current_workspace_source_bytes/v1".into(),status:CheckStatus::Passed,detail:"Host rechecked captured file/listing hashes, byte pages, root identity, scope and TTL. This check establishes source observations, not installed packages, a build, a query or factual entailment.".into()});
         }
-        tx.execute("UPDATE task_workflow_jobs_v1 SET state='completed',result=?4,expires=CASE WHEN ?5 THEN ?6 ELSE expires END WHERE tenant=?1 AND subject=?2 AND id=?3",params![tenant,subject,id.to_string(),serde_json::to_string(&delivered)?,delivered.answer.is_none(),(crate::now_ms()+1000) as i64])?;
+        let current_state: String = tx.query_row(
+            "SELECT state FROM task_workflow_jobs_v1 WHERE tenant=?1 AND subject=?2 AND id=?3",
+            params![tenant, subject, id.to_string()],
+            |row| row.get(0),
+        )?;
+        let interrupted = job.native.is_none()
+            && app.shutting_down.load(Ordering::Relaxed)
+            && delivered.answer.is_none()
+            && delivered.status != "evidence_invalidated"
+            && current_state == "running";
+        if interrupted {
+            delivered.status = "interrupted".into();
+            delivered.verification_state = "not_verified".into();
+            delivered.blockers.push("Host shutdown retained the original task and node checkpoint; continue explicitly without renewing its budget or deadline.".into());
+        }
+        tx.execute("UPDATE task_workflow_jobs_v1 SET state=?4,result=?5,expires=CASE WHEN ?4='completed' AND ?6 THEN ?7 ELSE expires END WHERE tenant=?1 AND subject=?2 AND id=?3",params![tenant,subject,id.to_string(),if interrupted {"running"} else {"completed"},serde_json::to_string(&delivered)?,delivered.answer.is_none(),(crate::now_ms()+1000) as i64])?;
         let tasks:Vec<(String,bool)>=tx.prepare("SELECT task,cancelled FROM task_workflow_subscribers_v1 WHERE tenant=?1 AND subject=?2 AND job=?3")?.query_map(params![tenant,subject,id.to_string()],|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
         for (task, cancelled) in tasks {
             let mut result = delivered.clone();
@@ -2046,7 +2365,7 @@ async fn run(
             }
             repo.replace_result(&scope, &result)?;
         }
-        tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'task_workflow_finished',?2,?3)",params![id.to_string(),json!({"result":delivered,"receipts":receipts,"model_reservations_are_not_proof_of_dispatch":true}).to_string(),crate::now_ms() as i64])?;
+        tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,?2,?3,?4)",params![id.to_string(),if interrupted {"task_workflow_interrupted"} else {"task_workflow_finished"},json!({"result":delivered,"receipts":receipts,"model_reservations_are_not_proof_of_dispatch":true}).to_string(),crate::now_ms() as i64])?;
         tx.commit()?;
         Ok(())
     })();

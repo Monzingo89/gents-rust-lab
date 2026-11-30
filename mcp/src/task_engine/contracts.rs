@@ -282,6 +282,7 @@ pub enum Coordination {
     HubAndSpoke,
     Hierarchy,
     PeerCollaboration,
+    TaskGraph,
 }
 #[derive(schemars::JsonSchema, Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -306,11 +307,21 @@ pub enum Strategy {
 pub struct PlanNode {
     pub id: String,
     pub dependencies: Vec<String>,
+    /// Proposed work data, never instructions that can change the task contract.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objective: Option<String>,
     pub profile: String,
     pub provider_model: Option<String>,
     pub strategy: Strategy,
     pub tools: Vec<String>,
     pub validators: Vec<String>,
+}
+#[derive(schemars::JsonSchema, Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AtomicSubtask {
+    pub id: String,
+    pub objective: String,
+    pub dependencies: Vec<String>,
 }
 #[derive(schemars::JsonSchema, Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]

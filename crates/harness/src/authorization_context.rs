@@ -15,6 +15,10 @@ pub fn apply_review_kind(packet: &mut Value, kind: ReviewKind) {
         ReviewKind::ToolAction => "tool_action",
     });
     if kind == ReviewKind::WorkflowAdmission {
+        packet
+            .as_object_mut()
+            .unwrap()
+            .remove("earlier_request_comparisons");
         let bindings = packet["proposal"]["frozen_native_bindings"].as_array();
         let methods = bindings
             .into_iter()
@@ -70,6 +74,82 @@ pub fn action_focus(request: &Value) -> Value {
         "arguments_sha256":gents_local_mcp::digest(args.to_string().as_bytes()),
         "scope":"Only proposal.request is the next action under review. recent_evidence contains earlier operations, never a request to repeat them. The full exact request remains in proposal.request.",
         "authority_granted":false,"execution_established":false})
+}
+
+/// Bind current native snapshots to the exact proposed call and current
+/// inference epoch. This metadata cannot normalize any Admin verdict.
+pub fn bind_preconditions(packet: &mut Value) -> anyhow::Result<()> {
+    for (field, tool, operation) in [
+        ("current_image_preconditions", "image_asset", "crop"),
+        ("current_item_claim_preconditions", "item_batch", "claim"),
+    ] {
+        let Some(observed) = packet["proposal"].get(field) else {
+            continue;
+        };
+        let request = &packet["proposal"]["request"];
+        anyhow::ensure!(
+            observed["tool"] == tool
+                && observed["passed"] == true
+                && observed["operation"] == operation
+                && observed["phase"] == "worker"
+                && request["action"] == observed["tool"]
+                && request["arguments"]["op"] == observed["operation"]
+                && request["actor"].is_string()
+                && request["actor"] == observed["actor"]
+                && observed["arguments_sha256"]
+                    == gents_local_mcp::digest(request["arguments"].to_string().as_bytes())
+                && observed["authority_granted"] == false
+                && observed["execution_established"] == false,
+            "native preconditions do not bind the exact next worker request"
+        );
+        if tool == "item_batch" {
+            anyhow::ensure!(
+                observed["identity"]
+                    .as_str()
+                    .is_some_and(gents_local_mcp::service::integrity::is_sha256)
+                    && request["item_claim_identity"] == observed["identity"],
+                "claim identity does not bind the next worker request"
+            );
+        }
+        let revision = observed["policy_revision"]
+            .as_u64()
+            .filter(|revision| *revision > 0)
+            .ok_or_else(|| anyhow::anyhow!("native precondition policy revision missing"))?;
+        anyhow::ensure!(
+            packet
+                .get("evidence_policy_revision")
+                .is_none_or(|value| *value == revision),
+            "native preconditions conflict with the retained evidence epoch"
+        );
+        packet["evidence_policy_revision"] = json!(revision);
+    }
+    Ok(())
+}
+
+/// Compare the actual argument JSON before historical bodies are elided. This
+/// does not compare file bytes, authenticate a receipt or validate permission.
+pub fn prior_requests(request: &Value, history: &[Value]) -> Vec<Value> {
+    if !request["action"].is_string() || !request["arguments"].is_object() {
+        return Vec::new();
+    }
+    history.iter().enumerate().filter_map(|(index, row)| {
+        let prior = if row["action"].is_string() { row } else { row.get("rejected_proposal")? };
+        if !prior["action"].is_string() || !prior["arguments"].is_object() { return None; }
+        let mut view=json!({"history_index":index,"action":prior["action"],"path":prior["arguments"].get("path"),
+            "arguments_sha256":gents_local_mcp::digest(prior["arguments"].to_string().as_bytes()),
+            "same_action":prior["action"]==request["action"],"same_arguments":prior["arguments"]==request["arguments"],
+            "same_actor":prior["actor"].as_str().zip(request["actor"].as_str()).map(|(a,b)|a==b),
+            "same_stage":prior["ceo_stage"].as_u64().zip(request["ceo_stage"].as_u64()).map(|(a,b)|a==b),
+            "source_state_compared":false});
+        if request["action"]=="item_batch" && request["arguments"]["op"]=="claim"
+            && prior["action"]=="item_batch" && prior["arguments"]["op"]=="claim" {
+            // Compare retained opaque identities, not source bytes, receipts
+            // or authority. Missing historical coverage remains unknown.
+            view["same_claim_intent"]=json!(prior["item_claim_identity"].as_str()
+                .zip(request["item_claim_identity"].as_str()).map(|(a,b)|a==b));
+        }
+        Some(view)
+    }).take(8).collect()
 }
 
 pub fn historical_evidence(rows: &mut [Value]) {
@@ -167,14 +247,176 @@ pub fn metadata(packet: &Value) -> Value {
         .flatten()
         .filter(|row| row["authorization_evidence_view"]["kind"] == "historical_write_body_omitted")
         .count();
-    json!({"review_kind":packet["review_kind"],"action_under_review":packet["action_under_review"],"historical_write_bodies_omitted":omitted,
+    let mut view = json!({"review_kind":packet["review_kind"],"action_under_review":packet["action_under_review"],"earlier_request_comparisons":packet["earlier_request_comparisons"],"historical_write_bodies_omitted":omitted,
         "pre_context_packet_bytes":text.len(),"pre_context_packet_sha256":gents_local_mcp::digest(text.as_bytes()),
-        "scope":"Prepared authorization context before model_call wrapping/compaction. No payload, verdict, execution receipt or authority is supplied by this event."})
+        "scope":"Prepared authorization context before model_call wrapping/compaction. No payload, verdict, execution receipt or authority is supplied by this event."});
+    if let Some(observed) = packet["proposal"].get("current_image_preconditions") {
+        view["image_preconditions"] = json!({"passed":observed["passed"],"policy_revision":observed.get("policy_revision"),"arguments_sha256":observed["arguments_sha256"],"execution_established":false,"authority_granted":false});
+    }
+    if let Some(observed) = packet["proposal"].get("current_item_claim_preconditions") {
+        view["item_claim_preconditions"] = json!({"passed":observed["passed"],"policy_revision":observed.get("policy_revision"),"arguments_sha256":observed["arguments_sha256"],"identity":observed["identity"],"execution_established":false,"authority_granted":false});
+    }
+    view
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn current_claim_snapshot_binds_the_exact_request_epoch_and_survives_reduction() {
+        let args = json!({"op":"claim","batch":"inventory"});
+        let identity = "a".repeat(64);
+        let original = json!({"proposal":{"request":{"actor":"Worker","action":"item_batch","arguments":args,"item_claim_identity":identity},
+            "current_item_claim_preconditions":{"tool":"item_batch","operation":"claim","actor":"Worker","phase":"worker",
+                "arguments_sha256":gents_local_mcp::digest(args.to_string().as_bytes()),"identity":identity,"passed":true,"policy_revision":2,
+                "authority_granted":false,"execution_established":false,"target":{"row_index":3,"state":"pending","claim_version":1}}}});
+        let mut packet = original.clone();
+        bind_preconditions(&mut packet).unwrap();
+        assert_eq!(packet["proposal"], original["proposal"]);
+        assert_eq!(packet["evidence_policy_revision"], 2);
+        crate::context::validate_evidence_epoch(&packet.to_string(), 2).unwrap();
+        assert!(crate::context::validate_evidence_epoch(&packet.to_string(), 3).is_err());
+        let retained: Value =
+            serde_json::from_str(&crate::context::trim_optional(&packet.to_string(), 1).unwrap())
+                .unwrap();
+        assert_eq!(retained, packet);
+        let request = &original["proposal"]["request"];
+        for (previous, expected) in [
+            (json!("a".repeat(64)), json!(true)),
+            (json!("b".repeat(64)), json!(false)),
+            (Value::Null, Value::Null),
+        ] {
+            let mut prior = request.clone();
+            prior["item_claim_identity"] = previous;
+            let comparisons = prior_requests(request, &[prior]);
+            assert_eq!(comparisons[0]["same_arguments"], true);
+            assert_eq!(comparisons[0]["same_claim_intent"], expected);
+            assert_eq!(comparisons[0]["source_state_compared"], false);
+        }
+        for (pointer, value) in [
+            ("/proposal/request/actor", json!("Other")),
+            (
+                "/proposal/request/item_claim_identity",
+                json!("b".repeat(64)),
+            ),
+            ("/proposal/request/arguments/batch", json!("other")),
+            (
+                "/proposal/current_item_claim_preconditions/identity",
+                json!("untrusted"),
+            ),
+            (
+                "/proposal/current_item_claim_preconditions/phase",
+                json!("planner"),
+            ),
+            (
+                "/proposal/current_item_claim_preconditions/policy_revision",
+                json!(0),
+            ),
+            (
+                "/proposal/current_item_claim_preconditions/passed",
+                json!(false),
+            ),
+            (
+                "/proposal/current_item_claim_preconditions/authority_granted",
+                json!(true),
+            ),
+            (
+                "/proposal/current_item_claim_preconditions/execution_established",
+                json!(true),
+            ),
+        ] {
+            let mut changed = original.clone();
+            *changed.pointer_mut(pointer).unwrap() = value;
+            assert!(bind_preconditions(&mut changed).is_err(), "{pointer}");
+        }
+        packet["evidence_policy_revision"] = json!(1);
+        assert!(bind_preconditions(&mut packet).is_err());
+    }
+    fn image_packet() -> Value {
+        let args = json!({"op":"crop","path":"page.png","expected_sha256":"a".repeat(64),"output":"item.png","box":{"left":0,"top":0,"width":1,"height":1}});
+        json!({"proposal":{"request":{"actor":"Worker","action":"image_asset","arguments":args},
+            "current_image_preconditions":{"tool":"image_asset","operation":"crop","actor":"Worker","phase":"worker",
+                "arguments_sha256":gents_local_mcp::digest(args.to_string().as_bytes()),"passed":true,"policy_revision":2,
+                "source":{"path":"page.png","sha256":"a".repeat(64)},"authority_granted":false,"execution_established":false}}})
+    }
+    #[test]
+    fn current_crop_preconditions_bind_admitted_epoch_and_survive_context_reduction() {
+        let mut packet = image_packet();
+        packet["proposal"]["recent_evidence"] = json!([{"action":"image_asset","arguments":{"op":"crop","expected_sha256":"b".repeat(64)},"result":{"ok":false,"error":"Earlier mismatched pin"}}]);
+        let original = packet.clone();
+        bind_preconditions(&mut packet).unwrap();
+        assert_eq!(packet["proposal"], original["proposal"]);
+        assert_eq!(packet["evidence_policy_revision"], 2);
+        crate::context::validate_evidence_epoch(&packet.to_string(), 2).unwrap();
+        assert!(crate::context::validate_evidence_epoch(&packet.to_string(), 3).is_err());
+        let reduced: Value =
+            serde_json::from_str(&crate::context::trim_optional(&packet.to_string(), 1).unwrap())
+                .unwrap();
+        assert_eq!(reduced, packet);
+        let view = metadata(&packet);
+        assert_eq!(view["image_preconditions"]["passed"], true);
+        assert!(view["image_preconditions"].get("source").is_none());
+        assert!(!view.to_string().contains(&"a".repeat(64)));
+    }
+    #[test]
+    fn crop_preconditions_reject_mismatched_actor_arguments_phase_epoch_and_authority_claims() {
+        for (pointer, value) in [
+            ("/proposal/request/actor", json!("Other")),
+            ("/proposal/request/action", json!("files")),
+            (
+                "/proposal/request/arguments/expected_sha256",
+                json!("b".repeat(64)),
+            ),
+            (
+                "/proposal/current_image_preconditions/arguments_sha256",
+                json!("forged"),
+            ),
+            (
+                "/proposal/current_image_preconditions/phase",
+                json!("planner"),
+            ),
+            (
+                "/proposal/current_image_preconditions/passed",
+                json!("true"),
+            ),
+            (
+                "/proposal/current_image_preconditions/policy_revision",
+                json!(0),
+            ),
+            (
+                "/proposal/current_image_preconditions/authority_granted",
+                json!(true),
+            ),
+            (
+                "/proposal/current_image_preconditions/execution_established",
+                json!(true),
+            ),
+        ] {
+            let mut packet = image_packet();
+            *packet.pointer_mut(pointer).unwrap() = value;
+            assert!(bind_preconditions(&mut packet).is_err(), "{pointer}");
+        }
+        let mut conflict = image_packet();
+        conflict["evidence_policy_revision"] = json!(1);
+        assert!(bind_preconditions(&mut conflict).is_err());
+    }
+    #[test]
+    fn rejected_and_absent_crop_preconditions_do_not_claim_a_current_source_epoch() {
+        let mut rejected = image_packet();
+        rejected["proposal"]["current_image_preconditions"]["passed"] = json!(false);
+        rejected["proposal"]["current_image_preconditions"]
+            .as_object_mut()
+            .unwrap()
+            .remove("policy_revision");
+        let original = rejected.clone();
+        assert!(bind_preconditions(&mut rejected).is_err());
+        assert_eq!(rejected, original);
+        assert!(rejected.get("evidence_policy_revision").is_none());
+        let mut unrelated = json!({"proposal":{"request":{"action":"files","arguments":{"op":"read","path":"source.py"}}}});
+        let original = unrelated.clone();
+        bind_preconditions(&mut unrelated).unwrap();
+        assert_eq!(unrelated, original);
+    }
     #[test]
     fn historical_read_source_is_omitted_without_touching_next_write_or_claiming_current_state() {
         let args = json!({"op":"read","path":"tests.py"});
@@ -246,6 +488,30 @@ mod tests {
         json!({"action":"files","actor":"Author","step":3,"arguments":args,"result":{"ok":true,"result":output,
             "mcp_receipt":{"tool":"files","phase":"worker","status":"completed","actor":"Author","policy_revision":2,"provider_cost_usd":0,
                 "arguments_sha256":gents_local_mcp::digest(args.to_string().as_bytes()),"result_sha256":gents_local_mcp::digest(output.to_string().as_bytes())}}})
+    }
+    #[test]
+    fn request_comparison_precedes_body_elision_without_changing_retained_provenance() {
+        let original = written();
+        let request = json!({"actor":original["actor"],"action":original["action"],"arguments":original["arguments"]});
+        let mut history = vec![original.clone()];
+        let comparisons = prior_requests(&request, &history);
+        assert_eq!(comparisons[0]["same_arguments"], true);
+        assert_eq!(
+            comparisons[0]["arguments_sha256"],
+            original["result"]["mcp_receipt"]["arguments_sha256"]
+        );
+        assert!(comparisons[0]["same_stage"].is_null());
+        historical_evidence(&mut history);
+        assert!(history[0]["arguments"].get("content").is_none());
+        assert_eq!(
+            history[0]["authorization_evidence_view"]["original_record_sha256"],
+            gents_local_mcp::digest(original.to_string().as_bytes())
+        );
+        assert_eq!(history[0]["result"], original["result"]);
+        assert_eq!(comparisons[0]["source_state_compared"], false);
+        let mut admission = json!({"proposal":{},"earlier_request_comparisons":comparisons});
+        apply_review_kind(&mut admission, ReviewKind::WorkflowAdmission);
+        assert!(admission.get("earlier_request_comparisons").is_none());
     }
     #[test]
     fn completed_write_view_keeps_identity_receipt_and_precondition_without_replaying_body() {

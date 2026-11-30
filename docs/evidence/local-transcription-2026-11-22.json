@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-23T03:12:59.775881+00:00",
+  "scope": "Native offline ASR and shared existing service controls; unchanged full generic item-research goal remains active",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "started_dirty": true,
+    "commit_created": false,
+    "original_files_checked": 1290,
+    "missing_original_files": [],
+    "changed_original_paths": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/inference_budget.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "infra/Dockerfile",
+      "mcp/src/angular_check/browser_profile.mjs",
+      "mcp/src/authority.rs",
+      "mcp/src/client.rs",
+      "mcp/src/functions/media_generate.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/media.rs",
+      "mcp/src/owner_inputs.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "mcp/src/workspace.rs",
+      "pyrightconfig.json",
+      "scripts/browser-public-http.mjs",
+      "scripts/check_python.py"
+    ],
+    "original_evaluators_or_privacy_classifier_changed": false
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend": "existing root npm/Vite and web",
+    "new_cargo_crates": 0,
+    "new_runtime_pools_or_executors": 0,
+    "history_or_external_repository_moves": 0,
+    "models": "Existing third-party cached checkpoint outside the repository; no download. Runtime code and configuration live in this first-party root.",
+    "local_secret_configuration": "config/local.json remains ignored; source configuration and component entrypoints are tracked in the root Git repository."
+  },
+  "source_sha256": {
+    "crates/harness/src/autonomy.rs": "10c1fe68fc0fa2b02940772ff2a6f70701bbcd803df4c956fd586a97cbde72d5",
+    "crates/harness/src/inference_budget.rs": "b0c71a5e6f07143da65930dd8f21d02e4648e3c7becc80df4d3e5412385055c7",
+    "mcp/src/lib.rs": "31e62bfab19d4c23d9ac614e51cdc6bec76aaaff8c7569b9c1f2eb52ae11cf67",
+    "mcp/src/client.rs": "b9c4c2ef68dbcc4afab2682c30b95c1c0b33b3df47912fcba28e71730633ee01",
+    "mcp/src/media.rs": "ddd6ce2c40d6598c7b44ec29bef37ac00d94cd1ba48dc0f87e6151c87fc335d1",
+    "mcp/src/owner_inputs.rs": "ab3c34463630af51a7f6e2831a64e788bc33ed71a1e4b68c4902e9fb816257b2",
+    "mcp/src/public_capture.rs": "ca82b04cfe3347985eac4d5b5b05a163093afa2ae29c1fc02b4372b855636678",
+    "mcp/src/transcription.rs": "821d6ab3970e5279151a4b138d775df059341e00bb4d105563697294d7567b22",
+    "mcp/src/functions/mod.rs": "d6bc2f5a332510a591ca973e31c1422fd2804d2b5e754b1e8102f995725c3af8",
+    "mcp/src/functions/media_generate.rs": "d0e2b9afd99489bb231e28a4bb2d233993156536c812c9691b1c517239ccf00e",
+    "mcp/src/functions/transcription.rs": "01284eee0cb594c306e1ba3d552bdb1d05db59e3bb942023331058503fceda3e",
+    "mcp/src/service/mod.rs": "81d96eace3ba7d5355eb6c968f9619b152179586b6f7a0bfe5cd7c76dd29662e",
+    "mcp/src/service/inference_allowance.rs": "dfccadce0bc4962a478eca63f2877d1e206ed4321d7a82acf5cbaa18b0d5276b",
+    "mcp/src/service/media_lease.rs": "15822d79c79b61e19565667e063986a05cfe2a8f768788edf9296fb761024464",
+    "mcp/src/skills.rs": "bbb479cf25a40e96b229d6b75ef27b21a6961f0777e2af0747fac5da56015125",
+    "mcp/media/transcribe.py": "08410b1db8a614481e719e2a283e8ae89c1e544743bba1ed163ce1b6fade3f91",
+    "mcp/tests/transcription.rs": "3be435531bd4920c290858dc230540a90c07ef57b173aed873c81b4fb4f2bd5d",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad",
+    "scripts/test_transcription.py": "a3882d9784f32db90308ceb9a7baf92a807cdf9d42a0c0c6f6636c9541b8d84a",
+    "config/transcription.local.json": "63f607b38ad834d6cfe977138e725863e4c87a4c17ddd93fef139a0eb63efb9f",
+    "config/company-tools.json": "ad309d6100d02058923a2bb9131c50b1bfac6930e25d771cfed96d295d8c7c25",
+    "config/company-tool-inputs.json": "a73abb20296248e6486eca949595531d0bc20923f5feeb1a5e584bf0aa6b9d2a",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json": "15869f680c2c1076c62add59125f1de8995fd1fd18ffbe87c73e4078c19500e5",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/local-transcription/SKILL.md": "645cb8d54e06c4926bebf004fb433c3b5b96e6e268001489022cc3a5d2f4ce67",
+    "docs/item-research/transcription.md": "f0d875f3b9547546dd2a3add1033bca394116e83612725d494cf599f767ec74f"
+  },
+  "simplifications": [
+    "One owner-approved inference allowance shared by harness and native ASR using their existing caller-owned immediate transactions.",
+    "Existing media file lease shared without changing its lock path.",
+    "Trusted exclusive_local_model metadata replaces the legacy image/audio name check for RuntimePool::operation.",
+    "One shared frozen-input/new-output guard retains caller limits and descriptor-relative no-replace publication."
+  ],
+  "validation": {
+    "final_checks": {
+      "path": "data/transcription-checks/2237319d-14aa-4bbe-ab58-a63af097af86/report.json",
+      "sha256": "387a597de4a8506cdfc35bcdf734705d50e197ac5082213061d5138517677314"
+    },
+    "strict_workspace_all_targets_clippy": true,
+    "rustfmt": true,
+    "diff_check": true,
+    "final_targeted_rust_tests_passed": 12,
+    "python_static": {
+      "report": {
+        "path": "data/python-checks/2e97a2da-41ab-4407-8992-264646c8f5d2/report.json",
+        "sha256": "1899b9289c30c9e5634571d8d57ea7c85f7904a86c649004dd5d7d4c42308c3e"
+      },
+      "first_party_files": 176,
+      "ruff_and_formatter": true,
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "mypy_check_untyped_defs": true,
+      "suppressions_added": 0
+    },
+    "python_units": {
+      "passed": 303,
+      "inference_environment": 295,
+      "media_environment": 8
+    },
+    "fixed_baseline": {
+      "report": {
+        "path": "data/local-evaluation/e0829d2e-1d43-4672-96af-0c8190a6b543/report.json",
+        "sha256": "9a8446a56bd5ecef9cfb0a75e267f81d9b5382866cdc23db8db744dcbfaa0614"
+      },
+      "checks": 11,
+      "passed": true,
+      "elapsed_ms": 156433.293,
+      "harness_sha256": "e92924ef2056417901c5fe26cd0e79e52beecdf7d268d4e7433f8410b79779f6",
+      "scope": "synthetic integration fixtures; not real-model task qualification"
+    },
+    "native_isolation_probe": {
+      "passed": true,
+      "model_loads": 0,
+      "denials": [
+        "unrelated sentinel file contents",
+        "TCP network",
+        "unrelated executable"
+      ],
+      "command": "cargo test -p gents-local-mcp --lib transcription::tests::interpreter_starts_but_unrelated_files_network_and_executables_are_denied --offline --locked -- --ignored --exact"
+    },
+    "full_workspace_tests": "Not rerun; final evidence is the listed targeted checks, strict all-target compilation/lints and fixed baseline. A broader 164-native-test suite passed before the final shared-output-guard extraction."
+  },
+  "actual_trial": {
+    "directory": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee",
+    "artifacts": {
+      "audit.json": {
+        "path": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee/audit.json",
+        "sha256": "870346a4a3a435fe485a371f1d09565937bfe0efd4008fe1c2beac43a86e108f"
+      },
+      "criteria.json": {
+        "path": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee/criteria.json",
+        "sha256": "69b6bdcec2e5844681b765511dc223a8808582f3d5c269b211e1c443d5b5c966"
+      },
+      "passed.json": {
+        "path": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee/passed.json",
+        "sha256": "688bd9d6bb3318398328a3ea691a1225705dda0eed72bc82c6cc43b0f206da81"
+      },
+      "receipt.json": {
+        "path": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee/receipt.json",
+        "sha256": "63944520424e46cc9ead0b61d33f28e878e1304720ff01528632774218503b13"
+      },
+      "transcript.json": {
+        "path": "data/transcription-trials/17249cfa-cfe4-4a1d-ad83-c65ae0a390ee/transcript.json",
+        "sha256": "aaaa9e26ae6d075752cd2b5265c967f1e2111260e2deafbe9f7499a6857aced9"
+      }
+    },
+    "command_report": {
+      "path": "data/transcription-checks/571a22af-6ac6-49f6-96f8-333bc28d0821/report.json",
+      "sha256": "5b0a0f9ec88422fb5a164d2baf5910ad28e4a316346c8acf04dd3350ea422297"
+    },
+    "decoded_audio_ms": 29994,
+    "worker_elapsed_ms": 5034,
+    "worker_peak_resident_bytes": 603226112,
+    "segments": 2,
+    "committed_reservation": {
+      "call_id": "dc5085e0-3dbc-40fa-bee9-f92e427573cd",
+      "maximum": 1,
+      "reserved_attempt": 1,
+      "scope": "Owner-frozen run-wide reservation, including failed preparation and uncertain attempts. Not actual token usage, permission, provider execution or task acceptance."
+    },
+    "actual_completed_asr_operations": 1,
+    "source_video": {
+      "path": "data/public-media-trials/65991a7c-2a9f-43d9-a838-36d7edb7678e/source.mp4",
+      "sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254"
+    },
+    "upstream_source_receipt": {
+      "path": "data/public-media-trials/65991a7c-2a9f-43d9-a838-36d7edb7678e/video.receipt.json",
+      "sha256": "59501401aa307545890bd4e1295e664f5e40a7ebbda3395d4a27234d57e9856e"
+    },
+    "canonical_receipt_and_quota_asserted_while_fixture_alive": true,
+    "fixture_database_retained": false,
+    "speech_accuracy_qualified": false,
+    "item_identity_verified": false,
+    "ceo_trial": false,
+    "actual_trial_matches_final_worker_and_configuration": true,
+    "qualification_limit": "Actual inference preceded the final common-output-guard extraction and budget-failure regression. Final native fixtures and fixed baseline cover those subsequent Rust changes; no repeated successful ASR operation on the final Rust build."
+  },
+  "failures_retained": {
+    "pre_worker_startup": {
+      "directory": "data/transcription-trials/8701da1b-e733-4e4d-98b0-c5134a3aebc1",
+      "artifacts": {
+        "audit.json": {
+          "path": "data/transcription-trials/8701da1b-e733-4e4d-98b0-c5134a3aebc1/audit.json",
+          "sha256": "182d0553eded3c1acd47a54e22a304d7688dc6109c55aacaa8d67211e925134f"
+        },
+        "criteria.json": {
+          "path": "data/transcription-trials/8701da1b-e733-4e4d-98b0-c5134a3aebc1/criteria.json",
+          "sha256": "69b6bdcec2e5844681b765511dc223a8808582f3d5c269b211e1c443d5b5c966"
+        },
+        "failure.json": {
+          "path": "data/transcription-trials/8701da1b-e733-4e4d-98b0-c5134a3aebc1/failure.json",
+          "sha256": "dae3d019d2f02095f5fa1ebb341d6d1103b6023880f3fbbbafc9c821ced598c7"
+        }
+      },
+      "worker_events": 0,
+      "fixture_database_retained": false,
+      "reservation_count_independently_observed_in_retained_db": null,
+      "quota_failure_semantics_verified_in_separate_detached_regression": true,
+      "repair": "Allow the installed Python launcher observed framework executable; independent no-model sandbox denial probe passed before the new frozen actual trial."
+    },
+    "post_extraction_clippy": {
+      "path": "data/transcription-checks/4537e838-220f-4fe7-a4ec-55ba0d0d1847/report.json",
+      "sha256": "c7b2d867b5f618d3a13a4dc9f7cd53b919a53f93f3f67bcfbc6cd8f9b0746cb5"
+    },
+    "clippy_repair": "Move shared helper before existing test module; no lint suppression or test relaxation."
+  },
+  "runtime_costs": {
+    "native_asr_dispatch_attempts": 2,
+    "completed_asr_operations": 1,
+    "cloud_calls": 0,
+    "paid_runtime_calls": 0,
+    "provider_inference_fees_usd": 0,
+    "model_downloads": 0,
+    "token_and_context_usage": null,
+    "scope": "Provider inference only. Excludes development, hardware and electricity; worker RSS excludes parent and decoder peak."
+  },
+  "remaining": [
+    "Live native phase forwarding into existing building interface.",
+    "Independent admitted visual/model review, including the legacy vision allowance gap.",
+    "ASR source-lineage qualification across native receipts and actor/run handoffs.",
+    "Owner credential/session custody, human challenge resume and optional explicitly authorized notifications.",
+    "Spreadsheet task intake and a real CEO-directed item trial.",
+    "Actual YouTube and marketplace compatibility, speech accuracy, exact-item quality, thousand-row mission throughput and unsupported-platform adapters remain unqualified."
+  ],
+  "migration_decisions": {
+    "monorepo_or_history_migration_required": false,
+    "existing_job_grants_changed": false,
+    "existing_jobs_receive_new_asr_permissions": false,
+    "future_owner_admission": "Owner-approved model/profile/call ceiling and separate current grants are required before ASR use; procedure catalog presence grants nothing."
+  }
+}

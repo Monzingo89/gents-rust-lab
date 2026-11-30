@@ -134,3 +134,31 @@ class CompanyClientTests(unittest.TestCase):
     def test_non_object_api_reply_is_rejected_without_exposing_its_body(self):
         with self.assertRaisesRegex(TypeError, "JSON object"):
             self.client("/array")
+
+    def test_suspend_and_resume_cli_check_company_before_posting_the_run_control(self):
+        for command in ("suspend", "resume"):
+            with (
+                self.subTest(command=command),
+                patch(
+                    "sys.argv", ["gents.py", "--company", "one", command, "retained-id"]
+                ),
+                patch.object(gents, "job_for") as checked,
+                redirect_stdout(io.StringIO()),
+            ):
+                gents.main(client=self.client)
+                checked.assert_called_once()
+                self.assertEqual(checked.call_args.kwargs["client"], self.client)
+                self.assertEqual(
+                    self.requests[-1], (f"/api/runs/retained-id/{command}", b"{}")
+                )
+            count = len(self.requests)
+            with (
+                self.subTest(command=command, company="foreign"),
+                patch("sys.argv", ["gents.py", command, "foreign-id"]),
+                patch.object(
+                    gents, "job_for", side_effect=ValueError("foreign company")
+                ),
+                self.assertRaisesRegex(ValueError, "foreign company"),
+            ):
+                gents.main(client=self.client)
+            self.assertEqual(len(self.requests), count)

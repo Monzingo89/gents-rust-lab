@@ -274,6 +274,7 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                 }
                 let proposal = &planning["proposal"];
                 let stages = crate::ceo_team::parse(proposal)?;
+                crate::ceo_team::validate_tool_ceiling(&stages, &planning["planning_constraints"])?;
                 let proposed_bindings =
                     crate::ceo_contracts::compile_for_session(proposal, &planning)?;
                 if frozen_intake["artifact_bindings"].is_null() {
@@ -1051,7 +1052,7 @@ pub fn resume(
         owner,
         run,
         task,
-        &["cancelled", "failed", "interrupted"],
+        &["cancelled", "failed", "interrupted", "suspended"],
     )
 }
 
@@ -1909,6 +1910,20 @@ mod tests {
         .unwrap();
         outcome(&root, "one", "alice", run, state).unwrap();
         (root, run)
+    }
+    #[test]
+    fn suspended_job_requires_explicit_owner_resume_of_the_original_contract() {
+        let (root, run) = archived_fixture("suspended");
+        let task = "Synthetic archive fixture";
+        assert!(resume_interrupted(&root, "one", "alice", run, task).is_err());
+        assert!(resume(&root, "one", "bob", run, task).is_err());
+        assert!(resume(&root, "one", "alice", run, "Changed objective").is_err());
+        assert_eq!(
+            resume(&root, "one", "alice", run, task).unwrap(),
+            vec!["Retain governed context"]
+        );
+        assert!(resume(&root, "one", "alice", run, task).is_err());
+        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn unqualified_submission_is_passive_and_cannot_be_finished_as_accepted_memory() {

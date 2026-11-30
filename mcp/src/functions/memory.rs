@@ -8,7 +8,14 @@ use anyhow::{bail, Context, Result};
 use rusqlite::params;
 use serde::Deserialize;
 use serde_json::{json, Value};
-pub struct Append;
+pub struct Append {
+    persistence: crate::repository::Engine,
+}
+impl Append {
+    pub fn new(persistence: crate::repository::Engine) -> Self {
+        Self { persistence }
+    }
+}
 pub struct Search;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -85,21 +92,20 @@ impl Tool for Append {
             .iter()
             .map(|r| json!({"id":r.id,"sha256":r.sha256}))
             .collect::<Vec<_>>();
-        context.db.execute(
-            "INSERT INTO mcp_memory VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
-            params![
-                id,
-                context.scope.run.to_string(),
-                context.scope.actor,
-                serde_json::to_string(&context.scope.phase)?,
-                args.kind,
-                args.body,
-                hash,
-                json!(refs).to_string(),
-                context.policy.revision as i64,
-                now_ms() as i64
-            ],
-        )?;
+        self.persistence
+            .repository::<crate::repository::entities::MemoryRecord>(context.db)
+            .insert(&crate::repository::entities::MemoryRecord {
+                id: id.clone(),
+                run_id: context.scope.run.to_string(),
+                agent: context.scope.actor.clone(),
+                phase: serde_json::to_string(&context.scope.phase)?,
+                kind: args.kind,
+                body: args.body,
+                sha256: hash.clone(),
+                source_refs: json!(refs).to_string(),
+                policy_revision: context.policy.revision as i64,
+                created: now_ms() as i64,
+            })?;
         Ok(
             json!({"id":id,"sha256":hash,"sender":context.scope.actor,"policy_revision":context.policy.revision as i64,"source_refs":refs}),
         )

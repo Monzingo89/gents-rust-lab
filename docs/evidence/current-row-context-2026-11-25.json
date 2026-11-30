@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Current owned native inventory row retention and current-assignment context; development fixtures, not real-model qualification",
+  "passed": true,
+  "before_files": 1409,
+  "changed_existing": [
+    "crates/harness/src/autonomy.rs",
+    "crates/harness/src/campaign.rs",
+    "crates/harness/src/context.rs",
+    "crates/harness/src/coordination/tests.rs",
+    "crates/harness/src/local_runtime.rs",
+    "crates/harness/src/main.rs",
+    "crates/harness/src/provider.rs",
+    "crates/harness/src/semantic_memory.rs",
+    "crates/harness/src/worker_packet.rs",
+    "crates/harness/src/workflow.rs",
+    "docs/162-local-execution-baseline.md",
+    "mcp/src/functions/item_batch.rs",
+    "mcp/src/item_research/mod.rs",
+    "mcp/tests/item_research.rs",
+    "scripts/check.sh"
+  ],
+  "unchanged_existing_files": 1394,
+  "new_files": [
+    "docs/item-research/current-row-context.md",
+    "docs/evidence/current-row-context-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "crates/harness/src/autonomy.rs": "35b8b199cd45f2f660fa7db46f0b9861c319941114b2389f6f95ca357af7fc71",
+    "crates/harness/src/campaign.rs": "1cc77dad5229048e6ea1a9a42a8f72d785c480bf2178e610a992a8b5e7ac762e",
+    "crates/harness/src/context.rs": "0b744ff2ac596e457e494f06967db825659f7ab644f69912f76a2095c538a29b",
+    "crates/harness/src/coordination/tests.rs": "684f16ddfa3c9425bcd3d9de9e752d3aa21c73d3c2fb84583738ae9abf1544a3",
+    "crates/harness/src/local_runtime.rs": "d6db9f5580d3211a58930ddd2753d9bccde0881de3887a001da6401f5405eb8c",
+    "crates/harness/src/main.rs": "00633a2dac4c14014ed9fa9cc403ee70ddd6cc96de86cb33859485f0ea7979de",
+    "crates/harness/src/provider.rs": "2a0cd51b2eba7c9c22edf570cc25bbe7d504eec79ed91c09c4fc05897328b21d",
+    "crates/harness/src/semantic_memory.rs": "edbb00782212cf1c7a659b7401921793dee7efa9c2e84a47a0e778e948b2aff4",
+    "crates/harness/src/worker_packet.rs": "4bafae2d8936854293e9f84630f648dbbac6d0d7387abce917113197db318bdf",
+    "crates/harness/src/workflow.rs": "76fc5dc85920a1c77bc6bd60206d367dc95bd9ab96adf2edecd52b0d41e7be8b",
+    "docs/162-local-execution-baseline.md": "c58d55faed97fe31c8bf1e8e4300e2fd8cb064b3aab214bb6e72878669c23fe7",
+    "mcp/src/functions/item_batch.rs": "3bdd024fd45b204eecf14362ec96624a2c487bbd054b11624aaedd534287df48",
+    "mcp/src/item_research/mod.rs": "a71380c3a16301833bb1b9dd0f795e6f2f4b4fb614efca5fe3c7574f4ffca276",
+    "mcp/tests/item_research.rs": "c17f3abe096970bd2e2515be3128a7274c340a2776d06151b00924f3ada1c301",
+    "scripts/check.sh": "26c1137b219640745d592e01b0d8ea452984f2fc1b73e954108dcf2657f5977b",
+    "docs/item-research/current-row-context.md": "fed4804dd732db3e92aa263b1c065f92aa670fb1e327557fc6a25d6ae402a2ad"
+  },
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "before_manifest": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/before-sha256.json",
+    "sha256": "f1a90b2ff115ea3203e8c417983a92003d47ae7304ded283824dd4d34fae19b1"
+  },
+  "baseline": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/baseline.json",
+    "sha256": "58ccd3ab4c0b7073d04db60a32b1f7a927c9cb5a07c73efd744abe1f189b888b"
+  },
+  "initial_formatter_negative": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/red.json",
+    "sha256": "f4b75d57acc2f56205482f904a5c1049638a66b8373267faa92e0b205ef0a993"
+  },
+  "actual_native_formatter_negative": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/actual-red.json",
+    "sha256": "16463cae9abea69c5a8012b48e89faccbd651bc717fc52fdcec15ab05377fecc"
+  },
+  "temporary_red_source_restoration": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/actual-red-source-custody.json",
+    "sha256": "c1e2fc5fcbeb80a2771b12e0db299a4de2b9135102092e66900219e682bd279d"
+  },
+  "initial_invalid_new_cell_fixture": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/initial-targeted.json",
+    "sha256": "837f9a70c9ed42d1dca91d68cbc69a70e1a4c2723f4919590456d581d25a8afe"
+  },
+  "native_inventory_checks": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/targeted-final.json",
+    "sha256": "b9cdf1e5dcdc39edc98d7b515eb0c622455fed56f52008cc54d998c14ecff3fd"
+  },
+  "checks": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/final-checks.json",
+    "sha256": "0eae635240db520ec990beeba53802f085014d2210d02d33c4d30d99209bfa97"
+  },
+  "initial_workspace_timeout": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/initial-checks.json",
+    "sha256": "7b214337289d4d83e8dba296bcd2094c6c72f9fcbee2eadb17c3203cbc7b487c"
+  },
+  "second_workspace_timeout": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/clippy-retry-checks.json",
+    "sha256": "0da1d852d6c45ef4e4b65d40303e9b261eae196a57a7af3bc0ef4eeb024613d4"
+  },
+  "package_timeout": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/clippy-isolation-attempt.json",
+    "sha256": "0c7b0521c091d22966d94bcf0c807059a82afd1e115d2aad2e4aa8e0e81aeb21"
+  },
+  "bounded_compilation": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/clippy-compilation-checks.json",
+    "sha256": "c749584f87daea7f01447c88972d8cd1dd2015b1c70218a3a0ef0e9d5bf6a6bc"
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/870a55b6-52f3-4937-8614-00a5f9334b5b/report.json",
+    "sha256": "397d44d4912858f862e6eb2e05e0c3ba29d264bb619fb6fe2c324b138586e73d"
+  },
+  "fresh_python": {
+    "path": "data/python-checks/7abe8091-cd0c-4386-8750-e1672e77e616/report.json",
+    "sha256": "2812927ef692c6212b0b7a1a9510725d6217b8aee3af9e074a247ab51dfbf3e5"
+  },
+  "python_command": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/python-current-check.json",
+    "sha256": "1e5b3d5b3512f74a564c20b8865f4300d53fa9be7218a9e88f5394bf9e967591"
+  },
+  "preservation": {
+    "path": "data/claim-context-checks/214d6c7a-eb82-4060-9f4d-519811be62c5/preservation.json",
+    "sha256": "824e489eecbda7792783881699df558da532207f004465cd985a7e631e562bb7"
+  },
+  "validation_counts": {
+    "native_inventory_passed": 20,
+    "harness_passed": 498,
+    "harness_opt_in_ignored": 27,
+    "native_library_passed": 114,
+    "native_library_opt_in_ignored": 4,
+    "native_governance_file_passed": 46,
+    "process_cleanup_passed": 7,
+    "offline_integration_checks_passed": 11,
+    "first_party_python_files": 178,
+    "python_checks_passed": 15
+  },
+  "changes": [
+    "Retain bounded matching-receipt native claim values in durable host journals while optional model history keeps its old excerpt bound.",
+    "Read only an already-current actor-owned claim through existing DetachedCall admission and native inventory loader; no lease, effect, runtime grant or tool receipt.",
+    "Keep current row data across both context reductions with shared InputCoverage and optional completed local input digest receipt.",
+    "Reuse scoped recovery compact projection for ordinary governed assignments without modifying legacy unassigned protocol.",
+    "Register existing process-cleanup regressions in the broad check entrypoint."
+  ],
+  "retained_failures": [
+    "Initial new formatter fixture used an oversized cell; the valid actual native regression then reproduced the original loss. Existing cell/parser limits and original assertions remain unchanged.",
+    "Two workspace and one MCP-package Clippy commands reached their original 240-second limits without diagnostics. Three bounded target groups passed; the original unchanged strict all-target workspace command then passed in 6.92 seconds. No limit or lint rule was weakened."
+  ],
+  "measurements": {
+    "generative_model_calls": 0,
+    "paid_calls": 0,
+    "provider_runtime_fees_usd": 0,
+    "real_item_identity_accuracy": null,
+    "real_task_completion": null,
+    "total_development_or_hardware_cost_usd": null
+  },
+  "current_claim_limit_bytes": 16000,
+  "max_native_lookup_hints": 8,
+  "python_sources_unchanged": 178,
+  "original_inventory_tests_byte_prefix_preserved": true,
+  "original_harness_assertions_preserved": true,
+  "full_goal_qualified": false,
+  "remaining": [
+    "Retain native original-document source identities across admission, then repeat only after a source-bound regression and validation.",
+    "Qualify generic exact attribute matching and independent visual accuracy without promoting generated observations.",
+    "Entire original immutable checklist including video and approved session/human handoffs."
+  ],
+  "real_trial": {
+    "driver-preservation": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/driver-preservation.json",
+      "sha256": "26a6d5a49ed545192f5e426c973a438424437634e38c7c0631db19993a70f150"
+    },
+    "preflight": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/preflight.json",
+      "sha256": "7a2be69b85ea2d4a8f704c249756f8b5bdfc3dfc68ec12669886ac904c1cc28b"
+    },
+    "freeze": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/freeze.json",
+      "sha256": "5a074645c6c547e4954aaafddb1f81b5db6355ed9551dd2890dd0f375b7cc293"
+    },
+    "command-check": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/command-check.json",
+      "sha256": "858f4f1a3360bd96327175243d364a989eaaab2512f14126d5cabf152bd3af51"
+    },
+    "report": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/report.json",
+      "sha256": "7703a2e1a3333c6400206b554c574a60d3125833ffef46c3639e68e5abdee777"
+    },
+    "execution-observation": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/execution-observation.json",
+      "sha256": "dc34a44cb3003516787ff878a012e1f280cf13fe7abdb697b9421dcb575603bf"
+    },
+    "cleanup-observation": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/cleanup-observation.json",
+      "sha256": "c242f2af2556dec7219ea66e477a7fbe2a176fb566cff52d60c95fadd8bb8aa2"
+    },
+    "ui-observation": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/ui-observation.json",
+      "sha256": "9b7d18bb8e175a1f4af1c99362c455df9d110ca9b74cb253bfb5747d12546ae6"
+    },
+    "lifecycle": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/lifecycle.json",
+      "sha256": "4311b709b400d5eb369f3a8abb363e2be93cb77ec2fab875c5fa0bfe78f8fd93"
+    },
+    "runtime-bundle": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/runtime-bundle.json",
+      "sha256": "832bb020b5312dd4fa12abdd8f6997db7e98ba8d7a69b0a0f64fb112f4691e19"
+    },
+    "final-run": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/final-run.json",
+      "sha256": "921947ef91ff77e3073ca23fb0634e3c69829f1b8b5e727364d981df145550a1"
+    },
+    "unanswered-attention": {
+      "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/unanswered-attention.json",
+      "sha256": "9aab7bdab31cc80f14fae879926b3790e6598b8dc880be0b8227ea06455bc32c"
+    }
+  }
+}

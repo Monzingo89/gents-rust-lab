@@ -1,4 +1,5 @@
 //! Role-specific local compatibility probes, not enterprise admission.
+pub mod observations;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};

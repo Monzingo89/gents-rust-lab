@@ -60,7 +60,7 @@ struct NativeInput {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     argument_slots: Vec<usize>,
 }
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 40
         && id
@@ -68,19 +68,12 @@ fn valid_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 fn validate_source(tool: &str, arguments: &Value) -> Result<()> {
-    let catalog = gents_local_mcp::Registry::new().catalog();
-    let metadata = catalog["tools"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|t| t["name"] == tool)
-        .context("unregistered native source")?;
+    EmbeddedContracts.validate(tool, arguments)?;
     ensure!(
-        metadata["read_only"] == true
-            || (tool == "files" && matches!(arguments["op"].as_str(), Some("read" | "list"))),
+        gents_local_mcp::Registry::new().read_only_call(tool, arguments),
         "CEO native sources must be read-only"
     );
-    EmbeddedContracts.validate(tool, arguments)
+    Ok(())
 }
 pub fn merge_inputs(current: &Value, incoming: &Value) -> Result<Value> {
     let mut retained: Vec<NativeInput> = serde_json::from_value(if current.is_null() {
@@ -243,13 +236,37 @@ pub fn bind_input_schema(schema: &mut Value, inputs: &Value) -> Result<()> {
     Ok(())
 }
 
+fn read_only_operation_schema(
+    registry: &gents_local_mcp::Registry,
+    name: &str,
+    mut schema: Value,
+) -> Option<Value> {
+    if let Some(branches) = schema.get_mut("oneOf").and_then(Value::as_array_mut) {
+        *branches = std::mem::take(branches)
+            .into_iter()
+            .filter_map(|branch| read_only_operation_schema(registry, name, branch))
+            .collect();
+        return (!branches.is_empty()).then_some(schema);
+    }
+    let op = &mut schema["properties"]["op"];
+    if let Some(value) = op["const"].as_str() {
+        return registry
+            .read_only_call(name, &json!({"op":value}))
+            .then_some(schema);
+    }
+    if let Some(values) = op["enum"].as_array_mut() {
+        values.retain(|value| registry.read_only_call(name, &json!({"op":value})));
+        return (!values.is_empty()).then_some(schema);
+    }
+    None
+}
 fn source_schemas() -> Vec<Value> {
-    gents_local_mcp::Registry::new().catalog()["tools"]
+    let registry = gents_local_mcp::Registry::new();
+    registry.catalog()["tools"]
         .as_array().unwrap().iter().filter_map(|tool| {
-            let mut schema=tool["inputSchema"].clone();
-            if tool["name"]=="files" {
-                schema["oneOf"].as_array_mut().unwrap().retain(|branch|branch["properties"]["op"]["const"]!="write");
-            } else if tool["read_only"]!=true { return None; }
+            let schema=if tool["read_only"]==true {tool["inputSchema"].clone()} else {
+                read_only_operation_schema(&registry,tool["name"].as_str()?,tool["inputSchema"].clone())?
+            };
             Some(json!({"type":"object","additionalProperties":false,"required":["id","tool","arguments"],"properties":{"id":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[A-Za-z0-9_-]{1,40}$"},"actor":{"type":"string"},"tool":{"type":"string","const":tool["name"]},"arguments":schema}}))
         }).collect()
 }
@@ -489,11 +506,8 @@ pub fn compile_graph_capabilities(raw: &Value, inputs: &Value) -> Result<(Value,
             )
         };
         validate_source(tool, args)?;
-        tools.insert(if tool == "files" {
-            format!(
-                "files:{}",
-                args["op"].as_str().context("file operation missing")?
-            )
+        tools.insert(if let Some(op) = args["op"].as_str() {
+            format!("{tool}:{op}")
         } else {
             tool.to_string()
         });
@@ -1099,6 +1113,59 @@ fn compile_with_facts(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn decoder_read_only_operations_match_runtime_policy_and_compile_inventory_artifacts() {
+        let schemas = source_schemas();
+        let table = schemas
+            .iter()
+            .find(|schema| schema["properties"]["tool"]["const"] == "table_document")
+            .unwrap();
+        assert_eq!(table["properties"]["arguments"]["oneOf"][0],EmbeddedContracts.input_schema("table_document").unwrap()["oneOf"][0],"the original read schema must survive byte-shape narrowing without inserted null schema keywords");
+        for (name, expected) in [
+            ("table_document", vec!["read"]),
+            ("image_asset", vec!["inspect"]),
+            ("item_batch", vec!["history", "inspect"]),
+            ("files", vec!["list", "read"]),
+        ] {
+            let schema = schemas
+                .iter()
+                .find(|schema| schema["properties"]["tool"]["const"] == name)
+                .unwrap_or_else(|| panic!("decoder omitted {name}"));
+            let ops =
+                gents_local_mcp::contracts::operation_names(&schema["properties"]["arguments"]);
+            assert_eq!(ops, expected.into_iter().map(str::to_owned).collect());
+            for op in ops {
+                assert!(gents_local_mcp::Registry::new().read_only_call(name, &json!({"op":op})));
+            }
+        }
+        assert!(!schemas
+            .iter()
+            .any(|schema| schema["properties"]["tool"]["const"] == "public_capture"));
+        let proposal = json!({"assignments":[{"actor":"Reader","task":"Read pinned inventory and save its rows","tools":["table_document:read","files:read","files:write"],"acceptance":["Native row readback"]}],"native_contracts":{"sources":[{"id":"inventory-read","actor":"Reader","tool":"table_document","arguments":{"op":"read","path":"inventory.csv","expected_sha256":"a".repeat(64)}}],"artifacts":[{"source":"inventory-read","writer":"Reader","path":"rows.json","pointer":"/rows","encoding":"json"}]}});
+        let bindings = compile(&proposal).unwrap();
+        assert_eq!(bindings[0]["source_tool"], "table_document");
+        assert_eq!(bindings[0]["arguments"]["op"], "read");
+    }
+    #[test]
+    fn native_source_uses_registered_operation_read_only_policy() {
+        assert!(validate_source(
+            "table_document",
+            &json!({"op":"read","path":"inventory.csv","offset":0,"limit":32})
+        )
+        .is_ok());
+        assert!(validate_source(
+            "table_document",
+            &json!({"op":"create","output":"changed.csv","columns":["ID"],"rows":[]})
+        )
+        .is_err());
+        assert!(validate_source("table_document", &json!({"op":"delete_rows","path":"inventory.csv","output":"changed.csv","indices":[0],"expected_sha256":"a".repeat(64)})).is_err());
+        assert!(validate_source(
+            "table_document",
+            &json!({"op":"read","path":"inventory.csv","limit":65})
+        )
+        .is_err());
+        assert!(validate_source("unregistered", &json!({})).is_err());
+    }
     fn proposal() -> Value {
         json!({"assignments":[{"actor":"Analyst","task":"Calculate","tools":["integer_arithmetic"],"acceptance":["native result"]},{"actor":"Writer","task":"Save and verify","tools":["files:read","files:write"],"acceptance":["exact native bytes"]}],"native_contracts":{
             "sources":[{"id":"calculation","actor":"Analyst","tool":"integer_arithmetic","arguments":{"calculations":[{"id":"input","values":[7,-10],"subtract":2}]}}],

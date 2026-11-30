@@ -4,29 +4,52 @@ mod audio_inspect;
 mod dotnet_check;
 mod files;
 mod host_resources;
+mod image_asset;
+mod item_batch;
 mod media_generate;
 mod memory;
 mod owned_rust_call;
+mod public_capture;
 mod python_check;
 mod rust_verify;
 mod skills;
 mod table;
+mod table_document;
 mod table_join;
 mod table_read;
 mod tasks;
+mod tool_describe;
+mod transcript_match;
+mod transcription;
 pub fn builtins() -> Vec<Box<dyn crate::Tool>> {
+    builtins_with_repository(&crate::repository::Engine::default())
+}
+pub(crate) fn builtins_with_repository(
+    persistence: &crate::repository::Engine,
+) -> Vec<Box<dyn crate::Tool>> {
     vec![
         Box::new(arithmetic::IntegerArithmetic),
         Box::new(audio_inspect::AudioInspect),
+        Box::new(image_asset::ImageAsset),
+        Box::new(public_capture::PublicSource("public_capture")),
+        Box::new(public_capture::PublicSource("public_media")),
+        Box::new(public_capture::CaptureRead(persistence.clone())),
+        Box::new(item_batch::ItemBatch(persistence.clone())),
+        Box::new(item_batch::ItemExport(persistence.clone())),
+        Box::new(transcript_match::TranscriptMatch(persistence.clone())),
+        Box::new(transcription::Transcription(false)),
+        Box::new(transcription::Transcription(true)),
         Box::new(media_generate::ImageGenerate),
         Box::new(media_generate::AudioGenerate),
         Box::new(table::TableAggregate),
         Box::new(table_join::TableJoin),
         Box::new(table_read::TableReadJson),
-        Box::new(memory::Append),
+        Box::new(table_document::TableDocument),
+        Box::new(memory::Append::new(persistence.clone())),
         Box::new(memory::Search),
         Box::new(skills::List),
         Box::new(skills::Read),
+        Box::new(tool_describe::Describe),
         Box::new(files::Files),
         Box::new(host_resources::HostResources),
         Box::new(rust_verify::RustVerify),
@@ -35,16 +58,16 @@ pub fn builtins() -> Vec<Box<dyn crate::Tool>> {
         Box::new(dotnet_check::DotnetCheck(false)),
         Box::new(dotnet_check::DotnetCheck(true)),
         Box::new(owned_rust_call::OwnedRustCall),
-        Box::new(tasks::TaskTool("destructure_task")),
-        Box::new(tasks::TaskTool("list_capabilities")),
-        Box::new(tasks::TaskTool("discover_models")),
-        Box::new(tasks::TaskTool("execute_task")),
-        Box::new(tasks::TaskTool("get_task_status")),
-        Box::new(tasks::TaskTool("cancel_task")),
-        Box::new(tasks::TaskTool("ingest_sources")),
-        Box::new(tasks::TaskTool("search_knowledge")),
-        Box::new(tasks::TaskTool("inspect_cache")),
-        Box::new(tasks::TaskTool("invalidate_cache")),
+        Box::new(tasks::TaskTool("destructure_task", persistence.clone())),
+        Box::new(tasks::TaskTool("list_capabilities", persistence.clone())),
+        Box::new(tasks::TaskTool("discover_models", persistence.clone())),
+        Box::new(tasks::TaskTool("execute_task", persistence.clone())),
+        Box::new(tasks::TaskTool("get_task_status", persistence.clone())),
+        Box::new(tasks::TaskTool("cancel_task", persistence.clone())),
+        Box::new(tasks::TaskTool("ingest_sources", persistence.clone())),
+        Box::new(tasks::TaskTool("search_knowledge", persistence.clone())),
+        Box::new(tasks::TaskTool("inspect_cache", persistence.clone())),
+        Box::new(tasks::TaskTool("invalidate_cache", persistence.clone())),
     ]
 }
 

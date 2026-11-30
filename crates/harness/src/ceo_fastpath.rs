@@ -26,6 +26,7 @@ pub(crate) fn plain_initial(input: &Value) -> bool {
                     | "planning_constraints"
                     | "message_kind"
                     | "task_input"
+                    | "initial_planning"
             )
         })
     {
@@ -33,6 +34,9 @@ pub(crate) fn plain_initial(input: &Value) -> bool {
     }
     if !input["planning_mode"].is_null()
         || !input["planning_constraints"].is_null()
+        || input
+            .get("initial_planning")
+            .is_some_and(|mode| mode != "adaptive")
         || (!input["message_kind"].is_null() && input["message_kind"] != "requirements")
     {
         return false;
@@ -100,17 +104,20 @@ pub fn try_answer(
         // unconnected task identity for the same conversation.
         return Ok(None);
     }
-    let body = json!({"id":id,"revision":1,"status":"answered","messages":[
+    let mut body = json!({"id":id,"revision":1,"status":"answered","messages":[
         {"role":"user","kind":"requirements","message":message,"at_ms":now},
         {"role":"ceo","message":answer_text(&result),"at_ms":now}],
         "task_request":request,"task_result":result,"policy_installed":false,"tools_executed":false,
         "source_inputs":[],"source_files":[],"proposed_artifact_bindings":[]});
+    if let Some(mode) = input.get("initial_planning") {
+        body["initial_planning"] = mode.clone();
+    }
     tx.execute(
         "INSERT INTO ceo_planning VALUES(?1,1,'answered',?2)",
         params![id.to_string(), body.to_string()],
     )?;
     tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'ceo_task_answered',?2,?3)", params![id.to_string(),
-        json!({"task_id":result.task_id,"path":result.actual_path,"verification_state":result.verification_state,
+        json!({"input_sha256":crate::company_factory::digest(input)?,"task_id":result.task_id,"path":result.actual_path,"verification_state":result.verification_state,
             "generative_model_calls":0,"result_sha256":gents_local_mcp::digest(&serde_json::to_vec(&result)?),"policy_installed":false,"tools_executed":false}).to_string(),now as i64])?;
     tx.commit()?;
     Ok(Some(body))
@@ -183,5 +190,25 @@ mod tests {
             input[key] = value;
             assert!(!plain_initial(&input), "{key}");
         }
+    }
+
+    #[test]
+    fn adaptive_initial_mode_preserves_cache_eligibility_without_accepting_unknown_modes() {
+        let base =
+            json!({"message":"an exact ask","expected_revision":0,"initial_planning":"adaptive"});
+        assert!(plain_initial(&base));
+        for mode in [
+            Value::Null,
+            json!(false),
+            json!("always"),
+            json!({"grant":"shell"}),
+        ] {
+            let mut input = base.clone();
+            input["initial_planning"] = mode;
+            assert!(!plain_initial(&input));
+        }
+        let mut constrained = base;
+        constrained["source_files"] = json!([{"id":"retained-file"}]);
+        assert!(!plain_initial(&constrained));
     }
 }

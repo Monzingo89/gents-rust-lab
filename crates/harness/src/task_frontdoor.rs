@@ -81,6 +81,9 @@ pub enum Operation {
     CancelTask {
         task_id: Uuid,
     },
+    ResumeTask {
+        task_id: Uuid,
+    },
     InspectCache,
     Usage,
     InvalidateCache,
@@ -97,6 +100,12 @@ pub async fn dispatch(
     input: Operation,
 ) -> Result<Value> {
     let runtime = gents_local_mcp::digest(&serde_json::to_vec(&app.config)?);
+    if let Operation::ResumeTask { task_id } = input {
+        return app
+            .task_workflows
+            .resume(app.clone(), root, tenant, subject, task_id)
+            .await;
+    }
     if let Operation::ExecuteStructured {
         request,
         hints,
@@ -230,6 +239,12 @@ pub async fn dispatch(
                 if let Some(settings) = &app.config.task_workflows {
                     value["registered_workflow_execution"]["profiles"] =
                         serde_json::to_value(settings.registry()?.entries())?;
+                    value["registered_workflow_execution"]["continuation"] = json!({
+                        "operation":"resume_task","identifier":"original subscriber task_id",
+                        "scope":"interrupted registered owner workflows with a durable checkpoint",
+                        "automatic_replay":false,"original_budget_and_deadline_retained":true,
+                        "restored_outputs":"unverified drafts; current source/access checks and validators still apply"
+                    });
                 }
                 value["grounded_generation"] = json!({"installed":true,"enabled":app.config.task_answers.is_some(),"template":"grounded_answer/v1","one_provider_invocation_per_job":true,"answer_verification":"citations_checked_answer_unverified","verified_answer_cache_promotion":false,"async_status_and_cancel":true});
             }
@@ -270,7 +285,9 @@ pub fn operation(
                 hints,
             )?)?
         }
-        Operation::ExecuteWorkflow { .. } | Operation::ExecuteStructured { .. } => {
+        Operation::ExecuteWorkflow { .. }
+        | Operation::ExecuteStructured { .. }
+        | Operation::ResumeTask { .. } => {
             anyhow::bail!("workflow execution requires async host service")
         }
         Operation::ApproveEquivalence { rule } => {

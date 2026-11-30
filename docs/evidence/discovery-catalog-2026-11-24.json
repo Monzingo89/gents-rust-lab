@@ -1,0 +1,442 @@
+{
+  "date": "2026-11-24",
+  "timezone": "America/Chicago",
+  "scope": "Existing broker/attention capability discovery through the current CEO catalog and factory; not a completed research job",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "history_changed": false,
+    "original_snapshot_paths_present": 1290,
+    "original_snapshot_paths_missing": []
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "frontend": "existing root npm/web",
+    "new_crates": 0,
+    "new_dependencies": 0,
+    "new_executor_or_registry": false,
+    "new_di_container": false,
+    "permission_or_db_migrations": 0,
+    "repository_moves": 0
+  },
+  "source_sha256": {
+    "crates/harness/src/planning_catalog.rs": "e32de224f58c5ea216f9e8175b2876866a19d09dbe980d90f121ffbbd79f4e49",
+    "crates/harness/src/company_factory/repositories.rs": "167fd0cdc5336c53fb12643fb0e8903f724b0b345d15710f3c1711dd9878faea",
+    "crates/harness/src/recovery_scope.rs": "da84bafe588e65c3a8db5b17b1c27e022f7b9a47bec4682f0532e11123269df6",
+    "scripts/ceo-tool-scope-browser-smoke.mjs": "16694259a470c3dee263470b9f006780069799f690002e6c8a48fff91614a3bb",
+    "docs/item-research/discovery-catalog.md": "ba187b57328ec20335b4069ff330d5c5ecf448a3fc01051a1f39ef423f45f132",
+    "docs/162-local-execution-baseline.md": "99042f1ba857c19d7babbb9b1b5ba4fb314883be3ac0753ad0d99183ef11eb6e",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "config/company-tools.json": "8196b40387bdaa3f5798671809224aaf9e8fc76a058684566b7a0d5c32af659f",
+    "config/company-tool-inputs.json": "0016386b637ba2086bde8d7797b4f3741f0aa3aea93fbe07da796d21824a55d2",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "crates/harness/src/ceo_team.rs": "4f49330be3754384ce76c7a8fe7f5c72888a5c169e21163bcd476eac559ee7c8"
+  },
+  "unchanged_since_slice_start": [
+    "config/company-tools.json",
+    "config/company-tool-inputs.json",
+    "mcp/src/safety.rs",
+    "docs/item-research/requirements.md",
+    "crates/harness/src/ceo_team.rs"
+  ],
+  "slice_diffs": {
+    "crates/harness/src/planning_catalog.rs": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/slice-diffs/crates/harness/src/planning_catalog.rs.patch",
+      "sha256": "670e0c1a2a68755cd249ff95fb92d290445d2fdc3c46e58605f95af8538a3cec"
+    },
+    "crates/harness/src/company_factory/repositories.rs": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/slice-diffs/crates/harness/src/company_factory/repositories.rs.patch",
+      "sha256": "384d62552ad25d2029999c661adf71d1c316e6158997d8a12d9f3097bbda1cbd"
+    },
+    "crates/harness/src/recovery_scope.rs": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/slice-diffs/crates/harness/src/recovery_scope.rs.patch",
+      "sha256": "e396ae82aff818c048bb34d0fb8c8b1b1bcbabebe8647cdb4e51c963aef33b09"
+    },
+    "docs/162-local-execution-baseline.md": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/slice-diffs/docs/162-local-execution-baseline.md.patch",
+      "sha256": "36802c840a7a0162feec81d5a586f074814256f547ed6a99f992516b1526fdd2"
+    }
+  },
+  "validation": {
+    "baseline": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/baseline.json",
+      "sha256": "23807af5ff830f42be8f937e0bcb2c9931643b1e6c9869080585af2d42ac68a3",
+      "name": "baseline-planning-catalog",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "planning_catalog",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 160.808,
+      "log": "baseline-planning-catalog.log",
+      "log_sha256": "75bbc0bc22fae232f201980a0c942fbc7710a5cec20068398bcc1e9b0de2d8d2",
+      "observations": []
+    },
+    "harness-tests": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/harness-tests.json",
+      "sha256": "28662fe084ce3decc7cb4a0697816333f7eeecaa794575786c74cf5d64abb65b",
+      "name": "harness-tests",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 35111.657,
+      "log": "harness-tests.log",
+      "log_sha256": "b36c9592f5d0b6973289524205ead25ca0b29f59f2db39bf73c924a6a2ae6be4",
+      "observations": []
+    },
+    "clippy": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/clippy.json",
+      "sha256": "4924d528c6d22b819ad9e206fadca12723338a8084fc025c8668f0f9bd8d082e",
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 8163.047,
+      "log": "clippy.log",
+      "log_sha256": "92a21a30320e903ada70808a9a5196d6e849541d4ddc6906e905e466f1856290",
+      "observations": []
+    },
+    "rustfmt": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/rustfmt.json",
+      "sha256": "63887db193d4ad4db03198f2cfa68afc86784afb054c8306d880804f5ccd9b9f",
+      "name": "rustfmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 799.377,
+      "log": "rustfmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": []
+    },
+    "native-denials": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/native-denials.json",
+      "sha256": "805a23ac9853280e0ff667feecf12c0260435ec5fb78e3a8c4fda2a3326c9ac3",
+      "name": "native-denials",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "intake_replans",
+        "--test",
+        "governed_tools",
+        "--test",
+        "native_task_queue",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 2760.463,
+      "log": "native-denials.log",
+      "log_sha256": "5dbd47865b8429cde3722f2d6fa385e1162d5d186c83ca5d8278b68daf76e239",
+      "observations": []
+    },
+    "broker-tests": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/broker-tests.json",
+      "sha256": "29ed6b2da7d95fcaf7207964a6fb3ef4958078b3496bcb2854f1aa4aa3ec046a",
+      "name": "broker-tests",
+      "command": [
+        ".venv-inference/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_company_tools.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 265.538,
+      "log": "broker-tests.log",
+      "log_sha256": "cbba8030d23e1711fe549f2ed85fcafb494af138ea34f0c4e78cb34dbb0d9e5b",
+      "observations": []
+    },
+    "tool-scope-node": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/tool-scope-node.json",
+      "sha256": "c09691b59c67e1e03e9b5c1a77b91c91f84e9fe8d8ac7d22a8751e3895017b4a",
+      "name": "tool-scope-node",
+      "command": [
+        "node",
+        "--test",
+        "scripts/ceo-tool-scope.test.mjs"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 58.072,
+      "log": "tool-scope-node.log",
+      "log_sha256": "f571391fa6bbd3f344d8a12d4bb0b59a1ee6f21570c23589e6ad9c103d88eb11",
+      "observations": []
+    },
+    "offline-baseline": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/offline-baseline.json",
+      "sha256": "03671d47415ddaa9c8d7d9df4ff7fb3c39fee8657eb72cdd239fbcce2ceaa60d",
+      "name": "offline-baseline",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 154234.704,
+      "log": "offline-baseline.log",
+      "log_sha256": "089be365f7a97997bea88d29bd974a9b9e603e985e0933bc7ad542bc16c560b4",
+      "observations": []
+    },
+    "attention-smoke": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/attention-smoke.json",
+      "sha256": "584c8e7445373ffd934bbc38ba06acddf0172bbf39fae41598bf59c71097a007",
+      "name": "attention-smoke",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": false,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 41033.859,
+      "log": "attention-smoke.log",
+      "log_sha256": "b7fe6b1c2716688b8eaf3e484b0d2e2f6c51d2c2f9c8ce623bc0070709817907",
+      "observations": []
+    },
+    "attention-diagnostic": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/attention-diagnostic.json",
+      "sha256": "e2f79343bc88ce9fb14428813862f823bbaa3254a1d6d5452a8aea001d949816",
+      "name": "attention-diagnostic",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "/Users/rmonzingo/repo-applications/gents-rust-lab/data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/retain-attention.py"
+      ],
+      "passed": false,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 41047.317,
+      "log": "attention-diagnostic.log",
+      "log_sha256": "c31ec5968e91b4b43285fb699e43d85be63f5f3b0f1045a477d66244ac34ff9c",
+      "observations": []
+    },
+    "browser-command": {
+      "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/browser-command.json",
+      "sha256": "17fa55bd8e9e2c50357415eb37a682fcc96aa4a400b47abda13213d060c0b748",
+      "name": "browser-command",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "/Users/rmonzingo/repo-applications/gents-rust-lab/data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/browser-fixture.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 4589.609,
+      "log": "browser-command.log",
+      "log_sha256": "709d258f58e3aa8249e4f20a0a6078b5dc84a3704f65f396ba9524dd432d269b",
+      "observations": [
+        {
+          "name": "browser",
+          "command": [
+            "node",
+            "scripts/ceo-tool-scope-browser-smoke.mjs",
+            "http://127.0.0.1:51345",
+            "tool-scope-fixture-c64dc89986244a1da6e4f8e3f213de2f",
+            "ea235d09-3d4f-437b-8678-6ef0ceae43b6",
+            "98832788-28b2-45eb-88ee-de73afe45954",
+            "/Users/rmonzingo/repo-applications/gents-rust-lab/data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/browser"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "elapsed_ms": 3253.034,
+          "log": "browser.log",
+          "log_sha256": "89757e439bb984c889eac295111160781851365d123b83173c3df1c73f7764bc",
+          "observations": [
+            {
+              "passed": true,
+              "scope": "Actual harness/DOM; explicitly synthetic saved planning conversations. No model/task/policy execution.",
+              "reviewed_broker_capabilities_visible": true,
+              "unreviewed_broker_actions_not_offered": true,
+              "restored_exact_scope": true,
+              "unrestricted_session_clears_stale_scope": true,
+              "new_conversation_resets_scope": true,
+              "reconnection_resets_scope": true,
+              "explicit_empty_selection": true,
+              "mutation_requests": 0,
+              "actual_model_calls": 0,
+              "page_errors": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "python": {
+    "path": "data/python-checks/980e8765-52a1-4b7b-8239-a5d080224883/report.json",
+    "sha256": "f7b907add63b04101fe35a2ce2e064a135bf247004dded24e09f1b248a65f5ce",
+    "passed": true,
+    "files": 176,
+    "checks": [
+      "Ruff",
+      "Ruff formatting",
+      "Pyright",
+      "Mypy"
+    ],
+    "python_source_edits_in_slice": 0
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/da627af9-0a81-4767-bf68-ec1169057299/report.json",
+    "sha256": "4928edf8b86f17632c02259df871d176c93e635cbf3c06d70c7e369f278f55a0",
+    "passed": true,
+    "checks": 11,
+    "scope": "Synthetic integration, no generative calls"
+  },
+  "actual_ui": {
+    "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/browser/report.json",
+    "sha256": "0f0cbf74094b28a6c819070f0b54388bf1ec6e61f20c20f85d684afad8f5c26d",
+    "passed": true,
+    "scope": "Actual harness/DOM; explicitly synthetic saved planning conversations. No model/task/policy execution.",
+    "reviewed_broker_capabilities_visible": true,
+    "unreviewed_broker_actions_not_offered": true,
+    "restored_exact_scope": true,
+    "unrestricted_session_clears_stale_scope": true,
+    "new_conversation_resets_scope": true,
+    "reconnection_resets_scope": true,
+    "explicit_empty_selection": true,
+    "mutation_requests": 0,
+    "actual_model_calls": 0,
+    "page_errors": []
+  },
+  "lifecycle": {
+    "schema_version": 1,
+    "scope": "owned probe control plane; not model/tool/task readiness",
+    "native_bundle_id": "f573d5f988c3eab2d4e4947cc95b745902cfeb01f385bfe4a5ccfd7fbe9530f5",
+    "startup_id": "eabe71d9-8d79-4d7a-b0fe-6564d4b6938b",
+    "control_plane_ready": true,
+    "child_exit_code": 0,
+    "shutdown_forced": false,
+    "failure_type": null,
+    "cleanup_failure_type": null,
+    "elapsed_seconds": 4.15018916700501
+  },
+  "unresolved_attention_smoke": {
+    "context_budget_worker_failures": 14,
+    "first_worker_failure": {
+      "seq": 8,
+      "kind": "call_failed",
+      "agent": "Engineer Gent",
+      "model": "mock / autonomy-fixture",
+      "message": "Context preparation exceeded the model budget; provider was not called and no usage was incurred."
+    },
+    "waiting_question_observed": false,
+    "human_restart_resume_qualified": false,
+    "failed_assertion": "Waiting for nonempty attention at step 6",
+    "source_assertions_changed": false,
+    "diagnostic_state_path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/attention-state"
+  },
+  "inference": {
+    "new_actual_model_calls": 0,
+    "new_paid_calls": 0,
+    "new_provider_fees_usd": 0,
+    "research_jobs_approved": 0,
+    "research_jobs_executed": 0,
+    "source_capture_or_item_accuracy_qualified": false
+  },
+  "incumbent": {
+    "http_status": 200,
+    "health": "ok",
+    "port": 8788,
+    "incumbent_pid": 43478,
+    "action": "read-only; no restart",
+    "bundle_id": "84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0",
+    "new_code_loaded": false
+  },
+  "remaining": [
+    "Legacy worker mandatory-context size: attention smoke blocked before provider dispatch",
+    "Approved runtime-skill selection in CEO assignments",
+    "Authenticated owner-approved session and credential custody",
+    "Actual CAPTCHA/2FA handoff and session resume",
+    "Typed authorized optional notification integration",
+    "Independent speech/vision/item accuracy",
+    "YouTube and real CEO inventory execution",
+    "Owner-supplied 1000-row inventory and authorized account inputs"
+  ],
+  "browser_freeze_reference": {
+    "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/browser-freeze.json",
+    "sha256": "71c21e80491bd836ab93ab82876ba966534100314cd56e11ab0a5a16dfb44120"
+  },
+  "attention_diagnostic_freeze_reference": {
+    "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/attention-diagnostic-freeze.json",
+    "sha256": "c3f6e4dc18db25d4be776539bf4303d8ed3bc4b7dfd7dc639798011125eb395d"
+  },
+  "control_plane_reference": {
+    "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/control-plane.json",
+    "sha256": "f1abbb4ac35750d9dd01679ce09862dc30de7f35e20663c879bc3bc173667281"
+  },
+  "lifecycle_reference": {
+    "path": "data/ceo-discovery-checks/0ebb6801-a34d-4d12-b596-5b9c12c4a59e/lifecycle.json",
+    "sha256": "fc69b199eaf27193942573cd3fe5944838b7d870dfc25de5e4b248d1b157465d"
+  },
+  "validation_summary": {
+    "harness_passed": 463,
+    "harness_opt_in_ignored": 26,
+    "native_passed": 46,
+    "broker_python_passed": 32,
+    "tool_scope_node_passed": 4,
+    "offline_baseline_checks_passed": 11,
+    "actual_ui_passed": true,
+    "python_static_passed": true,
+    "attention_smoke_failed_invocations": 2,
+    "all_checks_passed": false
+  }
+}

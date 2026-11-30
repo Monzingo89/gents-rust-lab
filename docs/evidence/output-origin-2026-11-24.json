@@ -1,0 +1,331 @@
+{
+  "date": "2026-11-24",
+  "timezone": "America/Chicago",
+  "scope": "Source-versus-generated media routing, finite native classification protocol and native creator-release planning correction; not a completed research job",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "uncommitted": true,
+    "history_changed": false
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "frontend": "existing root npm/web",
+    "new_crates": 0,
+    "new_dependencies": 0,
+    "new_executors_or_model_pools": 0,
+    "new_di_container": false,
+    "db_or_permission_migrations": 0,
+    "repository_moves": 0
+  },
+  "source_sha256": {
+    "crates/harness/src/output_routing.rs": "8c9d3522c744c38406e718b6139acf0d6f6d1f32748bbe91dd2d3bd5aa859b10",
+    "crates/harness/src/architecture_review/mod.rs": "f2a32d06edbe6593f2b0b93d195ff5b1d33d7de4482e05b433cb14a916c8b6f4",
+    "crates/harness/src/architecture_review/contracts.rs": "7a5e951ca471e2d243366219deaff1f609e806da4fb6994b640a8513c2196f6f",
+    "crates/harness/src/architecture_review/tests.rs": "de0cacccbf42cf64011253addc79c4b4eb3a6551ff5e727a207701032237d744",
+    "crates/harness/src/ceo_planning.rs": "86cb6607bba73651cd286a59d8af7a2c309e60a0af62cbeea84b4d5a09fec5f2",
+    "crates/harness/src/local_runtime.rs": "998ee399f5880ba3f269574bb33eb0d26546c38dcef10ed5914748a23af42a91",
+    "mcp/tests/item_research.rs": "075b885d4c9c768ffc6aaf8cf787570d8e429f0f4c27de325b050754438b2b13",
+    "mcp/src/item_research/mod.rs": "029051b3dfe882b7aa9f9e5b8d01bec33e07d12447dfb3c19af57b8fc20c7781",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "web/assets/architecture-review.js": "c203f07e236e61a2b25226ef7a25df94d81e1000039e6f3c8b658e61e3613c7c",
+    "docs/item-research/output-origin.md": "cc67c7ce0371881324a4b485ff37ee0eccb4d680455426b96d2df5b419e85874",
+    "docs/162-local-execution-baseline.md": "f57d837a7d9824ccf9573b43a53dfbcae7d77360c69c802b1c23c36dcfb900ce",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3"
+  },
+  "validation": {
+    "harness-settled": {
+      "path": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/harness-settled.json",
+      "sha256": "9fc76e0114beeb7da71d42095da32179ac9c7dbf2f9b28cd1ee4440da25ac749",
+      "name": "harness-settled",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 54170.704,
+      "log": "harness-settled.log",
+      "log_sha256": "959a1277de6f4bf1bc46b1618278f0dbdf78401e72dc839a34940ebed9b00f33",
+      "observations": []
+    },
+    "clippy-settled": {
+      "path": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/clippy-settled.json",
+      "sha256": "0482fde3c1da2dad086cbf4326aa76c25f0c9a25bd90a71680974ee9baaa7b5e",
+      "name": "clippy-settled",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 9414.802,
+      "log": "clippy-settled.log",
+      "log_sha256": "ff9c37c817ad2b71f814fed2904b4013868a647f3283330e2afe504e4ad0ff8d",
+      "observations": []
+    },
+    "release-native": {
+      "path": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/release-native.json",
+      "sha256": "431e2f1924ef79ca4ba9783957a3edc8fe63f40836cefaec20db72383fc1d3f3",
+      "name": "release-native",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "item_research",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 26112.66,
+      "log": "release-native.log",
+      "log_sha256": "c22be088b8402aaecffcf04c3abab78588cef67ca5e85f63ca1eb597df375f0c",
+      "observations": []
+    },
+    "native-denials": {
+      "path": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/native-denials.json",
+      "sha256": "e0f2cbb858a35ae8169c4556462cbcde5e0b24890aaa3297451cd686466585e2",
+      "name": "native-denials",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "intake_replans",
+        "--test",
+        "governed_tools",
+        "--test",
+        "native_task_queue",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 13650.197,
+      "log": "native-denials.log",
+      "log_sha256": "414df7524128e6c8064b63093bb037122c3629801974baea18c48cdcc0f27e0a",
+      "observations": []
+    },
+    "frontend": {
+      "path": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/frontend.json",
+      "sha256": "7f4dc03edcb7e43f8b86e8d2c11d67fd38c7fd2e98261eecb7ddf27d68d1ed2f",
+      "name": "frontend",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 532.763,
+      "log": "frontend.log",
+      "log_sha256": "533833fbb12fa6f3bf41322d074eb015c76c93b44d8922cdd067ff61aab802f5",
+      "observations": []
+    },
+    "python": {
+      "path": "data/python-checks/4a3d1fdb-61ae-4979-b92a-790f7d771374/report.json",
+      "sha256": "6170032d12145898bd07e10c4157ff314d9176e9b88489934978973a8979cd56",
+      "passed": true
+    },
+    "offline_baseline": {
+      "path": "data/local-evaluation/295a2c19-df06-40ed-bf12-6f91ad288d20/report.json",
+      "sha256": "a9d44c726c79a30070ebc330cd1269902198765b2fbf3a10a0ad756baa5d8a92",
+      "passed": true
+    },
+    "node": {
+      "command": [
+        "node",
+        "--test",
+        "scripts/architecture-review.test.mjs"
+      ],
+      "log": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/node.log",
+      "sha256": "5e46f6b6b27bcf615b2d834dd91abdc4e0773bf2fdd72736f5fcf9e13e9679c8",
+      "passed": true,
+      "tests": 2
+    },
+    "rustfmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true
+    }
+  },
+  "tests": {
+    "harness_passed": 460,
+    "harness_opt_in_ignored": 26,
+    "native_passed": 57,
+    "node_architecture_contracts_passed": 2,
+    "offline_baseline_passed": 11,
+    "python_first_party_files_clean": 176,
+    "finite_decoder_choices_validated": 53
+  },
+  "before_after_regressions": {
+    "red_log": "data/output-origin-checks/44633f5f-a4cf-4067-843d-18948fed1c1a/red.log",
+    "red_log_sha256": "984c43696f65b9da1bf13c31dfa5f093b70c01d0699417cafbcf0d6e7cd00a84",
+    "expected_red_failures": 2,
+    "legacy_generation_tests_retained": true
+  },
+  "release_correction": {
+    "native_implementation_changed": false,
+    "earlier_new_planning_release_expectation_was_incorrect": true,
+    "record_same_actor_guard_retained": true,
+    "creator_release_without_claim_exercised": true,
+    "native_token_and_permission_checks_unchanged": true,
+    "prior_planning_test_release_expectation_corrected_to_native_contract": true
+  },
+  "real_trials": [
+    {
+      "path": "data/ceo-public-research-trials/4aa1b4e4-58f1-4ccd-9ba7-e0114c6daa1f",
+      "freeze_sha256": "d910fc39069fce5508da7e621f26a3377edfc7e5499a0fe396ae246ef2f84901",
+      "driver_sha256": "ac390c83f91717b60482afff82a2c5478e9c6a926c2ae4ddbd12b3748e6731fa",
+      "status": "review_required",
+      "classification": {
+        "generated_modalities": [],
+        "modalities": [
+          "text",
+          "image"
+        ]
+      },
+      "classification_accepted_protocol": true,
+      "independent_review": {
+        "agent_count": 4,
+        "architecture": "ordered",
+        "rationale": "The current architecture and agent count are aligned with the ordered flow, ensuring sequential processing with durable checkpoints. However, the proposal requires revision to ensure compliance with the constraints and verification of local model usage. The roles and tasks assigned to each actor are appropriate, but the proposal must explicitly confirm that all operations adhere to the constraints, particularly regarding the use of local models and the integrity of source files. Additionally, the proposal should ensure that the visual review process is conducted with an owner-permitted model and that all outcomes are recorded with honest uncertainty. The architecture should also confirm that no generated media replaces genuine source captures, and that all evidence references are accurately maintained. The proposed architecture and agent count are sufficient, but the proposal must be revised to address these compliance and verification aspects.",
+        "verdict": "revise"
+      },
+      "new_local_calls": 3,
+      "provider_inference_fees_usd": 0.0,
+      "new_planning_requests": 0,
+      "execution_jobs": 0,
+      "source_export_linkage_exercised": false,
+      "unchanged_original_assertions": 10,
+      "mission_criteria_source_worker_budget_and_original_oracle_unchanged": true,
+      "automatic_retry": false,
+      "command_check_sha256": "9e4e8f777c0b7fcccc47f55b0c86bf22f64b2a5adaa24d0ad082515b15f07439",
+      "record_sha256": {
+        "control-plane.json": "89e74d6d304a96b6a09279161f4993095fe92f8a8bb23aae00b07cfef037aa67",
+        "report.json": "a5fcb3f700c73b626598820822767544d0743bfc31c9eb1aff2e382c7ad576c6",
+        "runtime-bundle.json": "abf227c48bdb7aeab67d232689029fdf13c1355a3bbebb33a2dc01f8bf958171",
+        "planning-request.json": "1c607a727ba45577e921071fff5d5cea5126ca745ac5e8d7d26a5fabe886968e",
+        "lifecycle.json": "966c53c8f7ee841d8ed8f74faf5f0f58938157926ad0d6d4370e172c05cc4740",
+        "comparison.json": "cffe3a44cb0f9fbe29bf75dc016ce4a1f640aba46131bb805c859a64db41bb0b",
+        "command-check.json": "9e4e8f777c0b7fcccc47f55b0c86bf22f64b2a5adaa24d0ad082515b15f07439",
+        "architecture-result.json": "308f70b1cff1bcb9d8bef81ac962fde811f656e2cb19a09a6f914828b1682f0c",
+        "planning-result.json": "8d0f60908d4cb00237a4b1320b29deaf5ce5873839ac1aad3f4732507c188e96",
+        "model-choices.json": "33d5115fb2152cb83d402802baacb00a02ffe805ba1af26c16f22072367634db",
+        "freeze.json": "d910fc39069fce5508da7e621f26a3377edfc7e5499a0fe396ae246ef2f84901"
+      }
+    },
+    {
+      "path": "data/ceo-public-research-trials/ac169cb1-c69e-4a63-8ce3-585b4bf230d0",
+      "freeze_sha256": "354bb1bb89797a071ece81125ef9b2b33bfc0713bf42f3ee93effdce16bdddf8",
+      "driver_sha256": "90d493c4d5dca61929b146954193cf663a0659e8d219846a255bb299b7138c21",
+      "status": "review_required",
+      "classification": {
+        "generated_modalities": [],
+        "modalities": [
+          "text",
+          "image"
+        ]
+      },
+      "classification_accepted_protocol": true,
+      "independent_review": {
+        "agent_count": 3,
+        "architecture": "ordered",
+        "rationale": "The current architecture with four agents is revised to three to optimize the workflow while maintaining compliance and efficiency. The Engineer Gent's task of capturing and inspecting images can be integrated into a single agent role, reducing redundancy. This adjustment respects the constraints and ensures that all necessary tasks are covered without unnecessary duplication of roles. The revised architecture maintains the ordered flow, ensuring sequential processing with durable checkpoints, and aligns with the local resource reuse and patient mode constraints.",
+        "verdict": "revise"
+      },
+      "new_local_calls": 4,
+      "provider_inference_fees_usd": 0.0,
+      "new_planning_requests": 1,
+      "execution_jobs": 0,
+      "source_export_linkage_exercised": false,
+      "unchanged_original_assertions": 10,
+      "mission_criteria_source_worker_budget_and_original_oracle_unchanged": true,
+      "automatic_retry": false,
+      "command_check_sha256": "1a7800a2acd0ce6a39b84c69b1dc0b878263693660d441a881ead2e843d21aa3",
+      "record_sha256": {
+        "control-plane.json": "d01361477bd02c0c9d9e9acf194f7a14787afdebbb0e0d2744f9ed8c73a9507b",
+        "report.json": "c57c63cad01d8e0f7b75829f058d4d0876cc937c2e928761b584a92d6aed346c",
+        "runtime-bundle.json": "a7d0ea2285279f98ccff884dda2726a8b1cc22ce1247698c02ad6828acd84526",
+        "planning-request.json": "492b3b08268a8d39d2aec1a45bac09342c1feb5e23182a8e0609ff6c5f5b3cc0",
+        "lifecycle.json": "7ce5676de01d47a5c738ca7515e28a3d84203bf47ee82972c2cf8288f6e486c8",
+        "comparison.json": "d216b225dd8581daa269f7f824348bd6035e45a2ac715b59115eca1031f7b879",
+        "command-check.json": "1a7800a2acd0ce6a39b84c69b1dc0b878263693660d441a881ead2e843d21aa3",
+        "architecture-result.json": "23ad706188b58248a03b9a95f8787b580f88697e0ba271474e5e1808889aafb8",
+        "planning-result.json": "6b9d6908c5c37b3c97912bb42abd9e20e22c2b19d8d4d125b97f8caee3f0e4d8",
+        "model-choices.json": "33d5115fb2152cb83d402802baacb00a02ffe805ba1af26c16f22072367634db",
+        "freeze.json": "354bb1bb89797a071ece81125ef9b2b33bfc0713bf42f3ee93effdce16bdddf8"
+      }
+    }
+  ],
+  "new_actual_local_inference_receipts": 7,
+  "provider_inference_fees_usd": 0.0,
+  "model_downloads": 0,
+  "cloud_inference_calls": 0,
+  "whole_company_gpu_peak_memory_bytes": null,
+  "hardware_electricity_development_cost_usd": null,
+  "preservation": {
+    "original_paths": 1290,
+    "missing_original_paths": [],
+    "requirements_sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "privacy_classifier_unchanged": true,
+    "original_vision_tests_file_unchanged": true,
+    "incumbent_harness_pid": 43478,
+    "incumbent_restarted": false
+  },
+  "limitations": [
+    "No successful or approved CEO research job: both independent architecture reviews returned revise; no gates overridden.",
+    "Export-to-row crop/capture linkage oracle is stronger but was not reached, so no claim that the task met it.",
+    "Current ready planning revision still needs evidence ordering and staffing repair; valid protocol/tool-family coverage is not competence.",
+    "Legacy classifications retain conservative generation requirements and are not retroactively reinterpreted.",
+    "Exact cause of the prior withheld classification failure is unknown; new safe diagnostic categories were fixture-tested, not backfilled.",
+    "Source producers describe registered operations, not installed-runtime readiness, arbitrary formats, codec/stream playability or pixel accuracy.",
+    "Actual native source-image classification was exercised; other origin/modality combinations remain fixture evidence.",
+    "Original failed vision oracle remains unchanged; no independent speech/image/item accuracy qualification.",
+    "Broker/skill integration, owner-approved authenticated sessions, CAPTCHA/2FA resume, authorized notifications and actual YouTube matching remain open.",
+    "No owner inventory/account authorization provided; thousand-row real research workload not qualified.",
+    "Full workspace/platform suite not rerun; prior broad-suite startup timeout retained.",
+    "Incumbent company remains on older sealed code; current work was tested in isolated owned services."
+  ]
+}

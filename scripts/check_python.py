@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # interpreter. Other root scripts use inference/document dependencies.
 MEDIA = {
     "mcp/media/worker.py",
+    "mcp/media/transcribe.py",
     *(
         "scripts/" + name + ".py"
         for name in (
@@ -130,6 +131,7 @@ def main():
                 str(ROOT / "pyrightconfig.json"),
                 "--pythonpath",
                 str(tools),
+                *files,
             ],
         ),
     ]

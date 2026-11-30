@@ -38,7 +38,21 @@ pub async fn invoke(
     arguments: &Value,
     cancel: &AtomicBool,
 ) -> Result<Value> {
+    invoke_with_call_id(root, scope, name, arguments, cancel, uuid::Uuid::new_v4()).await
+}
+
+/// Trusted-host correlation only. This ID grants no authority and is never
+/// taken from model arguments or MCP request metadata.
+pub async fn invoke_with_call_id(
+    root: &Path,
+    scope: &Scope,
+    name: &str,
+    arguments: &Value,
+    cancel: &AtomicBool,
+    call_id: uuid::Uuid,
+) -> Result<Value> {
     scope.validate()?;
+    anyhow::ensure!(!call_id.is_nil(), "native call identity must be nonempty");
     if !handles(name) {
         bail!("unregistered native MCP function");
     }
@@ -90,7 +104,30 @@ pub async fn invoke(
     if transport == "sse" {
         command.env("GENTS_MCP_TOKEN", &token);
     }
+    if let Some(path) = std::env::var_os("GENTS_SUPPORT_ROOT") {
+        command.env("GENTS_SUPPORT_ROOT", path);
+    }
     let requirements = crate::Registry::new().runtime_requirements(name)?;
+    if name == "audio_transcribe" {
+        command.env("GENTS_NATIVE_CALL_ID", call_id.to_string());
+    }
+    if matches!(name, "audio_transcribe" | "transcription_models") {
+        if let Some(home) = std::env::var_os("HOME") {
+            command.env("HOME", home);
+        }
+    }
+    if requirements.installed_public_browser {
+        for name in ["GENTS_NODE", "GENTS_RESEARCH_BROWSER"] {
+            if let Some(path) = std::env::var_os(name) {
+                command.env(name, path);
+            }
+        }
+        if std::env::var_os("GENTS_RESEARCH_BROWSER").is_none() {
+            if let Some(path) = std::env::var_os("GENTS_ANGULAR_BROWSER") {
+                command.env("GENTS_RESEARCH_BROWSER", path);
+            }
+        }
+    }
     if requirements.installed_rustc {
         command.env("GENTS_RUSTC", crate::rust_verification::compiler_path()?);
     }

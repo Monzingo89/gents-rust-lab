@@ -18,6 +18,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from experiment_loop import LoopbackAPI
+from process_groups import active_group, stop_group
+
+__all__ = [
+    "LocalTrial",
+    "active_group",
+    "local_trial",
+    "port",
+    "stop_group",
+    "wait_ready",
+]
 
 
 def port():
@@ -33,6 +43,7 @@ class LocalTrial:
     child: subprocess.Popen
     startup_id: str
     shutdown_forced: bool | None = None
+    runtime_bundle: dict | None = None
 
 
 def wait_ready(child, api, startup_id, timeout):
@@ -85,56 +96,10 @@ def wait_ready(child, api, startup_id, timeout):
         signal.signal(signal.SIGALRM, previous_alarm)
 
 
-def active_group(pid):
-    """Independent liveness observation; permission failure is not absence."""
-    result = subprocess.run(
-        ["/bin/ps", "-axo", "pgid=,stat="],
-        capture_output=True,
-        text=True,
-        timeout=1,
-        env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError("Could not reconcile owned process-group liveness")
-    for line in result.stdout.splitlines():
-        fields = line.split()
-        if len(fields) != 2 or not fields[0].isdigit():
-            raise RuntimeError("Malformed process-group observation")
-        if int(fields[0]) == pid and not fields[1].startswith("Z"):
-            return True
-    return False
-
-
-def stop_group(child):
-    def send(sig):
-        try:
-            os.killpg(child.pid, sig)
-            return True
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            alive = active_group(child.pid)
-            if sig == 0 or not alive:
-                return alive
-            raise  # An active group that cannot be signalled is not cleaned up.
-
-    send(signal.SIGTERM)
-    deadline = time.monotonic() + 2
-    while True:
-        child.poll()  # Reap the leader even when descendants still hold the group.
-        if not send(0):
-            child.wait(timeout=1)
-            return False
-        if time.monotonic() >= deadline:
-            send(signal.SIGKILL)
-            child.wait(timeout=1)
-            return True
-        time.sleep(0.025)
-
-
 @contextmanager
-def local_trial(root, config, output, *, http_port=None, readiness_seconds=20):
+def local_trial(
+    root, config, output, *, http_port=None, readiness_seconds=20, sealed_runtime=False
+):
     if os.name != "posix" or threading.current_thread() is not threading.main_thread():
         raise ValueError("Owned trial lifecycle requires a POSIX main thread")
     if not 0 < readiness_seconds <= 60:
@@ -169,9 +134,44 @@ def local_trial(root, config, output, *, http_port=None, readiness_seconds=20):
         GENTS_LOCAL_ONLY="1",
         GENTS_OFFICE_ACTIVITY="0",
         GENTS_DISABLE_SCHEDULER="1",
+        GENTS_AUTO_RESUME="0",
         HF_HUB_OFFLINE="1",
+        HF_HUB_DISABLE_TELEMETRY="1",
         TRANSFORMERS_OFFLINE="1",
     )
+    executable = root / "target/debug/gents-harness"
+    bundle = None
+    if sealed_runtime:
+        # Use the launcher's existing snapshot, validation and probe. Do not
+        # reproduce its native trust contract in a second Python implementation.
+        result = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                (
+                    "import {pathToFileURL} from 'node:url';"
+                    "import {createRuntimeBundle,bundleEnvironment,bundleExecutable,probeBundle} from './scripts/mcp-runtime-bundle.mjs';"
+                    "const root=pathToFileURL(process.cwd()+'/'),bundle=await createRuntimeBundle(root);"
+                    "const binding=probeBundle(root,bundle);"
+                    "console.log(JSON.stringify({bundle,binding,env:bundleEnvironment(bundle),"
+                    "executable:bundleExecutable(root,bundle,'gents-harness'),"
+                    "bridge:bundleExecutable(root,bundle,'gents-sqlite-bridge')}));"
+                ),
+            ],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        if result.returncode != 0 or len(result.stdout) > 16384:
+            raise RuntimeError("Sealed trial snapshot/probe failed before startup")
+        sealed = json.loads(result.stdout)
+        bundle = sealed["bundle"]
+        (output / "runtime-bundle.json").write_text(json.dumps(sealed, indent=2) + "\n")
+        executable = Path(sealed["executable"])
+        env.update(sealed["env"], GENTS_SQLITE_BRIDGE=sealed["bridge"])
     previous = signal.getsignal(signal.SIGTERM)
     previous_interrupt = signal.getsignal(signal.SIGINT)
 
@@ -180,14 +180,14 @@ def local_trial(root, config, output, *, http_port=None, readiness_seconds=20):
 
     with (output / "harness.log").open("wb") as log:
         child = subprocess.Popen(
-            [str(root / "target/debug/gents-harness")],
+            [str(executable)],
             cwd=root,
             env=env,
             stdout=log,
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        trial = LocalTrial(api, child, startup_id)
+        trial = LocalTrial(api, child, startup_id, runtime_bundle=bundle)
         signal.signal(signal.SIGTERM, terminate)
         started = time.monotonic()
         ready = False
@@ -216,6 +216,7 @@ def local_trial(root, config, output, *, http_port=None, readiness_seconds=20):
                 record = {
                     "schema_version": 1,
                     "scope": "owned probe control plane; not model/tool/task readiness",
+                    "native_bundle_id": None if bundle is None else bundle["id"],
                     "startup_id": startup_id,
                     "control_plane_ready": ready,
                     "child_exit_code": child.returncode,

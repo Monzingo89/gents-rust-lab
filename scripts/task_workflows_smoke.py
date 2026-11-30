@@ -15,6 +15,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import local_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -26,6 +28,7 @@ def main():
     parser.add_argument("--browser", action="store_true")
     parser.add_argument("--grounded", action="store_true")
     parser.add_argument("--routing", action="store_true")
+    parser.add_argument("--continuation", action="store_true")
     args = parser.parse_args()
     assert (
         sum(
@@ -36,6 +39,7 @@ def main():
                 args.browser,
                 args.grounded,
                 args.routing,
+                args.continuation,
             ]
         )
         <= 1
@@ -103,6 +107,8 @@ def main():
             "resident_budget_bytes": 8 * 1024 * 1024,
             "allow_parametric_answers": True,
         }
+        if args.continuation:
+            settings["max_retries"] = 1  # Frozen allowance for one interrupted call.
         custom = {
             "id": "release-specialist",
             "revision": "1",
@@ -227,6 +233,229 @@ def main():
                     "/api/companies/one",
                     {"op": "register", "name": "Workflow transport fixture"},
                 )
+                if args.continuation:
+                    store = folder / "data/companies/one/brain.sqlite3"
+                    with local_sqlite.connect(store) as db:
+                        assert db.execute("SELECT 1").fetchone() == (1,)
+
+                    def status(task):
+                        return req(route, {"op": "status", "task_id": task})
+
+                    def prefix(task):
+                        deadline = time.monotonic() + 15
+                        while time.monotonic() < deadline:
+                            with local_sqlite.connect(store) as db:
+                                row = db.execute(
+                                    "SELECT c.job,c.body,c.sha256 FROM task_workflow_checkpoints_v1 c JOIN task_workflow_subscribers_v1 s ON s.job=c.job AND s.tenant=c.tenant AND s.subject=c.subject WHERE s.task=?",
+                                    (task,),
+                                ).fetchone()
+                            if row is not None and isinstance(row[1], str):
+                                checkpoint = json.loads(row[1])
+                                if (
+                                    "draft" in checkpoint["receipts"]
+                                    and "transform" in checkpoint["attempts"]
+                                    and "transform" not in checkpoint["receipts"]
+                                ):
+                                    return row
+                            time.sleep(0.02)
+                        raise AssertionError(
+                            "completed prefix and pending next node not observed"
+                        )
+
+                    def restart(graceful=False):
+                        nonlocal child
+                        if graceful:
+                            child.terminate()
+                        else:
+                            child.kill()
+                        child.wait(timeout=15)
+                        if graceful:
+                            assert child.returncode == 0
+                        child = subprocess.Popen(
+                            [str(ROOT / "target/debug/gents-harness")],
+                            cwd=folder,
+                            env=env,
+                            stdout=log,
+                            stderr=subprocess.STDOUT,
+                        )
+                        deadline = time.monotonic() + 20
+                        while True:
+                            try:
+                                req("/api/config")
+                                return
+                            except OSError:
+                                assert time.monotonic() < deadline, (
+                                    "restart readiness expired"
+                                )
+                                time.sleep(0.05)
+
+                    def begin(ask):
+                        return req(
+                            route,
+                            {
+                                "op": "execute_workflow",
+                                "input": {
+                                    "original_ask": ask,
+                                    "constraints": [
+                                        "Keep the exact original objective"
+                                    ],
+                                },
+                                "hints": {
+                                    "template": "pipeline/v1",
+                                    "evidence_required": False,
+                                },
+                            },
+                        )
+
+                    started = begin("Continue this original synthetic local draft")
+                    task = started["request"]["task_id"]
+                    job, body, sha = prefix(task)
+                    assert req(route, {"op": "resume_task", "task_id": task})[
+                        "already_running"
+                    ]
+                    restart()
+                    assert status(task)["status"] == "interrupted"
+                    # Corruption is rejected before any repeated inference.
+                    with local_sqlite.connect(store) as db:
+                        before_calls = db.execute(
+                            "SELECT COUNT(*) FROM audit WHERE run_id=? AND kind='task_model_dispatch'",
+                            (job,),
+                        ).fetchone()
+                        db.execute(
+                            "UPDATE task_workflow_checkpoints_v1 SET body='{}' WHERE job=?",
+                            (job,),
+                        )
+                    try:
+                        req(route, {"op": "resume_task", "task_id": task})
+                        raise AssertionError("corrupt continuation accepted")
+                    except urllib.error.HTTPError as error:
+                        assert error.code == 400
+                    with local_sqlite.connect(store) as db:
+                        assert (
+                            db.execute(
+                                "SELECT COUNT(*) FROM audit WHERE run_id=? AND kind='task_model_dispatch'",
+                                (job,),
+                            ).fetchone()
+                            == before_calls
+                        )
+                        db.execute(
+                            "UPDATE task_workflow_checkpoints_v1 SET body=?,sha256=? WHERE job=?",
+                            (body, sha, job),
+                        )
+                    resumed = req(route, {"op": "resume_task", "task_id": task})
+                    assert (
+                        resumed["resumed"]
+                        and resumed["job_id"] == job
+                        and not resumed["budget_renewed"]
+                    )
+                    deadline = time.monotonic() + 15
+                    result = status(task)
+                    while result["status"] == "running":
+                        assert time.monotonic() < deadline, result
+                        time.sleep(0.05)
+                        result = status(task)
+                    assert result["status"] == "generated", result
+                    assert result["verification_state"] == "generation_only_unverified"
+                    assert result["measurements"]["generative_model_calls"] is None
+                    with local_sqlite.connect(store) as db:
+                        assert db.execute(
+                            "SELECT COUNT(*) FROM audit WHERE run_id=? AND kind='task_model_dispatch' AND json_extract(body,'$.node_id')='draft'",
+                            (job,),
+                        ).fetchone() == (1,)
+                        row = db.execute(
+                            "SELECT body FROM task_workflow_checkpoints_v1 WHERE job=?",
+                            (job,),
+                        ).fetchone()
+                        assert row is not None and isinstance(row[0], str)
+                        checkpoint = json.loads(row[0])
+                        assert (
+                            checkpoint["request"]["input"]
+                            == started["request"]["input"]
+                        )
+                        assert checkpoint["consumption"]["reserved_calls"] == 4
+                        assert (
+                            checkpoint["consumption"]["reserved_generation_tokens"]
+                            == 512
+                        )
+
+                    stale = begin(
+                        "Reject stale continuation without changing its objective"
+                    )
+                    stale_task = stale["request"]["task_id"]
+                    stale_job, _, _ = prefix(stale_task)
+                    restart()
+                    now = int(time.time() * 1000)
+                    req(
+                        route,
+                        {
+                            "op": "ingest",
+                            "source": {
+                                "source_id": "scope-change",
+                                "revision": "v1",
+                                "title": "Scope change fixture",
+                                "domain": "general",
+                                "language": "en",
+                                "text": "New permitted source changes the frozen corpus.",
+                                "observed_at_ms": now,
+                                "valid_until_ms": now + 60000,
+                                "lookups": [],
+                            },
+                        },
+                    )
+                    with local_sqlite.connect(store) as db:
+                        before_calls = db.execute(
+                            "SELECT COUNT(*) FROM audit WHERE run_id=? AND kind='task_model_dispatch'",
+                            (stale_job,),
+                        ).fetchone()
+                    try:
+                        req(route, {"op": "resume_task", "task_id": stale_task})
+                        raise AssertionError("changed source/access epoch resumed")
+                    except urllib.error.HTTPError as error:
+                        assert error.code == 400
+                    with local_sqlite.connect(store) as db:
+                        assert (
+                            db.execute(
+                                "SELECT COUNT(*) FROM audit WHERE run_id=? AND kind='task_model_dispatch'",
+                                (stale_job,),
+                            ).fetchone()
+                            == before_calls
+                        )
+                    assert status(stale_task)["status"] == "evidence_invalidated"
+                    req(route, {"op": "cancel_task", "task_id": stale_task})
+                    graceful = begin(
+                        "Retain this original draft through graceful shutdown"
+                    )
+                    graceful_task = graceful["request"]["task_id"]
+                    prefix(graceful_task)
+                    restart(graceful=True)
+                    assert status(graceful_task)["status"] == "interrupted"
+                    assert req(route, {"op": "resume_task", "task_id": graceful_task})[
+                        "resumed"
+                    ]
+                    deadline = time.monotonic() + 15
+                    result = status(graceful_task)
+                    while result["status"] == "running":
+                        assert time.monotonic() < deadline, result
+                        time.sleep(0.05)
+                        result = status(graceful_task)
+                    assert result["status"] == "generated", result
+                    print(
+                        json.dumps(
+                            {
+                                "transport": "actual owner HTTP, SQLite and process restart",
+                                "provider": "mock only",
+                                "completed_prefix_reused": True,
+                                "original_objective_retained": True,
+                                "reservations_not_refunded": True,
+                                "corruption_and_scope_change_denied": True,
+                                "generated_answer_unverified": True,
+                                "graceful_shutdown_continuation": True,
+                                "paid_calls": 0,
+                                "provider_cost_usd": 0,
+                            }
+                        )
+                    )
+                    return
                 if args.browser:
                     req(
                         "/api/companies/we-need-gents-lc",

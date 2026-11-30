@@ -8,7 +8,7 @@ use anyhow::{bail, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-pub struct TaskTool(pub &'static str);
+pub struct TaskTool(pub &'static str, pub crate::repository::Engine);
 impl TaskTool {
     fn input_schema(&self) -> Value {
         match self.0 {
@@ -140,7 +140,7 @@ impl Tool for TaskTool {
             if self.0 == "discover_models" {
                 return context.authority.discover_models();
             }
-            let repo = Repository::new(context.db)?;
+            let repo = Repository::with_persistence(context.db, self.1.clone())?;
             let runtime =
                 native::lease(context.db)?.map_or_else(|| COMPATIBILITY.into(), |l| l.runtime);
             let scope = native::access(&repo, context.scope, context.policy, &runtime)?;

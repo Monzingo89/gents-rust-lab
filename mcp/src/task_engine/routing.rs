@@ -92,8 +92,8 @@ pub struct Template {
     pub strategy: Strategy,
     pub stages: &'static [(&'static str, &'static [&'static str])],
 }
-/// Deliberately finite graphs. Hierarchy is two levels; peer has two scheduled
-/// rounds and one finalizer. Larger graphs require a checked-in template.
+/// Fixed recipes remain available alongside the validated decomposition builder.
+/// Hierarchy is two levels; peer has two scheduled rounds and one finalizer.
 pub fn templates() -> Vec<Template> {
     vec![
         Template {
@@ -210,6 +210,7 @@ pub fn factory_with_profiles(
         .map(|(id, deps)| PlanNode {
             id: (*id).into(),
             dependencies: deps.iter().map(|v| (*v).into()).collect(),
+            objective: None,
             profile: profile.into(),
             provider_model: model.map(str::to_owned),
             strategy: template.strategy.clone(),
@@ -234,6 +235,71 @@ pub fn factory_with_profiles(
         coordination:template.coordination, scheduling, strategy:template.strategy, nodes,
         routing_justification:"Caller proposal or conservative deterministic routing; quality/cost optimality unproven.".into(),
         cache_decision:"execute cache/extraction fast path before admitting this plan".into(),evidence_required:template_id=="rag/v1",resolved_models:model.map(|id|BTreeMap::from([(id.to_owned(),id.to_owned())])).unwrap_or_default() })
+}
+
+pub const DECOMPOSITION: &str = "decompose/v1";
+
+/// Compile proposed work packets, never model-supplied code or permissions.
+/// Nodes are topologically ordered; the host adds one final integration node.
+pub fn decomposition_with_profiles(
+    request: &TaskRequest,
+    subtasks: &[AtomicSubtask],
+    profile: &str,
+    model: Option<&str>,
+    registry: &BTreeMap<String, Profile>,
+) -> Result<ExecutionPlan> {
+    ensure!(
+        (2..=8).contains(&subtasks.len()),
+        "decomposition requires 2..8 bounded work packets"
+    );
+    let mut plan = factory_with_profiles(request, "direct/v1", profile, model, registry)?;
+    let base = plan.nodes[0].clone();
+    let mut seen = BTreeSet::new();
+    let mut parents = BTreeSet::new();
+    let mut nodes = Vec::with_capacity(subtasks.len() + 1);
+    for task in subtasks {
+        ensure!(
+            !task.id.is_empty()
+                && task.id.len() <= 40
+                && task
+                    .id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                && !task.objective.trim().is_empty()
+                && task.objective.len() <= 600
+                && task.dependencies.len() <= 8
+                && task.dependencies.iter().collect::<BTreeSet<_>>().len()
+                    == task.dependencies.len()
+                && !seen.contains(&task.id)
+                && task.dependencies.iter().all(|id| seen.contains(id)),
+            "invalid decomposition objective, node identity or dependency order"
+        );
+        crate::safety::require_persistable(&task.objective)?;
+        seen.insert(task.id.clone());
+        parents.extend(task.dependencies.iter().cloned());
+        let mut node = base.clone();
+        node.id = format!("work_{}", task.id);
+        node.dependencies = task
+            .dependencies
+            .iter()
+            .map(|id| format!("work_{id}"))
+            .collect();
+        node.objective = Some(task.objective.clone());
+        nodes.push(node);
+    }
+    let mut finalizer = base;
+    finalizer.id = "final".into();
+    finalizer.dependencies = subtasks
+        .iter()
+        .filter(|task| !parents.contains(&task.id))
+        .map(|task| format!("work_{}", task.id))
+        .collect();
+    nodes.push(finalizer);
+    plan.template = DECOMPOSITION.into();
+    plan.coordination = Coordination::TaskGraph;
+    plan.scheduling = Scheduling::Mixed;
+    plan.nodes = nodes;
+    Ok(plan)
 }
 #[derive(schemars::JsonSchema, Clone, Debug, Serialize)]
 pub struct Intake {
@@ -396,13 +462,67 @@ pub fn validate_plan_with_profiles(
             && plan.original_objective_sha256 == crate::digest(request.original_ask.as_bytes()),
         "plan changed task identity/objective"
     );
-    let registered = factory_with_profiles(
-        request,
-        &plan.template,
-        plan.nodes.first().context("empty graph")?.profile.as_str(),
-        None,
-        registry,
-    )?;
+    let profile = plan.nodes.first().context("empty graph")?.profile.as_str();
+    let registered = if plan.template == DECOMPOSITION {
+        ensure!(
+            (3..=9).contains(&plan.nodes.len())
+                && plan.revision > 0
+                && plan.scheduling == Scheduling::Mixed,
+            "invalid decomposition size, revision or scheduling"
+        );
+        let work = plan.nodes[..plan.nodes.len() - 1]
+            .iter()
+            .map(|node| {
+                Ok(AtomicSubtask {
+                    id: node
+                        .id
+                        .strip_prefix("work_")
+                        .context("invalid decomposition node namespace")?
+                        .into(),
+                    objective: node
+                        .objective
+                        .clone()
+                        .context("decomposition objective missing")?,
+                    dependencies: node
+                        .dependencies
+                        .iter()
+                        .map(|id| {
+                            Ok(id
+                                .strip_prefix("work_")
+                                .context("invalid decomposition dependency namespace")?
+                                .into())
+                        })
+                        .collect::<Result<_>>()?,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let expected = decomposition_with_profiles(request, &work, profile, None, registry)?;
+        // These are flat task graphs, not recursive hierarchy. Bound each
+        // dependency frontier independently of the scheduler's concurrency cap.
+        let mut done = BTreeSet::new();
+        while done.len() < expected.nodes.len() {
+            let ready = expected
+                .nodes
+                .iter()
+                .filter(|node| {
+                    !done.contains(node.id.as_str())
+                        && node
+                            .dependencies
+                            .iter()
+                            .all(|id| done.contains(id.as_str()))
+                })
+                .map(|node| node.id.as_str())
+                .collect::<Vec<_>>();
+            ensure!(
+                !ready.is_empty() && ready.len() <= policy.max_fan_out as usize,
+                "decomposition dependency frontier exceeds fan-out policy"
+            );
+            done.extend(ready);
+        }
+        expected
+    } else {
+        factory_with_profiles(request, &plan.template, profile, None, registry)?
+    };
     ensure!(
         plan.coordination == registered.coordination && plan.nodes.len() == registered.nodes.len(),
         "template coordination/size mismatch"
@@ -443,6 +563,7 @@ pub fn validate_plan_with_profiles(
         ensure!(
             node.id == expected.id
                 && node.dependencies == expected.dependencies
+                && node.objective == expected.objective
                 && seen.insert(&node.id),
             "unknown node, cycle or template dependency mismatch"
         );
@@ -505,6 +626,7 @@ pub fn configure_tools(
 }
 pub fn capabilities() -> Value {
     json!({"schema_version":VERSION,"templates":templates(),"profiles":profiles(),"read_tools":super::read_tools::NAMES,"coordination_is_not_scheduling":true,
+        "declarative_graph":{"id":DECOMPOSITION,"proposed_work_packets":"2..8 topologically ordered objectives and dependency edges via evaluated model intake","execution":"existing read-only executor plus one host finalizer; current policy, models, validators and remaining budgets required","nested_and_conditional_loops":false},
         "result_boundary":"bounded JSON StageReply; only declared dependency outputs; no executable model output",
         "intake":"deterministic conservative proposal; optional evaluated model intake must validate the same Hints contract",
         "side_effect_execution":"existing owner-governed native MCP only"})

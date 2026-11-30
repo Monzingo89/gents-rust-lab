@@ -25,12 +25,18 @@ Tests inject a failing audit sink to verify rollback and uncertain-effect handli
 
 ## Implementations
 
-- `audit.rs`: the one durable audit INSERT implementation. The caller supplies
-  its current connection/transaction and metadata. The sink never opens another
-  connection, commits, retries, or writes to protocol stdout.
+- `audit.rs`: the durable audit metadata owner, delegating insertion to the
+  shared typed [repository](../repository/README.md). The caller supplies its
+  current connection/transaction. The sink never opens another connection,
+  commits, retries, or writes to protocol stdout. Startup can inject the shared
+  engine through `SqliteAudit::with_repository`; the unit sink remains compatible.
 - `detached.rs`: shared .NET/Angular dispatch, release of the writer lock during
   execution, epoch/approval revalidation, result/receipt commit and failure audit.
   SDK-specific preparation, sandbox execution and finish callbacks are injected.
+  Image cropping reuses this lifecycle for pure pixel computation and marks the
+  first possible workspace publication explicitly. Precondition failures remain
+  rejections; failures after that boundary retain uncertain-write handling. The
+  SDK callers retain their conservative dispatch boundary.
 - `failure.rs`: rejection versus uncertain external effects and write/rename
   error context. Original causes remain available through `anyhow::Error`.
 - `rpc.rs`: native receipts, JSON-RPC/tool response encoding, error conversion

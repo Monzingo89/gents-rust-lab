@@ -152,6 +152,10 @@ pub struct LocalExecution {
     pub finish_reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_input_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_inputs: Option<crate::context::InputCoverage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inventory_claim_inputs: Option<crate::context::InputCoverage>,
     pub backend_pid: u32,
     pub port: u16,
     pub dispatched_at_ms: u64,

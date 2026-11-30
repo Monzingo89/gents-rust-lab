@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "scope": "Incremental ordinary planning prompt repair, optional adaptive intake and first-party Python diagnostic verification. Not platform completion or accepted worker execution.",
+  "repository": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "preexisting_regular_files": 1449,
+    "workspace_or_lockfile_migration": false,
+    "publication_performed": false
+  },
+  "implementation": {
+    "paths": [
+      "crates/harness/src/ceo_planning.rs",
+      "crates/harness/src/ceo_fastpath.rs",
+      "crates/harness/src/planning_catalog.rs",
+      "crates/harness/src/ceo_planning/repair.rs",
+      "crates/harness/src/ceo_planning/repair/tests.rs",
+      "crates/harness/src/reasoning_planning.rs",
+      "crates/harness/src/main.rs",
+      "web/app.js",
+      "scripts/ceo-initial-browser-smoke.mjs"
+    ],
+    "new_execution_service_or_pool": false,
+    "catalog_bytes_before": 128789,
+    "catalog_bytes_after": 94667,
+    "catalog_roundtrip_exact": true,
+    "factoring_scope": "Ordinary complete catalog without fixed source attachments. Registry/worker contracts are unchanged.",
+    "adaptive_mode_default": false,
+    "original_owner_criteria_preserved": true,
+    "worker_execution_authorized_by_intake": false,
+    "ui_scope_guard": "Freeze company/session/revision/origin/authentication for submission; check before dispatch after attachment preparation and before rendering replies/errors. Reset the optional intake mode on context changes."
+  },
+  "python": {
+    "static_report": "data/python-checks/bbe8da7a-1bb9-437c-bc5e-0f4dec0697d8/report.json",
+    "files": 179,
+    "groups": 15,
+    "passed": true,
+    "safe_fixes_format_and_units_report": "data/python-checks/87a0d793-f6c5-4f26-9741-635e4adcf065/report.json",
+    "source_changes": [],
+    "media_tests": 298,
+    "document_tests": 20,
+    "checking_configuration_or_environment_changed": false,
+    "editor_observation": "No Python Problems; eight stale Rust diagnostics cleared by refreshing Rust analysis before this slice. No user setting changed."
+  },
+  "checks": {
+    "reviewed_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/checks-reviewed.json",
+    "harness_passed": 533,
+    "harness_opt_in_ignored": 27,
+    "strict_workspace_all_target_clippy": true,
+    "rustfmt": true,
+    "ui_unit_passed": 31,
+    "ui_build": true,
+    "browser_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/ui-scope-green/browser/report.json",
+    "browser_scope": "Actual DOM, explicitly simulated replies; three cases: supported default off, supported explicit opt-in and unsupported harness. No task inference or approval.",
+    "legacy_browser_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/ui-scope-green/legacy-browser/report.json",
+    "integration_report": "data/local-evaluation/0f7472cb-ab06-4d81-87cc-bf5d83bc7cff/report.json",
+    "integration_checks": 11,
+    "integration_scope": "Original offline control-plane/MCP/lifecycle/screen oracles with fixture workers; no native task competence claim. Final UI-only scope/reset changes were separately rechecked through current DOM tests, UI units and build.",
+    "baseline_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/baseline.json",
+    "unsupported_field_red_regression": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/red.json",
+    "new_native_model_evaluations": "Explicitly separate from offline fixture integration checks",
+    "ui_scope_red_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/ui-scope-red/report.json",
+    "ui_scope_green_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/ui-scope-green/report.json",
+    "final_ui_build_unit_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/ui-scope-checks.json",
+    "final_ui_scope_regression": "A delayed simulated first-turn reply repopulated the transcript after authentication change before the fix. The unchanged new oracle passes after the scope guard. No actual task inference occurs in this DOM test."
+  },
+  "native_evidence": {
+    "preflight_rejections": {
+      "report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial/reconciled-report.json",
+      "prompt_tokens": [
+        36010,
+        35917
+      ],
+      "configured_context_tokens": 32768,
+      "generation_dispatched": false,
+      "original_reporter_error": "Nullable receipt assumptions; original failure/logs and read-only reconciliation retained."
+    },
+    "interrupted_diagnostic": {
+      "report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial-factored/report.json",
+      "progress": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial-factored/runtime-progress.json",
+      "deadline_seconds": 90,
+      "native_attempts_observed": 1,
+      "completed_replies": 0,
+      "observed_prefill_tokens": 20480,
+      "observed_prefill_fraction": 0.72,
+      "full_usage": null,
+      "uncertain_state_retained": true,
+      "forced_owned_cleanup": true,
+      "automatic_replay": false
+    },
+    "extended_adaptive": {
+      "report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial-extended/canonical-report.json",
+      "frozen_report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial-extended/report.json",
+      "freeze": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-initial-extended/freeze.json",
+      "qualification_passed": false,
+      "failed_checks": [
+        "missing_information_expected_status",
+        "missing_information_expected_response"
+      ],
+      "clear_case": "Ready proposal without confirmation; not independent acceptance or execution.",
+      "missing_report_case": "Incorrect ready proposal rather than required clarification; the oracle remains failed.",
+      "native_replies": 2,
+      "input_tokens": 56791,
+      "output_tokens": 754,
+      "provider_fees_usd": 0.0,
+      "elapsed_seconds": 227.4592752919998,
+      "requested_packets_match_native_receipts": true,
+      "repeat_requests_inferred": false,
+      "jobs_started": 0,
+      "receipt_projection_correction": "The frozen reporter looked only at audit-body receipt fields. Successful replies are nested under response; canonical Reply receipts and saved owner attempts retain usage and packet identity. Original failed reporter output is preserved. No new model call or altered task/criterion is used for this reconciliation.",
+      "precedes_final_default_off_ui_and_unattached_encoding_scope_change": true
+    },
+    "final_default": {
+      "report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-legacy-default/report.json",
+      "freeze": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/native-legacy-default/freeze.json",
+      "passed": true,
+      "native_replies": 1,
+      "input_tokens": 28223,
+      "output_tokens": 79,
+      "provider_fees_usd": 0.0,
+      "elapsed_seconds": 127.57553595898207,
+      "reply_limit": 256,
+      "adaptive_flag_absent": true,
+      "asked_for_report_source_and_format": true,
+      "jobs_started": 0,
+      "binary_matches_final_build": true,
+      "cleanup": {
+        "schema_version": 1,
+        "scope": "owned probe control plane; not model/tool/task readiness",
+        "native_bundle_id": null,
+        "startup_id": "fae86c23-5b9d-4e31-a39d-8db2b4e7592f",
+        "control_plane_ready": true,
+        "child_exit_code": 0,
+        "shutdown_forced": false,
+        "failure_type": null,
+        "cleanup_failure_type": null,
+        "elapsed_seconds": 127.57132108299993
+      }
+    },
+    "legacy_continuation_recovery": {
+      "report": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/legacy-replay/report.json",
+      "passed": true,
+      "tables_unchanged": 7,
+      "row_counts": {
+        "audit": 41,
+        "ceo_planning": 1,
+        "architecture_assessments": 3,
+        "coordination_turns": 1,
+        "coordination_reviews": 1,
+        "inference_attempt_reservations": 2,
+        "jobs": 1
+      },
+      "new_dispatches": 0,
+      "new_jobs": 0,
+      "original_evidence_unchanged": true
+    },
+    "all_completed_replies_provider_fees_usd": 0,
+    "interrupted_token_usage_unknown": true,
+    "electricity_and_hardware_cost_usd": null,
+    "development_cost_excluded": true
+  },
+  "preservation": {
+    "source_guard": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/source-guard.json",
+    "incumbent": {
+      "incumbent_config": {
+        "local_only": true,
+        "company_mode": true,
+        "adaptive_initial_planning": null,
+        "planning_continuation": null
+      },
+      "incumbent_processes": [
+        "43478 S    /Users/rmonzingo/repo-applications/gents-rust-lab/data/mcp-runtime-bundles/84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0/gents-harness",
+        "43913 S    /opt/homebrew/bin/llama-server"
+      ]
+    },
+    "activated_in_incumbent": false,
+    "new_crate_or_frontend_cargo_membership": false,
+    "models_secrets_caches_and_build_outputs_not_added_to_normal_tracking": true,
+    "source_guard_summary": {
+      "before_regular_files": 1449,
+      "after_regular_files": 1452,
+      "unchanged": 1439,
+      "existing_changed": [
+        "crates/harness/src/ceo_fastpath.rs",
+        "crates/harness/src/ceo_planning.rs",
+        "crates/harness/src/ceo_planning/repair.rs",
+        "crates/harness/src/ceo_planning/repair/tests.rs",
+        "crates/harness/src/main.rs",
+        "crates/harness/src/planning_catalog.rs",
+        "crates/harness/src/reasoning_planning.rs",
+        "docs/162-local-execution-baseline.md",
+        "docs/metivolve/implementation-ledger.md",
+        "web/app.js"
+      ],
+      "added": [
+        "docs/evidence/adaptive-intake-2026-11-28.json",
+        "docs/metivolve/adaptive-intake.md",
+        "scripts/ceo-initial-browser-smoke.mjs"
+      ],
+      "deleted": [],
+      "reverse_patch_check_passed": true,
+      "prior_nonempty_test_lines_retained_in_order": {
+        "crates/harness/src/ceo_planning.rs": true,
+        "crates/harness/src/planning_catalog.rs": true,
+        "crates/harness/src/ceo_fastpath.rs": true,
+        "crates/harness/src/ceo_planning/repair/tests.rs": true
+      }
+    },
+    "final_validation": "data/initial-planning-checks/b13c3d5e-5bf6-4d71-aa66-2e223f4d7adc/validation.json",
+    "python_sources_unchanged": 179,
+    "configuration_workspace_lockfiles_unchanged": 58,
+    "owned_native_backends_stopped": true
+  },
+  "limitations": [
+    "Adaptive intake failed missing-information clarification and remains experimental, unchecked by default.",
+    "These are planning-only trials; no fresh worker, tool task completion or independent architecture acceptance is claimed.",
+    "The interrupted native attempt has no completed usage receipt; its generating state is uncertain and was not replayed.",
+    "Factoring is value-preserving; general model use of factored tool arguments/result projections is not qualified by these tasks.",
+    "The full 22-section platform objective and A-J qualifications remain active."
+  ],
+  "next_executable_action": "Use the retained missing-report proposal in independent architecture review/bounded repair; admit a stable initial review/continuation identity before automatic ready-plan handoff. Preserve original requirements, frozen budgets and owner execution gates."
+}

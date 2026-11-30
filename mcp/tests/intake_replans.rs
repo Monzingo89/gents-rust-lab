@@ -195,6 +195,55 @@ fn settings() -> Settings {
     }
 }
 #[test]
+fn requirement_readiness_keeps_legacy_wire_and_distinguishes_missing_input_from_intent() {
+    let request = request("Summarize the retained source");
+    let packet = packet(&request);
+    let legacy = proposal();
+    let original = serde_json::to_value(&legacy).unwrap();
+    assert!(original.get("input_readiness").is_none());
+    assert!(intake::schema(&packet.available_profiles)["oneOf"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|variant| variant["properties"].get("input_readiness").is_none()));
+    legacy.validate(&packet).unwrap();
+    assert!(legacy.validate_requirements(&packet).is_err());
+    for status in ["sufficient", "discover", "needs_owner"] {
+        for ambiguity in ["clear", "project_discovery", "essential_intent_missing"] {
+            for questions in [false, true] {
+                let mut value = original.clone();
+                value["ambiguity"] = json!(ambiguity);
+                value["input_readiness"] = json!({"status":status,"required_inputs":["Source identity and content"],"justification":"SIMULATED input assessment"});
+                value["essential_questions"] = if questions {
+                    json!(["Which source is intended?"])
+                } else {
+                    json!([])
+                };
+                let proposed: Proposal = serde_json::from_value(value.clone()).unwrap();
+                let expected = questions
+                    == (ambiguity == "essential_intent_missing" || status == "needs_owner");
+                let checked = proposed.validate_requirements(&packet);
+                assert_eq!(
+                    checked.is_ok(),
+                    expected,
+                    "{status}/{ambiguity}/{questions}: {checked:?}"
+                );
+                assert!(proposed.validate(&packet).is_err());
+                if status == "needs_owner" {
+                    value["input_readiness"]["required_inputs"] = json!([]);
+                    assert!(serde_json::from_value::<Proposal>(value)
+                        .unwrap()
+                        .validate_requirements(&packet)
+                        .is_err());
+                }
+            }
+        }
+    }
+    assert_eq!(serde_json::to_value(&legacy).unwrap(), original);
+    assert!(intake::requirements_instruction().starts_with(intake::REQUIREMENTS_PREFIX));
+}
+
+#[test]
 fn proposal_cannot_create_authority_facts_or_cyclic_work() {
     let r = request("Inspect API in 2026; do not assume versions");
     let pkt = packet(&r);

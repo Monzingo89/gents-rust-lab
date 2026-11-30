@@ -1,57 +1,213 @@
 {
   "skills": [
-    {"id":"security-governance","version":"1.0.0","status":"approved-local","domain":"security","roles":["planner","worker"],"path":"approved/security-governance/SKILL.md"},
-    {"id":"finance-reconciliation","version":"1.1.0","status":"approved-local","domain":"finance","roles":["planner","worker"],"path":"approved/finance-reconciliation/SKILL.md"},
-    {"id":"hr-model-assessment","version":"1.0.0","status":"approved-local","domain":"hr","roles":["planner","worker"],"path":"approved/hr-model-assessment/SKILL.md"},
-    {"id":"it-runtime-operations","version":"1.0.0","status":"approved-local","domain":"it","roles":["planner","worker"],"path":"approved/it-runtime-operations/SKILL.md"},
+    {
+      "id": "security-governance",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "security",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/security-governance/SKILL.md"
+    },
+    {
+      "id": "finance-reconciliation",
+      "version": "1.1.0",
+      "status": "approved-local",
+      "domain": "finance",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/finance-reconciliation/SKILL.md"
+    },
+    {
+      "id": "hr-model-assessment",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "hr",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/hr-model-assessment/SKILL.md"
+    },
+    {
+      "id": "it-runtime-operations",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "it",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/it-runtime-operations/SKILL.md"
+    },
     {
       "id": "source-onboarding",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["planner"],
+      "roles": [
+        "planner"
+      ],
       "path": "approved/source-onboarding/SKILL.md"
     },
     {
       "id": "timestamped-media-evidence",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["worker"],
+      "roles": [
+        "worker"
+      ],
       "path": "approved/timestamped-media-evidence/SKILL.md"
     },
     {
       "id": "identifier-reconciliation",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["worker"],
+      "roles": [
+        "worker"
+      ],
       "path": "approved/identifier-reconciliation/SKILL.md"
     },
     {
       "id": "independent-verification",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["worker"],
+      "roles": [
+        "worker"
+      ],
       "path": "approved/independent-verification/SKILL.md"
     },
     {
       "id": "fetch-web-content",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["planner", "worker"],
+      "roles": [
+        "planner",
+        "worker"
+      ],
       "path": "approved/fetch-web-content/SKILL.md"
     },
     {
       "id": "local-code-repair",
       "version": "1.0.0",
       "status": "approved-demo",
-      "roles": ["planner", "worker"],
+      "roles": [
+        "planner",
+        "worker"
+      ],
       "path": "approved/local-code-repair/SKILL.md"
     },
     {
       "id": "document-workflow",
       "version": "1.3.0",
       "status": "approved-demo",
-      "roles": ["planner", "worker"],
+      "roles": [
+        "planner",
+        "worker"
+      ],
       "path": "approved/document-workflow/SKILL.md"
+    },
+    {
+      "id": "inventory-read",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/inventory-read/SKILL.md"
+    },
+    {
+      "id": "inventory-write",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/inventory-write/SKILL.md"
+    },
+    {
+      "id": "inventory-row-delete",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/inventory-row-delete/SKILL.md"
+    },
+    {
+      "id": "item-checkpoints",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/item-checkpoints/SKILL.md"
+    },
+    {
+      "id": "public-item-capture",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/public-item-capture/SKILL.md"
+    },
+    {
+      "id": "public-captions",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/public-captions/SKILL.md"
+    },
+    {
+      "id": "public-video-download",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/public-video-download/SKILL.md"
+    },
+    {
+      "id": "local-transcription",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/local-transcription/SKILL.md"
+    },
+    {
+      "id": "local-visual-review",
+      "version": "1.0.0",
+      "status": "approved-local",
+      "domain": "item-research",
+      "roles": [
+        "planner",
+        "worker"
+      ],
+      "path": "approved/local-visual-review/SKILL.md"
     }
   ],
   "intentionally_missing": "A company-specific contractor-release reconciliation skill is not supplied. Agents should identify this gap and create it through the Skill Generator Room."

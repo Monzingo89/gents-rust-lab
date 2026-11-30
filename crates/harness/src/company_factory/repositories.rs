@@ -6,7 +6,20 @@ use crate::Config;
 fn supported_platform(os: &str, tool: &str, isolated_rust: bool) -> bool {
     (!isolated_rust || os == "macos")
         && (tool != "files" || matches!(os, "macos" | "linux"))
-        && (!matches!(tool, "image_generate" | "audio_generate" | "python_check") || os == "macos")
+        && (!matches!(
+            tool,
+            "image_generate"
+                | "image_review"
+                | "audio_generate"
+                | "python_check"
+                | "table_document"
+                | "image_asset"
+                | "item_batch"
+                | "item_export"
+                | "public_capture"
+                | "public_media"
+                | "audio_transcribe"
+        ) || os == "macos")
 }
 
 pub struct InstalledRepositories<'a> {
@@ -26,7 +39,7 @@ impl<'a> InstalledRepositories<'a> {
         );
         Ok(Self {
             config,
-            catalog: gents_local_mcp::Registry::new().catalog(),
+            catalog: crate::planning_catalog::catalog(),
         })
     }
 }
@@ -90,9 +103,7 @@ impl ToolRepository for InstalledRepositories<'_> {
         let (name, operation) = capability
             .split_once(':')
             .map_or((capability, None), |(name, op)| (name, Some(op)));
-        if operation.is_some()
-            && !(name == "files" && matches!(operation, Some("read" | "write" | "list")))
-        {
+        if operation.is_some() && !crate::ceo_team::capabilities().contains(capability) {
             return Ok(None);
         }
         // Raw files would mean more authority than an operation-scoped grant.
@@ -120,6 +131,7 @@ impl ToolRepository for InstalledRepositories<'_> {
                         | "table_aggregate"
                         | "audio_inspect"
                         | "image_generate"
+                        | "image_review"
                         | "audio_generate"
                         | "host_resources"
                         | "memory_append"
@@ -129,13 +141,31 @@ impl ToolRepository for InstalledRepositories<'_> {
                         | "rust_verify"
                         | "python_check"
                         | "owned_rust_call"
+                        | "table_document"
+                        | "image_asset"
+                        | "item_batch"
+                        | "item_export"
+                        | "transcript_match"
+                        | "public_capture"
+                        | "public_media"
+                        | "capture_read"
+                        | "transcription_models"
+                        | "audio_transcribe"
+                        | "discover_models"
+                        | "web_search"
+                        | "web_read"
+                        | "source_read"
+                        | "ask_user"
+                        | "tool_describe"
                 );
                 Ok(Tool {
                     capability: capability.into(),
-                    custody: if descriptor["source"]
-                        .as_str()
-                        .is_some_and(|source| source.starts_with("mcp/src/functions/"))
-                    {
+                    custody: if descriptor["source"].as_str().is_some_and(|source| {
+                        source.starts_with("mcp/src/functions/")
+                            || source == "crates/harness/src/visual_review.rs"
+                            || source == "scripts/company_tools.py"
+                            || source == "crates/harness/src/autonomy.rs"
+                    }) {
                         Custody::ProjectOwned
                     } else {
                         Custody::External
@@ -200,4 +230,91 @@ pub fn preview(
     Ok(
         json!({"blueprint":blueprint,"blueprint_sha256":blueprint_sha256,"planning_session":id,"owner_review_required":true,"execution_authorized":false}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn existing_broker_and_attention_tools_have_owned_local_execution_metadata() {
+        let config = super::super::tests::config();
+        let repositories = InstalledRepositories::new(&config).unwrap();
+        for name in ["web_search", "web_read", "source_read", "ask_user"] {
+            let tool = repositories.tool(name).unwrap().unwrap();
+            assert_eq!(tool.custody, Custody::ProjectOwned);
+            assert!(tool.local_only && tool.platform_supported);
+            assert_eq!(tool.provider_cost_usd, 0);
+            assert_eq!(tool.nontransactional_effects, name != "source_read");
+            assert!(repositories
+                .tool(&format!("{name}:invented"))
+                .unwrap()
+                .is_none());
+        }
+        for unreviewed in [
+            "browser",
+            "email_send",
+            "shell",
+            "source_patch",
+            "model_download",
+        ] {
+            assert!(repositories.tool(unreviewed).unwrap().is_none());
+        }
+    }
+    #[test]
+    fn harness_owned_vision_is_visible_with_its_actual_custody_and_platform() {
+        let config = super::super::tests::config();
+        let repositories = InstalledRepositories::new(&config).unwrap();
+        let tool = repositories.tool("image_review").unwrap().unwrap();
+        assert_eq!(tool.custody, Custody::ProjectOwned);
+        assert!(tool.local_only && tool.nontransactional_effects);
+        assert_eq!(tool.platform_supported, cfg!(target_os = "macos"));
+        assert_eq!(tool.provider_cost_usd, 0);
+        assert!(!supported_platform("linux", "image_review", false));
+        assert!(!supported_platform("windows", "image_review", false));
+        assert!(repositories.tool("image_review:read").unwrap().is_none());
+        assert!(!gents_local_mcp::Registry::new().read_only_call("image_review", &json!({})));
+    }
+    #[test]
+    fn reviewed_inventory_capabilities_compose_without_granting_unknown_operations() {
+        let config = super::super::tests::config();
+        let repositories = InstalledRepositories::new(&config).unwrap();
+        for capability in [
+            "table_document:read",
+            "table_document:delete_rows",
+            "image_asset:crop",
+            "public_capture:page",
+            "public_media:download",
+            "item_batch:claim",
+            "audio_transcribe",
+            "transcript_match",
+            "capture_read",
+        ] {
+            let tool = repositories.tool(capability).unwrap().unwrap();
+            assert!(tool.local_only);
+            assert_eq!(tool.provider_cost_usd, 0);
+            assert_eq!(tool.custody, Custody::ProjectOwned);
+        }
+        for denied in [
+            "files",
+            "files:delete",
+            "table_document:invented",
+            "public_capture:account",
+            "unknown:read",
+        ] {
+            assert!(repositories.tool(denied).unwrap().is_none(), "{denied}");
+        }
+        for capability in [
+            "table_document",
+            "image_asset",
+            "item_batch",
+            "item_export",
+            "public_capture",
+            "public_media",
+            "audio_transcribe",
+        ] {
+            assert!(supported_platform("macos", capability, false));
+            assert!(!supported_platform("linux", capability, false));
+            assert!(!supported_platform("windows", capability, false));
+        }
+    }
 }

@@ -1,0 +1,445 @@
+{
+  "date": "2026-11-24",
+  "scope": "Existing model-service catalog integration, owner-frozen model ceilings and ordinary inventory tool planning; not full item-research qualification.",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "original_files": 1290,
+    "missing_originals": [],
+    "changed_original_paths": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "config/vision.local.json",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/ceo_contracts.rs",
+      "crates/harness/src/ceo_planning.rs",
+      "crates/harness/src/ceo_team.rs",
+      "crates/harness/src/company_factory/guided.rs",
+      "crates/harness/src/company_factory/repositories.rs",
+      "crates/harness/src/inference_budget.rs",
+      "crates/harness/src/main.rs",
+      "crates/harness/src/owner_staging.rs",
+      "crates/harness/src/planning_catalog.rs",
+      "crates/harness/src/source_files.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "infra/Dockerfile",
+      "mcp/src/angular_check/browser_profile.mjs",
+      "mcp/src/authority.rs",
+      "mcp/src/client.rs",
+      "mcp/src/contracts.rs",
+      "mcp/src/functions/media_generate.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/media.rs",
+      "mcp/src/owner_inputs.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "mcp/src/workspace.rs",
+      "pyrightconfig.json",
+      "scripts/browser-public-http.mjs",
+      "scripts/ceo-source-files.test.mjs",
+      "scripts/check_python.py",
+      "scripts/company_tools.py",
+      "scripts/local_trial.py",
+      "scripts/test_local_trial.py",
+      "scripts/test_vision_tools.py",
+      "scripts/vision_tools.py",
+      "web/app.js",
+      "web/assets/architecture-review.js",
+      "web/assets/ceo-source-files.js",
+      "web/assets/owner-authorization.js"
+    ],
+    "original_vision_tests": 3,
+    "original_vision_test_ast_unchanged": true,
+    "privacy_classifier_unchanged": true,
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "no_staging_commits_or_history_changes": true
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend": "existing root npm/web",
+    "package_feature_maps": {
+      "gents-harness": {},
+      "gents-local-mcp": {}
+    },
+    "new_dependencies": 0,
+    "new_cargo_crates": 0,
+    "new_executors_or_model_pools": 0,
+    "new_di_container": false,
+    "new_database_migration": false,
+    "nested_git_or_external_repository_moves": 0,
+    "equivalent_command": "npm run company",
+    "incumbent_port_8788_restarted": false,
+    "incumbent_pid": 43478,
+    "metadata": {
+      "path": "data/research-planning-checks/ddb94bf0-7f13-40bc-8a53-41bf3639cbd5/cargo-metadata.json",
+      "sha256": "b3abac4dd3123ef8c50023a24fbbafb08f568f5216b9eba3c3d994858a5c1600"
+    }
+  },
+  "source_sha256": {
+    "crates/harness/src/planning_catalog.rs": "cce218074a22a605a14715593eb405d0e658713a91e50fa1ed8dc7b4bad03bac",
+    "crates/harness/src/ceo_team.rs": "2fc7134e6404f9006388b75983642d41a7bfe192ec548e576222111b7ae5b708",
+    "crates/harness/src/ceo_planning.rs": "f31ecf0905794f12dd5b6fe69fe70201f5888d98cf150a379ce85cb4dea72d95",
+    "crates/harness/src/visual_review.rs": "bb2357d1255a0aaec2876d1ebf2125fde752c5dbd4ed3e716df2dc9e9e348d3b",
+    "crates/harness/src/company_factory/repositories.rs": "96fba1327357679fae499c3f85ca288264e23e7d9ceb2377402edaeffb6b0483",
+    "crates/harness/src/company_factory/guided.rs": "cab5e98a2d44660dfacade87233e4954d6e4cacfe87d9d5b3a905c267e9e84d5",
+    "crates/harness/src/autonomy.rs": "3243024bcc96887dcee306348fd7b614d2b5b8dd3c13f6d04713650f205976d2",
+    "crates/harness/src/main.rs": "002f507dee7ebf2cd2204ff33493ad5a65371e645005f43f4bbb2e6101272f8e",
+    "web/app.js": "0520d1d0c31b44ed5b8d0d066ef20bc08aa4c084cbedaaf44bee9a6b39880b40",
+    "web/assets/ceo-model-access.js": "2daad3eb13bf417fd2176f06812660ead8ef8c9dd711b0dc84885c3f9cdb80be",
+    "web/assets/owner-authorization.js": "823c4b20006d39d04269f14c358f5fa3235a8a042a7a413f2f7403c4aa492f18",
+    "web/assets/architecture-review.js": "17200971ff8e72a5fedd5695199dec36c94ab8c073fe1d8d3e6aa3503a5ce7f6",
+    "scripts/ceo-model-access.test.mjs": "38b0f46e8f4d94b231c7d7916554a85f28b4cac150d65e3863efb310bfc72550",
+    "scripts/ceo-model-access-browser-smoke.mjs": "fc963f07044c4f888873493b5ef35c5d17721233b6504918306d3832012b5d7c",
+    "mcp/src/functions/item_batch.rs": "eff7f20af6eb74d2de498d5c4bffb40d956c76799b2dd2ef1f769372804084ef",
+    "config/company-tools.json": "c21eed49448a7fe77edf3fe7fc0e4df5835aa79ee2326685219cfb70d71ea90f",
+    "docs/item-research/model-services.md": "f0b6b6845bcfcfcdbb596647d8aaf2d15519dd966012419a43562f6e1d9aeb78",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7"
+  },
+  "validation": {
+    "checks": {
+      "path": "data/research-planning-checks/ddb94bf0-7f13-40bc-8a53-41bf3639cbd5/report.json",
+      "sha256": "30e7f74a8e0ec4e902739b72efd35ebb7640a02ad910169cda4eeeefb1df8e6e"
+    },
+    "python_static": {
+      "path": "data/python-checks/992becfd-2fae-4884-a91c-00b7a4bf7530/report.json",
+      "sha256": "833fa280e7202356eacb8aa082e25fe9dd6f5d9baae2f62f2eca621fdce2d829"
+    },
+    "python_files": 176,
+    "python_unit_tests": 308,
+    "harness": {
+      "passed": 448,
+      "failed": 0,
+      "ignored": 25
+    },
+    "focused_native": {
+      "passed": 63,
+      "failed": 0,
+      "ignored": 3
+    },
+    "node_tests": 21,
+    "strict_workspace_all_target_clippy": true,
+    "rustfmt": true,
+    "frontend_build": true,
+    "browser": {
+      "path": "data/model-access-browser/report.json",
+      "sha256": "c4b1ce8e3f6adb8759b0cb70b2c4b0dd9148f1fd1bfd20aeebe84c3348b80b89"
+    },
+    "browser_scope": "Actual DOM; explicitly simulated planning/factory/model metadata. Zero real model calls, jobs or grants.",
+    "offline_baseline": {
+      "path": "data/local-evaluation/975df8e9-8da6-497c-b27f-dbcc46dae10e/report.json",
+      "sha256": "25ada6468203cf24590ba9034f52b4483f72921b0f40c744dd8eb8e38a98441c"
+    },
+    "offline_baseline_checks": 11,
+    "offline_baseline_generative_calls": 0,
+    "broad_workspace": {
+      "passed": false,
+      "timed_out": true,
+      "deadline_seconds": 360,
+      "partial_results": {
+        "passed": 553,
+        "failed": 0,
+        "ignored": 29
+      },
+      "stopped_at": "Angular integration test startup",
+      "test_assertion_failures_reported": 0,
+      "observed_prior_helper_startup_sample": {
+        "path": "data/research-planning-checks/ddb94bf0-7f13-40bc-8a53-41bf3639cbd5/helper-startup-sample.txt",
+        "sha256": "125da157cbce53065a63eba11a9731d454c6699e2bc068666a5ef758b2360e3c"
+      },
+      "cause": "Unqualified. Earlier helper sample showed only _dyld_start before tests; compile and startup time also consumed the deadline.",
+      "log": {
+        "path": "data/research-planning-checks/ddb94bf0-7f13-40bc-8a53-41bf3639cbd5/final-workspace.log",
+        "sha256": "f3af5990bd2037d8d4437ec7b966c1c92762f9909886584243fe3b04f63b5c04"
+      }
+    },
+    "actual_guided_task_execution_exercised": false,
+    "native_only_and_portable_limits": "macOS checks only; ignored real-model/browser tests were not enabled. Linux, desktop and all remaining workspace integrations unqualified."
+  },
+  "real_public_ceo": {
+    "criteria_sha256": "2eea43b85de82e04d2799d1f284ea6ce531bf143a1ad1dbc3d2c3084d4d48f6a",
+    "all_criteria_identical": true,
+    "trials": [
+      {
+        "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7",
+        "status": "planning_failed",
+        "passed": false,
+        "failure": "Real CEO proposal not ready; retained without substitution",
+        "model": "Qwen3-8B Admin Judge",
+        "selection": {
+          "candidate_id": "configured_local_1",
+          "candidate_index": 0,
+          "structural_failures": 0
+        },
+        "input_tokens": 30286,
+        "output_tokens": 880,
+        "provider_fees_usd": 0.0,
+        "validation_error": "table_read_json reads JSON tables, not attached CSV/XLSX inventory documents; select a compatible registered document reader",
+        "elapsed_seconds": 117.6450917920447,
+        "native_bundle_id": "12a109e2dfeb66c7e975a829aa11c635df4cfda9cb990c7973a45d5ea78a1e8b",
+        "sealed_harness_sha256": "3a99db50da2c5ee720fbb5d8b76b9f5fbea89e71e71b01abbae3ae1f70c1ecf5",
+        "evidence": {
+          "freeze": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/freeze.json",
+            "sha256": "c1c67177c80518f40ed9a2462ad9ab5cebe729f137d69410a22749d280d0781b"
+          },
+          "planning-result": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/planning-result.json",
+            "sha256": "f6883d1ac32da44c06bf6745f71bbe9b49f69998874a3f32ac34a64c0d9ba7b0"
+          },
+          "report": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/report.json",
+            "sha256": "3011f8d3e11a067a17657fd34bef77b9d9c924b92e2e4d68b438053f7e0f4fd7"
+          },
+          "runtime-bundle": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/runtime-bundle.json",
+            "sha256": "83ee068e6c8fb51ae1765525693ed36c40aec24412d9b383f988b65619864571"
+          },
+          "lifecycle": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/lifecycle.json",
+            "sha256": "e6a537f95046299b97d285b31ae08269d8bae4fb5c3e860f929eb5ef284225c8"
+          },
+          "command-check": {
+            "path": "data/ceo-public-research-trials/db2df2fd-5d0c-4007-80f0-856d722394e7/command-check.json",
+            "sha256": "de4c7c3b82cfd182dab26d0d7bf7469c0409e27bd7c3c95c3657b95d0beb1260"
+          }
+        }
+      },
+      {
+        "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0",
+        "status": "planning_failed",
+        "passed": false,
+        "failure": "Real CEO proposal not ready; retained without substitution",
+        "model": "Qwen3-8B Admin Judge",
+        "selection": {
+          "candidate_id": "configured_local_1",
+          "candidate_index": 0,
+          "structural_failures": 1
+        },
+        "input_tokens": 29591,
+        "output_tokens": 839,
+        "provider_fees_usd": 0.0,
+        "validation_error": "table_read_json reads JSON tables, not attached CSV/XLSX inventory documents; select a compatible registered document reader",
+        "elapsed_seconds": 114.98100208299002,
+        "native_bundle_id": "b6ed66d91d8da3d58766af93e8307429f4445b43ba368b4de023cc1fede91245",
+        "sealed_harness_sha256": "f21a852f880f4650cf59badacc462c6e286023720e861a6613fd4b4986cbb35b",
+        "evidence": {
+          "freeze": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/freeze.json",
+            "sha256": "20c36d092fc0df33e7edcb670e66bfcca7f2f6ec88dbec5c21db6ca4dfa5310e"
+          },
+          "planning-result": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/planning-result.json",
+            "sha256": "1961c41b97f90b3794fee00c3ec7550e8368a70a4bc81ce42ee3b6541792586b"
+          },
+          "report": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/report.json",
+            "sha256": "e7830b047872373673ba8c2e4fbec40b5249a080e787042c33fc975ce7126563"
+          },
+          "runtime-bundle": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/runtime-bundle.json",
+            "sha256": "d954e03fea55085b9bdc2f8d4ff01d140b28f0093cb4d7f1f12cfe3bd31ddf6f"
+          },
+          "lifecycle": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/lifecycle.json",
+            "sha256": "4b7fabf23d692cbd18d26f85fa0e82a9fb7e82d13e72ab594bbc538f47108127"
+          },
+          "command-check": {
+            "path": "data/ceo-public-research-trials/fc7b82e5-5f9c-4ab7-89ff-8d9d3b673eb0/command-check.json",
+            "sha256": "8a46ed2922b5fc281d857bdf1cfdd0da356f46e6048d913d73aaf5fe77464485"
+          }
+        }
+      },
+      {
+        "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043",
+        "status": "planning_failed",
+        "passed": false,
+        "failure": "Real CEO proposal not ready; retained without substitution",
+        "model": "Phi-4",
+        "selection": {
+          "candidate_id": "configured_local_2",
+          "candidate_index": 1,
+          "structural_failures": 2
+        },
+        "input_tokens": 6840,
+        "output_tokens": 461,
+        "provider_fees_usd": 0.0,
+        "validation_error": "ready definition_of_done must preserve every owner-supplied acceptance criterion verbatim",
+        "elapsed_seconds": 55.04361770802643,
+        "native_bundle_id": "7ac312903ca467b8e857aa641fe0c19ddf8b745cc7714fca708c2d9eeab1595d",
+        "sealed_harness_sha256": "ce9dc060b4200a896f4f38414ff8028a964eec027fc84806fb9272db16dc8f73",
+        "evidence": {
+          "freeze": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/freeze.json",
+            "sha256": "723ab61238cc5d4cd181654796484f423ae64bb06449d4631cea847193bd767d"
+          },
+          "planning-result": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/planning-result.json",
+            "sha256": "03045022b1f6ff6c11d960ea90440b6ee94ce78d8586e88f783a6f5c2f645063"
+          },
+          "report": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/report.json",
+            "sha256": "b0faaadbafb1118f41ac5670117af374e5a186dfb7b5d415d4f9a558eb9d59a2"
+          },
+          "runtime-bundle": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/runtime-bundle.json",
+            "sha256": "0917e759654b47de7c9032a6ced201d5029f7ff9298554ffbbdf5dff88ba036d"
+          },
+          "lifecycle": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/lifecycle.json",
+            "sha256": "9d9c252a566158d58028054fceeb3c465163909ed95b248af6104d8f8b66c74b"
+          },
+          "command-check": {
+            "path": "data/ceo-public-research-trials/a5e712cf-ddbb-43cf-901a-4c9697afc043/command-check.json",
+            "sha256": "782be7c55ef72731e75b9f7dc4543d1db96b0456862001279f495e2d7ea58f2c"
+          }
+        }
+      },
+      {
+        "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1",
+        "status": "planning_ready",
+        "passed": false,
+        "failure": "CEO plan misses a requested capability",
+        "model": "Phi-4",
+        "selection": {
+          "candidate_id": "configured_local_2",
+          "candidate_index": 1,
+          "structural_failures": 3
+        },
+        "input_tokens": 6959,
+        "output_tokens": 507,
+        "provider_fees_usd": 0.0,
+        "validation_error": null,
+        "elapsed_seconds": 59.530411416024435,
+        "native_bundle_id": "cf695266575333f82921fa1cad35e23c90067499fb8513ff89f698de39f4e8d3",
+        "sealed_harness_sha256": "d2bb40d640f6ae52e6a2d7ba5bd838efdba6f81a48df0d14e836b3d9fe653338",
+        "evidence": {
+          "freeze": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/freeze.json",
+            "sha256": "00261efc3c2cbe32484ef1633dee9fc0063bad69027d7769feba1c94c1c0cbef"
+          },
+          "planning-result": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/planning-result.json",
+            "sha256": "d115c761bc477c826e37312ebd3bb5c5dc49b6ec0db224207a39286b1f0fce63"
+          },
+          "report": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/report.json",
+            "sha256": "bb5dcf1a81b549e2df1b4613aafa83db24bb292a66eac66494a00965c8f11ee1"
+          },
+          "runtime-bundle": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/runtime-bundle.json",
+            "sha256": "49541b65a195d852007d406be5dad970335caf5ff255bf6eb59c9678806b2011"
+          },
+          "lifecycle": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/lifecycle.json",
+            "sha256": "fb7887ec15d952587b1395225e494aea9f5d634f9c46086b65f85414b1375359"
+          },
+          "command-check": {
+            "path": "data/ceo-public-research-trials/2383c62a-76c3-4568-bf92-e8c5634cdac1/command-check.json",
+            "sha256": "ae59a15323cec40e72874b48cf1ab10b9ce41be538c8d01a7405d10eeff5d4de"
+          }
+        }
+      },
+      {
+        "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6",
+        "status": "planning_ready",
+        "passed": false,
+        "failure": "This task requests native artifacts, not generic workspace mutations",
+        "model": "Phi-4",
+        "selection": {
+          "candidate_id": "configured_local_2",
+          "candidate_index": 1,
+          "structural_failures": 3
+        },
+        "input_tokens": 7138,
+        "output_tokens": 505,
+        "provider_fees_usd": 0.0,
+        "validation_error": null,
+        "elapsed_seconds": 57.268111791985575,
+        "native_bundle_id": "cf695266575333f82921fa1cad35e23c90067499fb8513ff89f698de39f4e8d3",
+        "sealed_harness_sha256": "d2bb40d640f6ae52e6a2d7ba5bd838efdba6f81a48df0d14e836b3d9fe653338",
+        "evidence": {
+          "freeze": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/freeze.json",
+            "sha256": "9940f8fdea78d28de8240b259fd55362a15f97d2808ba9bc3dff8b4e5e76cdcd"
+          },
+          "planning-result": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/planning-result.json",
+            "sha256": "910bf88cb7f358942dd7fb51cc0dc263930bc3ab2c93ee06985ceb21752fc4e1"
+          },
+          "report": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/report.json",
+            "sha256": "a20b8d2d8bf947fa0826b2688a080a1056d97d573b95b0831892860afb50ed04"
+          },
+          "runtime-bundle": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/runtime-bundle.json",
+            "sha256": "49541b65a195d852007d406be5dad970335caf5ff255bf6eb59c9678806b2011"
+          },
+          "lifecycle": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/lifecycle.json",
+            "sha256": "ecdfe84a4d58fbae87fd019cbf342bd5317b8c6587f9bba3fc3a5ddd43c841a8"
+          },
+          "command-check": {
+            "path": "data/ceo-public-research-trials/6aed1e44-8837-4884-83cb-a27ec4a7d5b6/command-check.json",
+            "sha256": "6d7124afc3e548b2c37fe8c373100c6552060d8460ec676130ff5d57d923c32e"
+          }
+        }
+      }
+    ],
+    "completed_model_calls": 5,
+    "input_tokens": 80814,
+    "output_tokens": 3192,
+    "provider_fees_usd": 0.0,
+    "company_jobs": 0,
+    "worker_calls": 0,
+    "full_goal_qualified": false,
+    "item_identity_qualified": false,
+    "unchanged_trial_contract_fields": {
+      "original_ask": true,
+      "criteria": true,
+      "source_sha256": true,
+      "source_bytes": true,
+      "config_sha256": true,
+      "vision_config_sha256": true,
+      "private_oracle": true,
+      "worker_model_call_allowance": true,
+      "max_paid_calls": true,
+      "deadline_seconds": true
+    }
+  },
+  "preserved_historical_evidence": {
+    "inventory_intake": {
+      "path": "docs/evidence/inventory-intake-2026-11-24.json",
+      "sha256": "7af3d46e2db52e80aa6b7e50a8842b9d104ddd842689103633c54cf9d1c4ce66"
+    },
+    "selected_vision_negative_quality_result": {
+      "path": "docs/evidence/selected-vision-2026-11-22.json",
+      "sha256": "a52a4ffbb043147833b7004241ebc9d7ce5f08ad9570728e4180173e2dc19313"
+    },
+    "complete_goal": {
+      "path": "docs/item-research/requirements.md",
+      "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+    }
+  },
+  "remaining": [
+    "Successful real inventory research execution through original CEO/architecture/owner gates",
+    "Independent visual/item-identity qualification; retain prior failed marking oracle",
+    "Actual public YouTube alignment/capture matching",
+    "Owner-approved credential/session custody and human CAPTCHA/2FA resume",
+    "Optional explicitly authorized notification integration",
+    "Live native transcription progress forwarding",
+    "Actual owner inventory and full sequential multirow completion/resume",
+    "Complete broad workspace test run and separate cross-platform/desktop validation"
+  ]
+}

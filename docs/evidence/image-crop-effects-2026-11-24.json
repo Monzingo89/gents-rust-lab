@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "scope": "Two reversible image-crop failure-handling changes. Static/native/fixture verification is distinct from actual task acceptance; the full item-research goal remains open.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "staged_committed_or_pushed_by_this_work": false
+  },
+  "changes": [
+    "Reuse existing DetachedCall for pure image computation, policy/approval/state revalidation, source recheck and explicit workspace publication boundary.",
+    "Preserve conservative SDK dispatch failure semantics and uncertain post-publication image failures.",
+    "Correct preflight expected-hash mismatch wording without changing its comparison or disclosing/replacing source hashes."
+  ],
+  "source_custody": {
+    "before_manifest": "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/before-sha256.json",
+    "original_regular_source_files": 1382,
+    "preserved_original_paths": 1382,
+    "byte_identical_original_files": 1376,
+    "changed_existing_files": [
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/functions/image_asset.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/service/README.md",
+      "mcp/src/service/detached.rs",
+      "mcp/tests/image_asset.rs"
+    ],
+    "new_regular_source_files": [
+      "docs/evidence/image-crop-effects-2026-11-24.json",
+      "docs/item-research/image-crop-effects.md"
+    ],
+    "deleted_files": [],
+    "all_176_python_sources_byte_identical": true,
+    "original_pixel_test_function_byte_identical": true,
+    "requirements_sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "safety_classifier_sha256": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "cargo_frontend_workspaces_dependencies_and_model_policy_unchanged": true,
+    "no_git_metadata_deletion_or_external_repo_move": true
+  },
+  "first_slice_checks": [
+    {
+      "name": "green-image",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "image_asset",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 36473.282,
+      "log_sha256": "af83e7e7deeab54ab29f3cdcce839f33c214ef7d3b297c8d145a09e864bf4de3"
+    },
+    {
+      "name": "authority-recheck",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "service::detached",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 31470.085,
+      "log_sha256": "bfb7524671594f0f1c9fc63f10900960178bb4382ae6dbffca2896ec1ce9ceb9"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "passed": true,
+      "elapsed_ms": 884.99,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "elapsed_ms": 69481.568,
+      "log_sha256": "8d4e9c3457724ff0aba1f909d8617e7c57c74997e113ff783bbeacb63d2785fa"
+    },
+    {
+      "name": "harness",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 45086.655,
+      "log_sha256": "8b854009b5fb4293fdef3342025d8338245adc4efb22166547c914eee0fb1bb5"
+    },
+    {
+      "name": "mcp-lib",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 2818.432,
+      "log_sha256": "d028e10930a0398787c6a33314854af54ebe571f68092346bdd1edcd07fbbec8"
+    },
+    {
+      "name": "item_research",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "item_research",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 76543.775,
+      "log_sha256": "5f8ba4a1731fa6282d784bb39e14854b560dc2324a3c93312e6364127766b6ad"
+    },
+    {
+      "name": "public_capture",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "public_capture",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 70865.228,
+      "log_sha256": "9c7f7ba928ac2bb8d4a3b97169065274c3a49f3a7c2da13ff7c5ff037f26f135"
+    },
+    {
+      "name": "governed_tools",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "governed_tools",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 71560.664,
+      "log_sha256": "a748ea24c51634f8b3a341994b9b213bca2273c3a039eb5ed098c845d3803740"
+    },
+    {
+      "name": "contract_execution",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "contract_execution",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 80672.685,
+      "log_sha256": "c1e9fbe34be997a5b0785a5f8cedd2408b1795e86fc1c8dc86ac3aef7b4f5e8f"
+    },
+    {
+      "name": "workspace_files",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 48439.981,
+      "log_sha256": "83006b5bcbbfb7cfc2fe5716ac18347788ebb3a136434cac663c6f091879b0b7"
+    },
+    {
+      "name": "dotnet_check",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "dotnet_check",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 72473.949,
+      "log_sha256": "49025592d4d61b905ebdb58d150e534e4a8d2c3c9e1d5802f768eb49f015fb5d"
+    },
+    {
+      "name": "angular_check",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "angular_check",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 72887.595,
+      "log_sha256": "701ba58f2f91d4b6b645033bcef2a951a89ae50f9b97bc819813cf9e9d8e6810"
+    },
+    {
+      "name": "autonomy",
+      "command": [
+        "python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": true,
+      "elapsed_ms": 105491.1,
+      "log_sha256": "f168c75a56bacf82b33b189219164043a75a95fddc5686a9163f695eaf3ee8f1"
+    },
+    {
+      "name": "baseline11",
+      "command": [
+        "python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "elapsed_ms": 155161.695,
+      "log_sha256": "d08d853ab1eed9492f5f5e5593ccffded91fc110baffffd92ef52e2dadc3c6a0"
+    },
+    {
+      "name": "python",
+      "command": [
+        "npm",
+        "run",
+        "check:python"
+      ],
+      "passed": true,
+      "elapsed_ms": 24414.185,
+      "log_sha256": "014370452b4de2da52a3de2722b3073100689e26ea74c2e2a7ce5b859d93432d"
+    }
+  ],
+  "final_followup_checks": [
+    {
+      "name": "image",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "image_asset",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 35825.981,
+      "log_sha256": "1b8ec470647ef45ffbe61825aee081d14da151a8b64325ced2107d4665aa38c8"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "passed": true,
+      "elapsed_ms": 760.367,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "elapsed_ms": 67446.235,
+      "log_sha256": "e55040aebc2900fc1d5a2ea0de5007fd3a4b8a9dec53a8d24f44cefc8ab39e74"
+    },
+    {
+      "name": "harness",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 41326.718,
+      "log_sha256": "821bbe6d9c7712f71e562f8baf79f87bdff25cecea518695f045bd94332e6dc7"
+    },
+    {
+      "name": "mcp-lib",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "elapsed_ms": 73319.012,
+      "log_sha256": "b45ac81f3f7ce6a2b26bdc86bb51f901b7bdfa7b44e883b2b124887f20879c3c"
+    },
+    {
+      "name": "baseline11",
+      "command": [
+        "python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "elapsed_ms": 152337.437,
+      "log_sha256": "2149c85d3511d8f9e4fffae5f3177e819373f5ffa7e08d1f58f378badbe801b2"
+    }
+  ],
+  "test_counts": {
+    "final_harness": {
+      "passed": 470,
+      "ignored": 26
+    },
+    "final_mcp_library": {
+      "passed": 106,
+      "ignored": 4
+    },
+    "final_image": {
+      "passed": 5,
+      "ignored": 0
+    },
+    "broader_first_slice_native_integration_including_image": {
+      "passed": 52,
+      "ignored": 4
+    }
+  },
+  "final_baseline_report": "data/local-evaluation/50871547-0e9e-4b56-871a-1944509d8f11/report.json",
+  "python": {
+    "report": "data/python-checks/063d7cc6-38d2-4110-9660-1aa7eae25621/report.json",
+    "report_sha256": "6ece29c76c37658bda7c0a7e75b7543c15f153ec3737825ec7c5853aa60d5dff",
+    "passed": true,
+    "files": 176,
+    "commands": 15,
+    "checking_configuration_unchanged": true,
+    "source_hashes_still_match": true
+  },
+  "retained_negative_regressions": [
+    "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/red-image.json",
+    "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/green-detached.json",
+    "data/image-hash-diagnostic-checks/07f1c8ca-f940-4a77-9899-7b6021de1ae2/red-hash-wording.json"
+  ],
+  "actual_trials": [
+    {
+      "path": "data/ceo-public-research-trials/dcf3d4a2-9131-4c9c-ab5d-4fccf6490c09",
+      "run_id": "b15e524a-8d0a-498e-b6db-b350fce55eb6",
+      "native_bundle_id": "bdafa027c8123ab94596f7f25767c7a654e30f5f329c72c82b886f0dbb602880",
+      "outcome": "stopped_on_unanswered_question",
+      "original_driver_report": "data/ceo-public-research-trials/dcf3d4a2-9131-4c9c-ab5d-4fccf6490c09/report.json",
+      "lifecycle": "data/ceo-public-research-trials/dcf3d4a2-9131-4c9c-ab5d-4fccf6490c09/lifecycle.json",
+      "receipts": "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/actual-local-receipts.json",
+      "cleanup_observation": "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/cleanup-observed.json",
+      "elapsed_seconds": 699.4698031659937,
+      "reservations": 23,
+      "completed_native_replies": 21,
+      "failed_or_cancelled_calls_unknown_usage": 2,
+      "observed_input_tokens": 111788,
+      "observed_output_tokens": 3462,
+      "reported_provider_fees_usd": 0,
+      "hardware_electricity_development_cost_usd": null,
+      "new_planning_calls": 0,
+      "new_architecture_calls": 0,
+      "new_execution_dispatches": 1,
+      "human_answers": 0,
+      "original_ask_criteria_source_and_oracle_unchanged": true,
+      "successful_crop": false,
+      "visual_review": false,
+      "row_record": false,
+      "export": false,
+      "task_pass": false
+    },
+    {
+      "path": "data/ceo-public-research-trials/365c8b1d-8379-478f-9b56-d041c742b69f",
+      "run_id": "3ec5477f-c672-4886-95bd-ecf06d9a9d4a",
+      "native_bundle_id": "4be2b380f8bee3d48c12ec5918d413ce05c81f7a5deccfd2482e9ccaf3962da3",
+      "outcome": "fixed_deadline_failure",
+      "original_driver_report": "data/ceo-public-research-trials/365c8b1d-8379-478f-9b56-d041c742b69f/report.json",
+      "lifecycle": "data/ceo-public-research-trials/365c8b1d-8379-478f-9b56-d041c742b69f/lifecycle.json",
+      "receipts": "data/image-hash-diagnostic-checks/07f1c8ca-f940-4a77-9899-7b6021de1ae2/actual-local-receipts.json",
+      "cleanup_observation": "data/image-hash-diagnostic-checks/07f1c8ca-f940-4a77-9899-7b6021de1ae2/cleanup-observed.json",
+      "elapsed_seconds": 1101.476574917091,
+      "reservations": 24,
+      "completed_native_replies": 18,
+      "failed_or_cancelled_calls_unknown_usage": 6,
+      "observed_input_tokens": 88764,
+      "observed_output_tokens": 2416,
+      "reported_provider_fees_usd": 0,
+      "hardware_electricity_development_cost_usd": null,
+      "new_planning_calls": 0,
+      "new_architecture_calls": 0,
+      "new_execution_dispatches": 1,
+      "human_answers": 0,
+      "original_ask_criteria_source_and_oracle_unchanged": true,
+      "successful_crop": false,
+      "visual_review": false,
+      "row_record": false,
+      "export": false,
+      "task_pass": false
+    }
+  ],
+  "actual_boundary_proof": "data/image-effect-checks/729661f0-fe6f-442a-84c2-b825d6dfb6b5/actual-native-crop-rejection.json",
+  "followup_durable_settlement_observation": "data/ceo-public-research-trials/365c8b1d-8379-478f-9b56-d041c742b69f/durable-run-observation.json",
+  "followup_artifacts": "data/image-hash-diagnostic-checks/07f1c8ca-f940-4a77-9899-7b6021de1ae2/actual-artifact-observation.json",
+  "unresolved": [
+    "Both real tasks failed; no crop, vision review, row record or export was produced.",
+    "Local HTTP failures persist; response contents are discarded, failed/cancelled usage and backend cause remain unknown.",
+    "Worker recovery drops existing closed native failure metadata in favor of a generic display string; reuse the existing projection before changing admission.",
+    "Object localization, model qualification, video/account/human-challenge/notification skills and a real owner-supplied list remain under the unchanged full requirements."
+  ],
+  "runtime_diagnostic_inspection": "data/image-hash-diagnostic-checks/07f1c8ca-f940-4a77-9899-7b6021de1ae2/runtime-diagnostic-observation.json",
+  "incumbent": {
+    "pid": 43478,
+    "original_bundle_preserved": true,
+    "restarted": false
+  },
+  "migration_or_separate_repository_decision_required_by_these_changes": null,
+  "full_goal_qualified": false
+}

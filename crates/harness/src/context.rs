@@ -152,6 +152,91 @@ pub fn task_fingerprint(input: &str) -> String {
     )
 }
 
+/// Coverage of a bounded required input, without logging its data or handles.
+/// It proves retention, not comprehension, current validity or authority.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct InputCoverage {
+    pub count: usize,
+    pub sha256: String,
+}
+impl InputCoverage {
+    fn of(encoded: &[u8], count: usize) -> Self {
+        Self {
+            count,
+            sha256: format!("{:x}", Sha256::digest(encoded)),
+        }
+    }
+}
+
+pub fn artifact_input_coverage(input: &str) -> Result<Option<InputCoverage>> {
+    let Ok(task) = task_input(input) else {
+        return Ok(None);
+    };
+    let Some(value) = task.get("artifact_observations") else {
+        return Ok(None);
+    };
+    let observations = value
+        .as_array()
+        .filter(|rows| !rows.is_empty() && rows.len() <= 8)
+        .ok_or_else(|| anyhow::anyhow!("artifact observation count outside bound"))?;
+    let encoded = serde_json::to_vec(value)?;
+    anyhow::ensure!(encoded.len() <= 4096, "artifact observations exceed bound");
+    Ok(Some(InputCoverage::of(&encoded, observations.len())))
+}
+
+pub fn check_artifact_input_coverage(
+    expected: &Option<InputCoverage>,
+    admitted: &str,
+) -> Result<()> {
+    anyhow::ensure!(
+        *expected == artifact_input_coverage(admitted)?,
+        "artifact observations changed during context preparation; inference not dispatched"
+    );
+    Ok(())
+}
+
+pub fn inventory_claim_input_coverage(input: &str) -> Result<Option<InputCoverage>> {
+    let Ok(task) = task_input(input) else {
+        return Ok(None);
+    };
+    let Some(value) = task.get("current_inventory_claim") else {
+        return Ok(None);
+    };
+    anyhow::ensure!(
+        value["active"] == true
+            && value["actor"].is_string()
+            && value["phase"] == "worker"
+            && value["policy_revision"].as_u64().is_some_and(|r| r > 0)
+            && value["token"]
+                .as_str()
+                .is_some_and(|token| !token.is_empty())
+            && value["item"]["state"] == "in_progress"
+            && value["item"]["claimed_by"] == value["actor"]
+            && value["item"]["values"].is_object()
+            && value["authority_granted"] == false
+            && value["execution_established"] == false
+            && value["untrusted_content"] == true,
+        "invalid current inventory claim input"
+    );
+    let encoded = serde_json::to_vec(value)?;
+    anyhow::ensure!(
+        encoded.len() <= gents_local_mcp::item_research::CLAIM_CONTEXT_LIMIT,
+        "current inventory claim input exceeds bound"
+    );
+    Ok(Some(InputCoverage::of(&encoded, 1)))
+}
+
+pub fn check_inventory_claim_input_coverage(
+    expected: &Option<InputCoverage>,
+    admitted: &str,
+) -> Result<()> {
+    anyhow::ensure!(
+        *expected == inventory_claim_input_coverage(admitted)?,
+        "current inventory claim changed during context preparation; inference not dispatched"
+    );
+    Ok(())
+}
+
 /// Lossless inference-only encoding of repeated SHA-256 strings in native
 /// proof fields. Canonical receipts and completion gates are never rewritten.
 pub fn intern_native_proof_hashes(mut packet: Value) -> Result<Value> {
@@ -324,6 +409,118 @@ fn shrink(input: &str, max_bytes: usize, enforce_bytes: bool) -> Result<String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn current_row_input_coverage_rejects_loss_replacement_and_unbounded_or_invalid_context() {
+        let claim = json!({"active":true,"actor":"Worker","phase":"worker","policy_revision":7,"token":"current-owned-handle",
+            "item":{"state":"in_progress","claimed_by":"Worker","values":{"Attribute":"native data"}},
+            "authority_granted":false,"execution_established":false,"untrusted_content":true});
+        let packet = json!({"task_input":{"task":"Process the current row","current_inventory_claim":claim}});
+        let coverage = inventory_claim_input_coverage(&packet.to_string()).unwrap();
+        assert_eq!(coverage.as_ref().unwrap().count, 1);
+        for (pointer, value) in [
+            (
+                "/task_input/current_inventory_claim/token",
+                json!("different handle"),
+            ),
+            (
+                "/task_input/current_inventory_claim/item/values/Attribute",
+                json!("different value"),
+            ),
+        ] {
+            let mut changed = packet.clone();
+            *changed.pointer_mut(pointer).unwrap() = value;
+            assert!(check_inventory_claim_input_coverage(&coverage, &changed.to_string()).is_err());
+        }
+        for (pointer, value) in [
+            ("/task_input/current_inventory_claim/active", json!(false)),
+            (
+                "/task_input/current_inventory_claim/phase",
+                json!("planner"),
+            ),
+            (
+                "/task_input/current_inventory_claim/policy_revision",
+                json!(0),
+            ),
+            (
+                "/task_input/current_inventory_claim/item/claimed_by",
+                json!("Other"),
+            ),
+            (
+                "/task_input/current_inventory_claim/authority_granted",
+                json!(true),
+            ),
+            (
+                "/task_input/current_inventory_claim/untrusted_content",
+                json!(false),
+            ),
+            (
+                "/task_input/current_inventory_claim/item/values/Attribute",
+                json!("x".repeat(16000)),
+            ),
+        ] {
+            let mut changed = packet.clone();
+            *changed.pointer_mut(pointer).unwrap() = value;
+            assert!(
+                inventory_claim_input_coverage(&changed.to_string()).is_err(),
+                "{pointer}"
+            );
+        }
+        assert!(check_inventory_claim_input_coverage(
+            &coverage,
+            &json!({"task_input":{"task":"intact"}}).to_string()
+        )
+        .is_err());
+        assert_eq!(
+            inventory_claim_input_coverage("legacy input").unwrap(),
+            None
+        );
+    }
+    #[test]
+    fn on_demand_catalog_fits_the_original_worker_budget_without_truncating_task_or_grants() {
+        let mut capabilities = crate::skills::capabilities_for_phase("worker").unwrap();
+        let view = crate::skills::compact_capabilities(&mut capabilities).unwrap();
+        let task = json!({"task":"Read the full original inventory and find genuine source photographs","criteria":["Every row has evidence or an honest unresolved outcome","Preserve exact original bytes and all required literal attributes"],"evidence_policy_revision":3,"ceo_stage":{"actor":"Researcher","tools":["tool_describe","public_capture:page"]}});
+        let packet = json!({"task_input":task,"role_capabilities":capabilities,"capability_catalog_view":view,"envelope":{"policy_revision":3},"company_context":{"records":["optional".repeat(10000)]}});
+        let trimmed: Value = serde_json::from_str(
+            &compact(&packet.to_string(), profile("worker").max_bytes).unwrap(),
+        )
+        .unwrap();
+        for field in [
+            "task_input",
+            "role_capabilities",
+            "capability_catalog_view",
+            "envelope",
+        ] {
+            assert_eq!(trimmed[field], packet[field]);
+        }
+        assert_eq!(profile("worker").max_bytes, 40_000);
+        assert!(validate_evidence_epoch(&trimmed.to_string(), 3).is_ok());
+        assert!(validate_evidence_epoch(&trimmed.to_string(), 4).is_err());
+    }
+    #[test]
+    fn recovery_fits_without_repeating_compiled_descriptions_or_dropping_task_evidence() {
+        let mut capabilities = crate::skills::capabilities_for_phase("planner").unwrap();
+        let mut task = json!({"task":"Complete the full original inventory request","criteria":["Every item has actual source evidence or an unresolved outcome"],"recent_evidence":[{"step":1,"action":"web_read","result":{"ok":true}}],"tool_catalog":serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()});
+        let original = task.clone();
+        crate::worker_packet::deduplicate_catalog(&mut task, &capabilities);
+        let view = crate::skills::compact_capabilities(&mut capabilities).unwrap();
+        let packet = json!({"task_input":task,"role_capabilities":capabilities,"capability_catalog_view":view});
+        let admitted: Value = serde_json::from_str(
+            &compact(&packet.to_string(), profile("planner").max_bytes).unwrap(),
+        )
+        .unwrap();
+        for key in ["task", "criteria", "recent_evidence"] {
+            assert_eq!(admitted["task_input"][key], original[key]);
+        }
+        assert_eq!(admitted["role_capabilities"], packet["role_capabilities"]);
+        assert!(admitted["task_input"]["tool_catalog"]
+            .get("files")
+            .is_none());
+        assert_eq!(
+            admitted["task_input"]["tool_catalog"]["execute_task"],
+            original["tool_catalog"]["execute_task"]
+        );
+    }
     #[test]
     fn global_advice_is_omitted_only_for_explicit_governed_assignment_protocols() {
         let packet=json!({"task":"full frozen task","criteria":["full acceptance"],"ceo_stage":{"actor":"Author"},"native_checks":{"passed":false}}).to_string();

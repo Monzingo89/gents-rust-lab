@@ -1,0 +1,318 @@
+{
+  "date": "2026-11-24",
+  "timezone": "America/Chicago",
+  "scope": "Native ASR-to-inventory-lead source lineage using existing repository/service owners; first-party Python diagnostics refreshed",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "uncommitted": true,
+    "history_mutated": false
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "new_crates": 0,
+    "new_dependencies": 0,
+    "new_di_container": false,
+    "frontend_moved": false,
+    "repository_moves": [],
+    "migration": "Additive mcp_transcriptions_v1 table in existing Authority.open; no trusted backfill, history deletion, approval/grant migration or source promotion."
+  },
+  "source_sha256": {
+    "mcp/src/transcription.rs": "1ee6a2509ec2a95954a3be87175158c16c194aeeb349f097f03657092e91f607",
+    "mcp/src/transcription/lineage.rs": "ca5fbcedcc65a0171356a4b0c176790dc9c617147b51c0b44876ffc0f61d717b",
+    "mcp/src/transcription/lineage/tests.rs": "af3f841254c0b51889beddeb2fe6ac12b073d343d309a9586f042c904a5a36c8",
+    "mcp/src/functions/transcript_match.rs": "edd1dca67d86b08d52b1eea220da1ccf90cdeda4661ef42b654477ceea45489e",
+    "mcp/src/authority.rs": "2b6c0e48aa8680b2fb01cf8cabb3e65468b3c97ebbcd96901097e93df2b79d33",
+    "mcp/src/repository/entities.rs": "607de440a20551e526f85a3b441a811303bb88cceef17da8296adda8aa2c078f",
+    "mcp/src/service/mod.rs": "4cd228560766551c1c57cbad9f464a41c580ba34d5bcab0bc8736ab6ba34e0ce",
+    "mcp/tests/transcript_lineage.rs": "5bfaad6ca91bd5c9e9c079f00179d00dc55a25681c0630f2d3e9720bd94798ac",
+    "config/company-tools.json": "8196b40387bdaa3f5798671809224aaf9e8fc76a058684566b7a0d5c32af659f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "docs/item-research/transcript-lineage.md": "533554a7fac52ce2f1a3067158741a9db9aa62113dcdcf842aabb87417e8ceef",
+    "docs/162-local-execution-baseline.md": "bfa2ccbcedfdb20f5ff6364ec377c85625899153b855aeebf7747d2d43e70c6c",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "package-lock.json": "7d9e2d97bb94cdfa8249e0af9cd415bb3100ac5b88c97e9176a31a99137abaa7",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3"
+  },
+  "validation": {
+    "python": {
+      "path": "data/python-checks/3966ee53-5efb-4153-a272-8353b3dfe1d9/report.json",
+      "sha256": "30751396a2ee0987850b12001bc44c4481a307ef5643e94f217233f490b4910b",
+      "passed": true
+    },
+    "offline_baseline": {
+      "path": "data/local-evaluation/2794f906-6589-4bbf-aed2-fb2f5b4df829/report.json",
+      "sha256": "ba65723c67b3330e1e1516ff6921cf12c676a003750b06c45c830a9e322d3204",
+      "passed": true
+    },
+    "native": {
+      "report": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/native.json",
+      "report_sha256": "965d0f446774df3ff97d1a5b63faaa73f251ea48fc632567ad559006264e4314",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--test",
+        "transcript_lineage",
+        "--test",
+        "item_research",
+        "--test",
+        "public_capture",
+        "--test",
+        "transcription",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "elapsed_ms": null,
+      "log": "native.log",
+      "log_sha256": "c0252fadd1aa7406b047b49a78b29599cb944c898e47dad5b1b8004764c862ff",
+      "suites": [
+        {
+          "passed": 103,
+          "failed": 0,
+          "ignored": 4
+        },
+        {
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        }
+      ],
+      "total_passed": 120,
+      "total_ignored": 8,
+      "actual_model_calls": 0
+    },
+    "clippy": {
+      "report": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/clippy.json",
+      "report_sha256": "b038773f9c13bb7bb1b9a2e209dabf51bb0bb851547666556da5eae9f94da604",
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 83254.985,
+      "log": "clippy.log",
+      "log_sha256": "3c9723b0a6051bde2037a12442ae92fb0499e72da515ebdebe8621fe6e925e89",
+      "observations": []
+    },
+    "denial": {
+      "report": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/denial.json",
+      "report_sha256": "ca7143cfe3286888e6922fb9218f3df54ccb97dba885f0c003a3efe6a1c45bf0",
+      "name": "denial",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "governed_tools",
+        "--test",
+        "native_task_queue",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 93552.907,
+      "log": "denial.log",
+      "log_sha256": "1157e606d5a1425a040adb32264168393bcd4e77a7d04bf057d37ab831b6b236",
+      "observations": []
+    },
+    "handoff": {
+      "report": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/handoff.json",
+      "report_sha256": "13c65ae70e541a40d7775a7707fa483fb3b1ca2ef2d804e0d00d879bce5d1636",
+      "name": "handoff",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "memory_handoff",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 96878.608,
+      "log": "handoff.log",
+      "log_sha256": "a0f5d2a15e789cc54646b3b4532cc8cc0bdf5cc85de9455ed514e942a83daba4",
+      "observations": []
+    },
+    "real-lineage": {
+      "report": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/real-lineage.json",
+      "report_sha256": "69330ad70a04026a621ae3e0594e62d353f7ebbb39aa91c8c6a8a0b159ad40bb",
+      "name": "real-lineage",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "transcript_lineage",
+        "--offline",
+        "--locked",
+        "real_download_asr_matching_checkpoint_and_export_share_current_source_lineage",
+        "--",
+        "--ignored",
+        "--exact",
+        "--nocapture"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 7391.412,
+      "log": "real-lineage.log",
+      "log_sha256": "d1766088a7f7fbf5cae9742eba51653b46d5ddc77af931317628de1bafc790b3",
+      "observations": []
+    },
+    "rustfmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true
+    },
+    "python_timestamps": {
+      "command": [
+        ".venv-inference/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_transcription.py"
+      ],
+      "passed": true,
+      "tests": 2
+    }
+  },
+  "default_rust_tests_passed": 154,
+  "additional_real_rust_trial_passed": 1,
+  "new_lineage_regression_tests": 9,
+  "actual_probe": {
+    "path": "data/transcript-lineage-trials/72e7e07e-bbb2-4d2d-ab6b-43c090c97007",
+    "criteria_sha256": "d1e137e457cd50931fc5805463e8d492e4f679d6c67996b90c2d833090e4e5c3",
+    "scope": "Synthetic company/job/policy fixture with real public download, cached local ASR, scoped matching, unresolved checkpoint and XLSX readback; no CEO or item-image research",
+    "status": "passed",
+    "actual_asr_calls": 1,
+    "reservations": 1,
+    "native_phases": 4,
+    "model_id": "whisper-tiny-cpu",
+    "model_sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
+    "start_ms": 10000,
+    "decoded_audio_ms": 30000,
+    "segments": 4,
+    "worker_elapsed_ms": 2290,
+    "peak_worker_resident_bytes": 605388800,
+    "command_elapsed_ms": 7391.412,
+    "source_url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "source_sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254",
+    "native_lineage_verified": true,
+    "public_download_binding_verified": true,
+    "source_text_accuracy_verified": false,
+    "identity_verified": false,
+    "caption_video_alignment_verified": false,
+    "provider_inference_fees_usd": 0,
+    "model_downloads": 0,
+    "cloud_inference_calls": 0,
+    "automatic_retry": false,
+    "total_hardware_electricity_development_cost_usd": null,
+    "control_plane_retained_after_fixture_exit": false,
+    "retained_files": {
+      "criteria.json": "d1e137e457cd50931fc5805463e8d492e4f679d6c67996b90c2d833090e4e5c3",
+      "passed.json": "b833753903d273b7a5cb82ee591d691b682f3a7d337e20db88dc48b564a36bcb",
+      "audit.json": "1d4a12880ede6aeb9d54ceeec697f267f9ba2c7fc611d42cb03161f1567def7e",
+      "export.json": "96d2d9df21c1426c22614a8d4fd0293b504140beb2b55877347ad15d9c76f433",
+      "checkpoint.json": "a4db41306b4ca08d88291635c3b3161aaf54ef006d3d587ef8bf17b9ba3ccb5e",
+      "download.json": "f4a0df5bfafd1c5b844ac522b8954ac791806dfdbec96b848253691eb4bfc285",
+      "transcript.json": "cbcc8b1e27fab0687ffa30dd756e89e1722ff85a809c08ab0dced85f2e12b08d",
+      "readback.json": "d207f56da362a48d250e55de48fc9eee054d465d32422f2d8447efd22ef4b32c",
+      "leads.json": "55592ea38c26e70976735bd6fc75d1a0f381e762d936d58068e93ac9396d415b",
+      "claim.json": "f1e96e9302ae7dd429014cafb376c28428223402aa7d7ae842dd174e180e20cd",
+      "results.xlsx": "8e4280f156d7d189e699492ea3cfc9c46934f49f45aefc4f97a0df6f8f853d80",
+      "asr.json": "80135fdbd5f3f4db5776717f04b4ef9b8e720b22750aa264d2a67938a11df38c",
+      "inventory.json": "8da4636d84c088156214d73f590b499e37f45aa1130c3bf5084ece790a3ee1ed"
+    }
+  },
+  "preservation": {
+    "original_paths": 1290,
+    "missing_original_paths": [],
+    "requirements_sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "privacy_classifier_unchanged": true,
+    "prior_vision_tests_file_unchanged": true,
+    "incumbent_harness_pid": 43478,
+    "incumbent_restarted": false
+  },
+  "developmental_fixture_failures": [
+    {
+      "observed": "Expected approval denial was unwrapped in a test helper",
+      "correction": "Propagate Authority.open failure into test Result; assertions retained",
+      "actual_asr_calls": 0
+    },
+    {
+      "observed": "Other-run fixture lacked its own approved job",
+      "log": "data/transcript-lineage-checks/78400f33-c7b3-4235-a20c-c813ce0554b6/unit-second-failure.log",
+      "correction": "Create separate approved job before testing cross-run lineage absence; assertions retained",
+      "actual_asr_calls": 0
+    }
+  ],
+  "limitations": [
+    "No successful actual CEO inventory workflow; previous five planning trials remain unapproved and retained.",
+    "Actual YouTube acquisition/frame selection, account/session custody, CAPTCHA/2FA resume and authorized notifications remain open.",
+    "No independent speech/image/item accuracy qualification; prior failed visual oracle is unchanged.",
+    "No thousand-row real research workload or budget/throughput qualification.",
+    "No owner spreadsheet/account approval supplied.",
+    "Earlier broad-workspace startup timeout remains retained; this slice ran affected suites and the fixed offline baseline, not the complete workspace/platform suite.",
+    "Incumbent company remains running an older sealed bundle; new source changes were exercised in isolated component/baseline processes.",
+    "Downloaded media is source data, not a model download; runtime package sealing, whole-company/GPU memory and total costs remain unqualified."
+  ]
+}

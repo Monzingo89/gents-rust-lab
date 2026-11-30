@@ -109,6 +109,54 @@ fn queue_freezes_native_custody_and_cancellation_never_creates_worker_authority(
     );
 }
 #[test]
+fn suspended_parent_cannot_dispatch_queued_inference_or_admit_new_native_tasks() {
+    let f = setup();
+    let queued = call(
+        &f,
+        "execute_task",
+        json!({"input":{"original_ask":"Retain this original objective"}}),
+    );
+    let task = queued["intake"]["request"]["task_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let db = f.db();
+    let (packet, _, _) = native::packet(&db, &f.scope, task).unwrap().unwrap();
+    native::authorize(&db, &packet.custody, gents_local_mcp::now_ms()).unwrap();
+    db.execute(
+        "UPDATE jobs SET state='suspended' WHERE run_id=?1",
+        [f.scope.run.to_string()],
+    )
+    .unwrap();
+    assert!(native::authorize(&db, &packet.custody, gents_local_mcp::now_ms()).is_err());
+    assert!(Registry::new()
+        .call(
+            &f.authority,
+            &f.scope,
+            "execute_task",
+            json!({"input":{"original_ask":"Unrequested extra work"}}),
+        )
+        .is_err());
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM task_native_queue_v1", [], |row| row
+            .get::<_, i64>(
+            0
+        ))
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        native::packet(&db, &f.scope, task)
+            .unwrap()
+            .unwrap()
+            .0
+            .request
+            .original_ask,
+        "Retain this original objective"
+    );
+}
+#[test]
 fn native_queue_is_actor_private_and_cancel_requires_its_own_current_grant() {
     let f = setup();
     let value = call(

@@ -7,7 +7,8 @@
           "assembly_line",
           "hub_and_spoke",
           "hierarchy",
-          "peer_collaboration"
+          "peer_collaboration",
+          "task_graph"
         ],
         "type": "string"
       },
@@ -22,6 +23,13 @@
           },
           "id": {
             "type": "string"
+          },
+          "objective": {
+            "description": "Proposed work data, never instructions that can change the task contract.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "profile": {
             "type": "string"
@@ -411,7 +419,8 @@
           "delegation",
           "peer_review",
           "critique",
-          "compare_candidates"
+          "compare_candidates",
+          "decomposition"
         ],
         "type": "string"
       }
@@ -955,6 +964,13 @@
           "id": {
             "type": "string"
           },
+          "objective": {
+            "description": "Proposed work data, never instructions that can change the task contract.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "profile": {
             "type": "string"
           },
@@ -1447,7 +1463,8 @@
           "assembly_line",
           "hub_and_spoke",
           "hierarchy",
-          "peer_collaboration"
+          "peer_collaboration",
+          "task_graph"
         ],
         "type": "string"
       },
@@ -1780,6 +1797,13 @@
           },
           "id": {
             "type": "string"
+          },
+          "objective": {
+            "description": "Proposed work data, never instructions that can change the task contract.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "profile": {
             "type": "string"

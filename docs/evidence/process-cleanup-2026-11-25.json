@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "First-party Python developer supervision; no new inference/task qualification",
+  "passed": true,
+  "problem": "Observed PermissionError escaped the duplicate check-runner cleanup and lost its result.",
+  "changes": [
+    "Shared the existing bounded caller-owned process-group cleanup; retained trial public helpers/default two-second grace and check five-second grace.",
+    "Preserved command status, timeout and log on typed cleanup failures; active/unknown cleanup cannot pass.",
+    "Restored the original evaluator test source byte-for-byte; new regressions are separate."
+  ],
+  "before_files": 1401,
+  "unchanged_existing_files": 1397,
+  "changed_existing": [
+    "docs/162-local-execution-baseline.md",
+    "scripts/local_evaluate.py",
+    "scripts/local_trial.py",
+    "scripts/test_local_trial.py"
+  ],
+  "new_files": [
+    "docs/item-research/process-cleanup.md",
+    "scripts/process_groups.py",
+    "scripts/test_local_process_groups.py",
+    "docs/evidence/process-cleanup-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "docs/162-local-execution-baseline.md": "89185d2118fb497f0b456044107e09234487cc20937a6708eb309c1d49b41e2d",
+    "scripts/local_evaluate.py": "e4efd16ca26748de8c0e74292f62eef27f6ae0d3b9911c382362b7f6c9936e61",
+    "scripts/local_trial.py": "16465d6c55b5c9878e33b0ba9340cd4bbfcfe1bae3f6deb476eaad782ab98d70",
+    "scripts/test_local_trial.py": "388a86938154bf869d611e42dde79603c4835412b41df14901a40bbc9e4c5dd4",
+    "docs/item-research/process-cleanup.md": "daa1f5b4c35d8ca40621e5374325c2ce817321125544b8dbe9f3cc518503b9d5",
+    "scripts/process_groups.py": "88b92d27e1bcbf08d5994c9ae2e46e726f73f9b18229e6a4a85185f884d7698f",
+    "scripts/test_local_process_groups.py": "3b10cd5a7f2612b35b99605521068f90d7bfc68e27c8ee20a99d3a98f724ac5d"
+  },
+  "protected_sha256": {
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "scripts/test_local_evaluate.py": "6ad8d44513cbde100d86f7a6d8fa8218bada64071d35cba42334ca33e92bab15"
+  },
+  "preservation": {
+    "path": "data/process-cleanup-checks/857be747-5d9f-476a-b7b0-a7df0fb52524/preservation.json",
+    "sha256": "40ec7225387c02aef491f36bc713243538e458d67e16915ae413d8e74bc91154"
+  },
+  "checks": {
+    "path": "data/process-cleanup-checks/857be747-5d9f-476a-b7b0-a7df0fb52524/preserved-checks.json",
+    "sha256": "d347b7d13dd9e0e473626e83f504329cc2c1a93f244ce97bbf2f2d06a00a2c23"
+  },
+  "python_report": {
+    "path": "data/python-checks/88872e87-0186-4945-b813-8bc050b2cf59/report.json",
+    "sha256": "f723fecb94b086d7f5fd5ad13f9ff7c983f6798314e4e5d9693617843965416d"
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/f612b583-aa8f-4ef0-bef0-d6a153fa72f1/report.json",
+    "sha256": "cc8d26f1614d1eab28e7678318226bac8ffea06a96037ad7d7ee86a81c27ccec"
+  },
+  "test_count": 33,
+  "python_files": 178,
+  "configured_python_checks": 15,
+  "offline_integration_checks": 11,
+  "negative_evidence": [
+    {
+      "path": "data/process-cleanup-checks/857be747-5d9f-476a-b7b0-a7df0fb52524/red-regression.json",
+      "sha256": "c7e2cb7e9570e26d624b93e4b9572a83dca1ce2d271f9849696e8913039ddcc2"
+    },
+    {
+      "path": "data/process-cleanup-checks/857be747-5d9f-476a-b7b0-a7df0fb52524/permission-red.log",
+      "sha256": "d1e98854f1153cce81e6434c5d8f59414aa05ad82df5d933c1d2461a687a9ab1"
+    },
+    {
+      "path": "data/process-cleanup-checks/857be747-5d9f-476a-b7b0-a7df0fb52524/first-checks.json",
+      "sha256": "0c94d73208df04fd67b6cb79c461b2ce47842a06ae14835ebf8b848e07ad7ebb"
+    }
+  ],
+  "intermediate_result_note": "Earlier 177-file reports preceded restoration of the original evaluator tests into their own unchanged file; the final 178-file report is authoritative.",
+  "claims_not_established": [
+    "General absence of all Python runtime errors",
+    "A new real-model CEO task",
+    "Complete claim/outcome/export or thousand-row competence",
+    "Model or workflow quality"
+  ],
+  "requirements_unchanged": true,
+  "model_config_unchanged": true,
+  "monorepo_boundaries_unchanged": true,
+  "paid_calls": 0
+}

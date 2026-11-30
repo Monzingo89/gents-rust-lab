@@ -476,7 +476,15 @@ def main(*, client=None):
     sub.add_parser(
         "verify-audit", help="Recheck an existing run's deterministic audit artifacts"
     ).add_argument("run")
-    for command in ("start", "tail", "cancel", "finish", "projection"):
+    for command in (
+        "start",
+        "tail",
+        "cancel",
+        "suspend",
+        "resume",
+        "finish",
+        "projection",
+    ):
         sub.add_parser(command).add_argument("run")
     sub.add_parser("recall").add_argument("run")
     approval = sub.add_parser("approve")
@@ -756,10 +764,12 @@ def main(*, client=None):
         tail(args, client=client)
     elif args.command == "projection":
         projection(args, client=client)
-    elif args.command == "cancel":
+    elif args.command in ("cancel", "suspend", "resume"):
         # Verify company before mutation.
         job_for(args, client=client)
-        print(api(args, "/api/runs/" + args.run + "/cancel", {}, client=client))
+        print(
+            api(args, "/api/runs/" + args.run + "/" + args.command, {}, client=client)
+        )
     elif args.command == "finish":
         print(
             json.dumps(

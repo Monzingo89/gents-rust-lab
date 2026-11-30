@@ -15,6 +15,7 @@ pub mod cosmos_check;
 pub mod functions;
 pub mod governance;
 pub mod host_memory;
+pub mod item_research;
 pub mod media;
 pub mod owned_components;
 pub mod owned_recipes;
@@ -33,10 +34,13 @@ pub mod packet_budget;
 pub mod proposal_feedback;
 pub mod proposals;
 pub mod protocol;
+pub mod public_capture;
 pub mod python_check;
 mod python_custody;
 mod registry_angular;
 mod registry_dotnet;
+mod registry_public_capture;
+pub mod repository;
 mod runtime_bundle;
 pub mod rust_verification;
 pub mod safety;
@@ -44,7 +48,10 @@ pub mod service;
 pub mod skills;
 mod strict_json;
 pub mod task_engine;
+mod transcript;
+pub mod transcription;
 pub mod transports;
+pub mod vision_profiles;
 pub mod workspace;
 pub mod workspace_path;
 
@@ -108,6 +115,10 @@ pub struct RuntimeRequirements {
     pub installed_dotnet: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub installed_angular: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub installed_public_browser: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub exclusive_local_model: bool,
     pub call_timeout_seconds: u64,
 }
 impl Default for RuntimeRequirements {
@@ -117,6 +128,8 @@ impl Default for RuntimeRequirements {
             installed_python: false,
             installed_dotnet: false,
             installed_angular: false,
+            installed_public_browser: false,
+            exclusive_local_model: false,
             call_timeout_seconds: 10,
         }
     }
@@ -128,6 +141,8 @@ impl RuntimeRequirements {
             installed_python: false,
             installed_dotnet: false,
             installed_angular: false,
+            installed_public_browser: false,
+            exclusive_local_model: false,
             call_timeout_seconds: 110,
         }
     }
@@ -203,6 +218,7 @@ pub struct ToolContext<'a> {
 pub struct Registry {
     tools: BTreeMap<&'static str, Box<dyn Tool>>,
     audit: std::sync::Arc<dyn service::audit::AuditSink>,
+    persistence: repository::Engine,
 }
 impl Default for Registry {
     fn default() -> Self {
@@ -363,14 +379,30 @@ impl Registry {
             .runtime_requirements())
     }
     pub fn new() -> Self {
-        Self::with_audit(std::sync::Arc::new(service::audit::SqliteAudit))
+        let persistence = repository::Engine::default();
+        Self::with_audit_and_repository(
+            std::sync::Arc::new(service::audit::SqliteAudit::with_repository(
+                persistence.clone(),
+            )),
+            persistence,
+        )
     }
     pub fn with_audit(audit: std::sync::Arc<dyn service::audit::AuditSink>) -> Self {
+        Self::with_audit_and_repository(audit, repository::Engine::default())
+    }
+    pub fn with_audit_and_repository(
+        audit: std::sync::Arc<dyn service::audit::AuditSink>,
+        persistence: repository::Engine,
+    ) -> Self {
         let mut tools: BTreeMap<&'static str, Box<dyn Tool>> = BTreeMap::new();
-        for tool in functions::builtins() {
+        for tool in functions::builtins_with_repository(&persistence) {
             assert!(tools.insert(tool.name(), tool).is_none());
         }
-        Self { tools, audit }
+        Self {
+            tools,
+            audit,
+            persistence,
+        }
     }
     pub fn list(&self, authority: &dyn authority::Authority, scope: &Scope) -> Result<Value> {
         let mut db = authority.open(scope)?;
@@ -424,6 +456,15 @@ impl Registry {
         name: &str,
         arguments: Value,
     ) -> Result<Value> {
+        if name == "image_asset" && arguments["op"] == "crop" {
+            return self.call_image_crop(authority, scope, arguments);
+        }
+        if matches!(name, "public_capture" | "public_media") {
+            return self.call_public_capture(authority, scope, name, arguments);
+        }
+        if name == "audio_transcribe" {
+            return self.call_transcription(authority, scope, arguments);
+        }
         if name == "angular_check" {
             return self.call_angular(authority, scope, name, arguments);
         }
@@ -499,7 +540,11 @@ impl Registry {
                     policy.authorize(&scope.actor, "files", &json!({"op":"read","path":path}))?;
                 }
             }
-            for field in tool.file_output_fields() {
+            for field in tool
+                .file_output_fields()
+                .iter()
+                .filter(|_| !tool.read_only_call(&arguments))
+            {
                 let path = arguments[*field].as_str().context("output path required")?;
                 let encoded: String = tx.query_row(
                     "SELECT intake FROM jobs WHERE run_id=?1",
@@ -525,8 +570,8 @@ impl Registry {
             if let Some(schema) = tool.result_schema(Some(&arguments)) {
                 contracts::validate_value(&schema, &result, "native_result")?;
             }
-            artifact_bindings::capture(&tx, scope, name, &arguments, &result, policy.revision)?;
-            rust_verification::capture_readback(
+            artifact_bindings::capture_with_repository(
+                &self.persistence,
                 &tx,
                 scope,
                 name,
@@ -534,7 +579,24 @@ impl Registry {
                 &result,
                 policy.revision,
             )?;
-            python_custody::capture(&tx, scope, name, &arguments, &result, policy.revision)?;
+            rust_verification::capture_readback_with_repository(
+                &self.persistence,
+                &tx,
+                scope,
+                name,
+                &arguments,
+                &result,
+                policy.revision,
+            )?;
+            python_custody::capture(
+                &self.persistence,
+                &tx,
+                scope,
+                name,
+                &arguments,
+                &result,
+                policy.revision,
+            )?;
             Ok((result, policy.revision))
         })();
         match outcome {

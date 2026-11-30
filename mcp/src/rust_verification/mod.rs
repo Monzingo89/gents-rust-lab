@@ -69,6 +69,25 @@ pub fn capture_readback(
     result: &Value,
     revision: u64,
 ) -> Result<()> {
+    capture_readback_with_repository(
+        &crate::repository::Engine::default(),
+        db,
+        scope,
+        name,
+        args,
+        result,
+        revision,
+    )
+}
+pub(crate) fn capture_readback_with_repository(
+    persistence: &crate::repository::Engine,
+    db: &Connection,
+    scope: &Scope,
+    name: &str,
+    args: &Value,
+    result: &Value,
+    revision: u64,
+) -> Result<()> {
     if name != "files"
         || args["op"] != "read"
         || scope.phase != crate::Phase::Worker
@@ -88,7 +107,17 @@ pub fn capture_readback(
         .any(|spec| spec.actor == scope.actor && args["path"] == spec.source_path)
     {
         install(db)?;
-        db.execute("INSERT INTO rust_source_readbacks VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(run_id,policy_revision,actor,path) DO UPDATE SET source_sha256=excluded.source_sha256,arguments_sha256=excluded.arguments_sha256,result_sha256=excluded.result_sha256",params![scope.run.to_string(),revision as i64,scope.actor,args["path"].as_str(),result["sha256"].as_str(),crate::digest(&serde_json::to_vec(args)?),crate::digest(&serde_json::to_vec(result)?)])?;
+        persistence
+            .repository::<crate::repository::entities::RustReadback>(db)
+            .upsert(&crate::repository::entities::RustReadback {
+                run_id: scope.run.to_string(),
+                policy_revision: revision as i64,
+                actor: scope.actor.clone(),
+                path: args["path"].as_str().map(str::to_owned),
+                source_sha256: result["sha256"].as_str().map(str::to_owned),
+                arguments_sha256: crate::digest(&serde_json::to_vec(args)?),
+                result_sha256: crate::digest(&serde_json::to_vec(result)?),
+            })?;
     }
     Ok(())
 }

@@ -19,3 +19,4 @@ pub mod validators;
 pub mod workflows;
 mod workspace_evidence;
 pub use repository::{KnowledgeSource, LookupBinding, Repository, SearchHit};
+pub mod checkpoint;

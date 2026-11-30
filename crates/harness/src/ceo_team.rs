@@ -15,16 +15,72 @@ pub struct Stage {
     pub acceptance: Vec<String>,
 }
 pub fn capabilities() -> BTreeSet<String> {
-    let mut tools = gents_local_mcp::Registry::new().catalog()["tools"]
+    let mut tools = BTreeSet::new();
+    for tool in crate::planning_catalog::catalog()["tools"]
         .as_array()
         .unwrap()
-        .iter()
-        .filter_map(|t| t["name"].as_str())
-        .filter(|t| *t != "files")
-        .map(str::to_string)
-        .collect::<BTreeSet<_>>();
+    {
+        let name = tool["name"].as_str().unwrap();
+        if name == "files" {
+            continue;
+        }
+        tools.insert(name.to_owned());
+        tools.extend(
+            gents_local_mcp::contracts::operation_names(&tool["inputSchema"])
+                .into_iter()
+                .map(|op| format!("{name}:{op}")),
+        );
+    }
     tools.extend(["files:read", "files:write", "files:list", "finish"].map(str::to_string));
     tools
+}
+/// Expand registered whole-tool ceilings into their registered operations.
+/// An operation ceiling never permits the whole tool or sibling operations.
+pub fn permitted_capabilities(constraints: &Value) -> Result<BTreeSet<String>> {
+    let registered = capabilities();
+    let Some(ceiling) = constraints.get("tool_ceiling") else {
+        return Ok(registered);
+    };
+    let entries = ceiling
+        .as_array()
+        .context("tool_ceiling must be an array")?;
+    ensure!(
+        entries.len() <= 128,
+        "tool_ceiling exceeds 128 capabilities"
+    );
+    let names = entries
+        .iter()
+        .map(|v| {
+            v.as_str()
+                .context("tool_ceiling needs registered text capabilities")
+        })
+        .collect::<Result<BTreeSet<_>>>()?;
+    ensure!(
+        names.len() == entries.len() && names.iter().all(|name| registered.contains(*name)),
+        "tool_ceiling must contain unique registered capabilities"
+    );
+    Ok(registered
+        .into_iter()
+        .filter(|tool| {
+            names.contains(tool.as_str())
+                || tool
+                    .split_once(':')
+                    .is_some_and(|(root, _)| names.contains(root))
+        })
+        .collect())
+}
+pub fn validate_tool_ceiling(stages: &[Stage], constraints: &Value) -> Result<()> {
+    if constraints.get("tool_ceiling").is_some() {
+        let allowed = permitted_capabilities(constraints)?;
+        for stage in stages {
+            ensure!(
+                stage.tools.iter().all(|tool| allowed.contains(tool)),
+                "CEO assignment for {} exceeds the owner tool_ceiling",
+                stage.actor
+            );
+        }
+    }
+    Ok(())
 }
 pub fn parse(proposal: &Value) -> Result<Vec<Stage>> {
     let stages: Vec<Stage> = serde_json::from_value(proposal["assignments"].clone())?;
@@ -131,6 +187,22 @@ pub fn controls(stages: &[Stage]) -> Value {
     json!({"actors":stages.iter().map(|s|&s.actor).collect::<Vec<_>>(),"actions":["finish"],"handoff_from":handoffs,"authority":"host_ordered_team_lifecycle_and_handoff"})
 }
 pub fn validate_policy(intake: &Value, policy: &crate::governance::Policy) -> Result<()> {
+    let constraints = &intake["ceo_plan"]["planning_constraints"];
+    if constraints.get("tool_ceiling").is_some() {
+        let allowed = permitted_capabilities(constraints)?;
+        // finish is the existing host lifecycle control, never an I/O grant.
+        ensure!(
+            policy
+                .ceilings
+                .values()
+                .chain(policy.grants.values())
+                .all(|access| access
+                    .tools
+                    .iter()
+                    .all(|tool| tool == "finish" || allowed.contains(tool))),
+            "policy exceeds frozen owner tool_ceiling"
+        );
+    }
     if intake.get("coordination_contract").is_some() {
         return crate::coordination::admission::validate_policy(intake, policy);
     }
@@ -291,6 +363,83 @@ pub fn completion_view(mut gate: Value, actor: &str, final_stage: bool) -> Value
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn owner_ceiling_expands_whole_tools_but_not_single_operations() {
+        let broad = permitted_capabilities(&json!({"tool_ceiling":["public_capture"]})).unwrap();
+        assert!(
+            broad.contains("public_capture")
+                && broad.contains("public_capture:page")
+                && broad.contains("public_capture:video")
+        );
+        let narrow =
+            permitted_capabilities(&json!({"tool_ceiling":["public_capture:page"]})).unwrap();
+        assert_eq!(narrow, BTreeSet::from(["public_capture:page".into()]));
+        assert!(permitted_capabilities(&json!({"tool_ceiling":[]}))
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            permitted_capabilities(&Value::Null).unwrap(),
+            capabilities()
+        );
+    }
+    #[test]
+    fn frozen_owner_ceiling_is_enforced_again_at_policy_installation() {
+        let plan = json!({"planning_constraints":{"tool_ceiling":["public_capture:page"]},"assignments":[{"actor":"Worker","task":"Capture public source","tools":["public_capture:page"],"acceptance":["Actual source pixels"]}]});
+        let stages = parse(&plan).unwrap();
+        let intake = json!({"ceo_plan":plan,"ceo_host_controls":controls(&stages)});
+        let access = json!({"tools":["public_capture:page","finish"],"skills":[],"memory_from":[]});
+        let mut policy:crate::governance::Policy=serde_json::from_value(json!({"revision":1,"master":"Worker","ceilings":{"Worker":access},"grants":{"Worker":access}})).unwrap();
+        validate_policy(&intake, &policy).unwrap();
+        for tool in ["public_capture", "public_capture:video", "files:write"] {
+            policy
+                .ceilings
+                .get_mut("Worker")
+                .unwrap()
+                .tools
+                .insert(tool.into());
+            assert!(validate_policy(&intake, &policy).is_err(), "{tool}");
+            policy
+                .ceilings
+                .get_mut("Worker")
+                .unwrap()
+                .tools
+                .remove(tool);
+        }
+        policy
+            .grants
+            .get_mut("Worker")
+            .unwrap()
+            .tools
+            .insert("public_capture:video".into());
+        assert!(validate_policy(&intake, &policy).is_err());
+    }
+    #[test]
+    fn inventory_operation_grants_are_available_without_expanding_file_controls() {
+        let tools = capabilities();
+        for tool in [
+            "table_document",
+            "table_document:read",
+            "table_document:delete_rows",
+            "public_capture:video",
+            "public_media:captions",
+            "item_batch:claim",
+            "image_asset:crop",
+        ] {
+            assert!(tools.contains(tool), "{tool}");
+        }
+        for tool in [
+            "files",
+            "files:delete",
+            "table_document:inspect",
+            "table_document:invented",
+        ] {
+            assert!(!tools.contains(tool), "{tool}");
+        }
+        let mut proposal = json!({"assignments":[{"actor":"Reader","tools":["table_document:read"],"task":"Read attached inventory","acceptance":["native rows"]}]});
+        assert!(parse(&proposal).is_ok());
+        proposal["assignments"][0]["tools"] = json!(["table_document:invented"]);
+        assert!(parse(&proposal).is_err());
+    }
     #[test]
     fn native_failure_cannot_leave_top_level_progress_passed() {
         let mut gap = json!({"passed":true,"artifact_bindings":{"passed":true}});

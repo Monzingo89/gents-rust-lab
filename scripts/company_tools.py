@@ -14,6 +14,7 @@ import imaplib
 import json
 import os
 import re
+import select
 import shutil
 import signal
 import smtplib
@@ -109,6 +110,7 @@ PROTECTED_SOURCE_PREFIXES = (
     "scripts/mcp-",
     "config/company.mcp-",
     "crates/harness/src/local_runtime/",
+    "crates/harness/src/ceo_planning/",
 )
 PROTECTED_SOURCE_FILES = {
     "crates/harness/src/auth.rs",
@@ -140,6 +142,7 @@ PROTECTED_SOURCE_FILES = {
     "scripts/check.sh",
     "scripts/task_frontdoor_browser.mjs",
     "scripts/task_engine_live.py",
+    "scripts/task_graph_live.py",
     "scripts/task_workflows_browser.mjs",
     "scripts/task-activity.test.mjs",
     "scripts/company-env.mjs",
@@ -184,6 +187,8 @@ PROTECTED_SOURCE_FILES = {
     "crates/harness/src/company.rs",
     "crates/harness/src/autonomy.rs",
     "crates/harness/src/inference_budget.rs",
+    "crates/harness/src/coordination/company.rs",
+    "crates/harness/src/coordination/review/observed.rs",
     "crates/harness/src/python_review_submission.rs",
     "crates/harness/src/contracts.rs",
     "crates/harness/src/local_runtime.rs",
@@ -235,6 +240,7 @@ PROTECTED_SOURCE_FILES = {
     "scripts/model_provenance.py",
     "config/enterprise-model-roster.json",
     "crates/harness/src/role_probe.rs",
+    "crates/harness/src/role_probe/observations.rs",
     "config/enterprise-role-probes.json",
     "scripts/role_probe_campaign.py",
     "crates/harness/src/enterprise.rs",
@@ -520,6 +526,34 @@ def command(args, cwd, env=None, timeout=300):
     return {"exit_code": code, "output": output}
 
 
+def _vision_watchdog(group):
+    # This trusted stdlib-only child receives one host-owned process-group ID.
+    # EOF means the broker was killed without executing Python cleanup.
+    program = """import os,select,signal,sys
+sys.stdout.buffer.write(b'R');sys.stdout.buffer.flush()
+ready,_,_=select.select([0],[],[],1900)
+if not ready or os.read(0,1)!=b'D':
+ try: os.killpg(int(sys.argv[1]),signal.SIGKILL)
+ except ProcessLookupError: pass
+"""
+    watchdog = subprocess.Popen(
+        [sys.executable, "-I", "-S", "-c", program, str(group)],
+        env={"PATH": "/usr/bin:/bin"},
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    )
+    if (
+        watchdog.stdout is None
+        or not select.select([watchdog.stdout], [], [], 2)[0]
+        or watchdog.stdout.read(1) != b"R"
+    ):
+        watchdog.kill()
+        watchdog.wait()
+        raise ValueError("vision parent-death watchdog could not start")
+    return watchdog
+
+
 def memory_command(args, cwd, env, timeout=1800):
     """Keep image-model output off disk until the caller's data assessment."""
     global ACTIVE_CHILD
@@ -533,7 +567,9 @@ def memory_command(args, cwd, env, timeout=1800):
         start_new_session=True,
     )
     ACTIVE_CHILD = process
+    watchdog = None
     try:
+        watchdog = _vision_watchdog(process.pid)
         try:
             output, error = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -552,6 +588,20 @@ def memory_command(args, cwd, env, timeout=1800):
             "error": error.decode("utf-8", errors="replace"),
         }
     finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+        if watchdog:
+            try:
+                if watchdog.stdin:
+                    watchdog.stdin.write(b"D")
+                    watchdog.stdin.close()
+                watchdog.wait(timeout=2)
+            except (OSError, subprocess.TimeoutExpired):
+                watchdog.kill()
+                watchdog.wait()
+            if watchdog.stdout:
+                watchdog.stdout.close()
         ACTIVE_CHILD = None
 
 
@@ -920,7 +970,12 @@ def execute(company, run, action, args):
             raise ValueError("models_inventory accepts no arguments")
         from model_inventory import inventory
 
-        return inventory(root=ROOT)
+        result = inventory(root=ROOT)
+        if (ROOT / "config/vision.local.json").is_file():
+            from vision_tools import profiles
+
+            result["vision_profiles"] = profiles(ROOT)
+        return result
     if action == "integer_arithmetic":
         calculations = args.get("calculations")
         if (

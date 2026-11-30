@@ -132,6 +132,8 @@ pub(super) fn receipt(packet: &Value, content: Value) -> Reply {
         local_execution: Some(LocalExecution {
             finish_reason: Some("stop".into()),
             task_input_sha256: Some(crate::company_factory::digest(packet).unwrap()),
+            artifact_inputs: None,
+            inventory_claim_inputs: None,
             backend_pid: 1,
             port: 1,
             dispatched_at_ms: 1,

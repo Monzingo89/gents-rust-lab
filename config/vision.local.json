@@ -1,7 +1,16 @@
 {
-  "model_id": "Qwen3-VL-8B Instruct",
-  "model": "qwen3-vl-8b/Qwen3VL-8B-Instruct-Q4_K_M.gguf",
-  "projector": "qwen3-vl-8b/mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
-  "image_tokens": 2048,
-  "context_tokens": 16384
+  "version": 1,
+  "default_model_id": "qwen3-vl-8b",
+  "profiles": {
+    "qwen3-vl-8b": {
+      "model_id": "Qwen3-VL-8B Instruct",
+      "model": "qwen3-vl-8b/Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "projector": "qwen3-vl-8b/mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
+      "image_tokens": 2048,
+      "context_tokens": 16384,
+      "sha256": "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2",
+      "projector_sha256": "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd",
+      "minimum_available_bytes": 10737418240
+    }
+  }
 }

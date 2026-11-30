@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Source-bound spatial observations, native image-index crops, and one evidence-backed CEO repair/execution; complete item-research goal remains active.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "committed_or_pushed": false
+  },
+  "full_goal_qualified": false,
+  "requirements": {
+    "path": "docs/item-research/requirements.md",
+    "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "changes": [
+    "Pinned existing browser measures bounded main-frame image boxes before/after capture, maps to PNG pixels and retains stable clipped spatial leads.",
+    "Existing capture service validates/persists geometry and projects three candidates; existing scoped metadata reader can page all bounded candidates.",
+    "Existing native crop accepts image_index under canonical capture checks; legacy source/box forms remain intact."
+  ],
+  "source_sha256": {
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "config/company-tool-inputs.json": "f17cfbb9c4bcb87683107c0e5bea02e54ad334de64954e458616ab0b72caa852",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "crates/harness/src/autonomy.rs": "264075a2beadead60b3eb81d5949f263e7519f7711fa65714c0581796608e5a3",
+    "crates/harness/src/ceo_team.rs": "4f49330be3754384ce76c7a8fe7f5c72888a5c169e21163bcd476eac559ee7c8",
+    "crates/harness/src/worker_packet.rs": "035a60792852e0995db9c6b32391c814eb1189c5991d4ec5b2ffe26d77c487e8",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/contracts.rs": "3affa5faad6c04ffd2d4cafe29147c2e15802aa790ee85c0574cbd2856227105",
+    "mcp/src/functions/image_asset.rs": "e2f7c4c7cd5d0a7e82c8ac1e138e0d2211700a487c222863b73d811e01901d03",
+    "mcp/src/functions/public_capture.rs": "8a674640148f01e4fbfc01b697c36ce6447429e0898f4fc66cf6e940b25b7897",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/public_capture.rs": "0253f9eb5e24afbe0c85520f7061e06dba5f809cc3bf1c22dc413d4cb40477c4",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "mcp/tests/capture_image.rs": "cbb0720ef082671a6cdf505c07241714f45fd5718b2d8c523d1415621a2f1a1c",
+    "mcp/tests/image_asset.rs": "c939e353c7c90763c95f6bfc1f36a5eb883db1911da789a5942f5cb7cfb92a60",
+    "mcp/tests/public_capture.rs": "a30a1ee8f67114a18cf0823dcb8056aa5eb9c1b7b617047e898d9b9415719d25",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad",
+    "scripts/fixtures/research-browser-driver.mjs": "eec305f1837fc66d1408eadda1bb9f335eb1dfd644851cfa665e58f4dc26fda7",
+    "scripts/research-browser.mjs": "369fb72de6ade543edb284bc9addae0163b588a05dbc7e072ecea5521a702530",
+    "scripts/research-browser.test.mjs": "06931a8b4242d311bc4f6d7a342d96c252b5138aaab9272ca66d9f1c5741de59",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293"
+  },
+  "source_custody": {
+    "before_regular_source_files": 1393,
+    "unchanged_existing_files": 1382,
+    "changed_existing_files": [
+      "mcp/src/functions/image_asset.rs",
+      "mcp/src/functions/public_capture.rs",
+      "mcp/src/public_capture.rs",
+      "mcp/tests/capture_image.rs",
+      "scripts/fixtures/research-browser-driver.mjs",
+      "scripts/research-browser.mjs",
+      "scripts/research-browser.test.mjs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/contracts.rs"
+    ],
+    "missing_existing_files": [],
+    "new_regular_files": [
+      "docs/item-research/image-regions.md",
+      "docs/evidence/image-regions-2026-11-25.json"
+    ],
+    "prior_baseline_bytes_preserved": true,
+    "old_three_image_input_forms_unchanged": true,
+    "unrelated_tool_input_values_unchanged": true
+  },
+  "negative_regressions": [
+    {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/geometry-red.json",
+      "sha256": "dd02728415bb2534bb088c03afebe65fbacb24a5ebf669f4280b0307fca000e9"
+    },
+    {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/image-index-red.json",
+      "sha256": "146e1fe5948da4f367a123285b7f223f02b4cfaa50cf2c953b7bdeb9cef7bc1a"
+    }
+  ],
+  "retained_fixture_failure": {
+    "report": {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/native-expanded.json",
+      "sha256": "46d1eb3f67206f41542296f8aa5cb39e9a640c0367f4ec109853b65685a1a4e6"
+    },
+    "reason": "Old synthetic capture lacked the PNG dimensions real old native results already include; corrected fixture retained the original rejection assertion without changing native guards."
+  },
+  "baseline_before": [
+    {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/browser-before.json",
+      "sha256": "fe8f7d3672dc164dbb5ec471edb39cda3e6b2ae6e8d706fde0cdddc2d8e005de"
+    },
+    {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/crop-before.json",
+      "sha256": "6f97a40827979a5655134a0fc9b3651b4d7e4a1d4bf779ffb9477a42a9273aef"
+    }
+  ],
+  "final_checks": {
+    "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/final-checks.json",
+    "sha256": "daaf115fdfc2ca43475890144c6b1d1f5373c4bae09132ea0bbad1b55d40556d"
+  },
+  "results": {
+    "mcp_library_passed": 108,
+    "mcp_library_opt_in_ignored": 4,
+    "capture_image_passed": 10,
+    "capture_image_opt_in_ignored": 2,
+    "original_image_asset_passed": 5,
+    "public_capture_passed": 5,
+    "public_capture_opt_in_ignored": 2,
+    "item_research_passed": 11,
+    "repository_layer_passed": 11,
+    "harness_passed": 477,
+    "harness_opt_in_ignored": 27,
+    "browser_network_passed": 18,
+    "baseline_checks_passed": 11,
+    "strict_clippy": true,
+    "rustfmt": true
+  },
+  "baseline11_report": {
+    "path": "data/local-evaluation/1da3265c-f3f4-4964-bf16-1bd45af3e3a8/report.json",
+    "sha256": "415162e363a2d10119008347dab07fddff0d21073e6028c35ddfa972ab1a21d8"
+  },
+  "python": {
+    "first_party_files": 176,
+    "checks_passed": 15,
+    "all_sources_and_check_config_unchanged": true,
+    "prior_fresh_report": {
+      "path": "data/python-checks/05921327-d2f2-43ef-87fc-347ff8178e1d/report.json",
+      "sha256": "ef5ef9ffe937c6cdaa25a317ef750f8a4c4355e8503e0398fd55838657f0082a"
+    },
+    "rerun_this_slice": false,
+    "diagnostics_suppressed_or_checking_weakened": false
+  },
+  "actual_component_probe": {
+    "passed": true,
+    "elapsed_ms": 4336.186,
+    "scope": "Native spatial source/crop/export API only, no CEO/model/item-identity qualification.",
+    "source_url": "https://en.wikipedia.org/wiki/Playing_card",
+    "http_status": 200,
+    "loaded_images": 10,
+    "dom_images": 63,
+    "retained_candidates": 5,
+    "crop_pixels": [
+      252,
+      190
+    ],
+    "selected_index": 0,
+    "selection_rule": "First native area-ranked candidate, fixed before dispatch; no semantic target selection.",
+    "caller_coordinates_or_hash": false,
+    "native_completed_calls": {
+      "public_capture": 1,
+      "image_asset": 1,
+      "item_batch": 3,
+      "item_export": 1
+    },
+    "model_calls": 0,
+    "account_actions": 0,
+    "provider_inference_cost_usd": 0,
+    "exported_rows": 1,
+    "state": "unresolved",
+    "identity_verified": false,
+    "sqlite_integrity": "ok",
+    "reports": [
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/freeze.json",
+        "sha256": "9f09d9ef024988f4ece8b28e1be5128598853761f2083bc0905bb67dc81e927e"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/capture.json",
+        "sha256": "2ee733037a3a140d7a49e690a3a3fd0d171f9a18b0c82b3e268263571d4e0ddf"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/crop.json",
+        "sha256": "351afda773d7e6bf9eaf55e2c94f0d21f0b7d3b47bdc9bb6d1c0fbe745d4c25b"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/record.json",
+        "sha256": "e66113e4aee9d3d02d90aba9758e7f16fdedf037a7e9267abb6cb749a4d36ccb"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/export.json",
+        "sha256": "064192517ddab23cb40fd755ada6c2f53a1d2a2225e9332f010b9fcdb5062db4"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/report.json",
+        "sha256": "7c7d197ebb46dfee3da183fe53df782c06057ff3285e677b185b62be4a535fcb"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/brain.sqlite3",
+        "sha256": "71e09ce4da5f347f2e48d9edc62c34bd89da0916057b1a3987ecb1a035be0bf6"
+      },
+      {
+        "path": "data/image-region-trials/adabc68f-edab-4263-a7f4-83594dd45dc7/results.csv",
+        "sha256": "7de9bdf4bb7c0f07f8c2007229088025dfb490d639889204e63ae60721023b42"
+      }
+    ],
+    "command_report": {
+      "path": "data/image-region-checks/fe53180e-5e59-4813-a169-ee0967fbef39/actual-region.json",
+      "sha256": "934638fa6ff0d05cbf89825a1614e8420a24fc478da16d3720e382650e7872fc"
+    }
+  },
+  "actual_ceo_repair": {
+    "planning_id": "751ece10-d993-4ed7-a928-8678b2c46398",
+    "revision_before": 7,
+    "revision_after": 8,
+    "status": "ready",
+    "planner_model": "Qwen3-Coder-30B-A3B-Instruct",
+    "selection_protocol": "native_architecture_repair_v1",
+    "selected_by_existing_policy": true,
+    "assignments_chosen_by_ceo": 4,
+    "architecture_id": "1155a7ff-b1b4-4508-808e-98078aa102bf",
+    "architecture_status": "ready_for_owner_review",
+    "independent_review": "accept",
+    "distinct_pinned_weights": true,
+    "prior_planning_and_accepted_assessment_preserved": true,
+    "original_input_source_criteria_tool_ceiling_preserved": true,
+    "task_accepted": false,
+    "reports": [
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/freeze.json",
+        "sha256": "39fad2b737d158e6482cce7d2619063eccd2bb6531c01e217ca7a6dc571390ec"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/planning-before.json",
+        "sha256": "e8d328ebe8c45649704cee7b5f3c22d8c068cf910240becc84af31f0c751caa0"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/planning-request.json",
+        "sha256": "c74ff2ba852e5aa031ff8e1821da9f56f7b309080c5b0e06e17dc19d62b01183"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/planning-result.json",
+        "sha256": "b3cf74314b39f71529cd73b32fed23e81fcd94e44064ebde1ed4af8b0d964257"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/architecture-result.json",
+        "sha256": "49840e53e75315461ae870a63409788f70947196452dc6c739c8c371991016ad"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/report.json",
+        "sha256": "e42aac7578406ce5a797518452a7edcd6b1353c5ddb6ca1c667f295087340c77"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/command-check.json",
+        "sha256": "ce6ca4bb61e7fb716af744770268f425e3638843b716bb173a4140db98ca58da"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/cleanup-observation.json",
+        "sha256": "f1615d923d9281a420f98254e5292e6f43c2456b327ba0c26d23d6ac6c0de782"
+      },
+      {
+        "path": "data/ceo-public-research-trials/595fd45b-95bb-4442-b171-19860c55f17d/lifecycle.json",
+        "sha256": "222e02a7a45da9156a84e374873b313c2f591d85375439f6bde1c01a644cbd4a"
+      }
+    ]
+  },
+  "actual_ceo_execution": {
+    "scope": "Actual intermediate source/crop stages only; no vision inference, outcome, export or full-task qualification.",
+    "run_id": "caeaf78f-e9a6-4b18-b0d8-ab4aa9bdecf5",
+    "runtime_status": "cancelled",
+    "event_counts": {
+      "memory_snapshot_created": 27,
+      "authorization_context": 11,
+      "inference_attempt_reserved": 30,
+      "loading": 30,
+      "call_started": 30,
+      "context_retrieved": 30,
+      "context_staged": 30,
+      "call_completed": 30,
+      "admin_decision": 11,
+      "tool_started": 7,
+      "tool_result": 7,
+      "governance_denied": 5,
+      "loop_recovery": 9,
+      "loop_replanning": 9,
+      "capability_plan_created": 6,
+      "executive_recovery_decision": 2,
+      "capability_plan_step": 3,
+      "completion_review_protocol": 2,
+      "completion_review": 2,
+      "ceo_stage_accepted": 2,
+      "local_executive_ringing": 1,
+      "attention_required": 1,
+      "cancelled": 1
+    },
+    "completed_reply_usage": {
+      "input": 190596,
+      "output": 4945,
+      "cost_usd": 0.0
+    },
+    "unknown_usage_fields": {},
+    "checks": {
+      "original_input_unchanged": true,
+      "crop_rectangle_matches_native_candidate": true,
+      "source_hash_matches_native_capture": true,
+      "actual_crop_hash_matches_native_receipt": true,
+      "crop_bytes_equal_independent_component_probe": true,
+      "native_semantic_identity_false": true
+    },
+    "crop_source_form": "Existing literal path/hash/box, exactly matching fresh native region 0; no manual coordinates/index/model/workflow were supplied to the worker.",
+    "cleanup": {
+      "owned_pids": [
+        15681,
+        16032,
+        16080,
+        16142,
+        16180,
+        16267,
+        16377,
+        16424,
+        16517,
+        16641,
+        16771,
+        16861,
+        16920,
+        16971,
+        17022,
+        17093,
+        17182,
+        17304,
+        17426,
+        17545,
+        17618,
+        17678,
+        17977,
+        18057,
+        18143,
+        18203,
+        18334,
+        18558,
+        18674,
+        18748
+      ],
+      "owned_pids_alive": [],
+      "incumbent_health": 200,
+      "incumbent_pid": 43478,
+      "incumbent_llama_pid": 43913,
+      "shutdown_forced": false,
+      "passed": true
+    },
+    "task_passed": false,
+    "command_elapsed_ms": 624838.221,
+    "worker_model_call_allowance": 64,
+    "deadline_seconds": 1200,
+    "human_answers": 0,
+    "manual_coordinate_index_model_or_workflow_injection": false,
+    "accepted_stages": 2,
+    "vision_tool_attempts": 2,
+    "vision_model_inferences": 0,
+    "vision_attempt_models_owner_permitted": true,
+    "vision_failure": "Missing expected_sha256 map, rejected before inference.",
+    "question": "What is the expected_sha256 value for the image 'item.png' that needs to be reviewed?",
+    "no_row_outcome_or_export": true,
+    "reports": [
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/freeze.json",
+        "sha256": "f7e45db9c76d19080a19cf417ad447f3639696cf13b5a48798c64a07b4c1cda2"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/driver-preservation.json",
+        "sha256": "2903fca9e3391b3aa8fedee5c4fd7f02bd19e43225bce58bf6ddd3240b51af5f"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/retained-planning.json",
+        "sha256": "b3cf74314b39f71529cd73b32fed23e81fcd94e44064ebde1ed4af8b0d964257"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/retained-architecture.json",
+        "sha256": "49840e53e75315461ae870a63409788f70947196452dc6c739c8c371991016ad"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/report.json",
+        "sha256": "e7e70e3828c00f76c2982760104dafb1a388b45cc926bc97907f60b6d532611a"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/final-run.json",
+        "sha256": "1cc547d9cb59037a59b55295b197a8383c19bfc5d87ffd889c23742e61e78497"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/unanswered-attention.json",
+        "sha256": "14aed35fbcc3c9cc19ea6dc8e286e249996801e3e9fa3815bf6011106fe7480b"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/execution-observation.json",
+        "sha256": "f57d8bb4b4c1e384812e6c6a7e7a05e7b1324de619ae3cd34793dcbbc76b04b1"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/operation-proposals-observation.json",
+        "sha256": "d640032560b26a997123b020505a7bfaeef9206088c20e5097e2b74adee8ffba"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/cleanup-observation.json",
+        "sha256": "399d269292a988e5fcf240ceb033b6f257052e28005fb7198aceb12c7893870b"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/command-check.json",
+        "sha256": "70672be9e8ae20aab1e3ab083838420f48681c7b4ae1b56d10b460a51cdfef2a"
+      },
+      {
+        "path": "data/ceo-public-research-trials/03217954-1194-4fa1-a9fb-db3d7532f7d5/lifecycle.json",
+        "sha256": "99597fd1dfbf021369a9ec22cedace4801e9f3cc59189b900108a88e2ff483ab"
+      }
+    ]
+  },
+  "original_acceptance_suffix_byte_identical": true,
+  "new_executor_pool_registry_or_di_framework": false,
+  "fixed_model_or_workflow_added": false,
+  "policy_grants_acceptance_or_original_evaluators_changed": false,
+  "architecture_migration_required": false,
+  "private_reasoning_or_backend_error_bodies_published": false,
+  "incumbent_observation": {
+    "pid": 43478,
+    "llama_pid": 43913,
+    "health_status": 200,
+    "restarted": false,
+    "bundle_id": "84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0"
+  },
+  "remaining": [
+    "Scoped operator schemas must reflect actual operation grants; model proposals repeatedly included ungranted item_batch:claim.",
+    "Explicit vision-selection schema must require the image-hash map already mandatory at native admission; preserve legacy calls and independent checking.",
+    "Complete real CEO review/outcome/export under original criteria and normal gates.",
+    "The full video/ASR, owner session/human challenge, optional authorized notifications and thousand-row objective remains."
+  ],
+  "progress_classification": "progress"
+}

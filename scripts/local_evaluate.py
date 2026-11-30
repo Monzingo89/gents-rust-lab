@@ -3,12 +3,13 @@
 import hashlib
 import json
 import os
-import signal
 import subprocess
 import sys
 import time
 import uuid
 from pathlib import Path
+
+import process_groups
 
 ROOT = Path(__file__).resolve().parents[1]
 # Existing independent checks retain their assertions and acceptance boundaries.
@@ -54,6 +55,7 @@ CHECKS = [
 def run_check(name, command, timeout, folder, env):
     started = time.perf_counter()
     timed_out = False
+    cleanup_failure = None
     log_path = folder / f"{name}.log"
     with log_path.open("wb") as log:
         try:
@@ -81,21 +83,23 @@ def run_check(name, command, timeout, folder, env):
             timed_out = True
             code = None
         finally:
-            # Smokes own subprocess trees. Kill the group even if its leader
-            # exited abnormally; never leave an orphan harness/MCP behind.
+            # Reap the owned group even after its leader exits. A signal error
+            # is not absence; shared cleanup independently checks liveness.
             try:
-                os.killpg(child.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-            try:
-                child.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            child.wait()
+                process_groups.stop_group(child, grace_seconds=5)
+                if process_groups.active_group(child.pid):
+                    raise RuntimeError(
+                        "Owned process group is still active after cleanup"
+                    )
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                cleanup_failure = {
+                    "type": type(error).__name__,
+                    "process_group": child.pid,
+                    "verified": False,
+                }
+                log.write(
+                    f"Supervisor cleanup not verified ({type(error).__name__}); owned process group {child.pid}.\n".encode()
+                )
     raw = log_path.read_bytes()
     observations = []
     for line in raw.decode(errors="replace").splitlines():
@@ -105,10 +109,10 @@ def run_check(name, command, timeout, folder, env):
                 observations.append(value)
         except ValueError:
             pass
-    return {
+    result = {
         "name": name,
         "command": command,
-        "passed": code == 0 and not timed_out,
+        "passed": code == 0 and not timed_out and cleanup_failure is None,
         "exit_code": code,
         "timed_out": timed_out,
         "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
@@ -116,6 +120,9 @@ def run_check(name, command, timeout, folder, env):
         "log_sha256": hashlib.sha256(raw).hexdigest(),
         "observations": observations,
     }
+    if cleanup_failure is not None:
+        result["cleanup_failure"] = cleanup_failure
+    return result
 
 
 def main():

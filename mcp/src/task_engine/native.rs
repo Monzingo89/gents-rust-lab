@@ -52,14 +52,11 @@ pub fn install(db: &Connection) -> Result<()> {
 }
 pub fn lease(db: &Connection) -> Result<Option<Lease>> {
     install(db)?;
-    db.query_row(
-        "SELECT body FROM task_native_worker_v1 WHERE singleton=1",
-        [],
-        |r| r.get::<_, String>(0),
-    )
-    .optional()?
-    .map(|s| serde_json::from_str(&s).map_err(Into::into))
-    .transpose()
+    crate::repository::Engine::default()
+        .repository::<crate::repository::entities::NativeWorkerLease>(db)
+        .get(&1)?
+        .map(|row| serde_json::from_str(&row.body).map_err(Into::into))
+        .transpose()
 }
 pub fn publish(db: &Connection, value: &Lease) -> Result<()> {
     ensure!(
@@ -69,7 +66,12 @@ pub fn publish(db: &Connection, value: &Lease) -> Result<()> {
         "invalid native worker lease"
     );
     install(db)?;
-    db.execute("INSERT INTO task_native_worker_v1 VALUES(1,?1) ON CONFLICT(singleton) DO UPDATE SET body=excluded.body",[serde_json::to_string(value)?])?;
+    crate::repository::Engine::default()
+        .repository::<crate::repository::entities::NativeWorkerLease>(db)
+        .upsert(&crate::repository::entities::NativeWorkerLease {
+            singleton: 1,
+            body: serde_json::to_string(value)?,
+        })?;
     Ok(())
 }
 pub fn subject(scope: &Scope) -> String {

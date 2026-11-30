@@ -1,7 +1,7 @@
 //! Transaction-aware durable metadata logging. Never opens another connection,
 //! commits a caller's transaction, retries a write or prints payloads to stdout.
 use anyhow::Result;
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -15,15 +15,27 @@ pub trait AuditSink: Send + Sync {
 pub struct SqliteAudit;
 impl AuditSink for SqliteAudit {
     fn record(&self, db: &Connection, run: Uuid, kind: &str, metadata: &Value) -> Result<()> {
-        db.execute(
-            "INSERT INTO audit(run_id,kind,body,created) VALUES(?1,?2,?3,?4)",
-            params![
-                run.to_string(),
-                kind,
-                metadata.to_string(),
-                crate::now_ms() as i64
-            ],
-        )?;
+        Self::with_repository(crate::repository::Engine::default()).record(db, run, kind, metadata)
+    }
+}
+pub struct RepositoryAudit {
+    persistence: crate::repository::Engine,
+}
+impl SqliteAudit {
+    pub fn with_repository(persistence: crate::repository::Engine) -> RepositoryAudit {
+        RepositoryAudit { persistence }
+    }
+}
+impl AuditSink for RepositoryAudit {
+    fn record(&self, db: &Connection, run: Uuid, kind: &str, metadata: &Value) -> Result<()> {
+        self.persistence
+            .repository::<crate::repository::entities::AuditEntry>(db)
+            .insert(&crate::repository::entities::NewAudit {
+                run_id: run.to_string(),
+                kind: kind.to_owned(),
+                body: metadata.to_string(),
+                created: crate::now_ms() as i64,
+            })?;
         Ok(())
     }
 }

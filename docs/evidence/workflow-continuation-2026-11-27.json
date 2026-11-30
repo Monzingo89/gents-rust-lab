@@ -1,0 +1,225 @@
+{
+  "date": "2026-11-27",
+  "observed_at_utc": "2026-11-28T03:17:29.557712+00:00",
+  "scope": "Durable continuation of existing read-only registered owner workflows; partial Metivolve implementation, not architectural completion",
+  "implementation_document": "docs/metivolve/workflow-continuation.md",
+  "implementation": [
+    "Inject a host-owned checkpoint store into the existing deterministic executor; retain SQLite and authority/source validation in the existing harness adapter.",
+    "Persist reservations before dispatch and completed sequential/parallel receipts before dependants; bind reuse to original input/plan, prompt/schema, policy, profiles, models and evidence.",
+    "Expose explicit owner resume_task with retained intake/replan history, original debits, attempts and absolute deadlines; reuse the existing OS controller lease.",
+    "Retain graceful/abrupt interruption while cancellation stays terminal; keep unknown usage unknown, generated output unverified and actor-private custody separate."
+  ],
+  "code_sources": {
+    "crates/harness/src/task_frontdoor.rs": {
+      "before_sha256": "e02e371c7fff34172e4e003e220b42673614530d9dc179fdedc59cb56356bded",
+      "after_sha256": "9473168e5f048864559312ff8c8b30d1c3e66701d16fb6150d4ac63fd9ef0f64"
+    },
+    "crates/harness/src/task_workflows.rs": {
+      "before_sha256": "6a4f12dd4bc1b0bbae0c2f8d6ee7942e57eb134a15c029e95e72be2c4b92f0a2",
+      "after_sha256": "afa6c7ebef318908e8e7ecf67a832ac6b82c41328e439ca8ceddd188526cbc07"
+    },
+    "mcp/src/task_engine/adaptive.rs": {
+      "before_sha256": "53b1ecec722c323d19cf70fc41753becf8a90f6f146ad062494313cd2db7211b",
+      "after_sha256": "a0013804bdccd64f9641e249b53d4af4c027b332ac903bd646a690f62a8faa47"
+    },
+    "mcp/src/task_engine/checkpoint.rs": {
+      "before_sha256": null,
+      "after_sha256": "f86190c435b59271009ae7029cd1df1f894bc68c1ed24167373a4906abc74dab"
+    },
+    "mcp/src/task_engine/mod.rs": {
+      "before_sha256": "95a28536b93879122a498ef34d28da9a4741faa13012475295e6cb760d2c1089",
+      "after_sha256": "98a128cab38b6e2de971af67bfa1b415c31529bfc9acf1990c33e404f8da66b5"
+    },
+    "mcp/src/task_engine/progress.rs": {
+      "before_sha256": "213b3fe1cc442c52807bfa30e1c8feb3073aafd29d0eebd5f9ee887a766ad566",
+      "after_sha256": "6f83b5d8cb058d2e821302e3c81736fb4c333019403e1e4c7963375a18151750"
+    },
+    "mcp/src/task_engine/repository.rs": {
+      "before_sha256": "75835741a187cba1d7f5485f3cbd8d4100618b57294ca2cb1aadd43f13030119",
+      "after_sha256": "a5b7a32c64570cdedf22a1a2bc540fa7d94fbdcd7ab3c2763f593a4a598a7ed2"
+    },
+    "mcp/src/task_engine/resources.rs": {
+      "before_sha256": "f9f2ecf711fb140d52da88e6b966c39c23346759c7bf1a10a2959f99d15985c7",
+      "after_sha256": "c59e4d603bcdae791d8e80a9874b0e851c8dd3d81d316a8b5ba6d16feb11cfe7"
+    },
+    "mcp/src/task_engine/workflows.rs": {
+      "before_sha256": "b43f3afb11e997db253c875cd10dbbb3dd825651738439008bcf867956b401a3",
+      "after_sha256": "bd6bcb2a3ab8d8543b75f1ed1deba0857f564fd5830305635b9d3591ada6ddee"
+    },
+    "mcp/tests/workflow_continuation.rs": {
+      "before_sha256": null,
+      "after_sha256": "352f724ecb06de1f0c7a1ab7bce0dd90b21252fcb48689bd546cc56a96d428b4"
+    },
+    "scripts/task_workflows_smoke.py": {
+      "before_sha256": "7f4b410c9b8d23fe582a9170f5618015cf84520d5aed4f5adbf8918804b8d7af",
+      "after_sha256": "89c53f16a98031391cc231839d168cc1c46d05f7d6fab9e0e5b610ae8d8f8041"
+    }
+  },
+  "validation": {
+    "selected_current_source_checks_passed": true,
+    "aggregate_report": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/validated-report.json",
+    "harness_passed": 507,
+    "harness_ignored_opt_in": 27,
+    "selected_engine_passed": 44,
+    "new_persisted_regressions": 6,
+    "native_library_governance_queue_workspace_passed": 149,
+    "native_ignored_opt_in": 4,
+    "http_restart_fixture": {
+      "command": "python3 scripts/task_workflows_smoke.py --continuation",
+      "check_name": "http-continuation",
+      "report": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/final/checks.json",
+      "actual_transport_sqlite_forced_and_graceful_restart": true,
+      "inference": "mock only",
+      "prefix_objective_and_reservations_retained": true,
+      "corrupt_and_stale_denied": true,
+      "not_real_model_restart_qualification": true
+    },
+    "python": {
+      "files": 178,
+      "static_groups": 15,
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "report": "data/python-checks/14beaf13-5269-45d6-b65b-1c881e5ed438/report.json",
+      "units_media": 298,
+      "units_documents": 20,
+      "unit_modules": 45,
+      "unit_report": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/python-units/checks.json"
+    },
+    "fixed_baseline_eleven": "data/local-evaluation/78503097-70c5-47bc-8571-fafc3ba6a7ed/report.json",
+    "strict_clippy": "cargo clippy --workspace --all-targets --offline --locked -- -D warnings",
+    "format": "cargo fmt --all -- --check",
+    "test_preservation": {
+      "original_assertions": 84,
+      "current_assertions": 108,
+      "original_assertions_ast_unchanged": 83,
+      "mode_exclusion_guard_extended_for_new_mode": true,
+      "all_64_old_mode_combinations_identical_with_new_flag_off": true,
+      "new_mode_cannot_weaken_old_exclusion_guard": true,
+      "original_harness_test_modules_byte_identical": true
+    }
+  },
+  "real_model_trial": {
+    "scope": "One unchanged native RAG/checkpoint literal-oracle probe; no CEO strategy, restart, production routing or general factual qualification",
+    "command": "python3 scripts/task_engine_live.py",
+    "report": "data/task-engine-live/db54079c-dda7-4945-9708-33589d306705/report.json",
+    "supervisor": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/real-rag/report.json",
+    "criteria_sha256": "8e40f590ff74108ea9e84d392c3271494d8f19f26c4d07a588cee690b55e2fad",
+    "probe_sha256": "44dbab3844aeeb8889e12928ff444e65b9158be04a1cff1b848c51a79f075545",
+    "harness_sha256": "13e83ec2b4e145c9ceed1aecadba961ed8aa969e96c125a5adfb7036196247a3",
+    "report_sha256": "1a126bd1381aaa4b8f756e2c021e0f6b60d60603c1eb6b27888914a7f0ddfed8",
+    "model_path": "models/qwen3-4b-instruct/Qwen3-4B-Q4_K_M.gguf",
+    "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+    "factual_oracle_passed": true,
+    "runtime_status": "generated",
+    "runtime_verification": "citations_checked_answer_unverified",
+    "original_max_calls": 1,
+    "original_max_retries": 0,
+    "original_deadline_seconds": 120,
+    "generative_calls": 1,
+    "input_tokens": 666,
+    "output_tokens": 279,
+    "task_elapsed_ms": 8638.69470905047,
+    "supervised_command_ms": 10804.812,
+    "configured_context_tokens": 8192,
+    "observed_context_tokens": 8192,
+    "backend_rss_at_reply_bytes": 3926081536,
+    "peak_rss_and_gpu_bytes": null,
+    "paid_calls": 0,
+    "reported_provider_fee_usd": 0,
+    "total_operating_and_development_cost_usd": null,
+    "checkpoint": {
+      "normalized_frozen_input_exact": true,
+      "existing_serde_defaults_retained": true,
+      "task_id_exact": true,
+      "body_sha256_verified": true,
+      "completed_nodes": [
+        "answer"
+      ],
+      "consumption": {
+        "reserved_calls": 1,
+        "reserved_generation_tokens": 1024,
+        "tool_calls": 0
+      },
+      "body_sha256": "9929d28d4c88425f906917c17298e4991d778d393d05893fdfcac4655f8a6deb",
+      "binding_sha256": "b5add76a0f22b6d55bd70f57f074f19775d915c47f2b95caa59f94dace27ca77"
+    },
+    "deterministic_repeat_cache_hit": true,
+    "repeat_generative_calls": 0,
+    "owned_lifecycle": {
+      "schema_version": 1,
+      "scope": "owned probe control plane; not model/tool/task readiness",
+      "native_bundle_id": null,
+      "startup_id": "93821cec-0813-4baa-ad22-8b707c3702d6",
+      "control_plane_ready": true,
+      "child_exit_code": 0,
+      "shutdown_forced": false,
+      "failure_type": null,
+      "cleanup_failure_type": null,
+      "elapsed_seconds": 9.742609167005867
+    }
+  },
+  "retained_failures": {
+    "new_adapter_tuple_compile_errors_corrected": [
+      "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/checks.json",
+      "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/regression/checks.json"
+    ],
+    "original_harness_tests_restored_byte_exact": true,
+    "engine_original_180s_startup_timeout": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/verified/checks.json",
+    "native_original_180s_startup_timeout": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/final/checks.json",
+    "intermittent_native_acceptance_child_wall_time_failures": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/cached/checks.json",
+    "individual_then_original_composite_pass_without_source_or_limit_change": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/diagnostic/checks.json",
+    "loader_samples": [
+      "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/validator-loader-sample.txt",
+      "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/native-loader-sample.txt"
+    ],
+    "cause": "Two sampled binaries waited in _dyld_start before tests. Full cause of intermittent startup/child wall-time failures remains unresolved; no evaluator or limit was relaxed."
+  },
+  "preservation": {
+    "before_normal_source_count": 1429,
+    "expected_changed_existing_paths": 11,
+    "expected_added_paths": 4,
+    "deleted_paths": [],
+    "source_guard": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/source-guard.json",
+    "review_patch": "data/workflow-continuation-checks/63c9ada5-6752-4eba-aec6-7e1040628505/changes.patch",
+    "reverse_apply_check_read_only": true,
+    "protected_sources_unchanged": {
+      "Cargo.toml": true,
+      "Cargo.lock": true,
+      "crates/harness/Cargo.toml": true,
+      "mcp/Cargo.toml": true,
+      "package.json": true,
+      "AGENTS.md": true,
+      "pyrightconfig.json": true,
+      "config/python-check-requirements.txt": true,
+      "scripts/check_python.py": true,
+      "scripts/local_evaluate.py": true,
+      "scripts/task_engine_live.py": true,
+      "scripts/company_tools.py": true,
+      "mcp/src/authority.rs": true,
+      "mcp/src/safety.rs": true,
+      "mcp/src/task_engine/native.rs": true,
+      "mcp/src/task_engine/semantic.rs": true,
+      "config/company.local.json": true,
+      "config/vision.local.json": true
+    },
+    "workspace_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend": "web",
+    "new_dependencies_services_model_pools_grants": false,
+    "downloads_paid_cloud_publication_or_incumbent_restart": false
+  },
+  "limitations": [
+    "All 22 specification sections and scenarios A-J remain open pending full acceptance evidence.",
+    "No automatic owner-job replay or actor-private native restart/resume through this owner operation.",
+    "Intake before a saved node frame and a new adaptive plan without its first frame require reconciliation.",
+    "Interrupted tool conversations restart from the original packet, conservatively charging prior model calls against repair allowance; no intermediate conversation rehydration.",
+    "Unsettled native validation requires canonical receipt reconciliation, not automatic replay.",
+    "Original overall deadlines stay enforced; extended-duration owner policy and general conditional/nested/event-driven loop revisions remain unimplemented.",
+    "Real normal-path checkpointing passed; busy real-model suspension/restart and arbitrary CEO-led completion remain unqualified.",
+    "Older incumbent preserved; new sources exercised through isolated services. Optional desktop/container/browser deployment was not qualified."
+  ],
+  "next_action": "Trace existing workflow graph/journal, ExecutionPlan validation and CEO admission; implement the smallest versioned conditional/decomposition transition preserving frozen criteria, authority, source identity and remaining budget, with fault/denial coverage and a bounded real CEO scenario."
+}

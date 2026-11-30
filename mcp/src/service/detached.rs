@@ -1,5 +1,5 @@
-//! Call-scoped SDK lifecycle shared by .NET and Angular. Preparation/admission,
-//! scratch execution and final verification remain the SDK's own operations.
+//! Call-scoped admission, computation and publication. Domain operations own
+//! preparation, execution and final verification; authority is checked twice.
 use super::failure::CallFailure;
 use crate::{
     authority::Authority,
@@ -9,6 +9,7 @@ use crate::{
 use anyhow::{ensure, Context, Result};
 use rusqlite::{Connection, TransactionBehavior};
 use serde_json::{json, Value};
+use std::cell::Cell;
 
 pub(crate) struct Description {
     pub domain: &'static str,
@@ -23,6 +24,7 @@ pub(crate) struct DetachedCall<'a> {
     name: &'a str,
     arguments: Value,
     description: Description,
+    publication_started: Option<&'a Cell<bool>>,
 }
 impl<'a> DetachedCall<'a> {
     pub fn new(
@@ -40,7 +42,39 @@ impl<'a> DetachedCall<'a> {
             name,
             arguments,
             description,
+            publication_started: None,
         }
+    }
+    /// Only for computation with no external effects. The domain must set the
+    /// marker immediately before publication could first affect the workspace.
+    /// Existing scratch/SDK calls conservatively retain dispatch as the boundary.
+    pub fn with_publication_boundary(mut self, started: &'a Cell<bool>) -> Self {
+        self.publication_started = Some(started);
+        self
+    }
+    /// Trusted host precondition observation only. Reuse dispatch admission,
+    /// but perform no computation, publication or tool-call audit. Execution
+    /// must independently admit and prepare the eventual call again.
+    pub fn observe_preconditions(
+        &self,
+        observe: impl FnOnce(&ToolContext<'_>, &Value) -> Result<Value>,
+    ) -> Result<Value> {
+        let mut db = self.authority.open(self.scope)?;
+        let tx = db.transaction()?;
+        let policy = governance::load(&tx, &self.scope.run.to_string())?
+            .context("precondition observation requires current policy")?;
+        self.authorize(&policy, &tx)?;
+        let observed = observe(
+            &ToolContext {
+                authority: self.authority,
+                scope: self.scope,
+                policy: &policy,
+                db: &tx,
+            },
+            &self.arguments,
+        )?;
+        tx.commit()?;
+        Ok(observed)
     }
     pub fn execute<P, C>(
         self,
@@ -120,7 +154,15 @@ impl<'a> DetachedCall<'a> {
             if let Some(schema) = registry.tools[name].result_schema(Some(args)) {
                 crate::contracts::validate_value(&schema, &result, "native_result")?;
             }
-            crate::artifact_bindings::capture(&tx, scope, name, args, &result, revision)?;
+            crate::artifact_bindings::capture_with_repository(
+                &registry.persistence,
+                &tx,
+                scope,
+                name,
+                args,
+                &result,
+                revision,
+            )?;
             let receipt =
                 super::rpc::native_receipt(scope, name, &sha, &result, revision, enforced)?;
             let envelope = json!({"value":result,"receipt":receipt});
@@ -131,13 +173,21 @@ impl<'a> DetachedCall<'a> {
             tx.commit()?;
             Ok(envelope)
         })();
-        if outcome.is_err() {
-            // Preserve the original failure. Uncommitted scratch work is never
-            // accepted or replayed; failure bookkeeping is best-effort here.
-            let failure = CallFailure::after_dispatch(dispatched);
+        outcome.map_err(|error| {
+            // Failure bookkeeping is best-effort. Pure preparation/computation
+            // can establish that publication never began; dispatched SDK work
+            // keeps its existing conservative uncertain-effect classification.
+            let effect_started = self
+                .publication_started
+                .map_or(dispatched, Cell::get);
+            let failure = CallFailure::after_dispatch(effect_started);
             let _ = registry.audit.record(&db, scope.run, failure.audit_kind(), &json!({"actor":scope.actor,"phase":scope.phase,"tool":name,"arguments_sha256":sha,"status":failure.status(),"payload_logged":false,"reason":description.failure_reason}));
-        }
-        outcome
+            if self.publication_started.is_some() && effect_started {
+                super::failure::external_write(error, false, false)
+            } else {
+                error
+            }
+        })
     }
 }
 
@@ -196,6 +246,85 @@ mod tests {
                 anyhow::bail!("fixture audit failure");
             }
             SqliteAudit.record(db, run, kind, body)
+        }
+    }
+
+    #[test]
+    fn pure_computation_rechecks_authority_before_its_publication_boundary() {
+        for mode in ["compute", "policy", "approval", "cancel", "publication"] {
+            let f = Fixture::new();
+            let db = f.db();
+            let registry = Registry::new();
+            let published = Cell::new(false);
+            let result = DetachedCall::new(
+                &registry,
+                &f.authority,
+                &f.scope,
+                "integer_arithmetic",
+                json!({"calculations":[{"id":"one","values":[1],"subtract":0}]}),
+                Description {
+                    domain: "FIXTURE",
+                    effect: "pure fixture computation before publication marker",
+                    failure_reason: "fixture_not_committed",
+                },
+            )
+            .with_publication_boundary(&published)
+            .execute(
+                |_, _| Ok(()),
+                |_| {
+                    // This independent writer also proves computation does not
+                    // retain admission's database writer lock.
+                    let db = f.db();
+                    match mode {
+                        "compute" => anyhow::bail!("fixture compute failure"),
+                        "policy" => {
+                            let mut policy =
+                                governance::load(&db, &f.scope.run.to_string())?.unwrap();
+                            let prior = policy.revision;
+                            policy.revision += 1;
+                            governance::save(&db, &f.scope.run.to_string(), &policy, prior)?;
+                        }
+                        "approval" => {
+                            db.execute("UPDATE jobs SET approval='null'", [])?;
+                        }
+                        "cancel" => {
+                            db.execute("UPDATE jobs SET state='cancelled'", [])?;
+                        }
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                |_, _, _, _| {
+                    published.set(true);
+                    anyhow::bail!("fixture publication failure")
+                },
+            );
+            let error = result.unwrap_err();
+            assert_eq!(published.get(), mode == "publication", "{mode}");
+            assert_eq!(
+                error.to_string().contains("External write"),
+                mode == "publication",
+                "{mode}: {error:?}"
+            );
+            let kinds: Vec<String> = db
+                .prepare("SELECT kind FROM audit WHERE kind LIKE 'mcp_tool_%' ORDER BY seq")
+                .unwrap()
+                .query_map([], |row| row.get(0))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap();
+            assert_eq!(
+                kinds,
+                [
+                    "mcp_tool_dispatch",
+                    if mode == "publication" {
+                        "mcp_tool_effect_uncertain"
+                    } else {
+                        "mcp_tool_rejected"
+                    },
+                ],
+                "{mode}"
+            );
         }
     }
 

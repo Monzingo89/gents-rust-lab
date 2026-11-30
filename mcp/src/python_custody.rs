@@ -10,6 +10,7 @@ fn install(db: &Connection) -> Result<()> {
     Ok(())
 }
 pub(crate) fn capture(
+    persistence: &crate::repository::Engine,
     db: &Connection,
     scope: &Scope,
     name: &str,
@@ -50,8 +51,19 @@ pub(crate) fn capture(
         offset
     };
     install(db)?;
-    db.execute("INSERT INTO python_source_custody VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9) ON CONFLICT(run_id,actor,policy_revision,path,source_sha256,operation,offset_bytes) DO UPDATE SET arguments=excluded.arguments,result=excluded.result",
-        params![scope.run.to_string(),scope.actor,revision as i64,path,hash,operation,offset as i64,args.to_string(),result.to_string()])?;
+    persistence
+        .repository::<crate::repository::entities::PythonCustody>(db)
+        .upsert(&crate::repository::entities::PythonCustody {
+            run_id: scope.run.to_string(),
+            actor: scope.actor.clone(),
+            policy_revision: revision as i64,
+            path: path.to_owned(),
+            source_sha256: hash.to_owned(),
+            operation: operation.to_owned(),
+            offset_bytes: offset as i64,
+            arguments: args.to_string(),
+            result: result.to_string(),
+        })?;
     Ok(())
 }
 pub(crate) fn check(

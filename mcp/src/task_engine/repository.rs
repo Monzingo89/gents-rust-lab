@@ -42,12 +42,19 @@ pub struct SearchHit {
 /// owns authentication and allowed_sources; input/model JSON cannot set them.
 pub struct Repository<'a> {
     pub(super) db: &'a Connection,
+    pub(super) persistence: crate::repository::Engine,
     validated_dependencies: std::cell::RefCell<BTreeSet<String>>,
     dependency_root: std::cell::RefCell<Option<std::path::PathBuf>>,
     capture_root: std::cell::RefCell<Option<std::path::PathBuf>>,
 }
 impl<'a> Repository<'a> {
     pub fn new(db: &'a Connection) -> Result<Self> {
+        Self::with_persistence(db, crate::repository::Engine::default())
+    }
+    pub fn with_persistence(
+        db: &'a Connection,
+        persistence: crate::repository::Engine,
+    ) -> Result<Self> {
         ensure!(
             !db.is_autocommit(),
             "task repository requires a caller-owned transaction"
@@ -58,6 +65,7 @@ impl<'a> Repository<'a> {
             CREATE TABLE IF NOT EXISTS task_records_v1(tenant TEXT NOT NULL,subject TEXT NOT NULL,id TEXT NOT NULL,request TEXT NOT NULL,result TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(tenant,subject,id));")?;
         let repo = Self {
             db,
+            persistence,
             validated_dependencies: std::cell::RefCell::new(BTreeSet::new()),
             dependency_root: std::cell::RefCell::new(None),
             capture_root: std::cell::RefCell::new(None),
@@ -91,18 +99,17 @@ impl<'a> Repository<'a> {
                 while !source.text.is_char_boundary(next) {
                     next -= 1;
                 }
-                self.db.execute(
-                    "INSERT INTO task_chunks_v1 VALUES(?1,?2,?3,?4,?5,?6,?7)",
-                    params![
-                        scope.tenant,
-                        scope.subject,
-                        source.source_id,
-                        hash,
-                        start as i64,
-                        next as i64,
-                        serde_json::to_string(&tokens(&source.text[start..next]))?
-                    ],
-                )?;
+                self.persistence
+                    .repository::<crate::repository::entities::TaskChunk>(self.db)
+                    .insert(&crate::repository::entities::TaskChunk {
+                        tenant: scope.tenant.clone(),
+                        subject: scope.subject.clone(),
+                        source: source.source_id.clone(),
+                        snapshot: hash.to_owned(),
+                        start: start as i64,
+                        end: next as i64,
+                        terms: serde_json::to_string(&tokens(&source.text[start..next]))?,
+                    })?;
                 start = next;
             }
         }
@@ -215,14 +222,15 @@ impl<'a> Repository<'a> {
             );
             quote(source, lookup.start_byte, lookup.end_byte, 8192)?;
         }
-        let old: Option<String> = self
-            .db
-            .query_row(
-                "SELECT body FROM task_sources_v1 WHERE tenant=?1 AND subject=?2 AND id=?3",
-                params![scope.tenant, scope.subject, source.source_id],
-                |row| row.get(0),
-            )
-            .optional()?;
+        let old = self
+            .persistence
+            .repository::<crate::repository::entities::TaskSource>(self.db)
+            .get(&(
+                scope.tenant.clone(),
+                scope.subject.clone(),
+                source.source_id.clone(),
+            ))?
+            .map(|row| row.body);
         if let Some(old) = old {
             let previous: KnowledgeSource = serde_json::from_str(&old)?;
             ensure!(
@@ -236,8 +244,15 @@ impl<'a> Repository<'a> {
             );
         }
         let hash = crate::digest(body.as_bytes());
-        self.db.execute("INSERT INTO task_sources_v1 VALUES(?1,?2,?3,?4,?5) ON CONFLICT(tenant,subject,id) DO UPDATE SET body=excluded.body,sha256=excluded.sha256",
-            params![scope.tenant, scope.subject, source.source_id, body, hash])?;
+        self.persistence
+            .repository::<crate::repository::entities::TaskSource>(self.db)
+            .upsert(&crate::repository::entities::TaskSource {
+                tenant: scope.tenant.clone(),
+                subject: scope.subject.clone(),
+                id: source.source_id.clone(),
+                body,
+                sha256: hash.clone(),
+            })?;
         self.index_source(scope, source, &hash)?;
         Ok(hash)
     }
@@ -246,10 +261,11 @@ impl<'a> Repository<'a> {
             "DELETE FROM task_chunks_v1 WHERE tenant=?1 AND subject=?2 AND source=?3",
             params![scope.tenant, scope.subject, id],
         )?;
-        Ok(self.db.execute(
-            "DELETE FROM task_sources_v1 WHERE tenant=?1 AND subject=?2 AND id=?3",
-            params![scope.tenant, scope.subject, id],
-        )? != 0)
+        Ok(self
+            .persistence
+            .repository::<crate::repository::entities::TaskSource>(self.db)
+            .delete(&(scope.tenant.clone(), scope.subject.clone(), id.to_owned()))?
+            != 0)
     }
     pub(super) fn sources(&self, scope: &AccessScope) -> Result<Vec<(KnowledgeSource, String)>> {
         let mut sources = Vec::new();
@@ -393,17 +409,16 @@ impl<'a> Repository<'a> {
             .min()
             .unwrap_or(now + 1000)
             .min(now.saturating_add(60000));
-        self.db.execute(
-            "INSERT OR REPLACE INTO task_retrieval_cache_v1 VALUES(?1,?2,?3,?4,?5,?6)",
-            params![
-                scope.tenant,
-                scope.subject,
-                key,
+        self.persistence
+            .repository::<crate::repository::entities::RetrievalCache>(self.db)
+            .replace(&crate::repository::entities::RetrievalCache {
+                tenant: scope.tenant.clone(),
+                subject: scope.subject.clone(),
+                key: key.clone(),
+                sha256: crate::digest(body.as_bytes()),
                 body,
-                crate::digest(body.as_bytes()),
-                i64::try_from(expires)?
-            ],
-        )?;
+                expires: i64::try_from(expires)?,
+            })?;
         self.db.execute("DELETE FROM task_retrieval_cache_v1 WHERE tenant=?1 AND subject=?2 AND key NOT IN (SELECT key FROM task_retrieval_cache_v1 WHERE tenant=?1 AND subject=?2 ORDER BY expires DESC,key LIMIT 128)",params![scope.tenant,scope.subject])?;
         Ok(hits)
     }
@@ -431,8 +446,10 @@ impl<'a> Repository<'a> {
             params![scope.tenant, scope.subject, now as i64],
         )?;
         let cached: Option<(String, String, i64, i64)> = if eligible {
-            self.db.query_row("SELECT body,sha256,created,expires FROM task_answers_v1 WHERE tenant=?1 AND subject=?2 AND key=?3",
-                params![scope.tenant, scope.subject, key], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?
+            self.persistence
+                .repository::<crate::repository::entities::TaskAnswer>(self.db)
+                .get(&(scope.tenant.clone(), scope.subject.clone(), key.clone()))?
+                .map(|row| (row.body, row.sha256, row.created, row.expires))
         } else {
             None
         };
@@ -577,18 +594,17 @@ impl<'a> Repository<'a> {
                     result.cache.expires_at_ms = Some(expires);
                     result.cache.decision = "miss_stored_validated_extraction".into();
                     let body = serde_json::to_string(&result)?;
-                    self.db.execute(
-                        "INSERT OR REPLACE INTO task_answers_v1 VALUES(?1,?2,?3,?4,?5,?6,?7)",
-                        params![
-                            scope.tenant,
-                            scope.subject,
-                            key,
+                    self.persistence
+                        .repository::<crate::repository::entities::TaskAnswer>(self.db)
+                        .replace(&crate::repository::entities::TaskAnswer {
+                            tenant: scope.tenant.clone(),
+                            subject: scope.subject.clone(),
+                            key: key.clone(),
+                            sha256: crate::digest(body.as_bytes()),
                             body,
-                            crate::digest(body.as_bytes()),
-                            now as i64,
-                            expires as i64
-                        ],
-                    )?;
+                            created: now as i64,
+                            expires: expires as i64,
+                        })?;
                 }
             } else if candidates.len() > 1 {
                 result.blockers.push("Multiple source bindings match; no arbitrary winner or cached answer. Review conflicting or redundant evidence.".into());
@@ -640,17 +656,16 @@ impl<'a> Repository<'a> {
         scope: &AccessScope,
         now: u64,
     ) -> Result<()> {
-        self.db.execute(
-            "INSERT INTO task_records_v1 VALUES(?1,?2,?3,?4,?5,?6)",
-            params![
-                scope.tenant,
-                scope.subject,
-                request.task_id.to_string(),
-                serde_json::to_string(request)?,
-                serde_json::to_string(result)?,
-                i64::try_from(now)?
-            ],
-        )?;
+        self.persistence
+            .repository::<crate::repository::entities::TaskRecord>(self.db)
+            .insert(&crate::repository::entities::TaskRecord {
+                tenant: scope.tenant.clone(),
+                subject: scope.subject.clone(),
+                id: request.task_id.to_string(),
+                request: serde_json::to_string(request)?,
+                result: serde_json::to_string(result)?,
+                created: i64::try_from(now)?,
+            })?;
         let workflow_tables:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='task_workflow_subscribers_v1')",[],|r|r.get(0))?;
         let keep_workflow = if workflow_tables {
             " AND id NOT IN (SELECT s.task FROM task_workflow_subscribers_v1 s JOIN task_workflow_jobs_v1 j ON j.id=s.job WHERE s.tenant=?1 AND s.subject=?2 AND j.state IN ('running','cancel_requested'))"
@@ -673,14 +688,15 @@ impl<'a> Repository<'a> {
         now: u64,
     ) -> Result<Option<TaskResult>> {
         self.require_dependencies(scope)?;
-        let body: Option<String> = self
-            .db
-            .query_row(
-                "SELECT result FROM task_records_v1 WHERE tenant=?1 AND subject=?2 AND id=?3",
-                params![scope.tenant, scope.subject, task_id.to_string()],
-                |r| r.get(0),
-            )
-            .optional()?;
+        let body = self
+            .persistence
+            .repository::<crate::repository::entities::TaskRecord>(self.db)
+            .get(&(
+                scope.tenant.clone(),
+                scope.subject.clone(),
+                task_id.to_string(),
+            ))?
+            .map(|record| record.result);
         // Do not expose an old private answer after scope/source changes.
         if let Some(body) = body {
             let mut result: TaskResult = serde_json::from_str(&body)?;
@@ -790,6 +806,7 @@ impl<'a> Repository<'a> {
             "task_retrieval_cache_v1",
             "task_workflow_jobs_v1",
             "task_workflow_plan_revisions_v1",
+            "task_workflow_checkpoints_v1",
             "task_workspace_evidence_v1",
             "task_native_queue_v1",
         ] {
@@ -929,7 +946,7 @@ fn plan(request: &TaskRequest, path: &str) -> ExecutionPlan {
     };
     ExecutionPlan { schema_version: VERSION, plan_id: Uuid::new_v4(), task_id: request.task_id, revision: 1, previous_plan: None,
         original_objective_sha256: crate::digest(request.original_ask.as_bytes()), template: format!("{path}/v1"), coordination: Coordination::Single,
-        scheduling: Scheduling::Sequential, strategy: strategy.clone(), nodes: vec![PlanNode { id: "extract".into(), dependencies: vec![],
+        scheduling: Scheduling::Sequential, strategy: strategy.clone(), nodes: vec![PlanNode { id: "extract".into(), dependencies: vec![], objective: None,
             profile: "source_extraction/v1".into(), provider_model: None, strategy, tools: vec!["local_knowledge".into()], validators: vec!["current_source_bytes/v1".into()] }],
         routing_justification: "One exact owner-curated source binding is sufficient for verbatim extraction. No generator, planner or judge required.".into(), cache_decision: "exact_miss".into(),evidence_required:true,resolved_models:std::collections::BTreeMap::new() }
 }

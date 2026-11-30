@@ -14,6 +14,8 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+import local_sqlite as sqlite3
+
 ROOT = Path(__file__).resolve().parents[1]
 
 with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
@@ -62,6 +64,7 @@ with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
         CONFIG=str(root / "config.json"),
         RUN_STORE=str(root / "runs.sqlite3"),
         GENTS_SUPERVISED="1",
+        GENTS_AUTO_RESUME="1",
     )
     env.pop("RUST_OPENAI_API_KEY", None)  # This smoke must never incur a cloud call.
     process = None
@@ -226,6 +229,106 @@ with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
             and len(c["pre_context_packet_sha256"]) == 64
             for c in contexts
         )
+        # Separate owner-suspension scenario. Model choices remain explicit
+        # fixtures; state, HTTP, checkpoints, restart and cleanup are real.
+        suspended_run = intake("autonomy-smoke")
+        route = f"/api/runs/{suspended_run}"
+        pending_question = wait_for(
+            lambda: request(route + "/attention"), lambda value: value.get("attention")
+        )["attention"]
+        frozen = next(
+            job for job in op("status")["jobs"] if job["run_id"] == suspended_run
+        )
+        assert request(route + "/suspend", {})["suspend_requested"]
+        suspended = wait_for(
+            lambda: request(route), lambda value: value["status"] != "running"
+        )
+        assert suspended["status"] == "suspended", suspended
+        assert request(route + "/suspend", {})["status"] == "suspended"
+        canonical = next(
+            job for job in op("status")["jobs"] if job["run_id"] == suspended_run
+        )
+        assert canonical["state"] == "suspended"
+        assert (canonical["digest"], canonical["intake"]) == (
+            frozen["digest"],
+            frozen["intake"],
+        )
+        calls_before = sum(
+            event["kind"] == "call_started" for event in suspended["events"]
+        )
+
+        process.terminate()
+        assert process.wait(timeout=15) == 0
+        # Inject exactly the crash boundary after a durable suspension request
+        # but before the worker's terminal checkpoint. Do not replay a tool.
+        with sqlite3.connect(root / "runs.sqlite3") as db:
+            row = db.execute(
+                "SELECT payload FROM runs WHERE id=?", (suspended_run,)
+            ).fetchone()
+            assert row is not None and isinstance(row[0], str)
+            payload = json.loads(row[0])
+            payload["status"] = "running"
+            payload["suspension_requested"] = True
+            db.execute(
+                "UPDATE runs SET payload=? WHERE id=?",
+                (json.dumps(payload), suspended_run),
+            )
+        with sqlite3.connect(root / "data/companies/one/brain.sqlite3") as db:
+            db.execute(
+                "UPDATE jobs SET state='running' WHERE run_id=?", (suspended_run,)
+            )
+        process = start()
+        recovered = request(route)
+        assert recovered["status"] == "suspended", recovered
+        assert any(
+            event["kind"] == "operator_stop_recovered" for event in recovered["events"]
+        )
+        assert (
+            sum(event["kind"] == "call_started" for event in recovered["events"])
+            == calls_before
+        )
+        assert (
+            request(route + "/attention")["attention"]["id"] == pending_question["id"]
+        )
+
+        process.terminate()
+        assert process.wait(timeout=15) == 0
+        # Ordinary terminal-history retention must not remove suspended work.
+        with sqlite3.connect(root / "runs.sqlite3") as db:
+            row = db.execute(
+                "SELECT payload FROM runs WHERE id=?", (suspended_run,)
+            ).fetchone()
+            assert row is not None and isinstance(row[0], str)
+            payload = json.loads(row[0])
+            payload["updated_at_ms"] = 1
+            db.execute(
+                "UPDATE runs SET payload=? WHERE id=?",
+                (json.dumps(payload), suspended_run),
+            )
+        process = start()
+        assert request(route)["status"] == "suspended"
+        assert request(route + "/resume", {})["resumed"]
+        assert (
+            request(route + "/attention")["attention"]["id"] == pending_question["id"]
+        )
+        request(route + "/suspend", {})
+        assert (
+            wait_for(
+                lambda: request(route), lambda value: value["status"] != "running"
+            )["status"]
+            == "suspended"
+        )
+        request(route + "/cancel", {})
+        cancelled = wait_for(
+            lambda: request(route), lambda value: value["status"] != "running"
+        )
+        assert cancelled["status"] == "cancelled"
+        try:
+            request(route + "/suspend", {})
+            raise AssertionError("stopped run accepted suspension")
+        except urllib.error.HTTPError as error:
+            assert error.code == 409
+
         loop_run = intake("autonomy-loop-smoke")
         result = wait_for(
             lambda: request(f"/api/runs/{loop_run}"), lambda r: r["status"] != "running"

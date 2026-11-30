@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "scope": "Shared native file-input prevalidation and exact historical action comparisons; real partial CSV/public-capture execution, not completed item research.",
+  "full_goal_qualified": false,
+  "research_task_completed": false,
+  "item_identity_qualified": false,
+  "previous_goal_turn_classification": "progress",
+  "repository": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "workspace_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "workspace_or_git_history_migration": false
+  },
+  "source_sha256": {
+    "config/company-tool-inputs.json": "39c1d9cb0b8f077c06ec40bec6c53f073646233604e94e21e69e2d7c90c3b0d4",
+    "mcp/src/contracts.rs": "f4668f56d07f8c06ca6fe28deb40fdca35daa2d0555ff392788719c35cb67fd8",
+    "crates/harness/src/authorization_context.rs": "436ed5f5a8c9917fa9a23099203b2ce1a8fd27c5d8dcfb1ddbd72434833a46c9",
+    "crates/harness/src/autonomy.rs": "580ea3e010663d58e335b07a1ec5d37934b76152c35173e29076641f316a62c6",
+    "docs/162-local-execution-baseline.md": "7ec06e2157c64f64b7b0f7ca0caef9db0109008c213c6f59bd52a1e0f776812f",
+    "docs/item-research/native-arguments.md": "6f742b19fd38e97eaba301791829891577f7f3f30d0e31876a3455b85626133e"
+  },
+  "protected_sha256": {
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/transcription.local.json": "63f607b38ad834d6cfe977138e725863e4c87a4c17ddd93fef139a0eb63efb9f",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "mcp/src/workspace_path.rs": "26dae950ad455bba42875292d2145d1d5f6fcc551e977a1b1e6165df58b6acc7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "scripts/planning_model_policy_smoke.py": "cc73412114b10a53150aa8bc4bf05af39753cac8bc8045563ee6facb756e9e0a",
+    "scripts/mcp-planning-policy-verifier.mjs": "a36d2ac256a12da14676d58e1632a06ca54e23d9c5a81b857c354d9135027cbe",
+    "scripts/local_trial.py": "11e7e699bd26ba9ce4ac3a3511c524731af50cd3d2fb8bbe8601e2f17efd10bf",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "mcp/src/functions/image_asset.rs": "084b023f86f99770b3f1a0d79cd8844e9f1efa019d165b68580058529a35ff83"
+  },
+  "native_path_fields": [
+    {
+      "tool": "item_batch",
+      "op": "create",
+      "field": "path"
+    },
+    {
+      "tool": "item_export",
+      "op": null,
+      "field": "output"
+    },
+    {
+      "tool": "table_document",
+      "op": "read",
+      "field": "path"
+    },
+    {
+      "tool": "table_document",
+      "op": "create",
+      "field": "output"
+    },
+    {
+      "tool": "table_document",
+      "op": "update_rows",
+      "field": "path"
+    },
+    {
+      "tool": "table_document",
+      "op": "update_rows",
+      "field": "output"
+    },
+    {
+      "tool": "table_document",
+      "op": "delete_rows",
+      "field": "path"
+    },
+    {
+      "tool": "table_document",
+      "op": "delete_rows",
+      "field": "output"
+    },
+    {
+      "tool": "image_asset",
+      "op": "inspect",
+      "field": "path"
+    },
+    {
+      "tool": "image_asset",
+      "op": "crop",
+      "field": "path"
+    },
+    {
+      "tool": "image_asset",
+      "op": "crop",
+      "field": "output"
+    },
+    {
+      "tool": "public_capture",
+      "op": "page",
+      "field": "output"
+    },
+    {
+      "tool": "public_capture",
+      "op": "video",
+      "field": "output"
+    },
+    {
+      "tool": "public_media",
+      "op": "captions",
+      "field": "output"
+    },
+    {
+      "tool": "public_media",
+      "op": "download",
+      "field": "output"
+    },
+    {
+      "tool": "audio_transcribe",
+      "op": null,
+      "field": "path"
+    },
+    {
+      "tool": "audio_transcribe",
+      "op": null,
+      "field": "output"
+    },
+    {
+      "tool": "transcript_match",
+      "op": null,
+      "field": "path"
+    }
+  ],
+  "semantics": "x-workspace-relative reuses the existing native lexical helper before harness admin/dispatch; no filesystem I/O, path normalization, permission or current-source claim. Decoder patterns are guidance; native descriptor checks remain authoritative.",
+  "history_comparison_semantics": "Compare actual earlier argument JSON before body elision; retain original failures/provenance. Argument/actor/stage equality is not file-state equality, permission, success or a verdict override.",
+  "successful_checks": [
+    {
+      "name": "format-final",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 832.231,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/format-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/format-final.log"
+    },
+    {
+      "name": "harness-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 34212.817,
+      "log_sha256": "f078a61e3f28da5a666d61da57b1d5392d2dd730df28d77a61987bf1c4c3b010",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/harness-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/harness-final.log"
+    },
+    {
+      "name": "mcp-lib-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 2920.001,
+      "log_sha256": "5f6d381036bcc65fc65b23d3ba03f51c33ce835f78daea0023db790932f3a3a8",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/mcp-lib-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/mcp-lib-final.log"
+    },
+    {
+      "name": "clippy-pretrial",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 64133.94,
+      "log_sha256": "5d8267920978c9463ef6da6ddb7a034916258d1e38dab2ef1a44f9a774dcf394",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/clippy-pretrial.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/clippy-pretrial.log"
+    },
+    {
+      "name": "transcript-target-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "transcript_lineage",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 80.285,
+      "log_sha256": "c6b0bdc74050101a505c9d59eabe12527e09e67de3c441fa1443d15f5db91a15",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcript-target-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcript-target-final.log"
+    },
+    {
+      "name": "transcription-target-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "transcription",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 23544.037,
+      "log_sha256": "70fa3ed927aba18db7b776d4a10dc3cd66d0ea835b75eaf423b5a5282c05ad7c",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcription-target-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcription-target-final.log"
+    },
+    {
+      "name": "workspace-target-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 22523.543,
+      "log_sha256": "9b9902fc8caebe0ccd0fac666d21b03e68e4f0c211139cce77334c1de5c3be56",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/workspace-target-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/workspace-target-final.log"
+    },
+    {
+      "name": "durable-autonomy-final",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 106858.836,
+      "log_sha256": "f168c75a56bacf82b33b189219164043a75a95fddc5686a9163f695eaf3ee8f1",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/durable-autonomy-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/durable-autonomy-final.log"
+    },
+    {
+      "name": "baseline-final",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 140201.557,
+      "log_sha256": "277e514be8797815c5ac74e011de151e615871a7ac526630dd7deb8367668265",
+      "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/baseline-final.json",
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/baseline-final.log"
+    }
+  ],
+  "test_counts": {
+    "harness_passed": 470,
+    "harness_ignored": 26,
+    "mcp_library_passed": 105,
+    "mcp_library_ignored": 4,
+    "native_file_targets_passed": 46,
+    "native_file_targets_ignored": 4
+  },
+  "native_file_target_results": [
+    {
+      "target": "governed_tools",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log"
+    },
+    {
+      "target": "image_asset",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log"
+    },
+    {
+      "target": "item_research",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log"
+    },
+    {
+      "target": "public_capture",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 2,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log"
+    },
+    {
+      "target": "table_document",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log"
+    },
+    {
+      "target": "transcript_lineage",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 1,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcript-target-final.log"
+    },
+    {
+      "target": "transcription",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 1,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/transcription-target-final.log"
+    },
+    {
+      "target": "workspace_files",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/workspace-target-final.log"
+    }
+  ],
+  "retained_aggregate_timeout": {
+    "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.json",
+    "log": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/native-files-final.log",
+    "log_sha256": "da85068b9b158bc357b5e707587e9ae35934ba0a42a922fe643da3aceb1e0f93",
+    "outer_limit_seconds": 420,
+    "passed": false,
+    "timed_out": true,
+    "diagnostic": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/startup-diagnostic-summary.json",
+    "cause": "Unproven. The command expired at a later executable startup after completed subsets passed. A subsequent unmodified binary --list exited normally. Only unfinished targets were run separately; no assertion/internal test limit changed."
+  },
+  "offline_baseline": {
+    "report": "data/local-evaluation/39afa5a2-1fc3-4323-a492-3a870f12e08e/report.json",
+    "sha256": "bb792346a67d845840bc7c2e70fa8234e40cd4cc5fdd2451f6c566e1c35747b9",
+    "passed": true,
+    "checks": 11,
+    "scope": "synthetic integration fixtures; not real-model task qualification"
+  },
+  "python_static_evidence": {
+    "report": "data/python-checks/1a750218-1f03-4fef-9e72-d8034b544fa8/report.json",
+    "sha256": "e74e8782158685d1660bfd70fb35adf7d2f8f2eb07daf9cc5cde4a7bf9e4853a",
+    "files": 176,
+    "reported_checks": 15,
+    "passed": true,
+    "rerun_this_slice": false,
+    "scope": "No first-party Python source, checking configuration or requirements changed; all 176 file hashes match the current snapshot. Retained Ruff/format/Pyright/mypy result applies to those same source bytes."
+  },
+  "actual_trial": {
+    "case": "data/ceo-public-research-trials/bf8f5004-5d6e-4f27-8c18-5420e134d161",
+    "driver_sha256": "61579bc8f6a4e9b5f8f723325c204dd63bf490cefd069b0d901b2ce04edb51bd",
+    "freeze_sha256": "965746d5b24bb9151e40b4c3fc16db9a0fef7a08ff98cf25a6e274e1c2fdefe9",
+    "driver_preservation": "data/ceo-public-research-trials/bf8f5004-5d6e-4f27-8c18-5420e134d161/driver-preservation.json",
+    "same_original_source_ask_criteria": true,
+    "same_original_task_oracle": true,
+    "retained_ceo_revision": 7,
+    "retained_architecture_assessment": "f79e358c-70dc-4f3a-9956-348bd3fb9e04",
+    "new_ceo_planning_requests": 0,
+    "new_architecture_assessments": 0,
+    "execution_dispatches": 1,
+    "human_answers": 0,
+    "worker_model_call_allowance": 64,
+    "source_sha256": "5c00ede2cad3a5472e031a8549d642c302eb52601f66ddf510a6b1bc3509985f",
+    "result_report": "data/ceo-public-research-trials/bf8f5004-5d6e-4f27-8c18-5420e134d161/report.json",
+    "command_report": "data/ceo-public-research-trials/bf8f5004-5d6e-4f27-8c18-5420e134d161/command-check.json",
+    "passed": false,
+    "runtime_status": "cancelled",
+    "elapsed_seconds": 843.4502563750139,
+    "original_oracle_results": {
+      "source_unchanged": true,
+      "page.png": true,
+      "item.png": false,
+      "complete_native_row": false,
+      "actual_required_actions": false,
+      "actual_crop": false,
+      "explicit_review": false,
+      "native_page_bytes": true,
+      "native_crop_bytes": false,
+      "native_export_bytes": false,
+      "native_crop_lineage": false,
+      "actual_vision_event": false,
+      "source_evidence_linked_to_exported_row": false
+    },
+    "workspace_files": [
+      "inventory.csv",
+      "page.png"
+    ],
+    "successful_native_tools": 3,
+    "tool_results": [
+      {
+        "journal": "data/companies/public-research-trial-084e4a6740b2434087f56d65c8652f86/runs/904e7b47-0c7c-4f31-aaa5-f2cf07da77bb/tool-000000.json",
+        "journal_sha256": "678c08065cefbe0580b9a4156862852b7a7349aa44eb0e174712280571221bb1",
+        "actor": "CTO",
+        "action": "item_batch",
+        "arguments": {
+          "batch": "inventory_batch",
+          "expected_sha256": "5c00ede2cad3a5472e031a8549d642c302eb52601f66ddf510a6b1bc3509985f",
+          "op": "create",
+          "path": "inventory.csv"
+        },
+        "ok": true,
+        "error": null,
+        "native_receipt": {
+          "actor": "CTO",
+          "arguments_sha256": "9754fe8f70f91038d68f0c53aab20fbbb54a154ea9ffe4c17c563a94b4420bcd",
+          "phase": "worker",
+          "policy_revision": 1,
+          "provider_cost_usd": 0,
+          "result_sha256": "e25aca80635fd3430cf126d1542479e35843446f5939fc3b83c5bb60163fe4dc",
+          "status": "completed",
+          "tool": "item_batch"
+        },
+        "artifact": null,
+        "source_sha256": "5c00ede2cad3a5472e031a8549d642c302eb52601f66ddf510a6b1bc3509985f"
+      },
+      {
+        "journal": "data/companies/public-research-trial-084e4a6740b2434087f56d65c8652f86/runs/904e7b47-0c7c-4f31-aaa5-f2cf07da77bb/tool-000001.json",
+        "journal_sha256": "0325f5ff3d05ebcaf303c419fd50c49d8ae5fe7340b7a7c734ec8a43561eb8c2",
+        "actor": "CTO",
+        "action": "table_document",
+        "arguments": {
+          "expected_sha256": "5c00ede2cad3a5472e031a8549d642c302eb52601f66ddf510a6b1bc3509985f",
+          "op": "read",
+          "path": "inventory.csv"
+        },
+        "ok": true,
+        "error": null,
+        "native_receipt": {
+          "actor": "CTO",
+          "arguments_sha256": "b4e21432ecaa6f6ca3113e11eb2d09a7fbaac60f249196f3518b3b6facf0eeaa",
+          "phase": "worker",
+          "policy_revision": 1,
+          "provider_cost_usd": 0,
+          "result_sha256": "61ad67ada4accb774a0bc906ba5e933e5f85416b2f2b40c82749011fd3b5e367",
+          "status": "completed",
+          "tool": "table_document"
+        },
+        "artifact": null,
+        "source_sha256": "5c00ede2cad3a5472e031a8549d642c302eb52601f66ddf510a6b1bc3509985f"
+      },
+      {
+        "journal": "data/companies/public-research-trial-084e4a6740b2434087f56d65c8652f86/runs/904e7b47-0c7c-4f31-aaa5-f2cf07da77bb/tool-000003.json",
+        "journal_sha256": "dc8687b6148785df9080351fc8edf1c206939de106c3dba236091aa065105cf2",
+        "actor": "Engineer Gent",
+        "action": "public_capture",
+        "arguments": {
+          "op": "page",
+          "output": "page.png",
+          "url": "https://en.wikipedia.org/wiki/Playing_card"
+        },
+        "ok": true,
+        "error": null,
+        "native_receipt": {
+          "actor": "Engineer Gent",
+          "arguments_sha256": "1196d5359bd4aa34f78701c07839114aa78d8a66984632228a4115d22a651b4d",
+          "phase": "worker",
+          "policy_revision": 1,
+          "provider_cost_usd": 0,
+          "result_sha256": "dcfd39029918272e56e44c320d545bc6e79a3e2118ea30d5244b187c42a68d08",
+          "status": "completed",
+          "tool": "public_capture"
+        },
+        "artifact": {
+          "bytes": 602193,
+          "created_new": true,
+          "path": "page.png",
+          "retry_rule": "Read the retained path/hash before retrying an uncertain effect; no automatic overwrite or replay.",
+          "sha256": "0035680739824a82819fd04bae41876154c72c773fabaf791ceddadabe5023b3"
+        },
+        "source_sha256": null
+      },
+      {
+        "journal": "data/companies/public-research-trial-084e4a6740b2434087f56d65c8652f86/runs/904e7b47-0c7c-4f31-aaa5-f2cf07da77bb/tool-000004.json",
+        "journal_sha256": "27e76cdc69bf9cc53c97c9e70f65a4c0cd6a30c3a59f9e11579ff8b93b303106",
+        "actor": "Engineer Gent",
+        "action": "image_asset",
+        "arguments": {
+          "box": {
+            "height": 200,
+            "left": 100,
+            "top": 100,
+            "width": 200
+          },
+          "expected_sha256": "70a70f0a9fdb2ff4c88d261bf21841796789480fd63028d0b65357b0853ba141",
+          "op": "crop",
+          "output": "item.png",
+          "path": "page.png"
+        },
+        "ok": false,
+        "error": "Local tool rejected: External write was not proven absent; inspect the workspace path and hash before retrying",
+        "native_receipt": null,
+        "artifact": null,
+        "source_sha256": null
+      }
+    ],
+    "actual_capture": {
+      "url": "https://en.wikipedia.org/wiki/Playing_card",
+      "captured_at": "2026-11-25T03:57:14.166Z",
+      "width": 1440,
+      "height": 1000,
+      "artifact": {
+        "bytes": 602193,
+        "created_new": true,
+        "path": "page.png",
+        "retry_rule": "Read the retained path/hash before retrying an uncertain effect; no automatic overwrite or replay.",
+        "sha256": "0035680739824a82819fd04bae41876154c72c773fabaf791ceddadabe5023b3"
+      },
+      "source_provenance_verified": true,
+      "identity_verified": false
+    },
+    "unanswered_attention": "data/ceo-public-research-trials/bf8f5004-5d6e-4f27-8c18-5420e134d161/unanswered-attention.json",
+    "crop_failure_scope": "Source pin mismatch rejected before pixel transformation/publication; no item.png exists. The registry had already marked possible external effects, so the returned error was an uncertain-write warning. No source hash or output state was substituted.",
+    "visual_inspection": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/visual-inspection.json",
+    "visual_scope": "Developer viewed actual page pixels and noted that the proposed crop rectangle covers navigation rather than the item. No correction or coordinates were supplied to the runtime. No item accuracy/crop success claim.",
+    "owned_cleanup": {
+      "schema_version": 1,
+      "scope": "owned probe control plane; not model/tool/task readiness",
+      "native_bundle_id": "1ec15ff019d4e4f960650ffa8b1ced469032af206af68dd623989f58cc6db422",
+      "startup_id": "72388089-13ef-46c1-b2a8-c6d36cf8dc78",
+      "control_plane_ready": true,
+      "child_exit_code": 0,
+      "shutdown_forced": false,
+      "failure_type": null,
+      "cleanup_failure_type": null,
+      "elapsed_seconds": 842.5222226659534
+    }
+  },
+  "actual_local_measurements": {
+    "scope": "Four failed local HttpStatus dispatches have unknown token usage; observed token totals cover fourteen completed native replies only. No paid inference/provider route, model download or profile promotion introduced.",
+    "reserved_attempt_events": 18,
+    "completed_native_replies": 14,
+    "failed_dispatches_unknown_usage": 4,
+    "observed_input_tokens": 63080,
+    "observed_output_tokens": 2115,
+    "usage_complete": false,
+    "reported_provider_fees_usd": 0.0,
+    "electricity_hardware_development_cost_usd": null,
+    "receipt_report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/actual-local-receipts.json",
+    "receipt_report_sha256": "b73fac13213062ebeb0933e6ccc4598b2ba7d135e56585115173fcace7dbf456"
+  },
+  "preservation": {
+    "report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/source-preservation.json",
+    "before_files": 1380,
+    "prior_files_deleted": 0,
+    "unchanged_prior_files": 1375,
+    "changed_existing_files": [
+      "config/company-tool-inputs.json",
+      "crates/harness/src/authorization_context.rs",
+      "crates/harness/src/autonomy.rs",
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/contracts.rs"
+    ],
+    "unrelated_file_changes": 0,
+    "protected_files_unchanged": true,
+    "incumbent_report": "data/native-argument-checks/1a2ebbc4-d0da-49ff-8c18-8cce88643e23/incumbent-preservation.json",
+    "incumbent_pid": 43478,
+    "incumbent_restarted": false
+  },
+  "remaining_work": [
+    "Repair image-crop prepare/effect/commit classification through the existing detached service; preserve preconditions, current grants, no-overwrite and truly uncertain post-write errors.",
+    "Actual crop, local visual review, checkpoint record and result export did not complete. The proposed crop rectangle also lacks demonstrated item accuracy.",
+    "Four local model dispatches failed at HttpStatus with discarded response bodies; cause and token usage remain unknown.",
+    "Runtime skill assignment, authenticated sessions/credential custody, CAPTCHA/2FA resume, authorized notifications, actual YouTube and owner-supplied thousand-row qualification remain under the unchanged requirements.",
+    "Incumbent service uses an older sealed build; tests/trial used owned isolated instances. No excluded Tauri/Linux/container or general model competence claim."
+  ],
+  "requirements_sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+}

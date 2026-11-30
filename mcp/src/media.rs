@@ -118,7 +118,10 @@ mod isolated {
     use std::{
         fs,
         io::{Read, Write},
-        os::unix::{fs::PermissionsExt, process::CommandExt},
+        os::unix::{
+            fs::{OpenOptionsExt, PermissionsExt},
+            process::CommandExt,
+        },
         path::PathBuf,
         process::{Command, Stdio},
         time::{Duration, Instant},
@@ -207,20 +210,7 @@ if not ready or os.read(0,1)!=b'D':
     }
     fn run_program(request: &Value, program: &str) -> Result<Vec<u8>> {
         let root = std::env::current_dir()?.canonicalize()?;
-        use std::os::{fd::AsRawFd, unix::fs::OpenOptionsExt};
-        fs::create_dir_all(root.join("data"))?;
-        let lease = fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .mode(0o600)
-            .custom_flags(libc::O_NOFOLLOW)
-            .open(root.join("data/media-inference.lock"))?;
-        ensure!(
-            unsafe { libc::flock(lease.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0,
-            "local media engine is busy; no automatic retry"
-        );
+        let _lease = crate::service::media_lease::acquire(&root)?;
         let config: Value =
             serde_json::from_slice(include_bytes!("../../config/media.local.json"))?;
         let kind = request["kind"].as_str().context("media kind missing")?;

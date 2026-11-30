@@ -14,6 +14,103 @@ pub struct Request {
     pub data_classification: DataClassification,
     #[serde(default)]
     pub artifact_bindings: Option<Vec<Value>>,
+    #[serde(default)]
+    pub model_access: Option<ModelAccess>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelAccess {
+    pub max_model_calls: u64,
+    #[serde(default)]
+    pub allowed_vision_models: Vec<String>,
+    #[serde(default)]
+    pub vision_profile_sha256: Option<String>,
+    #[serde(default)]
+    pub allowed_transcription_models: Vec<String>,
+    #[serde(default)]
+    pub transcription_profile_sha256: Option<String>,
+}
+fn freeze_model_access(
+    stages: &[crate::ceo_team::Stage],
+    requested: Option<&ModelAccess>,
+    choices: &Value,
+    intake: &mut Value,
+) -> Result<()> {
+    let uses = |tool: &str| {
+        stages
+            .iter()
+            .any(|stage| stage.tools.iter().any(|name| name == tool))
+    };
+    let Some(request) = requested else {
+        ensure!(!uses("image_review") && !uses("audio_transcribe"),"choose owner-reviewed local model IDs and a finite call allowance for the selected model tools");
+        return Ok(());
+    };
+    gents_local_mcp::service::inference_allowance::limit(
+        &json!({"max_model_calls":request.max_model_calls}),
+    )?;
+    let mut frozen = json!({"max_model_calls":request.max_model_calls});
+    for (kind, ids, sha, needed) in [
+        (
+            "vision",
+            &request.allowed_vision_models,
+            &request.vision_profile_sha256,
+            uses("image_review"),
+        ),
+        (
+            "transcription",
+            &request.allowed_transcription_models,
+            &request.transcription_profile_sha256,
+            uses("audio_transcribe"),
+        ),
+    ] {
+        ensure!(
+            ids.len() <= 16
+                && ids.iter().collect::<std::collections::BTreeSet<_>>().len() == ids.len(),
+            "local model IDs must be bounded and unique"
+        );
+        ensure!(
+            if needed {
+                !ids.is_empty()
+            } else {
+                ids.is_empty() && sha.is_none()
+            },
+            "select local model ceilings only for the proposed model tools"
+        );
+        if !needed {
+            continue;
+        }
+        let group = &choices[kind];
+        ensure!(
+            sha.as_deref()
+                .is_some_and(gents_local_mcp::service::integrity::is_sha256)
+                && sha.as_deref() == group["profile_sha256"].as_str(),
+            "local model profile changed; refresh the owner review"
+        );
+        for id in ids {
+            let profile = group["profiles"]
+                .as_array()
+                .and_then(|profiles| profiles.iter().find(|profile| profile["model_id"] == *id))
+                .ok_or_else(|| anyhow::anyhow!("unknown configured local model ID"))?;
+            let available = if kind == "vision" {
+                cfg!(target_os = "macos") && profile["installed"] == true
+            } else {
+                profile["checkpoint_present"] == true
+                    && profile["runtime_present"] == true
+                    && profile["isolation_supported"] == true
+            };
+            ensure!(
+                available,
+                "selected local model/runtime unavailable; no download or cloud fallback"
+            );
+        }
+        frozen[format!("allowed_{kind}_models")] = json!(ids);
+        frozen[format!("{kind}_profile_sha256")] = group["profile_sha256"].clone();
+    }
+    intake
+        .as_object_mut()
+        .ok_or_else(|| anyhow::anyhow!("intake must be an object"))?
+        .extend(frozen.as_object().unwrap().clone());
+    Ok(())
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -243,6 +340,12 @@ pub fn prepare(
     intake["company_signer"] = json!("Local operator browser approval");
     intake["provider_signer"] = json!("Gents company");
     intake["ceo_plan"] = session["proposal"].clone();
+    freeze_model_access(
+        &stages,
+        request.model_access.as_ref(),
+        &crate::planning_catalog::model_choices(root)?,
+        &mut intake,
+    )?;
     if let Some(program) = crate::coordination::admission::from_intake(&intake)? {
         intake["reasoning_acceptance"] = json!(crate::coordination::review::contract::select(
             config, &program
@@ -362,4 +465,101 @@ pub fn validate_execution(
         .map_err(anyhow::Error::msg)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod model_access_tests {
+    use super::*;
+    fn stages(tools: Vec<&str>) -> Vec<crate::ceo_team::Stage> {
+        vec![crate::ceo_team::Stage {
+            actor: "Reader".into(),
+            task: "Review evidence".into(),
+            tools: tools.into_iter().map(str::to_owned).collect(),
+            acceptance: vec!["Unverified observations only".into()],
+        }]
+    }
+    fn choices() -> Value {
+        json!({"vision":{"profile_sha256":"a".repeat(64),"profiles":[{"model_id":"vision-fixture","installed":true}]},"transcription":{"profile_sha256":"b".repeat(64),"profiles":[{"model_id":"speech-fixture","checkpoint_present":true,"runtime_present":true,"isolation_supported":true}]}})
+    }
+    fn request() -> Value {
+        json!({"max_model_calls":8,"allowed_vision_models":["vision-fixture"],"vision_profile_sha256":"a".repeat(64),"allowed_transcription_models":["speech-fixture"],"transcription_profile_sha256":"b".repeat(64)})
+    }
+    #[test]
+    fn legacy_non_model_plans_and_explicit_call_limits_remain_separate() {
+        let mut intake = json!({"idea":"unchanged"});
+        freeze_model_access(&stages(vec!["files:read"]), None, &json!({}), &mut intake).unwrap();
+        assert_eq!(intake, json!({"idea":"unchanged"}));
+        let request: ModelAccess = serde_json::from_value(json!({"max_model_calls":2})).unwrap();
+        freeze_model_access(
+            &stages(vec!["files:read"]),
+            Some(&request),
+            &json!({}),
+            &mut intake,
+        )
+        .unwrap();
+        assert_eq!(intake, json!({"idea":"unchanged","max_model_calls":2}));
+        assert!(
+            freeze_model_access(&stages(vec!["image_review"]), None, &choices(), &mut intake)
+                .is_err()
+        );
+    }
+    #[test]
+    fn rejected_model_choices_do_not_partially_change_frozen_intake() {
+        for change in [
+            json!({"max_model_calls":0}),
+            json!({"max_model_calls":1025}),
+            json!({"allowed_vision_models":[]}),
+            json!({"allowed_vision_models":["unknown"]}),
+            json!({"allowed_transcription_models":["speech-fixture","speech-fixture"]}),
+            json!({"transcription_profile_sha256":"c".repeat(64)}),
+        ] {
+            let mut raw = request();
+            raw.as_object_mut()
+                .unwrap()
+                .extend(change.as_object().unwrap().clone());
+            let request: ModelAccess = serde_json::from_value(raw).unwrap();
+            let mut intake = json!({"idea":"unchanged"});
+            assert!(freeze_model_access(
+                &stages(vec!["image_review", "audio_transcribe"]),
+                Some(&request),
+                &choices(),
+                &mut intake
+            )
+            .is_err());
+            assert_eq!(intake, json!({"idea":"unchanged"}));
+        }
+    }
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn exact_selected_profiles_and_limit_are_frozen_without_selecting_a_model() {
+        let request: ModelAccess = serde_json::from_value(request()).unwrap();
+        let mut intake = json!({"idea":"unchanged"});
+        freeze_model_access(
+            &stages(vec!["image_review", "audio_transcribe"]),
+            Some(&request),
+            &choices(),
+            &mut intake,
+        )
+        .unwrap();
+        assert_eq!(
+            intake,
+            json!({"idea":"unchanged","max_model_calls":8,"allowed_vision_models":["vision-fixture"],"vision_profile_sha256":"a".repeat(64),"allowed_transcription_models":["speech-fixture"],"transcription_profile_sha256":"b".repeat(64)})
+        );
+        let mut unavailable = choices();
+        unavailable["transcription"]["profiles"][0]["runtime_present"] = json!(false);
+        assert!(freeze_model_access(
+            &stages(vec!["image_review", "audio_transcribe"]),
+            Some(&request),
+            &unavailable,
+            &mut json!({})
+        )
+        .is_err());
+        assert!(freeze_model_access(
+            &stages(vec!["image_review"]),
+            Some(&request),
+            &choices(),
+            &mut json!({})
+        )
+        .is_err());
+    }
 }

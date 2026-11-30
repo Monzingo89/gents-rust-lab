@@ -72,6 +72,28 @@ impl Budget {
         );
         Ok(())
     }
+    /// Recover conservative debits; continuation can never refund a reservation.
+    pub fn restore(&self, prior: &Consumption) -> Result<()> {
+        self.check()?;
+        let mut used = self
+            .consumed
+            .lock()
+            .map_err(|_| anyhow::anyhow!("budget unavailable"))?;
+        ensure!(
+            prior.reserved_calls <= self.max_calls
+                && prior.reserved_generation_tokens <= self.max_tokens
+                && prior.reserved_generation_tokens >= prior.reserved_calls
+                && (prior.reserved_calls > 0 || prior.reserved_generation_tokens == 0)
+                && prior.tool_calls <= self.max_tools,
+            "persisted resource budget exhausted or invalid"
+        );
+        used.reserved_calls = used.reserved_calls.max(prior.reserved_calls);
+        used.reserved_generation_tokens = used
+            .reserved_generation_tokens
+            .max(prior.reserved_generation_tokens);
+        used.tool_calls = used.tool_calls.max(prior.tool_calls);
+        Ok(())
+    }
     pub fn reserve_call(&self, tokens: u32) -> Result<()> {
         self.check()?;
         let mut used = self

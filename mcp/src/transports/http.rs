@@ -144,8 +144,14 @@ pub async fn serve(
     );
     scope.validate()?;
     let endpoint = listener.local_addr()?.to_string();
+    let persistence = crate::repository::Engine::default();
     let host = Arc::new(Host {
-        registry: Registry::with_audit(Arc::new(crate::service::audit::SqliteAudit)),
+        registry: Registry::with_audit_and_repository(
+            Arc::new(crate::service::audit::SqliteAudit::with_repository(
+                persistence.clone(),
+            )),
+            persistence,
+        ),
         authority,
         scope,
         token,

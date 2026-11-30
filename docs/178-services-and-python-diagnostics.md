@@ -76,3 +76,57 @@ A fresh assessment used the same proposal and proposal SHA with two actual requi
 Both trials used the existing launcher and actual installed local inference with native receipts and streamed terminal events. The shared model-pin service was exercised by the real architecture calls. No worker run, task MCP invocation, output artifact or successful real-task completion was established. The remaining live qualification gate is explicit; a service refactor does not authorize overriding the judge, broadening grants, changing model policy, or rewriting the task's frozen criteria to manufacture a pass.
 
 No architecture migration is required for these changes. Larger grounded-vs-RAG retirement, Open WebUI ownership and any model-policy/qualification migration remain separate work under the [bounded backlog](162-local-execution-baseline.md).
+
+## Fresh Python diagnostic check, November 27, 2026
+
+Rechecked all 179 Git-discovered first-party Python sources, including current
+untracked additions. `npm run check:python` passes all fifteen checks: Ruff,
+format verification, Pyright standard, and all Mypy groups with unannotated-body
+and untyped-import checking. A separate Pyright run using only the root project
+configuration also analyzes 179 files with zero errors, warnings or information
+diagnostics. Ruff safe fixes and formatting make no changes; the before/after
+source hashes match. No checking rule, dependency, source file or evaluator was
+changed for this verification.
+
+The existing Python tests pass: 298 in `.venv-media` and 20 document tests in
+`.venv-inference`. My initial verification invocation omitted `PYTHONPATH=scripts`,
+causing test import errors. That failed report is retained; restoring the existing
+module search path makes the unchanged tests pass. These runtime environments
+use Python 3.12.13; the development-check interpreter in `.venv` uses 3.15.0, while
+the configured source language target remains Python 3.12.
+
+Read-only VS Code workspace storage identifies this Git root, and its selected
+interpreter matches `.venv/bin/python`. The language-server log records loading
+this root's `pyrightconfig.json` and discovering 179 sources. Those observations
+do not inspect the live Problems panel or prove that every editor diagnostic is
+cleared. No specific remaining editor error has been reproduced; a diagnostic's
+message and file path are needed to trace any difference. Do not infer that every
+optional model/training entrypoint has been executed from static and unit checks.
+
+See [the portable verification record](evidence/python-recheck-2026-11-27.json).
+Detailed logs remain in ignored `data/python-checks/`; the wider platform goal
+and its outstanding execution qualifications remain open.
+
+### Current verification, November 28, 2026
+
+Rechecked the current 179 first-party Python files after the additional planning
+work. All fifteen configured Ruff, formatting, Pyright and Mypy checks pass.
+Direct root-project Pyright also reports zero errors, warnings and information
+diagnostics. Ruff safe fixes and formatting leave every Python source hash
+unchanged. All 298 media-environment and 20 document-environment tests pass with
+the existing `PYTHONPATH=scripts` and installed environments. No diagnostic was
+suppressed and no Python source, dependency or checking rule changed for this
+verification.
+
+The live editor Problems panel was not inspected in this verification. An exact
+remaining message and file path would allow comparison with these reproducible
+checks. Optional model/training entrypoints remain outside this evidence. See
+[the current verification record](evidence/python-recheck-2026-11-28.json).
+
+The latest current-source rerun also passes all fifteen static groups and all
+318 tests. Ruff safe fixes and formatting change no Python bytes. Logs:
+`data/python-checks/e26d39de-5dfa-4fe5-9f5b-f47cb3f18326/report.json` and
+`data/python-checks/73c6bf3a-c683-40b7-9ceb-d124eaf6ecfc/report.json`.
+A subsequent live VS Code inspection shows five Rust diagnostics and no Python
+diagnostics in the unfiltered Problems panel. One unsaved Rust buffer is
+preserved; disk checks do not establish the contents of that buffer.

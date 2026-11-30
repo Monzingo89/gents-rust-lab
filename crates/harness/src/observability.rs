@@ -8,7 +8,12 @@ pub fn project(run_id: &str, status: &str, classification: &Value, events: &[Val
     let mut feedback = Vec::new();
     for event in events {
         let kind = event["kind"].as_str().unwrap_or_default();
-        if let Some(call_id) = event["call_id"].as_str() {
+        if let Some(call_id) = event["call_id"].as_str().filter(|_| {
+            !matches!(
+                kind,
+                "native_inference_progress" | "native_inference_stopped"
+            )
+        }) {
             let span = calls.entry(call_id.to_owned()).or_insert_with(|| {
                 json!({"call_id":call_id,"agent":event["agent"],"role":event["role"],"model":event["model"],"started_at_ms":Value::Null,"finished_at_ms":Value::Null,"state":"unknown","latency_ms":Value::Null})
             });
@@ -62,6 +67,7 @@ pub fn project(run_id: &str, status: &str, classification: &Value, events: &[Val
                 | "policy_epoch_cancelled"
                 | "observation_rejected"
                 | "workflow_stage_failed"
+                | "native_inference_stopped"
         ) {
             issues.push(event.clone());
         }
@@ -106,6 +112,16 @@ pub fn project(run_id: &str, status: &str, classification: &Value, events: &[Val
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_phase_observations_never_invent_language_replies_or_usage() {
+        let events = vec![
+            json!({"kind":"native_inference_progress","call_id":"native","agent":"Worker","message":"inference_started"}),
+            json!({"kind":"native_inference_stopped","call_id":"native","agent":"Worker","message":"cancelled"}),
+        ];
+        let result = project("run", "running", &json!({}), &events);
+        assert_eq!(result["calls"], json!([]));
+        assert_eq!(result["issues"].as_array().unwrap().len(), 1);
+    }
     #[test]
     fn exhausted_budget_is_an_issue_without_a_dispatched_model_call() {
         let events = vec![

@@ -1,0 +1,473 @@
+{
+  "date": "2026-11-24",
+  "scope": "Exact inventory attachments and existing CEO integration. Infrastructure validation and bounded real model trials, not full item research qualification.",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "original_files_checked": 1290,
+    "missing_original_files": [],
+    "changed_original_paths": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "config/vision.local.json",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/ceo_contracts.rs",
+      "crates/harness/src/ceo_planning.rs",
+      "crates/harness/src/ceo_team.rs",
+      "crates/harness/src/company_factory/repositories.rs",
+      "crates/harness/src/inference_budget.rs",
+      "crates/harness/src/main.rs",
+      "crates/harness/src/owner_staging.rs",
+      "crates/harness/src/planning_catalog.rs",
+      "crates/harness/src/source_files.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "infra/Dockerfile",
+      "mcp/src/angular_check/browser_profile.mjs",
+      "mcp/src/authority.rs",
+      "mcp/src/client.rs",
+      "mcp/src/contracts.rs",
+      "mcp/src/functions/media_generate.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/media.rs",
+      "mcp/src/owner_inputs.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "mcp/src/workspace.rs",
+      "pyrightconfig.json",
+      "scripts/browser-public-http.mjs",
+      "scripts/ceo-source-files.test.mjs",
+      "scripts/check_python.py",
+      "scripts/company_tools.py",
+      "scripts/local_trial.py",
+      "scripts/test_local_trial.py",
+      "scripts/test_vision_tools.py",
+      "scripts/vision_tools.py",
+      "web/app.js",
+      "web/assets/ceo-source-files.js"
+    ],
+    "original_vision_tests_unchanged": 3,
+    "privacy_classifier_unchanged": true,
+    "no_commits_or_history_changes": true
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend": "existing root npm/web",
+    "new_executors_or_model_pools": 0,
+    "new_cargo_crates": 0,
+    "nested_git_or_external_repository_moves": 0,
+    "new_launcher": false,
+    "equivalent_command": "npm run company",
+    "incumbent_port_8788_restarted": false
+  },
+  "source_sha256": {
+    "crates/harness/src/ceo_contracts.rs": "bd8620fb61afd36392e6556a44dc37a59e9b74078933253bfa6dcaf7bda33672",
+    "crates/harness/src/ceo_planning.rs": "606b5bbbc43db33ce1aed9f7b3edba0e92818988326bbeae720bc93319dd3b93",
+    "crates/harness/src/ceo_team.rs": "53ceb9e128738176c3567b8c5aeb3639e3fb95f2401e342d3d400cbc93d78f78",
+    "crates/harness/src/company_factory/repositories.rs": "51b5a491131b2c73def85b3a12102801403c1751f8371754ff8e83a136f3f340",
+    "crates/harness/src/main.rs": "ac1cf3edbc216498ee75ccd960dd2fa80061fec67607647c8c03ab61f88ccd38",
+    "crates/harness/src/owner_staging.rs": "e0b5e666b041e05b1fda79fcd51748b04223f6694ca6523bade4c0550a412284",
+    "crates/harness/src/planning_catalog.rs": "b6cab21b23775059bbf3f88f66460186979fa37e3f494128ea22502bc53e4836",
+    "crates/harness/src/source_files.rs": "64755f2eff58f1a9b287d107f779531c1ffcd878ec19b4b9ecb46fbe94a3af42",
+    "mcp/src/contracts.rs": "82be397cb38b91d75945e4b14250fd59fa15983fdf61769885e3575edaa76786",
+    "mcp/documents/worker.py": "c9b4899e0d1bf41365be23a87700284a0f314d6bc62f21cd97af7e851fe54327",
+    "scripts/ceo-source-files.test.mjs": "f945cae48536bed276433ab5d8ecfb16f7e0cedbf83f0455570389b0d7b28c09",
+    "scripts/test_item_documents.py": "fff563e0fd46ae6fac55547cefe96ef579eda02996c2226b84551630f165c587",
+    "scripts/local_trial.py": "11e7e699bd26ba9ce4ac3a3511c524731af50cd3d2fb8bbe8601e2f17efd10bf",
+    "scripts/test_local_trial.py": "fc9c8db537c63ebf47d6e6ca166e88f5f262b973221beeab32253b84ad19b983",
+    "web/app.js": "5cb8a1b86e68952bdb17e0fc5b15d6390d255ae35e840cb859703b47316b1015",
+    "web/assets/ceo-source-files.js": "f9c3a0101c3ccb5afcd0c59e7e30a513558f4755a3343ab47730806acecc0a6d",
+    "docs/item-research/intake.md": "a299b6583ef5fc1ee0505ecf4086948fc6b64f57eb1f26d26ebfb2097febd936",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "validation": {
+    "checks": {
+      "path": "data/inventory-intake-checks/0b969194-c62d-4538-b4c9-218590fc062f/report.json",
+      "sha256": "e2b89ff8558822baa49b0211ab0669503fbc3d20228898724ba1020f8f73b6b0"
+    },
+    "python_static": {
+      "path": "data/python-checks/d26df658-6921-45cc-8ee1-151162e8a546/report.json",
+      "sha256": "79235ae69cd1c7ba91f7dc9be854d9f01771d638afaef790edafcf5c1113280e"
+    },
+    "python_files": 176,
+    "python_unit_tests": 308,
+    "node_tests": 13,
+    "harness_default_passed": 441,
+    "harness_opt_in_ignored": 25,
+    "native_focused_library_tests": 8,
+    "native_document_integrations": 3,
+    "strict_clippy_all_targets": true,
+    "rustfmt": true,
+    "frontend_build": true,
+    "offline_baseline": {
+      "path": "data/local-evaluation/38312914-bcf7-4479-b761-1670e766e0a6/report.json",
+      "sha256": "959f4bc5b36d08004cb155aca4136fd8aadb9b552a1b2d3631f12d6499d5bd73"
+    },
+    "offline_baseline_checks": 11,
+    "browser": {
+      "path": "data/inventory-intake-checks/0b969194-c62d-4538-b4c9-218590fc062f/browser.json",
+      "sha256": "85dc690723f2817448b24d70b3f5b9bc6e2851098288f063aa849c96363c9623"
+    },
+    "wire_limits": {
+      "path": "data/inventory-intake-checks/0b969194-c62d-4538-b4c9-218590fc062f/wire.json",
+      "sha256": "36a66a01a3c18650ae7a6c6c47aacc2c36785fc2e0c966a287db1b766a0e78b7"
+    }
+  },
+  "trials": [
+    {
+      "record": {
+        "path": "data/item-ceo-trials/c1204d4b-2457-427c-a8f9-e5c68f5be00b/report.json",
+        "sha256": "74e66798d69bf4f72dcc2c2723ad7c76af04b1e238cacaed6ccf21c88b510183"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/c1204d4b-2457-427c-a8f9-e5c68f5be00b/freeze.json",
+        "sha256": "445077841ba5d99fd10a779ef5138292bac7dad5b04331749f9fbc9ac9729fd0"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/c1204d4b-2457-427c-a8f9-e5c68f5be00b/planning-result.json",
+        "sha256": "4ac1d7302786a5879747cb14f120400d54abedcefcd6e7e38047f6e10f679864"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/c1204d4b-2457-427c-a8f9-e5c68f5be00b/runtime-bundle.json",
+        "sha256": "6d3b0ecc1d52d6315a2ffc67e004a1c47a2d151acf4f145528bcb46ae512a474"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/c1204d4b-2457-427c-a8f9-e5c68f5be00b/lifecycle.json",
+        "sha256": "188f024b7c660c04d6dd5a0c5c3593d95b08d40da198e419b93a3d0feb33bbb8"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": {
+        "available_tokens": 31488,
+        "code": "prompt_budget_exceeded",
+        "context_tokens": 32768,
+        "generation_tokens": 1024,
+        "inference_dispatched": false,
+        "prompt_tokens": 32963,
+        "retryable_without_host_change": false
+      },
+      "validation_error": null,
+      "planning_session": "472c689d-8bd7-4021-ab2b-6bec5369f131"
+    },
+    {
+      "record": {
+        "path": "data/item-ceo-trials/ede396f9-51d6-4bdb-9fc0-728363fabf92/report.json",
+        "sha256": "f72f5cb4b766f43ddce35a88302d8a029b4292b5b7ab6bb685402380e82cf2fa"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/ede396f9-51d6-4bdb-9fc0-728363fabf92/freeze.json",
+        "sha256": "af1526548e977500c4521643ace1a007971320a2f6edcf78626fe92293915fef"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/ede396f9-51d6-4bdb-9fc0-728363fabf92/planning-result.json",
+        "sha256": "076e188bacb3be408ddf14e76967a3724d0a07ecf689bd76d1b10a380c9c160c"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/ede396f9-51d6-4bdb-9fc0-728363fabf92/runtime-bundle.json",
+        "sha256": "c5658c009ce051864d7116bd3bef99a31cf4ec3f53166504010e77d5e5904a13"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/ede396f9-51d6-4bdb-9fc0-728363fabf92/lifecycle.json",
+        "sha256": "42293cc45018497be0925bbf470ce7c39fc3ffcab2d339bb4719092980baad50"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": null,
+      "validation_error": "artifact rows.json source inventory: projection encoding does not match declared native result type",
+      "planning_session": "0b1f78fa-b547-4b1f-ba46-c423c611ce25"
+    },
+    {
+      "record": {
+        "path": "data/item-ceo-trials/f1e70b0a-973b-4bc9-aa75-7c6f22d0be81/report.json",
+        "sha256": "654044087d6d33450b30bd05dba32da266825babf8c8ff1b7c254de5ebc604d8"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/f1e70b0a-973b-4bc9-aa75-7c6f22d0be81/freeze.json",
+        "sha256": "2cacc6446d735f0940756b57ee6d77fd9e9fe0d1e6a0f5ed8e59f340cb081d06"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/f1e70b0a-973b-4bc9-aa75-7c6f22d0be81/planning-result.json",
+        "sha256": "300b17cfdefb74d993ee59a7e0510920526cf6e720f06eb5a19b950dce8698d0"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/f1e70b0a-973b-4bc9-aa75-7c6f22d0be81/runtime-bundle.json",
+        "sha256": "f6ae3f64409d56ab9e5c94b0c224ceb2b36826bbec22d4b2c87faecadc3cb7f1"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/f1e70b0a-973b-4bc9-aa75-7c6f22d0be81/lifecycle.json",
+        "sha256": "89ba293265f52bb707bed849822cced3e291409df7c4f1877ac6bac35e80147a"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": null,
+      "validation_error": "table_read_json reads JSON tables, not attached CSV/XLSX inventory documents; select a compatible registered document reader",
+      "planning_session": "0b1f78fa-b547-4b1f-ba46-c423c611ce25"
+    },
+    {
+      "record": {
+        "path": "data/item-ceo-trials/78de1661-941f-4faa-abd2-dd9518a5a370/report.json",
+        "sha256": "6c76cd1c19f93a97257e9c5b6d7a8e622a6ee805c945be6fabebe06679fd49a6"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/78de1661-941f-4faa-abd2-dd9518a5a370/freeze.json",
+        "sha256": "13fe9bd77006c6fdf6fc239cec756fa888b3ddde131a69b448326fa3152f1524"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/78de1661-941f-4faa-abd2-dd9518a5a370/planning-result.json",
+        "sha256": "0935a282e69ed92a573ebb4d32aa2e3ca886c7e77e57c246208fab4e1eedaa2a"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/78de1661-941f-4faa-abd2-dd9518a5a370/runtime-bundle.json",
+        "sha256": "3fc29c35c01f89e431f1d39df9d1497c7dce2ee2f440ce556cb61852e7f3ddfc"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/78de1661-941f-4faa-abd2-dd9518a5a370/lifecycle.json",
+        "sha256": "01e475f6dbcd620b68b28aa5faf00fc845cf2f9701751babab12837bacd76a8a"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": {
+        "code": "local_inference_failed",
+        "receipt": {
+          "backend_pid": 64200,
+          "generation_budget": {
+            "final_tokens_reserved": 1024,
+            "reasoning_tokens": 0,
+            "total_generation_tokens": 1024
+          },
+          "http_status": 400,
+          "observed_at_ms": 1795557717806,
+          "port": 55151,
+          "request_attempted_at_ms": 1795557717791,
+          "response_bytes": 302,
+          "stage": "http_status",
+          "usage": null
+        },
+        "retryable_without_host_change": false,
+        "scope": "Request attempt and observed transport/response metadata only; backend execution and unreported token usage are unknown. No prompt, response content or backend error payload retained."
+      },
+      "validation_error": null,
+      "planning_session": "b291f5b6-745c-49bc-85c9-adadab087791"
+    },
+    {
+      "record": {
+        "path": "data/item-ceo-trials/99bc9e19-e336-4ae2-a802-f64676000ca9/report.json",
+        "sha256": "8047bb414d8bd37e9a5cab7c71e93997add2c57cb86971c0917f8a96c304b256"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/99bc9e19-e336-4ae2-a802-f64676000ca9/freeze.json",
+        "sha256": "41adc13907838f7d22eb12dfcd93851d0313e996649176643b998960e0093be9"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/99bc9e19-e336-4ae2-a802-f64676000ca9/planning-result.json",
+        "sha256": "79ca7fb68fcc571a917a507e73968b3d80bd8eb9ec3296e537f53447d5bd6ca4"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/99bc9e19-e336-4ae2-a802-f64676000ca9/runtime-bundle.json",
+        "sha256": "d05664d8cf19e259df40bfd6e3c28ec7939147244ebde163cd29e3cf79013d57"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/99bc9e19-e336-4ae2-a802-f64676000ca9/lifecycle.json",
+        "sha256": "ea491175b3d47650e6c48e39228cefff9f137c0c454dec7e6808eeb2d4b1017a"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": null,
+      "validation_error": "binding rows.json exceeds staffing: source PM Gent tools [\"table_document:read\"]; writer PM Gent tools [\"table_document:read\"]; use the correct ordered tool owners or omit unambiguous actor fields",
+      "planning_session": "b291f5b6-745c-49bc-85c9-adadab087791"
+    },
+    {
+      "record": {
+        "path": "data/item-ceo-trials/d4faa880-7789-4147-ba3f-396c8ec88176/report.json",
+        "sha256": "4e31e4651e109eade7fb2863cc8b62e66ae72deea1015911f977a83d483ee1a5"
+      },
+      "freeze": {
+        "path": "data/item-ceo-trials/d4faa880-7789-4147-ba3f-396c8ec88176/freeze.json",
+        "sha256": "1fa743093d5e18ba84f63d0c7d177020584a44abb878ffb8439433a095e8144a"
+      },
+      "planning": {
+        "path": "data/item-ceo-trials/d4faa880-7789-4147-ba3f-396c8ec88176/planning-result.json",
+        "sha256": "eb679c8727fcd71586a976b157d0e2e6d7811c4c1ef6a21f53ce5e424fd711b6"
+      },
+      "runtime_bundle": {
+        "path": "data/item-ceo-trials/d4faa880-7789-4147-ba3f-396c8ec88176/runtime-bundle.json",
+        "sha256": "d05664d8cf19e259df40bfd6e3c28ec7939147244ebde163cd29e3cf79013d57"
+      },
+      "lifecycle": {
+        "path": "data/item-ceo-trials/d4faa880-7789-4147-ba3f-396c8ec88176/lifecycle.json",
+        "sha256": "54df303de148905507f264ed77f190342d3418a6377454170165d560f0035b07"
+      },
+      "status": "planning_failed",
+      "passed": false,
+      "failure": "CEO did not produce a ready plan; retained without substitution",
+      "inference_failure": null,
+      "validation_error": "invalid or duplicate bound artifact path",
+      "planning_session": "b291f5b6-745c-49bc-85c9-adadab087791"
+    }
+  ],
+  "completed_planning_model_calls": 4,
+  "planning_call_receipts": [
+    {
+      "model": "Qwen3-8B Admin Judge",
+      "usage": {
+        "cached_input": 0,
+        "cost_usd": 0.0,
+        "input": 31120,
+        "output": 332,
+        "reasoning": null,
+        "source": "local local response; provider charge is zero, electricity excluded"
+      },
+      "latency_ms": 96671,
+      "local_execution": {
+        "backend_pid": 59657,
+        "dispatched_at_ms": 1795557017697,
+        "finish_reason": "stop",
+        "generation_budget": {
+          "final_tokens_reserved": 1024,
+          "reasoning_tokens": 0,
+          "total_generation_tokens": 1024
+        },
+        "launch_policy": {
+          "configured_context_tokens": 32768,
+          "fit_margin_mib": 4096,
+          "requested_gpu_layers": "auto"
+        },
+        "observed_context_tokens": 32768,
+        "port": 54822,
+        "received_at_ms": 1795557114297,
+        "resident_kib": 9892592,
+        "separated_reasoning_observed": false,
+        "task_input_sha256": "b333aaae825ed31d11db207df52870493f82c460967caefeae069c91a144df01"
+      }
+    },
+    {
+      "model": "Qwen3-8B Admin Judge",
+      "usage": {
+        "cached_input": 0,
+        "cost_usd": 0.0,
+        "input": 29553,
+        "output": 349,
+        "reasoning": null,
+        "source": "local local response; provider charge is zero, electricity excluded"
+      },
+      "latency_ms": 87193,
+      "local_execution": {
+        "backend_pid": 62122,
+        "dispatched_at_ms": 1795557416100,
+        "finish_reason": "stop",
+        "generation_budget": {
+          "final_tokens_reserved": 1024,
+          "reasoning_tokens": 0,
+          "total_generation_tokens": 1024
+        },
+        "launch_policy": {
+          "configured_context_tokens": 32768,
+          "fit_margin_mib": 4096,
+          "requested_gpu_layers": "auto"
+        },
+        "observed_context_tokens": 32768,
+        "port": 54975,
+        "received_at_ms": 1795557503220,
+        "resident_kib": 9876544,
+        "separated_reasoning_observed": false,
+        "task_input_sha256": "8fe84bb00189f96d8bb93d44a1573fc2c78f5d83bf029bc6008792774a092ca5"
+      }
+    },
+    {
+      "model": "Qwen3-8B Admin Judge",
+      "usage": {
+        "cached_input": 0,
+        "cost_usd": 0.0,
+        "input": 29421,
+        "output": 343,
+        "reasoning": null,
+        "source": "local local response; provider charge is zero, electricity excluded"
+      },
+      "latency_ms": 87111,
+      "local_execution": {
+        "backend_pid": 65593,
+        "dispatched_at_ms": 1795557906450,
+        "finish_reason": "stop",
+        "generation_budget": {
+          "final_tokens_reserved": 1024,
+          "reasoning_tokens": 0,
+          "total_generation_tokens": 1024
+        },
+        "launch_policy": {
+          "configured_context_tokens": 32768,
+          "fit_margin_mib": 4096,
+          "requested_gpu_layers": "auto"
+        },
+        "observed_context_tokens": 32768,
+        "port": 55256,
+        "received_at_ms": 1795557993483,
+        "resident_kib": 9929280,
+        "separated_reasoning_observed": false,
+        "task_input_sha256": "07001531589c2387f2444dab0efc0bd0a4a753a5f1ad510feb6c40a99e853e59"
+      }
+    },
+    {
+      "model": "Qwen3-8B Admin Judge",
+      "usage": {
+        "cached_input": 0,
+        "cost_usd": 0.0,
+        "input": 29634,
+        "output": 407,
+        "reasoning": null,
+        "source": "local local response; provider charge is zero, electricity excluded"
+      },
+      "latency_ms": 89687,
+      "local_execution": {
+        "backend_pid": 66816,
+        "dispatched_at_ms": 1795558082290,
+        "finish_reason": "stop",
+        "generation_budget": {
+          "final_tokens_reserved": 1024,
+          "reasoning_tokens": 0,
+          "total_generation_tokens": 1024
+        },
+        "launch_policy": {
+          "configured_context_tokens": 32768,
+          "fit_margin_mib": 4096,
+          "requested_gpu_layers": "auto"
+        },
+        "observed_context_tokens": 32768,
+        "port": 56496,
+        "received_at_ms": 1795558171905,
+        "resident_kib": 9940048,
+        "separated_reasoning_observed": false,
+        "task_input_sha256": "8f29fda12e20cf4d8278e210aef657b0808706c1d945c5e18d3ea7108f912256"
+      }
+    }
+  ],
+  "planning_provider_fees_usd": 0.0,
+  "cost_scope": "Completed native planning receipts only. Failed HTTP request usage remains unknown; local-only models make no paid inference requests. Development, electricity and GPU allocation are not included.",
+  "frozen_inventory_sha256": "5de911d16ecf4a5316afd538c1f69f31ff4832dee5189b25531d877f9cc31fc4",
+  "same_request_and_oracle_preserved": true,
+  "latest_trial_passed": false,
+  "limitations": [
+    "No real owner inventory supplied.",
+    "Not a complete public-source or 1000-row CEO research execution.",
+    "Prior visual identity oracle remains failed.",
+    "Authenticated custody, human challenge resume and authorized notifications remain open.",
+    "Actual YouTube workflow, remaining model-tool exposure and live native progress forwarding remain unqualified.",
+    "Default supported features tested; optional model tests and Linux isolation are not claimed.",
+    "Other configured model context sizes and routing competence are unqualified."
+  ]
+}

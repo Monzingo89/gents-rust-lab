@@ -93,6 +93,41 @@ pub(crate) fn write_protected(
     Ok(false)
 }
 
+/// Shared frozen-input and new-file admission; publication still uses the
+/// descriptor-relative no-replace workspace operation.
+pub(crate) fn require_new_destination(
+    context: &crate::ToolContext<'_>,
+    path: &str,
+    limit: usize,
+) -> anyhow::Result<()> {
+    let root = context.authority.workspace(context.scope)?;
+    let intake: String = context.db.query_row(
+        "SELECT intake FROM jobs WHERE run_id=?1",
+        [context.scope.run.to_string()],
+        |row| row.get(0),
+    )?;
+    anyhow::ensure!(
+        !crate::owner_inputs::write_protected(
+            &root,
+            &serde_json::from_str::<Value>(&intake)?,
+            path
+        )?,
+        "frozen owner inputs cannot be artifact destinations"
+    );
+    let directory = crate::workspace::open(&root, true)?;
+    match directory.read_bytes_complete(path, limit) {
+        Ok(_) => anyhow::bail!("artifact output exists; inspect its hash before retrying"),
+        Err(error)
+            if error
+                .downcast_ref::<std::io::Error>()
+                .is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound) =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(error),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

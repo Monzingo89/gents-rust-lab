@@ -24,5 +24,5 @@ export function authorizationDescription(mode) {
 }
 export function sameApprovalContext(expected,current) {
  if(!expected||!current||!['base','companyId','session'].every(key=>typeof expected[key]==='string'&&expected[key].length>0)||!Number.isSafeInteger(expected.revision)||expected.revision<1||typeof expected.bindingsText!=='string'||!['model_review','approved_workflow'].includes(expected.authorizationMode))return false;
- return ['base','companyId','session','revision','bindingsText','authorizationMode','dataClassification','architectureAssessment'].every(key=>expected[key]===current[key]);
+ return ['base','companyId','session','revision','bindingsText','authorizationMode','dataClassification','architectureAssessment','modelAccessSelection'].every(key=>expected[key]===current[key]);
 }

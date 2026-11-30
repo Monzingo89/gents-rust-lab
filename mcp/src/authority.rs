@@ -37,7 +37,7 @@ impl SqliteAuthority {
 impl Authority for SqliteAuthority {
     fn discover_models(&self) -> Result<Value> {
         Ok(
-            serde_json::json!({"artifacts":crate::task_engine::models::configured(&self.root)?,"provider_probes":"use owner discovery API for configured endpoints; this native tool is offline"}),
+            serde_json::json!({"artifacts":crate::task_engine::models::configured(&self.root)?,"vision_profiles":crate::vision_profiles::discover(&self.root)?,"provider_probes":"use owner discovery API for configured endpoints; this native tool is offline"}),
         )
     }
     fn workspace(&self, scope: &Scope) -> Result<PathBuf> {
@@ -92,6 +92,9 @@ impl Authority for SqliteAuthority {
         }
         db.execute_batch("CREATE TABLE IF NOT EXISTS mcp_memory(id TEXT PRIMARY KEY,run_id TEXT NOT NULL,agent TEXT NOT NULL,phase TEXT NOT NULL,kind TEXT NOT NULL,body TEXT NOT NULL,sha256 TEXT NOT NULL,source_refs TEXT NOT NULL,policy_revision INTEGER NOT NULL,created INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS mcp_memory_scope ON mcp_memory(run_id,policy_revision,agent,created);")?;
         db.execute_batch("CREATE TABLE IF NOT EXISTS mcp_binding_sources_v1(run_id TEXT NOT NULL,policy_revision INTEGER NOT NULL,path TEXT NOT NULL,actor TEXT NOT NULL,tool TEXT NOT NULL,arguments_sha256 TEXT NOT NULL,result_sha256 TEXT NOT NULL,pointer TEXT NOT NULL,value_json TEXT NOT NULL,value_sha256 TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(run_id,policy_revision,path));CREATE TABLE IF NOT EXISTS mcp_binding_artifacts_v1(run_id TEXT NOT NULL,policy_revision INTEGER NOT NULL,path TEXT NOT NULL,actor TEXT NOT NULL,op TEXT NOT NULL,arguments_sha256 TEXT NOT NULL,result_sha256 TEXT NOT NULL,artifact_sha256 TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(run_id,policy_revision,path,op));")?;
+        crate::item_research::install(&db)?;
+        crate::public_capture::install(&db)?;
+        crate::transcription::lineage::install(&db)?;
         Ok(db)
     }
 }

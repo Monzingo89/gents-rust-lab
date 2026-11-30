@@ -3,7 +3,8 @@
     "scripts",
     "mcp/media",
     "docs/evidence",
-    "docs/companies/we-need-getns-llc/owner-evaluation"
+    "docs/companies/we-need-getns-llc/owner-evaluation",
+    "mcp/documents"
   ],
   "pythonVersion": "3.12",
   "typeCheckingMode": "standard",

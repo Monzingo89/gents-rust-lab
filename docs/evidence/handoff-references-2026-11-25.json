@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Bounded historical native artifact locators in accepted CEO stage handoffs.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "committed_or_pushed": false
+  },
+  "full_goal_qualified": false,
+  "requirements": {
+    "path": "docs/item-research/requirements.md",
+    "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "changes": [
+    "The existing bounded worker-packet formatter now owns accepted-stage native-result views.",
+    "Omitted large native artifact values retain a bounded historical locator separate from the original full-result receipt.",
+    "Canonical consumers still revalidate current policy, source receipt and bytes; original small values, six-result window and review gates remain."
+  ],
+  "source_sha256": {
+    "crates/harness/src/autonomy.rs": "264075a2beadead60b3eb81d5949f263e7519f7711fa65714c0581796608e5a3",
+    "crates/harness/src/worker_packet.rs": "035a60792852e0995db9c6b32391c814eb1189c5991d4ec5b2ffe26d77c487e8",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/functions/image_asset.rs": "d674383586ed22bd0c6f3a98bb99d63e021d98c9197e78f93bc4f5d76a94ae20",
+    "mcp/tests/image_asset.rs": "c939e353c7c90763c95f6bfc1f36a5eb883db1911da789a5942f5cb7cfb92a60",
+    "mcp/tests/public_capture.rs": "a30a1ee8f67114a18cf0823dcb8056aa5eb9c1b7b617047e898d9b9415719d25",
+    "mcp/tests/capture_image.rs": "18b2aab5eedb726670689f7e81e72d4fefdfcfeaf25774df928658acc549f0a6",
+    "crates/harness/src/ceo_team.rs": "4f49330be3754384ce76c7a8fe7f5c72888a5c169e21163bcd476eac559ee7c8",
+    "config/company-tool-inputs.json": "d301f6678f82bdeb06eb107ed11b034eedef1e2458e09a50f882b4617125e4d3",
+    "config/company-tools.json": "39062e0e5184e40e7ae9ef3d02fa4a74d975cf4bccf15a820e9762d10a29e310",
+    "scripts/autonomy_smoke.py": "b29aa0305ea69b47502f50bcc5042d574e04416ce07b82d008f2d6fab98e7e62",
+    "scripts/local_evaluate.py": "30312aed2b64a84451d385f7fe7903de3ee10e76b29a31de4f29d92d8ac8f68d",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a"
+  },
+  "source_custody": {
+    "before_regular_source_files": 1391,
+    "unchanged_existing_files": 1388,
+    "changed_existing_files": [
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/worker_packet.rs",
+      "docs/162-local-execution-baseline.md"
+    ],
+    "missing_existing_files": [],
+    "new_regular_files": [
+      "docs/item-research/handoff-references.md",
+      "docs/evidence/handoff-references-2026-11-25.json"
+    ],
+    "prior_baseline_bytes_preserved": true
+  },
+  "baseline_before": {
+    "path": "data/handoff-reference-checks/b823c85a-1aef-4e4f-8777-3e8a87a6104a/handoff-baseline.json",
+    "sha256": "0c432fb1f3d110eb785446a1fce2c8847a1d5afe7cd1d76f2fac9ba6a1dccf68"
+  },
+  "negative_before": {
+    "path": "data/handoff-reference-checks/b823c85a-1aef-4e4f-8777-3e8a87a6104a/handoff-regression-before.json",
+    "sha256": "2d785211db47865f21b8a53bfe6c1aafa1f8d5601b11c31146c6e2327d3b6db0"
+  },
+  "regression_after": {
+    "path": "data/handoff-reference-checks/b823c85a-1aef-4e4f-8777-3e8a87a6104a/handoff-regression-after.json",
+    "sha256": "885743dc539080729cfe56ff2151a5d470e974fb2cfe11b3e92172abcbcd5768"
+  },
+  "checks": {
+    "path": "data/handoff-reference-checks/b823c85a-1aef-4e4f-8777-3e8a87a6104a/checks.json",
+    "sha256": "af9fe34629b386e17c26c023fc7f51c6d6f1ebf1e6f5cb24db5a63ea400ef0f1"
+  },
+  "results": {
+    "harness_passed": 477,
+    "harness_opt_in_ignored": 27,
+    "worker_packet_passed": 11,
+    "native_governed_tools_passed": 11,
+    "native_task_queue_passed": 8,
+    "workspace_files_passed": 14,
+    "intake_replans_passed": 13,
+    "strict_clippy": true,
+    "rustfmt": true,
+    "baseline_checks_passed": 11,
+    "autonomy_smoke_passed": true,
+    "autonomy_model_decisions": "simulated"
+  },
+  "baseline11_report": {
+    "path": "data/local-evaluation/b2e54d4d-8658-4f82-a06d-f5af8ba7fd7b/report.json",
+    "sha256": "82cb4593c9c9043aed4089ee299d705c16be93d8d2be7d5e7e795f3a3bba925a"
+  },
+  "python": {
+    "first_party_files": 176,
+    "checks_passed": 15,
+    "report": {
+      "path": "data/python-checks/05921327-d2f2-43ef-87fc-347ff8178e1d/report.json",
+      "sha256": "ef5ef9ffe937c6cdaa25a317ef750f8a4c4355e8503e0398fd55838657f0082a"
+    },
+    "command_report": {
+      "path": "data/handoff-reference-checks/b823c85a-1aef-4e4f-8777-3e8a87a6104a/python.json",
+      "sha256": "12d958e579f4ed9d88dd866299abac41e05ffc602fd95b20b3659001d5913ddd"
+    },
+    "all_sources_and_check_config_unchanged": true,
+    "diagnostic_suppression_or_check_weakening": false
+  },
+  "new_ceo_tasks": 0,
+  "new_model_calls": 0,
+  "new_account_actions": 0,
+  "new_provider_inference_cost_usd": 0,
+  "new_executor_pool_registry_or_di_framework": false,
+  "fixed_model_or_workflow_added": false,
+  "policy_grants_acceptance_or_original_evaluators_changed": false,
+  "architecture_migration_required": false,
+  "incumbent_observation": {
+    "pid": 43478,
+    "llama_pid": 43913,
+    "health_status": 200,
+    "restarted": false,
+    "bundle_id": "84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0"
+  },
+  "remaining": [
+    "Generic spatial observations bound to actual captured pixels.",
+    "Evidence-backed CEO repair under unchanged requirements, owner limits, architecture review and original acceptance.",
+    "The complete video/ASR, owner-session/human challenge, optional authorized notification and thousand-row objective remains."
+  ],
+  "progress_classification": "progress"
+}

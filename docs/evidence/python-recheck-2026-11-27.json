@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-27",
+  "scope": "Fresh first-party Python lint/type/unit verification. No runtime source change.",
+  "git": {
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "preserved_existing_dirty_work": true
+  },
+  "static": {
+    "report": "data/python-checks/0ce5684e-36d4-4807-8667-c56b0f157a10/report.json",
+    "python_files": 179,
+    "passed": true,
+    "checks": [
+      {
+        "name": "ruff",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 64.775,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "name": "format",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 40.132,
+        "log_sha256": "d28901f31d98caab0a8c71639625b1e9b8fff7ad3d8191448678d7e0840a37f0"
+      },
+      {
+        "name": "pyright",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 7860.869,
+        "log_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332"
+      },
+      {
+        "name": "mypy-inference",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5620.349,
+        "log_sha256": "f5d9f37444f3063f27cf4a26a7ec61cd3fc393ec38e414ea697cc1da45923db1"
+      },
+      {
+        "name": "mypy-media",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5892.38,
+        "log_sha256": "7f43e759c997a0af903a210f4a10fd709457c5a5125336929ab037d3ed6702ce"
+      },
+      {
+        "name": "mypy-fixture-0",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 93.636,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-1",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 100.012,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-2",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 93.351,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-3",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 95.736,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-4",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 125.682,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-5",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 99.535,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-6",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 109.982,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-7",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 111.109,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-8",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 96.912,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "name": "mypy-fixture-9",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 95.905,
+        "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      }
+    ]
+  },
+  "editor_equivalent": {
+    "log": "data/python-checks/470e01eb-e7bf-4541-b0e6-aca25eee0ddd/pyright-editor-project.log",
+    "summary": {
+      "filesAnalyzed": 179,
+      "errorCount": 0,
+      "warningCount": 0,
+      "informationCount": 0,
+      "timeInSec": 7.095
+    },
+    "workspace_root_matches_git": true,
+    "selected_interpreter": ".venv/bin/python",
+    "live_problems_panel_observed": false
+  },
+  "safe_fixes_and_format": {
+    "report": "data/python-checks/b39334d8-6e9d-4e61-b625-7262c510383e/report.json",
+    "changed_python_sources": [],
+    "before_after_source_hashes_equal": true,
+    "checks": [
+      {
+        "name": "ruff-safe-fixes",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 39.578,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "name": "ruff-format",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 42.736,
+        "log_sha256": "29d759ce1d04a65154cb1c9019f22241c62295d109d755bd963fee6729a63a6a"
+      }
+    ]
+  },
+  "unit_tests": {
+    "report": "data/python-checks/857c8d2b-0ff6-452a-83bb-797fd044fa66/report.json",
+    "total": 318,
+    "checks": [
+      {
+        "name": "python-media",
+        "passed": true,
+        "tests": 298,
+        "elapsed_ms": 17792.484,
+        "log_sha256": "be3f74b9d577d4967ff581b6516de6fc26ba627b201bc69441aba1bb691271a9",
+        "timeout_seconds": 180,
+        "cleanup_failure": null
+      },
+      {
+        "name": "python-documents",
+        "passed": true,
+        "tests": 20,
+        "elapsed_ms": 504.525,
+        "log_sha256": "09876e4793260c68955b9bf7c6dc6bc1c6991ea514a57e0bafcdc617c5571508",
+        "timeout_seconds": 180,
+        "cleanup_failure": null
+      }
+    ],
+    "module_search_path": "scripts"
+  },
+  "retained_failed_invocation": {
+    "report": "data/python-checks/6e069018-34a5-4c28-97f4-bfe978cd9498/report.json",
+    "cause": "Verification command omitted PYTHONPATH=scripts; unchanged tests passed after restoring the repository module search path.",
+    "source_or_tests_changed": false
+  },
+  "interpreters": {
+    ".venv": "3.15.0",
+    ".venv-inference": "3.12.13",
+    ".venv-media": "3.12.13",
+    "configured_source_target": "3.12"
+  },
+  "source_hash_manifest": "data/python-checks/b39334d8-6e9d-4e61-b625-7262c510383e/before-sha256.json",
+  "preserved": {
+    "checking_rules": true,
+    "existing_evaluators": true,
+    "workspace_boundaries": true,
+    "running_services": true,
+    "downloaded_models_and_secrets_ignored": true
+  },
+  "limitations": [
+    "No specific remaining editor diagnostic was supplied or reproduced.",
+    "No live editor Problems-panel observation.",
+    "Optional training/model entrypoints were not all executed.",
+    "No real-model inference or platform scenario A-J was qualified.",
+    "Full platform goal remains open."
+  ]
+}

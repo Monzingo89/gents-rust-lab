@@ -26,7 +26,17 @@ pub trait Workspace {
     }
     fn write(&self, path: &str, content: &str) -> Result<Value>;
     /// Create a new bounded binary artifact; never replace an existing name.
-    fn create_bytes(&self, _path: &str, _content: &[u8]) -> Result<Value> {
+    fn create_bytes(&self, path: &str, content: &[u8]) -> Result<Value> {
+        self.create_bytes_with_limit(path, content, 8 * 1024 * 1024)
+    }
+    /// A reviewed media capability may publish a larger complete artifact.
+    /// Existing callers keep their 8 MiB ceiling; the adapter caps every limit.
+    fn create_bytes_with_limit(
+        &self,
+        _path: &str,
+        _content: &[u8],
+        _limit: usize,
+    ) -> Result<Value> {
         bail!("binary artifact creation unavailable on this workspace adapter")
     }
     /// Hash precondition plus atomic replacement. Registry serializes MCP
@@ -76,6 +86,7 @@ mod unix {
         path::Component,
     };
     const MAX_FILE: usize = 16 * 1024 * 1024;
+    const MAX_BINARY_FILE: usize = 64 * 1024 * 1024;
     fn errno() -> *mut libc::c_int {
         // SAFETY: these platform APIs return this thread's live errno slot.
         #[cfg(target_os = "macos")]
@@ -198,7 +209,7 @@ mod unix {
         }
         fn stable_bytes(file: &File, limit: usize) -> Result<Vec<u8>> {
             anyhow::ensure!(
-                (1..=MAX_FILE).contains(&limit),
+                (1..=MAX_BINARY_FILE).contains(&limit),
                 "invalid complete-file byte limit"
             );
             let before = file.metadata()?;
@@ -368,9 +379,16 @@ mod unix {
                 "atomic_rename":true,"replaced_existing":false,"retry_rule":"If the receipt is lost or errors, inspect BOTH paths and the expected hash before any retry. Filesystem and audit are not one transaction."}),
             )
         }
-        fn create_bytes(&self, path: &str, content: &[u8]) -> Result<Value> {
+        fn create_bytes_with_limit(
+            &self,
+            path: &str,
+            content: &[u8],
+            limit: usize,
+        ) -> Result<Value> {
             anyhow::ensure!(
-                !content.is_empty() && content.len() <= 8 * 1024 * 1024,
+                (1..=MAX_BINARY_FILE).contains(&limit)
+                    && !content.is_empty()
+                    && content.len() <= limit,
                 "binary artifact size exceeds budget"
             );
             let (parent, base) = self.parent(path, true)?;
@@ -411,6 +429,10 @@ mod unix {
             self.read_bounded(path, offset, limit, MAX_FILE)
         }
         fn read_complete(&self, path: &str, limit: usize) -> Result<Value> {
+            anyhow::ensure!(
+                (1..=MAX_FILE).contains(&limit),
+                "invalid complete text-file byte limit"
+            );
             self.read_bounded(path, 0, limit, limit)
         }
         fn read_bytes_complete(&self, path: &str, limit: usize) -> Result<Vec<u8>> {

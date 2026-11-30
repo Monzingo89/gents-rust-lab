@@ -117,7 +117,16 @@ pub fn embed_cached(
 ) -> Result<(Vec<f64>, u32)> {
     ensure!(text.len() <= 49152, "bounded embedding input required");
     let hash = crate::digest(text.as_bytes());
-    let old:Option<String>=repo.db.query_row("SELECT body FROM task_embeddings_v1 WHERE tenant=?1 AND subject=?2 AND identity=?3 AND content_sha=?4",params![scope.tenant,scope.subject,EMBEDDING_ID,hash],|r|r.get(0)).optional()?;
+    let old = repo
+        .persistence
+        .repository::<crate::repository::entities::Embedding>(repo.db)
+        .get(&(
+            scope.tenant.clone(),
+            scope.subject.clone(),
+            EMBEDDING_ID.to_owned(),
+            hash.clone(),
+        ))?
+        .map(|row| row.body);
     if let Some(body) = old {
         let vector: Vec<f64> = serde_json::from_str(&body)?;
         ensure!(
@@ -127,17 +136,16 @@ pub fn embed_cached(
         return Ok((vector, 0));
     }
     let vector = embedding(text);
-    repo.db.execute(
-        "INSERT OR REPLACE INTO task_embeddings_v1 VALUES(?1,?2,?3,?4,?5,?6)",
-        params![
-            scope.tenant,
-            scope.subject,
-            EMBEDDING_ID,
-            hash,
-            serde_json::to_string(&vector)?,
-            i64::try_from(now)?
-        ],
-    )?;
+    repo.persistence
+        .repository::<crate::repository::entities::Embedding>(repo.db)
+        .replace(&crate::repository::entities::Embedding {
+            tenant: scope.tenant.clone(),
+            subject: scope.subject.clone(),
+            identity: EMBEDDING_ID.to_owned(),
+            content_sha: hash.clone(),
+            body: serde_json::to_string(&vector)?,
+            created: i64::try_from(now)?,
+        })?;
     repo.db.execute("DELETE FROM task_embeddings_v1 WHERE tenant=?1 AND subject=?2 AND (identity,content_sha) NOT IN (SELECT identity,content_sha FROM task_embeddings_v1 WHERE tenant=?1 AND subject=?2 ORDER BY created DESC,identity,content_sha LIMIT 256)",params![scope.tenant,scope.subject])?;
     Ok((vector, 1))
 }
@@ -188,18 +196,17 @@ impl Repository<'_> {
         );
         let body = serde_json::to_string(rule)?;
         crate::safety::require_persistable(&rule.reviewed_by)?;
-        self.db.execute(
-            "INSERT OR REPLACE INTO task_semantic_v1 VALUES(?1,?2,?3,?4,?5,?6,?7)",
-            params![
-                scope.tenant,
-                scope.subject,
-                scope_key(scope)?,
-                crate::digest(&serde_json::to_vec(&rule.paraphrase)?),
+        self.persistence
+            .repository::<crate::repository::entities::SemanticEntry>(self.db)
+            .replace(&crate::repository::entities::SemanticEntry {
+                tenant: scope.tenant.clone(),
+                subject: scope.subject.clone(),
+                scope: scope_key(scope)?,
+                alias: crate::digest(&serde_json::to_vec(&rule.paraphrase)?),
+                sha256: crate::digest(body.as_bytes()),
                 body,
-                crate::digest(body.as_bytes()),
-                i64::try_from(rule.expires_at_ms)?
-            ],
-        )?;
+                expires: i64::try_from(rule.expires_at_ms)?,
+            })?;
         embed_cached(self, scope, &rule.paraphrase.original_ask, now)?;
         Ok(())
     }

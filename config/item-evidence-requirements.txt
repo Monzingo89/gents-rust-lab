@@ -1,0 +1,4 @@
+# Deterministic local inventory/image tools. No model weights or cloud clients.
+openpyxl==3.1.5
+defusedxml==0.7.1
+Pillow==13.0.0

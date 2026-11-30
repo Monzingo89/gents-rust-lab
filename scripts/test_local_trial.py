@@ -149,10 +149,10 @@ class HarnessTests(unittest.TestCase):
         child = Mock(pid=12345)
         with (
             patch(
-                "local_trial.os.killpg",
+                "process_groups.os.killpg",
                 side_effect=[None, PermissionError(), PermissionError()],
             ),
-            patch("local_trial.active_group", side_effect=[True, False]) as observed,
+            patch("process_groups.active_group", side_effect=[True, False]) as observed,
         ):
             self.assertFalse(stop_group(child))
         self.assertEqual(observed.call_count, 2)
@@ -162,11 +162,11 @@ class HarnessTests(unittest.TestCase):
         child = Mock(pid=12345)
         with (
             patch(
-                "local_trial.os.killpg",
+                "process_groups.os.killpg",
                 side_effect=[None, PermissionError(), PermissionError()],
             ),
-            patch("local_trial.active_group", return_value=True),
-            patch("local_trial.time.monotonic", side_effect=[0, 3]),
+            patch("process_groups.active_group", return_value=True),
+            patch("process_groups.time.monotonic", side_effect=[0, 3]),
             self.assertRaises(PermissionError),
         ):
             stop_group(child)
@@ -283,6 +283,20 @@ with local_trial(sys.argv[1],sys.argv[2],sys.argv[3]) as trial:
                     except subprocess.TimeoutExpired:
                         child.kill()
                         child.wait(timeout=2)
+
+    def test_sealed_actual_rust_instance_reports_verified_native_binding(self):
+        with tempfile.TemporaryDirectory(prefix="gents-trial-sealed-") as temporary:
+            folder = Path(temporary)
+            with local_trial(
+                ROOT, self.config(folder), folder, sealed_runtime=True
+            ) as trial:
+                config = trial.api("/api/mcp/catalog")
+                sealed = json.loads((folder / "runtime-bundle.json").read_bytes())
+                self.assertEqual(config["runtime_binding"], sealed["binding"])
+                self.assertTrue(config["runtime_binding"]["bundle_verified"])
+                self.assertEqual(trial.runtime_bundle, sealed["bundle"])
+                self.assertEqual(trial.api("/api/runs")["runs"], [])
+            self.assertFalse(trial.shutdown_forced)
 
     def test_ignored_term_descendant_is_killed_after_leader_exit(self):
         with tempfile.TemporaryDirectory(prefix="gents-trial-descendant-") as temporary:

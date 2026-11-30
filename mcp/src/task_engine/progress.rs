@@ -74,7 +74,7 @@ pub fn read(
     let mut statement=db.prepare("SELECT seq,created,kind,
         CASE WHEN length(body)<=16384 AND json_valid(body) THEN json_extract(body,'$.call_id') END,
         CASE WHEN length(body)<=16384 AND json_valid(body) THEN json_extract(body,'$.node_id') END
-        FROM audit WHERE run_id=?1 AND kind IN ('task_model_dispatch','task_model_return','task_tool_dispatch','task_tool_return','task_validation_dispatch','task_validation_return','task_plan_revision') ORDER BY seq DESC LIMIT 257")?;
+        FROM audit WHERE run_id=?1 AND kind IN ('task_model_dispatch','task_model_return','task_tool_dispatch','task_tool_return','task_validation_dispatch','task_validation_return','task_plan_revision','task_checkpoint_saved','task_workflow_resumed') ORDER BY seq DESC LIMIT 257")?;
     let mut rows = statement.query([&job])?;
     let mut events = vec![];
     let mut dispatches = std::collections::BTreeSet::new();
@@ -136,6 +136,8 @@ pub fn read(
             Some("task_validation_dispatch") => "validation_pending",
             Some("task_validation_return") => "validation_returned",
             Some("task_plan_revision") => "plan_recorded",
+            Some("task_checkpoint_saved") => "node_checkpoint_recorded",
+            Some("task_workflow_resumed") => "continuation_requested",
             _ => "queued",
         }
     };

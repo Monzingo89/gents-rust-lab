@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Receipt-bound original document identity through existing file observations; development fixtures, not model comprehension or task qualification",
+  "passed": true,
+  "before_files": 1411,
+  "unchanged_existing_files": 1409,
+  "changed_existing": [
+    "crates/harness/src/worker_packet.rs",
+    "docs/162-local-execution-baseline.md"
+  ],
+  "new_files": [
+    "docs/item-research/document-sources.md",
+    "docs/evidence/document-sources-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "crates/harness/src/worker_packet.rs": "f7b1568d69fa1265befefa8c0f3c233be6a429ed9ec2d8425d6c37c6218c7704",
+    "docs/162-local-execution-baseline.md": "c2cab37566b7854410274a1e396aa7a361db49cc7ab184b67f6199c38b766dfb",
+    "docs/item-research/document-sources.md": "e70b50cb656ab3ae29f524033d1afc94316cd213cb53d3cbebf81b53f17c14ed"
+  },
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "before_manifest": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/before-sha256.json",
+    "sha256": "87551561c4c98a255320517ae345e76b6477ec19c7034b5e2e9870a93a74c011"
+  },
+  "plan": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/plan.json",
+    "sha256": "af6b68a3de1c6e2534a1e9ed84586d9f1f9e2de7c9d38ca9163729e1fb4a885b"
+  },
+  "baseline": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/baseline.json",
+    "sha256": "2bcb7bc6b319a65061b05c9cfab3e07e7f45a9f4a3800ffb3ad792c82f8871ac"
+  },
+  "red": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/red.json",
+    "sha256": "bcec34f7775dd25077446b089b4131da74ec9f37ed9695266d89b8e7042777b3"
+  },
+  "targeted": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/targeted.json",
+    "sha256": "c41e065478f527dd14f743231bc19179832861577cbf9d4d1a9798ee9516df32"
+  },
+  "checks": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/checks.json",
+    "sha256": "2a308445c3c0601717d6e9baf571dc0c62ed615d06b6fea95acd672f3705ca29"
+  },
+  "preservation": {
+    "path": "data/document-source-checks/0262438a-cad1-4571-aaff-36acf5548425/preservation.json",
+    "sha256": "4493b82d915c89e7d1005dd7d437036558d6810faf7d0372e1a9261208ad3949"
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/60a4eee6-972d-47c2-a929-639e8edbfe87/report.json",
+    "sha256": "d8580b4845121c856bef8e5a7a886459d999982904d48447bec83d7b88b59114"
+  },
+  "unchanged_fresh_python": {
+    "path": "data/python-checks/7abe8091-cd0c-4386-8750-e1672e77e616/report.json",
+    "sha256": "2812927ef692c6212b0b7a1a9510725d6217b8aee3af9e074a247ab51dfbf3e5"
+  },
+  "changes": [
+    "Reuse existing required historical file observations for original native document path/hash/sheet with receipt/epoch/accepted-sharing guards and both input-coverage checks.",
+    "Retain complete matching native document read values within the existing 16000-byte native bound in host journals.",
+    "Share optional claim/document excerpt trimming through one idempotent helper without increasing optional history data or changing native effect checks."
+  ],
+  "validation_counts": {
+    "harness_passed": 501,
+    "harness_opt_in_ignored": 27,
+    "worker_context_tests_passed": 22,
+    "native_denial_file_tests_passed": 46,
+    "offline_integration_commands_passed": 11,
+    "unchanged_python_files": 178,
+    "unchanged_python_checks_passed": 15
+  },
+  "historical_source_trial": {
+    "path": "data/ceo-public-research-trials/84787786-83f8-49c5-b938-2cbe9e09b944/execution-observation.json",
+    "sha256": "dc34a44cb3003516787ff878a012e1f280cf13fe7abdb697b9421dcb575603bf"
+  },
+  "fixture_measurements": {
+    "model_calls": 0,
+    "paid_calls": 0,
+    "provider_runtime_fees_usd": 0,
+    "total_development_or_hardware_cost_usd": null
+  },
+  "original_test_body_suffix_byte_identical": true,
+  "full_goal_qualified": false,
+  "remaining": [
+    "Model/CEO recovery qualification and complete real task acceptance; exact source input delivery was established but the models still supplied bad arguments.",
+    "Entire immutable inventory/video/matching/approved-session/human-handoff requirements."
+  ],
+  "real_trial": {
+    "driver-preservation": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/driver-preservation.json",
+      "sha256": "ae18aaf899b1011b3ac345d9cd5902a63ef050b4e843fb4a96e9ed074828b2a0"
+    },
+    "preflight": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/preflight.json",
+      "sha256": "9ab8afffaf9d971ac215d1c5b11583ab2a52bd1a8f92def9702b439369e2159b"
+    },
+    "freeze": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/freeze.json",
+      "sha256": "04cb2a1079ddff857cab74612405680dd1424dbaedf55cd1d0f38a1613bb514a"
+    },
+    "command-check": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/command-check.json",
+      "sha256": "bbccced4f89bd519214b02f01b53471766258c747f4adb65cd60368f4c796ae6"
+    },
+    "report": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/report.json",
+      "sha256": "9eec3c1eeefeb77c6eb8031b65c6126af859a56e6c77f3504fae778f0b8d2ec4"
+    },
+    "execution-observation": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/execution-observation.json",
+      "sha256": "75320c1bf37ac41e83ce0e06da749a86f7e21866d2d88890c8698c2b2aab049b"
+    },
+    "document-input-coverage": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/document-input-coverage.json",
+      "sha256": "24e0154f4829f84dac413be20d4411b032815535b8f3c737bdac53b4c57e2fbf"
+    },
+    "cleanup-observation": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/cleanup-observation.json",
+      "sha256": "5ce7fea8ca768fe67f99cce39a91a1c745dcdd509f0c9416cdbb9f798f9d12c0"
+    },
+    "lifecycle": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/lifecycle.json",
+      "sha256": "190ee34cadd58a056fb2ba40d064c86f8d035e451111de5c88e4cbf29b6abd23"
+    },
+    "runtime-bundle": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/runtime-bundle.json",
+      "sha256": "876fb5523be63007e10ae4b2842e3c3aab74fd27cefb29a0e901142e22fafe72"
+    },
+    "final-run": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/final-run.json",
+      "sha256": "d2e82613eb8cae29207f0baaae0a54aa8e6e9a78b27239ff9591fec178fd9b1f"
+    },
+    "unanswered-attention": {
+      "path": "data/ceo-public-research-trials/fbf9e419-660e-4ca1-b481-336caab1a508/unanswered-attention.json",
+      "sha256": "58449f9927f662ac72a6c024edfa300e5efd386c40dfcbc7f78cf9dab382fc87"
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "date": "2026-11-22",
+  "scope": "Durable native inventory checkpoints, literal reported-attribute comparisons, result export, generic transcript leads and opt-in procedures. Full item-research goal remains incomplete.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "started_dirty": true,
+    "original_files_at_goal_start": 1290,
+    "original_files_changed_during_goal": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "mcp/src/authority.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "pyrightconfig.json",
+      "scripts/check_python.py"
+    ],
+    "original_files_missing": [],
+    "commit_created": false
+  },
+  "implementation": {
+    "new_native_tools": [
+      "item_batch",
+      "item_export",
+      "transcript_match"
+    ],
+    "new_repository_mappings": [
+      "ItemBatch",
+      "ItemRow",
+      "ItemObservation"
+    ],
+    "new_runtime_procedures": [
+      "inventory-read",
+      "inventory-write",
+      "inventory-row-delete",
+      "item-checkpoints"
+    ],
+    "automatic_company_grants_installed": false,
+    "new_runtime_pool_or_executor": false,
+    "source_fixture_rows_imported": 1000,
+    "distinct_rows_claimed_in_scale_fixture": 2,
+    "separate_native_process_claim_invocations": 2,
+    "verified_real_items": 0
+  },
+  "validation": {
+    "strict_workspace_all_targets_clippy_passed": true,
+    "rustfmt_passed": true,
+    "native_integration": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    },
+    "native_unit": {
+      "passed": 84,
+      "failed": 0,
+      "ignored": 3
+    },
+    "python_document_unit_tests_passed": 16,
+    "python_static_files": 173,
+    "python_static_checks_passed": true,
+    "python_static_report": "data/python-checks/28f5203a-04a9-4b5c-b64d-57e9fe12ab58/report.json",
+    "python_static_report_sha256": "1c30a03455bc413517c666c3bf225054f80a965e97f71dd58fe58389e61e75e3",
+    "fixed_baseline_report": "data/local-evaluation/1abd7263-2da9-40a2-a768-0d6960c5fbbb/report.json",
+    "fixed_baseline_report_sha256": "3c0b2d3bedd961e18ec0a061fd0e051b2e6815b09a201f559d4b5b3b9b652aa1",
+    "fixed_baseline_checks": 11,
+    "fixed_baseline_elapsed_ms": 149896.803,
+    "baseline_harness_sha256": "763090f33fce4101738ee656676c243c7c3b6527f6c81761aa9ca9a31cc75940",
+    "baseline_scope_note": "The eleven-check fixture baseline preceded the final latest-observer retry adjustment. Final native integrations, library tests and strict Clippy passed after that adjustment. No real-model qualification is implied.",
+    "failed_trials_retained": {
+      "genuine_regressions": [
+        "large retry packet",
+        "cross-observer body disclosure"
+      ],
+      "fixture_errors": [
+        "new-run initial policy revision",
+        "case-insensitive copy alias"
+      ]
+    },
+    "original_evaluators_changed": false
+  },
+  "measurements": {
+    "generative_model_calls": 0,
+    "paid_runtime_calls": 0,
+    "actual_provider_inference_fees_usd": 0,
+    "verified_real_model_tasks": null,
+    "model_context_tokens": null,
+    "peak_memory_bytes": null,
+    "cost_scope": "Owned checks only. Development, electricity, hardware and unrelated running company activity are excluded."
+  },
+  "remaining": [
+    "Genuine public browser/page/frame capture and source provenance",
+    "Video playback/seeking and permitted download/captions",
+    "Locally admitted ASR and independent vision review",
+    "Owner credential/session custody, CAPTCHA/2FA handoff and optional authorized notification",
+    "Spreadsheet task upload and owner-frozen attribute/normalization policy",
+    "Actual bounded public-source task through the real CEO",
+    "Explicit revalidation for carrying progress across policy epochs; current stale epochs are denied"
+  ],
+  "source_sha256": {
+    "mcp/src/item_research/mod.rs": "596f9cc864a70e3294f2924d8c4a222d37e821e3b4ae012e98476b87137fd7c5",
+    "mcp/src/functions/item_batch.rs": "d9d55517a11032ab8cfa4a574975f6ac1f7759e29bc70db8a6ffc3ab1510a773",
+    "mcp/src/functions/transcript_match.rs": "272b14ced5bd96f2ec36ca97f4e5e2a1e1d28e6a59caf41194bb1ff39d52154b",
+    "mcp/src/functions/table_document.rs": "7b5cbe19caa06b19fe20fae5422a6312a4c2ea851fe19b7a3f732ba622ae18f2",
+    "mcp/src/service/document_worker.rs": "0fc5eed25dce6d28563e53b938fea9d98bc74ba631695da4507e494fcb551683",
+    "mcp/src/repository/entities.rs": "b05932f916e422c76cb315b00e02e3c676a5057211ccfe36e8e8aad46756d511",
+    "mcp/src/authority.rs": "ad0c622d90983535fa276e0d0b10d231f92c9aca64e1f0d4c579b67f240c9626",
+    "mcp/src/functions/mod.rs": "d8ce74721eb2d1214ba5308f51f3400b004a4ad6c0025fd40f8a90ae37669a23",
+    "mcp/src/skills.rs": "d32471bb618c5c4c4f62d8e2b8d8f9afa7412d85f3cc30bfa91ca31a0a1408fc",
+    "mcp/src/service/mod.rs": "fc77e576cbe624d63f53bea9c0740781ec17b7ca9ca51bd73cf4ef2168be11e4",
+    "mcp/documents/worker.py": "2fa1bf8da44a0a165821c81372a45496363fba84a63299724d09927df6e57a7e",
+    "mcp/tests/item_research.rs": "2633d25039f168f9cd118e327f7db173577a58cbbe974a386bc5da0156bb46f3",
+    "scripts/test_item_documents.py": "82216dcc36e598e4a0b492939dade0728cd36ba08a4745220ba7f0c31a10d634",
+    "config/company-tool-inputs.json": "a33c95f6ad39d24f3303a414c65930bcd035a665112bcf6efebacc60f2beac83",
+    "config/company-tools.json": "54b5c5f70fef21aa1804754794da7299cdc5ebbb89d148dfd4b82060d8bdb5c6",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json": "560081ba18d4425f63905e76a8f46abefe8979ec9be96d40e1d5ba18ca28b779",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/inventory-read/SKILL.md": "632d83240bfeba6b463c0efe79cecedef460cc5764c629062478a0babff9e031",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/inventory-write/SKILL.md": "9c91c0d7b2af8b90e49230b85047f7b7faff14af6512e6b803fad7ed0ab37931",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/inventory-row-delete/SKILL.md": "a6878e88ffaa02961a11d89f052e27abddcd2245d46fb1671568de18252a46bf",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/item-checkpoints/SKILL.md": "972c89035071b55712de33dcb0204a7e10da29755aecf857930c085277cfd975"
+  },
+  "logs": {
+    "final_clippy": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/final_clippy.log",
+      "sha256": "9d779dc1f3ab8e79a72c79b610095e17d9d96b64ed5d69d76adf7e273566a805"
+    },
+    "final_format": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/final_format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native_integration": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/native_integration.log",
+      "sha256": "ca325ab6f1fe0deb6cc872df9fb383cc0093577258c4226168ef03be99e7c9bd"
+    },
+    "native_unit": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/native_unit.log",
+      "sha256": "b4a1c871ff30330d8d7e746f5d6ea246d2dffe59557f01b117bce11278e75d4a"
+    },
+    "python_unit": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/python_unit.log",
+      "sha256": "bab006129038679c0c01493f74b7e236e19c0389607312b7b51d58025c5f3fa8"
+    },
+    "python_static": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/python_static.log",
+      "sha256": "fae3b4a9be002774536a63fb7c2e6a9d78d8bcbeecb9412c65dd9cb0da324ab5"
+    },
+    "privacy_and_packet_regressions_before_fix": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/privacy_and_packet_regressions_before_fix.log",
+      "sha256": "3544d8244ec372b32d9b95458bc05b02b8ba7b0e5668a11cb388ace3c37efa00"
+    },
+    "early_fixture_policy_error": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/early_fixture_policy_error.log",
+      "sha256": "8ce662b73272a429da1b3c91dc8f0b4bc4bfb7b218e1d1647da2b985f6223303"
+    },
+    "fixture_case_alias_error": {
+      "path": "data/item-checkpoint-checks/c018c273-4aca-4ae4-9e1f-2d42ebc8136a/fixture_case_alias_error.log",
+      "sha256": "d3dfc0689cc7943af1717be6ae9f6b8f39edc5199edc9afc979be49edae5b5b1"
+    }
+  }
+}

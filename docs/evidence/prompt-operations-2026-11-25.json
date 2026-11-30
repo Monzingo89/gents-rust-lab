@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "First-party role prompt/decoder contract projection; no new inference trial",
+  "passed": true,
+  "problem": "Operation-restricted role prompts still displayed complete sibling operation schemas while the decoder already rejected them.",
+  "changes": [
+    "Extracted the existing decoder operation projection into one pure shared function.",
+    "Projected ordinary/recovery role input schemas after current grant filtering, retaining broad/legacy/opaque shapes.",
+    "Preserved canonical discovery and compiled contract hashes through scoped prompt compaction."
+  ],
+  "before_files": 1405,
+  "unchanged_existing_files": 1400,
+  "changed_existing": [
+    "crates/harness/src/main.rs",
+    "crates/harness/src/recovery_scope.rs",
+    "docs/162-local-execution-baseline.md",
+    "mcp/src/contracts.rs",
+    "mcp/src/skills.rs"
+  ],
+  "new_files": [
+    "docs/item-research/prompt-operations.md",
+    "docs/evidence/prompt-operations-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "crates/harness/src/main.rs": "e42031bf93dbce2a13ef1c5c683301be2ca7b70a90d50ea28ddf98ec88b313be",
+    "crates/harness/src/recovery_scope.rs": "844795c39cc9219358c54606aab2207ea99212c5d48de822f38a31a6648825b5",
+    "docs/162-local-execution-baseline.md": "3fa47118d1a6160ebb1e5a92dd779ba1d0e3e26f9a1d30520be97bd4356f4277",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/skills.rs": "a1b2cf000abea64884e662d9b811b0d1ae7eaae35b4aa108d16fdd08ef874eb3",
+    "docs/item-research/prompt-operations.md": "7129460cb81713f29ba07a8ddfd5f2bfd2dd92a38cb11b5409b149bae7676c1b"
+  },
+  "protected_sha256": {
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/functions/tool_describe.rs": "2c5930a4d5e39f67e5c17bbe4b01f2a486e21e77a0c1b17cf24d87daf3d3c723",
+    "mcp/tests/tool_describe.rs": "4929cac26c5bfeb86b2998b1887fec7c41d35f3dc0e2d33b329d763cf9b656e7",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "before_manifest": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/before-sha256.json",
+    "sha256": "ad83d3f87314fea93498190cf0db2b4913ab7f8267107db5a881ccad0982465a"
+  },
+  "preservation": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/preservation.json",
+    "sha256": "c534f694572ea489cca94a772fcfa5c1156fdac101466df54c8d7dc6253fec7b"
+  },
+  "baseline": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/baseline.json",
+    "sha256": "8de6267272aeb0c50d6adea94d094061f848dee67d36f2180dfa50ccd49ccd3b"
+  },
+  "red_regression": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/red.json",
+    "sha256": "c3a7138f7bd8cfbc0ae105ac5f52f099b6775131c02dc1b667c034eb2cc6e9c2"
+  },
+  "red_inputs": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/red-source-sha256.json",
+    "sha256": "bb60ecc24a8b66720c1b31797050a55c83f69e7aad10d467c70f5ed07570e9ba"
+  },
+  "checks": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/final-checks.json",
+    "sha256": "02718bd63afb012283cda2b32e7b5ed201c2f279eeabd0e85cd6fee22548c025"
+  },
+  "negative_evidence": [
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/scope-red.log",
+      "sha256": "c7aded9363292ab4faf97f8bc9e5de344e17e65642dc1c6e935d05218fbc4ce4"
+    },
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/initial-checks.json",
+      "sha256": "17ae5865a46db85acda35cbe7016723c193eb132dad0d26ab2bc8fd31864c6e4"
+    },
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/clippy.log",
+      "sha256": "54a4d64c4e5e4c1bd9d5af93f7b3471256c8166db1fb38890b8c64731ec859ec"
+    },
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/clippy-timeout-cleanup.json",
+      "sha256": "66ba1e10e37f50d60750a76c87fab4cc7add8beb1d07fd09fc63575fc3e7b9d7"
+    },
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/native-denials-initial-checks.json",
+      "sha256": "e8699b498c715038a45770d2271ba54d2cb3116f1dfc2830fdde85b7e28b5ebe"
+    },
+    {
+      "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/denials.log",
+      "sha256": "40758d898452838829e78ca430b052b51509c5b921f172603ecb38226a749bba"
+    }
+  ],
+  "metadata_measurement": {
+    "before_bytes": 16143,
+    "scope": "four compiled capability prompt schemas; no model/token measurement",
+    "scoped_bytes": 8784
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/4f1b8a8a-ec90-47b4-acbc-3dda48bee7b9/report.json",
+    "sha256": "2b0b4988353a290e85dda8db32595abc9cccf35f8d5d7f7649935077d594d03d"
+  },
+  "python_report": {
+    "path": "data/python-checks/88872e87-0186-4945-b813-8bc050b2cf59/report.json",
+    "sha256": "f723fecb94b086d7f5fd5ad13f9ff7c983f6798314e4e5d9693617843965416d"
+  },
+  "python_sources_byte_identical": 178,
+  "configured_python_checks": 15,
+  "tests": {
+    "native_library_passed": 114,
+    "native_library_ignored": 4,
+    "native_discovery_passed": 2,
+    "harness_passed": 488,
+    "harness_ignored": 27,
+    "native_denials_passed": 46,
+    "offline_integration_commands_passed": 11
+  },
+  "cold_failure_note": "Strict Clippy timed out at 240s; identical cached retry passed in 217.76s. Denials passed 32 cases then timed out at 180s while starting the last binary; identical cached retry passed all 46 in 34.68s. No warning, target, assertion or limit was relaxed.",
+  "incumbent": {
+    "path": "data/scoped-prompt-checks/bdee6c1f-84ee-4107-85ca-23496de37ba0/unchanged-python-and-incumbent.json",
+    "sha256": "60dc6af70a68fa396d5d09bcb344738106324db05bf6136c0f64585357d77ec1"
+  },
+  "requirements_unchanged": true,
+  "ceo_policy_and_grants_unchanged": true,
+  "monorepo_boundaries_unchanged": true,
+  "new_dependencies": [],
+  "paid_calls": 0,
+  "not_established": [
+    "A new real-model task",
+    "Tokenizer, latency, memory or model-quality improvements",
+    "Native claim/outcome/export completion",
+    "Generic exact-item matching or thousand-row competence"
+  ],
+  "next": [
+    "Current-assignment context without duplicate whole-mission indexes",
+    "Stateful row-claim repetition regression, preserving uncertain effects and current native authority",
+    "Actual CEO claim/outcome/export completion under unchanged criteria",
+    "Entire immutable item-research checklist"
+  ]
+}

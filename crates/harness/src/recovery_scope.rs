@@ -23,6 +23,7 @@ pub fn for_assignment(
         .context("recovery stage exceeds frozen CEO team")?;
     let mut capabilities = crate::skills::capabilities_for_phase("worker")?;
     policy.filter(&assigned.actor, false, &mut capabilities);
+    crate::skills::scope_capability_inputs(&mut capabilities);
     capabilities.retain(|capability| {
         capability["id"].as_str().is_some_and(|id| {
             id == "finish"
@@ -39,6 +40,13 @@ pub fn for_assignment(
             Some((id, capability))
         })
         .collect();
+    if policy.grants.get(&assigned.actor).is_some_and(|grant| {
+        grant.tools.contains("item_batch") || grant.tools.contains("item_batch:claim")
+    }) {
+        if let Some(tool) = catalog.get_mut("item_batch") {
+            tool["source_bound_dispatch_guard"] = json!(true);
+        }
+    }
     let mut paths: Vec<Value> = intake["required_rust_checks"]
         .as_array()
         .into_iter()
@@ -134,6 +142,119 @@ pub fn for_assignment(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_claim_deferral_tracks_the_current_claim_grant_only() {
+        let intake = json!({"ceo_plan":{"assignments":[{"actor":"Researcher","task":"Process inventory rows","tools":["item_batch:claim"],"acceptance":[]}]}});
+        let access = json!({"tools":["item_batch:create","item_batch:claim","finish"],"skills":[],"memory_from":[]});
+        let mut policy:crate::governance::Policy=serde_json::from_value(json!({"revision":1,"master":"Researcher","ceilings":{"Researcher":access},"grants":{"Researcher":access}})).unwrap();
+        assert_eq!(
+            for_assignment(&intake, 0, &policy)
+                .unwrap()
+                .unwrap()
+                .catalog["item_batch"]["source_bound_dispatch_guard"],
+            true
+        );
+        policy
+            .grants
+            .get_mut("Researcher")
+            .unwrap()
+            .tools
+            .remove("item_batch:claim");
+        policy.revision += 1;
+        assert!(for_assignment(&intake, 0, &policy)
+            .unwrap()
+            .unwrap()
+            .catalog["item_batch"]
+            .get("source_bound_dispatch_guard")
+            .is_none());
+    }
+    #[test]
+    fn assignment_prompt_inputs_match_operation_grants_without_changing_canonical_contracts() {
+        let stages = vec![crate::ceo_team::Stage {
+            actor: "Intake".into(),
+            task: "Read the frozen inventory and initialize its durable batch".into(),
+            tools: vec!["table_document:read".into(), "item_batch:create".into()],
+            acceptance: vec![],
+        }];
+        let intake = json!({"ceo_plan":{"assignments":stages},"ceo_host_controls":crate::ceo_team::controls(&stages)});
+        let access = json!({"tools":["table_document:read","item_batch:create","finish"],"skills":[],"memory_from":[]});
+        let policy: crate::governance::Policy = serde_json::from_value(json!({"revision":1,"master":"Intake","ceilings":{"Intake":access},"grants":{"Intake":access}})).unwrap();
+        policy.validate().unwrap();
+        let canonical = crate::skills::describe_capability("worker", "item_batch").unwrap();
+        let view = for_assignment(&intake, 0, &policy).unwrap().unwrap();
+        for (tool, operation) in [("table_document", "read"), ("item_batch", "create")] {
+            assert_eq!(
+                gents_local_mcp::contracts::operation_names(&view.catalog[tool]["input_schema"]),
+                [operation.to_owned()].into()
+            );
+        }
+        assert_eq!(
+            view.catalog["item_batch"]["contract_sha256"],
+            canonical["contract_sha256"]
+        );
+        assert_eq!(
+            crate::skills::describe_capability("worker", "item_batch").unwrap(),
+            canonical
+        );
+        assert!(view.catalog.get("finish").is_some());
+        assert!(policy
+            .authorize(
+                "Intake",
+                "item_batch",
+                &json!({"op":"claim","batch":"inventory"})
+            )
+            .is_err());
+    }
+    #[test]
+    fn broker_discovery_and_questions_stay_with_the_frozen_actor_and_current_grants() {
+        let stages = vec![crate::ceo_team::Stage {
+            actor: "Researcher".into(),
+            task: "Find permitted public sources; ask for missing non-secret requirements".into(),
+            tools: vec!["web_search".into(), "web_read".into(), "ask_user".into()],
+            acceptance: vec![],
+        }];
+        let intake = json!({"ceo_plan":{"assignments":stages,"planning_constraints":{"tool_ceiling":["web_search","web_read","ask_user"]}},"ceo_host_controls":crate::ceo_team::controls(&stages)});
+        let access = json!({"tools":["web_search","web_read","ask_user","finish"],"skills":[],"memory_from":[]});
+        let mut policy: crate::governance::Policy = serde_json::from_value(json!({"revision":1,"master":"Researcher","ceilings":{"Researcher":access},"grants":{"Researcher":access}})).unwrap();
+        policy.validate().unwrap();
+        crate::ceo_team::validate_policy(&intake, &policy).unwrap();
+        let view = for_assignment(&intake, 0, &policy).unwrap().unwrap();
+        assert_eq!(view.actor, "Researcher");
+        assert_eq!(view.catalog.as_object().unwrap().len(), 4);
+        for name in ["web_search", "web_read", "ask_user", "finish"] {
+            assert!(view.catalog[name]["input_schema"].is_object());
+            policy.authorize("Researcher", name, &json!({})).unwrap();
+            assert!(policy.authorize("Other", name, &json!({})).is_err());
+        }
+        policy
+            .grants
+            .get_mut("Researcher")
+            .unwrap()
+            .tools
+            .remove("web_read");
+        policy.revision += 1;
+        assert!(policy
+            .authorize(
+                "Researcher",
+                "web_read",
+                &json!({"url":"https://example.com"})
+            )
+            .is_err());
+        let revoked = for_assignment(&intake, 0, &policy).unwrap().unwrap();
+        assert_eq!(revoked.policy_revision, 2);
+        assert!(revoked.catalog.get("web_read").is_none());
+        assert!(revoked.catalog.get("ask_user").is_some());
+        for denied in ["source_read", "browser", "email_send", "shell"] {
+            assert!(revoked.catalog.get(denied).is_none());
+        }
+        policy
+            .ceilings
+            .get_mut("Researcher")
+            .unwrap()
+            .tools
+            .insert("source_read".into());
+        assert!(crate::ceo_team::validate_policy(&intake, &policy).is_err());
+    }
     #[test]
     fn angular_recovery_requires_frozen_actor_contract_and_current_grants() {
         let mut intake = json!({"ceo_plan":{"assignments":[{"actor":"Author","task":"Validate Angular source","tools":["angular_check","files:read"],"acceptance":[]}]},"angular_check_contracts":[{"actor":"Author","project_path":"ui/angular.json","source_paths":["ui/src/main.ts"]}]});

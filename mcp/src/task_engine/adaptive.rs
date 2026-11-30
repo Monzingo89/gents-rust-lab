@@ -76,7 +76,7 @@ impl Settings {
         Ok(())
     }
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct IntakeReceipt {
     pub model: String,
     pub proposal: Option<intake::Proposal>,
@@ -111,7 +111,21 @@ pub struct Outcome {
 }
 /// Host callbacks persist revisions/check current source and access epochs.
 /// They are trusted code, never model-produced tool calls.
+pub struct ResumeState {
+    pub checkpoint: super::checkpoint::Checkpoint,
+    pub analysis: Option<TaskAnalysis>,
+    pub intake: Option<IntakeReceipt>,
+    pub seen: BTreeSet<(String, String)>,
+    pub replans: u32,
+    pub trigger: Option<StopReason>,
+}
 pub trait Observer: Send + Sync {
+    fn checkpoints(&self) -> Option<&dyn super::checkpoint::Store> {
+        None
+    }
+    fn restore<'a>(&'a self) -> FutureResult<'a, Option<ResumeState>> {
+        Box::pin(async { Ok(None) })
+    }
     fn intake<'a>(&'a self, _receipt: &'a IntakeReceipt) -> FutureResult<'a, ()> {
         Box::pin(async { Ok(()) })
     }
@@ -152,6 +166,8 @@ impl Coordinator<'_> {
         policy.validate(crate::now_ms())?;
         let began = Instant::now();
         let budget = Budget::new(policy, self.executor.limits.max_tool_calls, cancel);
+        let recovered = self.observer.restore().await?;
+        let resumed = recovered.is_some();
         let builtins = routing::AgentRegistry::default();
         let profiles = self.executor.profiles.unwrap_or(&builtins).entries();
         let mut request = original.clone();
@@ -161,6 +177,23 @@ impl Coordinator<'_> {
         let mut attempts = vec![];
         let mut blockers = vec![];
         let mut retained = evidence;
+        if let Some(prior) = &recovered {
+            prior.checkpoint.validate()?;
+            ensure!(
+                !analysis_only
+                    && prior.checkpoint.request.task_id == original.task_id
+                    && prior.checkpoint.request.input == original.input
+                    && prior.checkpoint.request.original_ask == original.original_ask
+                    && prior.replans <= self.settings.max_replans,
+                "continuation changed frozen task or replan allowance"
+            );
+            budget.restore(&prior.checkpoint.consumption)?;
+            request = prior.checkpoint.request.clone();
+            plan = prior.checkpoint.plan.clone();
+            retained = prior.checkpoint.evidence.clone();
+            analysis = prior.analysis.clone();
+            intake_receipt = prior.intake.clone();
+        }
         if !request.clarification_questions.is_empty() {
             return Ok(Outcome {
                 status: "needs_clarification".into(),
@@ -176,7 +209,7 @@ impl Coordinator<'_> {
                 elapsed_micros: began.elapsed().as_micros().min(u64::MAX as u128) as u64,
             });
         }
-        if let Some(settings) = &self.settings.intake {
+        if let Some(settings) = self.settings.intake.as_ref().filter(|_| !resumed) {
             let available: Vec<String> = profiles
                 .keys()
                 .filter(|id| id.as_str() != "intake")
@@ -297,15 +330,13 @@ impl Coordinator<'_> {
                         elapsed_micros: began.elapsed().as_micros().min(u64::MAX as u128) as u64,
                     });
                 };
-                let mut selected = routing::factory_with_profiles(
-                    &request,
-                    &normalized.proposed_plan.template,
-                    profile,
-                    Some(&model.id),
-                    profiles,
-                )?;
-                selected.evidence_required =
-                    policy.evidence_required || normalized.proposed_plan.evidence_required;
+                // Bind the admitted model without rebuilding and losing the
+                // planner's validated node objectives and dependency graph.
+                let mut selected = normalized.proposed_plan;
+                for node in &mut selected.nodes {
+                    node.provider_model = Some(model.id.clone());
+                }
+                selected.evidence_required = policy.evidence_required || selected.evidence_required;
                 selected.resolved_models = self
                     .executor
                     .models
@@ -317,7 +348,6 @@ impl Coordinator<'_> {
                     .revision
                     .checked_add(1)
                     .context("plan revision overflow")?;
-                selected.routing_justification = normalized.proposed_plan.routing_justification;
                 plan = selected;
             } else {
                 blockers.extend(receipt.errors.clone());
@@ -380,9 +410,13 @@ impl Coordinator<'_> {
                 elapsed_micros: began.elapsed().as_micros().min(u64::MAX as u128) as u64,
             });
         }
-        let mut seen = BTreeSet::new();
-        let mut trigger = None;
-        let mut replans = 0;
+        let mut seen = recovered
+            .as_ref()
+            .map(|state| state.seen.clone())
+            .unwrap_or_default();
+        let mut trigger = recovered.as_ref().and_then(|state| state.trigger.clone());
+        let mut replans = recovered.as_ref().map_or(0, |state| state.replans);
+        let mut resumed_plan = resumed;
         let mut answer = None;
         let mut verification = "not_verified".to_owned();
         loop {
@@ -406,15 +440,19 @@ impl Coordinator<'_> {
                 seen.insert((plan.template.clone(), model.clone())),
                 "repeated adaptive plan/model pair rejected"
             );
-            self.observer
-                .plan(
-                    &request,
-                    &plan,
-                    analysis.as_ref(),
-                    trigger.as_ref(),
-                    &budget.consumption()?,
-                )
-                .await?;
+            if resumed_plan {
+                resumed_plan = false;
+            } else {
+                self.observer
+                    .plan(
+                        &request,
+                        &plan,
+                        analysis.as_ref(),
+                        trigger.as_ref(),
+                        &budget.consumption()?,
+                    )
+                    .await?;
+            }
             let mut execution_policy = policy.clone();
             execution_policy.evidence_required = plan.evidence_required || policy.evidence_required;
             if matches!(
@@ -425,12 +463,13 @@ impl Coordinator<'_> {
             }
             let executed = self
                 .executor
-                .execute_budgeted(
+                .execute_checkpointed(
                     &request,
                     &plan,
                     &execution_policy,
                     retained.clone(),
                     &budget,
+                    self.observer.checkpoints(),
                 )
                 .await;
             let reason = match executed {
