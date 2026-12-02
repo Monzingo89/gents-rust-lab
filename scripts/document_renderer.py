@@ -67,6 +67,277 @@ def validate(spec):
     return spec
 
 
+def normalize_legacy_page_spec(spec):
+    """Adapt the original single-page authoring shape to the current schema.
+
+    Early local agents emitted ``{"page": {"title", "description", "steps",
+    "materials"}}`` before the renderer's document contract was exposed to
+    them.  A later prompt used ``step_number`` and ``notes`` instead of
+    ``id``/``materials`` and added bounded per-step/source metadata. Preserve
+    either authored spelling as paragraphs, but only accept the narrow legacy
+    field set and types; all other shapes continue through the strict
+    validator unchanged.
+    """
+    if (
+        isinstance(spec, dict)
+        and set(spec) == {"title", "pages"}
+        and isinstance(spec.get("title"), str)
+        and isinstance(spec.get("pages"), list)
+    ):
+        normalized_pages = []
+        for entry in spec["pages"]:
+            if (
+                isinstance(entry, dict)
+                and {"description", "steps"}.issubset(entry)
+                and set(entry)
+                <= {"page_id", "description", "steps", "uncertainty_note"}
+                and isinstance(entry.get("description"), str)
+                and isinstance(entry.get("steps"), list)
+                and all(isinstance(step, str) for step in entry["steps"])
+                and (
+                    entry.get("page_id") is None
+                    or (
+                        isinstance(entry.get("page_id"), str)
+                        and len(entry["page_id"]) <= 100
+                    )
+                    or (
+                        isinstance(entry.get("page_id"), int)
+                        and not isinstance(entry.get("page_id"), bool)
+                    )
+                )
+                and (
+                    entry.get("uncertainty_note") is None
+                    or isinstance(entry.get("uncertainty_note"), str)
+                )
+            ):
+                paragraphs = [entry["description"], *entry["steps"]]
+                if entry.get("uncertainty_note"):
+                    paragraphs.append("Uncertainty: " + entry["uncertainty_note"])
+                page_id = entry.get("page_id")
+                page_title = (
+                    f"Page {page_id}"
+                    if isinstance(page_id, int) and not isinstance(page_id, bool)
+                    else page_id or spec["title"]
+                )
+                normalized_pages.append(
+                    {
+                        "title": page_title,
+                        "text": paragraphs,
+                        "drawing": [],
+                    }
+                )
+                continue
+            if not isinstance(entry, dict) or set(entry) != {"page"}:
+                return spec, False
+            normalized, changed = normalize_legacy_page_spec(entry)
+            if not changed or not isinstance(normalized, dict):
+                return spec, False
+            pages = normalized.get("pages")
+            if not isinstance(pages, list):
+                return spec, False
+            normalized_pages.extend(pages)
+        if not normalized_pages:
+            return spec, False
+        return {"title": spec["title"], "pages": normalized_pages}, True
+    if isinstance(spec, dict) and "page" not in spec and {
+        "page_id",
+        "title",
+        "description",
+        "steps",
+        "image_reference",
+        "uncertainty_note",
+    }.issuperset(spec) and {"title", "description", "steps"}.issubset(spec):
+        page_id = spec.get("page_id")
+        title = spec.get("title")
+        description = spec.get("description")
+        steps = spec.get("steps")
+        image_reference = spec.get("image_reference")
+        uncertainty = spec.get("uncertainty_note")
+        if (
+            (page_id is not None and not isinstance(page_id, str))
+            or not isinstance(title, str)
+            or not isinstance(description, str)
+            or not isinstance(steps, list)
+            or (image_reference is not None and not isinstance(image_reference, str))
+            or (uncertainty is not None and not isinstance(uncertainty, str))
+            or any(
+                not isinstance(step, dict)
+                or set(step) - {"id", "step_number", "description", "visual_reference"}
+                or not isinstance(step.get("id", step.get("step_number")), int)
+                or isinstance(step.get("id", step.get("step_number")), bool)
+                or not isinstance(step.get("description"), str)
+                or (
+                    step.get("visual_reference") is not None
+                    and not isinstance(step.get("visual_reference"), str)
+                )
+                for step in steps
+            )
+        ):
+            return spec, False
+        paragraphs = [description]
+        if image_reference:
+            paragraphs.append("Reference image: " + image_reference)
+        paragraphs.extend(
+            (
+                f"Step {step.get('id', step.get('step_number'))}: {step['description']}"
+                + (
+                    f" (Reference: {step['visual_reference']})"
+                    if step.get("visual_reference")
+                    else ""
+                )
+            )
+            for step in steps
+        )
+        if uncertainty:
+            paragraphs.append("Uncertainty: " + uncertainty)
+        return {
+            "title": title,
+            "pages": [{"title": title, "text": paragraphs, "drawing": []}],
+        }, True
+    if isinstance(spec, dict) and "page" not in spec and {
+        "title",
+        "description",
+        "steps",
+    }.issubset(spec) and set(spec) <= {
+        "page_id",
+        "title",
+        "description",
+        "elements",
+        "steps",
+        "uncertainty",
+    }:
+        # Some local workers emit the page fields at the document root and
+        # include element colors/structured step numbers. Reuse the checked
+        # page adapter below instead of weakening the strict current schema.
+        page = {key: value for key, value in spec.items() if key != "page_id"}
+        normalized, changed = normalize_legacy_page_spec({"page": page})
+        if changed:
+            return normalized, True
+        return spec, False
+    if not isinstance(spec, dict) or set(spec) != {"page"}:
+        return spec, False
+    page = spec.get("page")
+    if not isinstance(page, dict) or set(page) - {
+        "title",
+        "description",
+        "steps",
+        "materials",
+        "elements",
+        "instructions",
+        "notes",
+        "estimated_time",
+        "uncertainty",
+        "dimensions",
+        "lego_instruction_notes",
+    }:
+        return spec, False
+    title = page.get("title")
+    description = page.get("description")
+    steps = page.get("steps", [])
+    materials = page.get("materials", [])
+    elements = page.get("elements", [])
+    instructions = page.get("instructions", [])
+    notes = page.get("notes")
+    estimated_time = page.get("estimated_time")
+    uncertainty = page.get("uncertainty")
+    dimensions = page.get("dimensions")
+    lego_instruction_notes = page.get("lego_instruction_notes")
+    if (
+        not isinstance(title, str)
+        or not isinstance(description, str)
+        or not isinstance(steps, list)
+        or not isinstance(materials, list)
+        or not isinstance(elements, list)
+        or not isinstance(instructions, list)
+        or (notes is not None and not isinstance(notes, str))
+        or (estimated_time is not None and not isinstance(estimated_time, str))
+        or (uncertainty is not None and not isinstance(uncertainty, str))
+        or (
+            dimensions is not None
+            and (
+                not isinstance(dimensions, dict)
+                or set(dimensions) - {"width", "height", "aspect_ratio"}
+                or any(not isinstance(value, str) for value in dimensions.values())
+            )
+        )
+        or (
+            lego_instruction_notes is not None
+            and (
+                not isinstance(lego_instruction_notes, dict)
+                or set(lego_instruction_notes) - {"notes"}
+                or not isinstance(lego_instruction_notes.get("notes"), str)
+            )
+        )
+        or any(
+            not isinstance(step, dict)
+            or set(step) - {"id", "step_number", "description", "visual_reference"}
+            or not isinstance(
+                step.get("id", step.get("step_number")), int
+            )
+            or isinstance(step.get("id", step.get("step_number")), bool)
+            or not isinstance(step.get("description"), str)
+            or (
+                step.get("visual_reference") is not None
+                and not isinstance(step.get("visual_reference"), str)
+            )
+            for step in steps
+        )
+        or any(not isinstance(material, str) for material in materials)
+        or any(
+            not isinstance(element, dict)
+            or set(element) - {"id", "type", "description", "color"}
+            or not isinstance(element.get("id"), str)
+            or not isinstance(element.get("type"), str)
+            or not isinstance(element.get("description"), str)
+            or (
+                element.get("color") is not None
+                and not isinstance(element.get("color"), str)
+            )
+            for element in elements
+        )
+        or any(not isinstance(instruction, str) for instruction in instructions)
+    ):
+        return spec, False
+    paragraphs = [description]
+    paragraphs.extend(
+        (
+            f"Step {step.get('id', step.get('step_number'))}: {step['description']}"
+            + (
+                f" (Reference: {step['visual_reference']})"
+                if step.get("visual_reference")
+                else ""
+            )
+        )
+        for step in steps
+    )
+    if materials:
+        paragraphs.append("Materials: " + ", ".join(materials))
+    paragraphs.extend(
+        f"Element {element['id']}: {element['type']}"
+        + (f" ({element['color']})" if element.get("color") else "")
+        + f" — {element['description']}"
+        for element in elements
+    )
+    paragraphs.extend(instructions)
+    if notes:
+        paragraphs.append(notes)
+    if estimated_time:
+        paragraphs.append("Estimated time: " + estimated_time)
+    if uncertainty:
+        paragraphs.append("Uncertainty: " + uncertainty)
+    if dimensions:
+        paragraphs.append(
+            "Dimensions: "
+            + "; ".join(f"{key}: {dimensions[key]}" for key in sorted(dimensions))
+        )
+    if lego_instruction_notes and lego_instruction_notes.get("notes"):
+        paragraphs.append("LEGO instruction notes: " + lego_instruction_notes["notes"])
+    return {
+        "title": title,
+        "pages": [{"title": title, "text": paragraphs, "drawing": []}],
+    }, True
+
+
 def validate_shape(shape):
     fields = {
         "rect": {"x", "y", "width", "height"},
@@ -124,7 +395,8 @@ def render(source, output):
     raw = source.read_bytes()
     if len(raw) > 2_000_000:
         raise ValueError("page specification exceeds 2 MB")
-    spec = validate(json.loads(raw))
+    spec, normalized_legacy_page = normalize_legacy_page_spec(json.loads(raw))
+    spec = validate(spec)
     output.parent.mkdir(parents=True, exist_ok=True)
     staged = None
     try:
@@ -217,6 +489,7 @@ def render(source, output):
         "page_count": len(spec["pages"]),
         "bytes": output.stat().st_size,
         "quality_verified": False,
+        "normalized_legacy_page": normalized_legacy_page,
         "next": "pdf_inspect, then image_review; authoring is not independent QA",
     }
 

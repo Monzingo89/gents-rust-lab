@@ -54,7 +54,7 @@ TOOLS = {
     "files": "op: list|read|write; path: relative to run workspace; content for write",
     "pdf_inspect": "path:existing workspace PDF; page_start>=1; page_count:1..8; extract text, hash and render pages for independent review",
     "pdf_render": "source:agent-authored workspace JSON page specification; output:workspace PDF; deterministic text and vector rendering without shell or pdftk",
-    "image_review": "paths:1..2 workspace PNGs, question, optional max_tokens:64..1024; local hash-bound vision observations under the shared model lease",
+    "image_review": "paths:1..2 workspace PNG, JPEG or WebP images, question, optional max_tokens:64..1024; local hash-bound vision observations under the shared model lease",
     "shell": "command: run code/tests in isolated run workspace; timeout_seconds up to 3600; no network or home access",
     "resources": "Inspect free disk, system RAM, local model files, process usage, and secret-safe configured-integration status loaded from gitignored .env.local/.env.company",
     "skill_compose": "id, purpose, roles:[planner|worker], steps:[existing tool ids], instructions; save a declarative composition without expanding permissions",

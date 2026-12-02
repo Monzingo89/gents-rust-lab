@@ -15,7 +15,7 @@ staffing and methods within the current owner-approved scope.
    bind `allowed_vision_models`, `vision_profile_sha256` and `max_model_calls`.
    Current actor `image_review` grants remain separate. A model response or
    skill body cannot install them. Do not omit model_id to evade a frozen ceiling.
-3. Submit 1..2 actual workspace PNG paths, exact `expected_sha256` mapping for
+3. Submit 1..2 actual workspace PNG, JPEG or WebP paths, exact `expected_sha256` mapping for
    those paths, a bounded question and optional max_tokens in 64..1024. Prefer
    the full source and a hash-bound crop when both help review. Use current
    native capture/image receipts to preserve their provenance; a model's answer

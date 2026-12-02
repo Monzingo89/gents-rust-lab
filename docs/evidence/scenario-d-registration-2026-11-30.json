@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "kind": "owner_component_registration",
+  "observed_at": "2026-11-30",
+  "component_id": "f995cd27fa8782a9ee59fb84286e997ddfb01f39fd3a4284d0d40f769fdcf14c",
+  "origin_company": "mcp-workflow-check",
+  "source_sha256": "8a3ec5c2ca9ed65da60be122e0a1f740f2b739e3f98f97dbe8a4a4b7bc96e8a7",
+  "tests_sha256": "5986e39064b4d0a922b34bb963a877f1e84b111a574da9ff48a5db32ae755f51",
+  "api_sha256": "337a6eec5e59505b1527dcd712998c03f2357ae7697c0b29089a4c40d075f487",
+  "fresh_verification": {
+    "passed": true,
+    "stage": "acceptance",
+    "tests_count": 8,
+    "provider_cost_usd": 0,
+    "isolation": "macOS Seatbelt deny-default; separate compiler/runtime profiles; no network, home data, external writes or runtime subprocesses"
+  },
+  "registration": {
+    "status": "registered_for_owner_review",
+    "execution_authorized": false,
+    "promotion_authorized": false,
+    "idempotent_replay": true
+  },
+  "status_reconciliation": {
+    "status": "registered_for_owner_review",
+    "source_identity_current": true,
+    "api_identity_current": true,
+    "acceptance_identity_current": true
+  },
+  "negative_checks": {
+    "nonempty_request_body_http_status": 400,
+    "unknown_component_http_status": 400
+  },
+  "scope": "Current-source HTTP route exercised against an owner-owned sealed review package. This proves fresh sandbox verification, idempotent owner-scoped metadata registration and identity reconciliation only; no global MCP registration, run grant, component execution, promotion or complete Scenario D task is claimed."
+}

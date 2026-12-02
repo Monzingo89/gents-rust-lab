@@ -69,7 +69,7 @@ pub async fn run(
         if judge && !classify_output(models, journal, &mut body, revision).await? {
             return Ok(body);
         }
-        let mut packet = json!({"request":body["request"],"context":body["context"],"hardware":observation,"provider_tool_budget_usd":0,"task_accepted":false,"tools_available":[],"output_intent":body["output_intent"],"output_routing":"The output judge classifies intent independently; this is not execution or tool authorization."});
+        let mut packet = json!({"request":body["request"],"context":body["context"],"hardware":observation,"provider_tool_budget_usd":0,"task_accepted":false,"tools_available":[],"registered_capabilities":body["context"]["registered_capabilities"],"registered_capabilities_scope":body["context"]["registered_capabilities_scope"],"output_intent":body["output_intent"],"output_routing":"The output judge classifies intent independently; this is not execution or tool authorization."});
         if judge {
             packet["ceo_recommendation"] = body["recommendation"].clone();
             let intent: crate::output_routing::Intent =
@@ -202,6 +202,20 @@ pub async fn run(
         .copied()
         .collect::<Vec<_>>();
     let source_outputs = intent.source_outputs();
+    // An owner-attached image is already a bound source root. It does not need
+    // a public capture or crop stage merely because the output classifier
+    // preserved the source modality; those tools are required only when the
+    // task still needs to acquire image pixels.
+    let attached_image_source = body["context"]["planning_inputs"]["source_files"]
+        .as_array()
+        .is_some_and(|files| {
+            files.iter().any(|file| {
+                matches!(
+                    file["format"].as_str(),
+                    Some("jpg" | "jpeg" | "png" | "webp")
+                )
+            })
+        });
     let registered = crate::ceo_team::capabilities();
     let missing_source = source_outputs
         .iter()
@@ -215,6 +229,9 @@ pub async fn run(
     let unplanned_source = source_outputs
         .iter()
         .filter(|m| {
+            if **m == crate::output_routing::Modality::Image && attached_image_source {
+                return false;
+            }
             !body["context"]["proposal"]["assignments"]
                 .as_array()
                 .into_iter()
@@ -228,7 +245,7 @@ pub async fn run(
         })
         .copied()
         .collect::<Vec<_>>();
-    body["media_routing"] = json!({"modalities":intent.modalities,"generated_modalities":intent.generation_outputs(),"source_modalities":source_outputs,"legacy_generation_assumed":intent.generated_modalities.is_none(),"required_tools":required_media_tools,"missing_tools":missing_media,"unplanned_tools":unplanned_media,"missing_source_modalities":missing_source,"unplanned_source_modalities":unplanned_source,"selected_by":"independent_local_output_judge","execution_authorized":false,"scope":"Output kinds and generation/source distinction only. A registered source tool must still be planned; current runtime admission, owner scope and actual evidence remain required. No tool execution, grants or task certification."});
+    body["media_routing"] = json!({"modalities":intent.modalities,"generated_modalities":intent.generation_outputs(),"source_modalities":source_outputs,"bound_source_modalities":if attached_image_source {json!(["image"])} else {json!([])},"legacy_generation_assumed":intent.generated_modalities.is_none(),"required_tools":required_media_tools,"missing_tools":missing_media,"unplanned_tools":unplanned_media,"missing_source_modalities":missing_source,"unplanned_source_modalities":unplanned_source,"selected_by":"independent_local_output_judge","execution_authorized":false,"scope":"Output kinds and generation/source distinction only. A registered source tool must still be planned; current owner attachment roots may satisfy source provenance without acquisition. Runtime admission, owner scope and actual evidence remain required. No tool execution, grants or task certification."});
     let coverage_complete = review.coverage_complete(&body["context"]["proposal"])?;
     body["plan_review"] = json!({"contract_version":body["context"]["review_contract_version"],"coverage_required":coverage_required,"coverage_complete":coverage_complete,"scope":"Independent model opinion about the frozen proposed work, not verified execution, evidence, authority or task acceptance."});
     let state = if journal.current_revision()? != revision {
@@ -463,7 +480,7 @@ pub async fn assess(
     let observations =
         crate::role_probe::observations::for_actors(root, &app.config.agents, &app.model_pins)
             .await;
-    let context = json!({"review_contract_version":contracts::REVIEW_CONTRACT_VERSION,"user_brief":users,"planning_inputs":planning_inputs(&session),"proposal":session["proposal"],"proposal_sha256":crate::company_factory::digest(&session["proposal"])?,"media_capabilities":gents_local_mcp::media::capabilities(),
+    let context = json!({"review_contract_version":contracts::REVIEW_CONTRACT_VERSION,"user_brief":users,"planning_inputs":planning_inputs(&session),"proposal":session["proposal"],"proposal_sha256":crate::company_factory::digest(&session["proposal"])?,"media_capabilities":gents_local_mcp::media::capabilities(),"registered_capabilities":crate::ceo_team::capabilities().into_iter().collect::<Vec<_>>(),"registered_capabilities_scope":"Compiled local capability names are descriptive review metadata only; they do not grant a worker permission or execute a tool. Current owner approval, grants and runtime admission remain independent.",
         "available_actors":app.config.agents.iter().map(|a|&a.id).collect::<Vec<_>>(),"architecture_menu":menu,
         "configured_actor_models":{"actors":crate::planning_catalog::actor_models(&app.config.agents),"scope":crate::planning_catalog::ACTOR_MODEL_SCOPE},
         "model_observations":observations,"configured_max_run_seconds":app.config.max_run_seconds,"scope":"Architecture and proposed criterion coverage review only. No task solution, staffing rewrite, tool grant, execution, compliance verdict or task acceptance."});

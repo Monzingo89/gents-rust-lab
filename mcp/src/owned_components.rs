@@ -2,7 +2,7 @@
 //! not package promotion, model authority or a new global execution registry.
 use crate::{authority::Authority, workspace, Scope, ToolContext};
 use anyhow::{ensure, Context, Result};
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -144,6 +144,40 @@ fn prepare_with_cache(
         .into_iter()
         .find(|s| s.id == arguments["binding_id"] && s.actor == context.scope.actor)
         .context("owned invocation requires exact owner-frozen binding and actor")?;
+    let registration_table: Option<String> = context
+        .db
+        .query_row(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='owned_component_registrations'",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if registration_table.is_some() {
+        let registration: Option<(String, String)> = context
+            .db
+            .query_row(
+                "SELECT status,verification FROM owned_component_registrations WHERE component_id=?1",
+                [&spec.owner_declared_review_package_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((status, verification)) = registration {
+            ensure!(status != "revoked", "owned component registration revoked");
+            if status == "authorized_for_run" {
+                let verification: Value = serde_json::from_str(&verification)
+                    .context("owned component authorization is not valid JSON")?;
+                ensure!(
+                    verification["authorization"]["run_id"] == context.scope.run.to_string()
+                        && verification["authorization"]["actor"] == context.scope.actor,
+                    "owned component authorization is bound to another run or actor"
+                );
+                ensure!(
+                    verification["authorization"]["policy_revision"] == context.policy.revision,
+                    "owned component authorization policy epoch is stale"
+                );
+            }
+        }
+    }
     if spec.input_recipe.is_some() {
         let frozen: String = context.db.query_row(
             "SELECT digest FROM jobs WHERE run_id=?1",

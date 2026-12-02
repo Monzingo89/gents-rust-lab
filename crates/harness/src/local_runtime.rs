@@ -1000,6 +1000,12 @@ fn schema_for(system: &str) -> Option<Value> {
     {
         return Some(gents_local_mcp::proposals::author_schema());
     }
+    if system.starts_with("LOCAL_CAPABILITY_TEST_AUTHOR:") {
+        return Some(crate::capability_provisioning::test_author_schema());
+    }
+    if system.starts_with("LOCAL_CAPABILITY_SOURCE_AUTHOR:") {
+        return Some(crate::capability_provisioning::source_author_schema());
+    }
     if system.starts_with("RISK_POLICY:") {
         return Some(crate::release_policy::schema());
     }
@@ -2080,6 +2086,24 @@ fn focused_candidate_uses_the_same_strict_source_output_schema() {
     assert_eq!(full, focused);
     assert_eq!(focused["additionalProperties"], false);
     assert!(focused["properties"].get("prompt_profile").is_none());
+}
+
+#[test]
+fn capability_authors_use_strict_bounded_json_schemas() {
+    let tests = schema_for("LOCAL_CAPABILITY_TEST_AUTHOR: acceptance").unwrap();
+    let source = schema_for("LOCAL_CAPABILITY_SOURCE_AUTHOR: implementation").unwrap();
+    assert_eq!(tests["additionalProperties"], false);
+    assert_eq!(source["additionalProperties"], false);
+    assert_eq!(tests["required"], json!(["tests", "summary"]));
+    assert_eq!(source["required"], json!(["source", "summary"]));
+    assert_eq!(
+        tests["properties"]["tests"]["maxLength"],
+        crate::capability_provisioning::MAX_GENERATION_BYTES
+    );
+    assert_eq!(
+        source["properties"]["source"]["maxLength"],
+        crate::capability_provisioning::MAX_GENERATION_BYTES
+    );
 }
 
 fn intake_schema(system: &str, profiles: &[String]) -> Value {

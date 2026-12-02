@@ -85,6 +85,16 @@ prints correlation, timing and usage metadata rather than private proposal text.
 Reading the current revision does not relabel an older analysis from a previous
 revision as current; earlier receipts remain in the retained audit.
 
+When the retained owner request explicitly forbids tools (for example, a
+literal `no other ... tools` list), the host narrows the response schema and
+catalog to an exact empty `tools` array and an empty native source/artifact
+graph, then rechecks the boundary after decoding. The check accepts both the
+full retained task request and its compact prompt representation, so a model
+cannot bypass the owner fence by moving an operation into `native_contracts`.
+This does not infer a workflow or rewrite a model reply: a violating reply is
+rejected. Ordinary mentions of tools remain unrestricted, and an explicit
+owner `tool_ceiling` retains its existing behavior.
+
 The existing `resume_planning`, `stop_planning` and owner abandon operations remain
 authoritative. A partial or ambiguous native turn requires inspection and is
 never automatically replayed. Owner abandonment invalidates the pending revision
@@ -94,20 +104,27 @@ native call. Accepted model questions do not approve execution or complete work.
 
 ## Qualification and remaining work
 
-The first two real missing-input trials fail the unchanged task oracle: the
-selected local CEO classifies an unspecified report as clear/sufficient and
-continues into full planning. Both runs retain native receipts, negative review,
-context-preflight failure, terminal replay/restart checks and owned cleanup.
-The second controller also has an auxiliary false negative: it checks the final
-revision's analysis field after repairs, although the actual version-2 receipt
-is retained under the earlier audit revision. Its task clarification failure is
-independent of that observation error. Neither failed report is rewritten.
+The older November 28 missing-input trial remains retained as historical
+negative evidence: it used the earlier readiness profile and continued into
+planning. A source-matched rerun of the compact v2 missing-input case now
+passes. The local CEO returned `awaiting_owner_input` with the exact question
+`What is the content of the report that needs to be summarized?`, retained one
+validated understanding call, did not dispatch full planning, and left the
+canonical store unchanged across repeat, resume and restart probes. It took
+15.95 seconds and reported $0 provider fees. See the
+[source-matched missing-input report](../data/ceo-understanding-checks/3a89e93a-5ebe-40f5-92e7-c7a4abe78cef/native-requirements-missing-current/report.json).
 
-A separate frozen evaluation uses the shorter requirements-only instruction and
-reads the actual retained analysis receipt. The original task, literal oracle,
-model policy, call ceilings and deadlines remain unchanged. See the
-[portable verification record](../evidence/ceo-understanding-2026-11-28.json) for
-executed results and limits. Synthetic host tests are not native task acceptance.
+The fresh frozen clear-case trial now passes against the unchanged literal
+three-fact oracle. It used the actual v2 requirements-only analysis, ordinary
+planning, independent review, output judging and a bounded worker run. The CEO
+selected one local PM stage with `tools: []`, the candidate preserved all three
+supplied facts, the control status remained `ready_for_owner_review`, every
+replay/resume/restart check was unchanged, and reported provider fees were $0.
+The isolated run took 140.1 seconds and did not authorize work at the root
+request; execution was admitted only through the trial's existing owner gates.
+See the [portable verification record](../evidence/ceo-understanding-2026-11-30.json)
+for exact checks and limits. Synthetic host tests remain supplemental, not task
+acceptance.
 
 General input sufficiency, local model/prompt qualification, fit-aware recovery,
 in-flight crash recovery and all platform scenarios remain open. The shared

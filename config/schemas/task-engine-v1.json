@@ -410,6 +410,37 @@
         ],
         "type": "object"
       },
+      "InputReadiness": {
+        "additionalProperties": false,
+        "properties": {
+          "justification": {
+            "type": "string"
+          },
+          "required_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/$defs/InputStatus"
+          }
+        },
+        "required": [
+          "status",
+          "required_inputs",
+          "justification"
+        ],
+        "type": "object"
+      },
+      "InputStatus": {
+        "enum": [
+          "sufficient",
+          "discover",
+          "needs_owner"
+        ],
+        "type": "string"
+      },
       "WorkShape": {
         "enum": [
           "atomic",
@@ -460,6 +491,17 @@
       },
       "evidence_required": {
         "type": "boolean"
+      },
+      "input_readiness": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/InputReadiness"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Optional for legacy intake. This is an untrusted assessment, not proof\nthat any source exists or that retrieval has been authorized."
       },
       "relevant_literals": {
         "items": {

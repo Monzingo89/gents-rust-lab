@@ -1013,6 +1013,36 @@ async fn source_media_keeps_its_modality_without_requiring_a_generator_or_granti
 }
 
 #[tokio::test]
+async fn attached_image_root_satisfies_source_provenance_without_acquisition_stage() {
+    let mut input = body();
+    input["context"]["planning_inputs"] =
+        json!({"source_files":[{"format":"jpeg","id":"image-1"}]});
+    input["context"]["proposal"]["assignments"][0]["tools"] = json!(["image_asset:inspect"]);
+    let mut journal = Memory {
+        revision: Arc::new(AtomicU64::new(2)),
+        states: vec![],
+    };
+    let result = run(
+        &OutputModels(json!({"modalities":["text","image"],"generated_modalities":[]})),
+        &Hardware(AtomicUsize::new(0)),
+        &mut journal,
+        input,
+    )
+    .await
+    .unwrap();
+    assert_eq!(result["status"], "ready_for_owner_review");
+    assert_eq!(
+        result["media_routing"]["bound_source_modalities"],
+        json!(["image"])
+    );
+    assert!(result["media_routing"]["unplanned_source_modalities"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert_eq!(result["execution_authorized"], false);
+}
+
+#[tokio::test]
 async fn generated_media_still_requires_the_requested_engine_not_a_source_capture() {
     let mut input = body();
     input["context"]["proposal"]["assignments"][0]["tools"] = json!(["public_capture:page"]);

@@ -39,8 +39,27 @@ export async function ownedComponentSource(root,id){
  const text=bytes.toString('utf8');assert(Buffer.from(text).equals(bytes));
  return {component_id:id,origin_company:packet.context.company,source_sha256:packet.context.source_sha256,text};
 }
+// Private host review snapshot. This is the narrow input to a fresh sandbox
+// check; it never grants a tool, changes the immutable package or reaches the
+// browser/actor catalog.
+export async function ownedComponentReview(root,id){
+ const packet=await verifyComponentPackage(root,id);
+ const source=await readOwnedEvidence(root,`data/owned-rust-components/${id}/source.rs`,8192,true);
+ const acceptance=await readOwnedEvidence(root,`data/owned-rust-components/${id}/acceptance.rs`,8192,true);
+ assert.equal(hash(source),packet.context.source_sha256);
+ assert.equal(hash(acceptance),packet.files['acceptance.rs'].sha256);
+ const sourceText=source.toString('utf8'),acceptanceText=acceptance.toString('utf8');
+ assert(Buffer.from(sourceText,'utf8').equals(source)&&Buffer.from(acceptanceText,'utf8').equals(acceptance),'Component review bytes must be UTF-8');
+ const qualification=JSON.parse(await readOwnedEvidence(root,`data/owned-rust-components/${id}/qualification.json`,8*1024*1024,true));
+ assert(qualification.proof?.status==='PASS'&&qualification.proof?.source_is_local_model_authored===true&&qualification.proof?.provider_cost_usd===0,'Historical local qualification required');
+ assert.equal(qualification.proof.source_sha256,packet.context.source_sha256);
+ return {component_id:id,package_sha256:id,origin_company:packet.context.company,origin_fixture:packet.context.fixture_id,
+  source_sha256:packet.context.source_sha256,tests_sha256:packet.files['acceptance.rs'].sha256,
+  source:sourceText,acceptance:acceptanceText,
+  qualification:{status:qualification.proof.status,source_is_local_model_authored:qualification.proof.source_is_local_model_authored,provider_cost_usd:qualification.proof.provider_cost_usd}};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const {values}=parseArgs({options:{root:{type:'string'},source:{type:'string'}}});
+ const {values}=parseArgs({options:{root:{type:'string'},source:{type:'string'},review:{type:'string'}}});
  const root=values.root?pathToFileURL(resolve(values.root)+sep):new URL('../',import.meta.url);
- const result=values.source?await ownedComponentSource(root,values.source):await ownedComponentCatalog(root);assert(Buffer.byteLength(JSON.stringify(result))<=262144);console.log(JSON.stringify(result));
+ const result=values.review?await ownedComponentReview(root,values.review):values.source?await ownedComponentSource(root,values.source):await ownedComponentCatalog(root);assert(Buffer.byteLength(JSON.stringify(result))<=262144);console.log(JSON.stringify(result));
 }

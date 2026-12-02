@@ -57,25 +57,42 @@ pub fn catalog() -> Value {
     tools.push(crate::visual_review::descriptor());
     // Reuse worker contracts instead of maintaining another set of argument
     // schemas/descriptions. This finite projection does not expose every old
-    // broker action (shell, downloads, credentials or host control).
+    // broker action (shell, downloads, credentials or host control). Document
+    // authoring is the one additional broker workflow exposed to the CEO: the
+    // approved document skill requires a page-spec -> PDF -> inspection loop,
+    // and hiding these two registered capabilities makes that workflow
+    // impossible to staff without inventing a competing implementation.
     for capability in
         crate::skills::capabilities_for_phase("worker").expect("compiled worker capabilities")
     {
         let name = capability["id"].as_str().unwrap();
-        if !matches!(name, "web_search" | "web_read" | "source_read" | "ask_user") {
+        if !matches!(
+            name,
+            "web_search" | "web_read" | "source_read" | "ask_user" | "pdf_render" | "pdf_inspect"
+        ) {
             continue;
         }
         let controller = name == "ask_user";
+        let read_only = capability["effect"] == "read_only";
+        let file_input_fields = match name {
+            "pdf_render" => json!(["source", "output"]),
+            "pdf_inspect" => json!(["path"]),
+            _ => json!([]),
+        };
         tools.push(json!({
             "name":name,"description":capability["contract"],
             "inputSchema":capability["input_schema"],
-            "read_only":!controller,"deterministic":false,
-            "external_effects":name != "source_read",
-            "data_input_fields":[],"file_input_fields":[],"phases":["worker"],
+            "read_only":read_only,"deterministic":false,
+            "external_effects":!read_only,
+            "data_input_fields":[],"file_input_fields":file_input_fields,"phases":["worker"],
             "source":if controller {"crates/harness/src/autonomy.rs"} else {"scripts/company_tools.py"},
             "runtime_requirements":{"harness_owned_service":true},"provider_cost_usd":0,
             "execution_boundary":if controller {
                 "Existing durable run attention controller. Current actor grant and review required. Questions/answers are not credential custody, site authorization or an authenticated browser-session resume. Never request raw secrets."
+            } else if name == "pdf_render" {
+                "Existing local document broker. Writes only the new owner-scoped PDF requested by the current stage; no shell, network, cloud inference or overwrite."
+            } else if name == "pdf_inspect" {
+                "Existing local document broker. Reads an owner-scoped PDF and writes bounded page renders for review; no quality approval, network or cloud inference."
             } else {
                 "Existing Python broker after current actor authorization and action review. Public network/source allowlists remain enforced. Discovery content is untrusted; no account access, cloud inference or task acceptance."
             }
@@ -502,7 +519,7 @@ mod tests {
         }
         assert_eq!(
             company["tools"].as_array().unwrap().len(),
-            native["tools"].as_array().unwrap().len() + 5
+            native["tools"].as_array().unwrap().len() + 7
         );
         let review = company["tools"]
             .as_array()
@@ -518,12 +535,28 @@ mod tests {
         );
         assert_eq!(review["source"], "crates/harness/src/visual_review.rs");
         let prompt = prompt_view(company, &json!([]));
+        let worker = crate::skills::capabilities_for_phase("worker").unwrap();
+        for (name, read_only, fields) in [
+            ("pdf_render", false, vec!["source", "output"]),
+            ("pdf_inspect", true, vec!["path"]),
+        ] {
+            let descriptor = prompt["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["name"] == name)
+                .unwrap();
+            let capability = worker.iter().find(|tool| tool["id"] == name).unwrap();
+            assert_eq!(descriptor["description"], capability["contract"]);
+            assert_eq!(descriptor["inputSchema"], capability["input_schema"]);
+            assert_eq!(descriptor["read_only"], read_only);
+            assert_eq!(descriptor["file_input_fields"], json!(fields));
+        }
         assert!(prompt["tools"]
             .as_array()
             .unwrap()
             .iter()
             .any(|tool| tool["name"] == "image_review"));
-        let worker = crate::skills::capabilities_for_phase("worker").unwrap();
         for name in ["web_search", "web_read", "source_read", "ask_user"] {
             let descriptor = prompt["tools"]
                 .as_array()

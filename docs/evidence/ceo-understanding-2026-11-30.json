@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-30",
+  "slice": "CEO requirement analysis v2 with explicit owner no-tool boundary",
+  "status": "passed",
+  "source_report": "data/ceo-understanding-checks/3a89e93a-5ebe-40f5-92e7-c7a4abe78cef/native-requirements-clear-fence4/report.json",
+  "scope": "Real local clear-case trial using the existing CEO planning service, v2 requirements analysis, ordinary planning, independent review, output judging and bounded worker execution. The original three-fact request, literal oracle, model policy, call ceilings and deadlines were retained.",
+  "missing_input_trial": {
+    "status": "passed",
+    "source_report": "data/ceo-understanding-checks/3a89e93a-5ebe-40f5-92e7-c7a4abe78cef/native-requirements-missing-current/report.json",
+    "control_status": "awaiting_owner_input",
+    "question": "What is the content of the report that needs to be summarized?",
+    "elapsed_seconds": 15.949863167013973,
+    "provider_fees_usd": 0.0,
+    "binary_sha256": "8a3592028f6875600ffdc08bdc0e0ca360e4135d7e6a670ae94340c8eb482748",
+    "checks": {
+      "original_ask_retained": true,
+      "one_validated_understanding_call": true,
+      "versioned_readiness_received": true,
+      "no_full_planning_for_missing_intent": true,
+      "missing_input_not_invented": true,
+      "repeat_resume_restart_unchanged": true,
+      "binary_unchanged": true
+    }
+  },
+  "control_status": "ready_for_owner_review",
+  "elapsed_seconds": 140.11245308304206,
+  "root_request_intents": 5,
+  "native_roles": [
+    "understanding",
+    "planning",
+    "ceo",
+    "judge",
+    "output_judge"
+  ],
+  "native_call_count": 5,
+  "provider_fees_usd": 0.0,
+  "local_only": true,
+  "binary_sha256": "8a3592028f6875600ffdc08bdc0e0ca360e4135d7e6a670ae94340c8eb482748",
+  "checks": {
+    "expected_control_status": true,
+    "original_ask_retained": true,
+    "owner_criteria_not_fabricated": true,
+    "no_execution_authority": true,
+    "repeat_no_canonical_mutation": true,
+    "resume_no_canonical_mutation": true,
+    "no_jobs_from_root_command": true,
+    "root_call_bound": true,
+    "one_validated_understanding_call": true,
+    "understanding_packet_small_for_frozen_case": true,
+    "versioned_readiness_received": true,
+    "v2_admission_retained": true,
+    "native_packets_match": true,
+    "literal_three_facts": true,
+    "independent_execution_completed": true,
+    "worker_and_review_charged": true,
+    "restart_no_canonical_mutation": true,
+    "restart_same_control_status": true,
+    "freeze_unchanged": true,
+    "config_unchanged": true,
+    "binary_unchanged": true,
+    "within_frozen_time": true
+  },
+  "observed_candidate": "- The Alder rehearsal is scheduled for Wednesday.\n- The Willow checklist remains under review.\n- The Juniper release is approved.",
+  "limits": [
+    "This qualifies the frozen clear-case trial only, not arbitrary-task competence or all platform scenarios.",
+    "The older November 28 readiness trial remains historical negative evidence; the source-matched compact v2 missing-input rerun passed.",
+    "The isolated harness and model were separate from the incumbent sealed service; normal-URL activation of this binary is not claimed."
+  ]
+}

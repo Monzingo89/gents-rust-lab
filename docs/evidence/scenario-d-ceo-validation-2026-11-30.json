@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "ceo_capability_task_validation_boundary",
+  "observed_at": "2026-11-30",
+  "server": "http://127.0.0.1:8798",
+  "model_server_port": 8792,
+  "model": "Qwen3-8B Admin Judge",
+  "company": "mcp-workflow-check",
+  "planning_id": "e4e558cb-4d96-465f-9329-309fdb8e3611",
+  "task_request": "Use an owner-approved local capability to combine two integer ranges and retain the exact result.",
+  "owner_acceptance": ["Retain the exact native result"],
+  "attempts": [
+    {
+      "revision": 1,
+      "status": "failed",
+      "validation_error": "ready definition_of_done must preserve every owner-supplied acceptance criterion verbatim",
+      "model_output_sha256": "2f16a291e74742497d4a5e8d05b6c38bb5a3166117d3f93724c5a2b9013609d1",
+      "provider_cost_usd": 0
+    },
+    {
+      "revision": 2,
+      "status": "failed",
+      "validation_error": "Validated local requirement analysis rejected by the fixed intake contract.",
+      "provider_cost_usd": 0
+    }
+  ],
+  "runtime": {
+    "local_only": true,
+    "execution_authorized": false,
+    "policy_installed": false,
+    "tools_executed": false,
+    "task_accepted": false,
+    "private_probe_shutdown": "clean Ctrl+C; incumbent harness 8788 and Phi-4 8791 remained running"
+  },
+  "scope": "A real local Qwen3-8B CEO proposal and a normal owner clarification were rejected by unchanged acceptance/intake contracts. This verifies the fail-closed boundary and does not claim a ready plan, capability acquisition, native invocation or task completion."
+}

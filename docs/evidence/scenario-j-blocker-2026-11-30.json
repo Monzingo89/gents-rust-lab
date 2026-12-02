@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-30",
+  "scenario": "J-genuine-blocker",
+  "status": "blocked_preserved",
+  "command": "python3 scripts/task_graph_live.py --model qwen3-4b",
+  "source_report": "data/task-graph-live/b4650387-780d-4535-9363-c6f12bec1f9e/report.json",
+  "scope": "Current-source local graph diagnostic showing the registered workflow preserves an independently unverified blocker instead of promoting a generated answer. This is blocker-handling evidence, not a successful task result.",
+  "checks": {
+    "local_model_calls": true,
+    "criteria_unchanged": true,
+    "checkpoint_retained": true,
+    "budget_retained": true,
+    "blocked_status_persisted": true,
+    "verification_state_not_verified": true,
+    "false_success": false,
+    "paid_provider_calls": false
+  },
+  "measurements": {
+    "generative_model_calls": 2,
+    "embedding_calls": 0,
+    "tool_calls": 0,
+    "input_tokens": 1423,
+    "output_tokens": 627,
+    "memory_bytes": 4106305536,
+    "elapsed_micros": 12747759,
+    "actual_provider_cost_usd": 0
+  },
+  "observed_blocker": "Stage failed validation/provider: citation not in actual retrieved evidence",
+  "limits": [
+    "The diagnostic task used a bounded registered-workflow fixture, not an unseen production objective.",
+    "This does not qualify graph construction, RAG accuracy or Scenarios A-I.",
+    "The preserved blocked task remains open for a separate strategy/retrieval fix."
+  ]
+}

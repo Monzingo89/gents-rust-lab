@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "scenario": "D",
+  "scope": "Current-source local capability fork from acquisition through CEO selection, owner preparation, governed native execution and independent completion review.",
+  "observed_at": "2026-11-30",
+  "local_only": true,
+  "cloud_fallback": false,
+  "incumbent_services_untouched": true,
+  "operator_boundary": "The owner-side acquisition endpoint was invoked explicitly with a qualified local workflow report. The CEO selected the acquired function and execution graph; acquisition was not inferred from model text or auto-promoted.",
+  "acquisition": {
+    "report_directory": "data/mcp-workflow-check/0ae4ceb2-bfdb-4fa2-b9c8-d1053f3df937",
+    "component_id": "cf22acefdfa0751f04b3e6d24eca28bb9e46bb785369442d3dadbbcf8e01b4d1",
+    "source_sha256": "10790500612a7573eb0cc7718895b0c07b98d91eb0cba233b5b59d4a1e00ace8",
+    "api_sha256": "bca0a8d27b2ddef65243bf7c04187dd23d448a80230a6a7dc64d3a5769a04c3b",
+    "function": "merge_ranges",
+    "execution_authorized_at_acquisition": false,
+    "promotion_authorized_at_acquisition": false
+  },
+  "planning": {
+    "company": "mcp-workflow-check",
+    "parent_planning_id": "64652497-d6e6-4763-8ff2-ace6f715ee54",
+    "parent_status": "failed",
+    "parent_failure": "Local CEO inference failed; inspect local runtime diagnostics before retry",
+    "child_planning_id": "809efd65-0f2d-493f-b20f-c73696e2cbcb",
+    "child_revision": 4,
+    "child_status": "ready",
+    "child_body_sha256": "5b1c97505ddd54d40deb495be37bcf87cc2e0e5e36ac5455659059374c81aa43",
+    "fork_state": "planned",
+    "fork_envelope_sha256": "01e676f32a44d6f6cbbfb595801565a18efd8f9fe90842886dfd37257015ea21",
+    "owner_argument_data_sha256": "7ad1f888c523e0ce9acd2ccae35fc94e29e28a7ab768dd1bd6b08c729cf109c2",
+    "model_candidates": ["Qwen3-Coder-30B", "Qwen3.8-27B planning fallback"],
+    "rejected_repair_error": "each graph stage must own a source or output",
+    "ceo_selected_invocation": {
+      "id": "call0",
+      "component_id": "cf22acefdfa0751f04b3e6d24eca28bb9e46bb785369442d3dadbbcf8e01b4d1",
+      "function": "merge_ranges",
+      "arguments": [["1", "3"], ["4", "8"], ["7", "10"]]
+    },
+    "execution_authorized": false,
+    "promotion_authorized": false
+  },
+  "execution": {
+    "run_id": "a45a7078-4526-4bde-852b-2dc772d0e582",
+    "status": "completed",
+    "policy_revision": 1,
+    "actors": ["Engineer Gent", "PM Gent"],
+    "native_tool": "owned_rust_call",
+    "native_result": {"some": [["1", "10"]]},
+    "native_result_sha256": "8dc5bf6dc9af20663b750629f1e9569f1768e579a9945f759c33498d2504d996",
+    "native_input_sha256": "bbe225a97589eb051e24a89d5bd2ee745a6e20a9d1dfe62ab61608d48e37ddf3",
+    "source_isolation": "macOS Seatbelt deny-default; no network, home data, external writes or runtime subprocesses",
+    "provider_cost_usd": 0,
+    "local_model_replies": 8,
+    "event_count": 77,
+    "event_kinds_include": [
+      "authorization_context",
+      "call_started",
+      "call_completed",
+      "tool_started",
+      "tool_result",
+      "completion_review",
+      "completed"
+    ],
+    "artifact": {
+      "path": "output.json",
+      "sha256": "000e688c345fe78a1cf13b75d10287b527eabb5f0e9144d28295adf17d2266d9",
+      "bytes": 21,
+      "readback_matches_native_result": true
+    },
+    "independent_completion_review": "accepted",
+    "execution_promotion_authorized": false
+  },
+  "receipts": {
+    "run_directory": "data/companies/mcp-workflow-check/runs/a45a7078-4526-4bde-852b-2dc772d0e582",
+    "checkpoint_sha256": "e9d3fd8022d2beeca3883b91940e8e09bbb828a8c366422223a64c4f8ea0eced",
+    "autonomy_sha256": "2f37cbf9675e89590777de5c45f5a72372656ca9f3cdda4b02850fc2b20b44e9",
+    "native_call_sha256": "8c2f1514a0f3133faa03b3d8d3e9823f05b645141b7581229c332d3b423777f5",
+    "artifact_write_sha256": "b72457fbf528f833c72714540b6362da79b41d86d8eb842e7eeda2398a7e529a",
+    "artifact_read_sha256": "dacd061baf1f47fe7d98609297fa87a6638e75593401b1f12bb96c53255ccbd5"
+  },
+  "claims_not_made": [
+    "The capability was not autonomously invented or globally promoted.",
+    "The qualified package is fixture-scoped and does not establish general tool-provisioning competence.",
+    "This does not qualify every Scenario A-J or the ultimate arbitrary-objective definition of done."
+  ]
+}

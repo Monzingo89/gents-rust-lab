@@ -41,6 +41,11 @@ class VisionTools(unittest.TestCase):
             + b"\x00\x00\x00\x0dIHDR"
             + struct.pack(">II", 1200, 800)
         )
+        self.jpeg = self.work / "source.jpeg"
+        self.jpeg.write_bytes(
+            b"\xff\xd8\xff\xc0\x00\x11\x08\x00\x32\x00\x4b\x01\x01\x11\x00"
+            + b"\xff\xd9"
+        )
         self.binary = patch(
             "vision_tools.shutil.which", return_value="/trusted/llama-mtmd-cli"
         )
@@ -78,6 +83,21 @@ class VisionTools(unittest.TestCase):
         self.assertIn("not final task QA", result["authority"])
         with self.assertRaises(ValueError):
             observation(invocation, "<think>unfinished private scratchpad", 25)
+
+    def test_jpeg_uploads_are_accepted_for_local_visual_review(self):
+        invocation = LlamaCppVisionBackend().prepare(
+            self.root,
+            self.work,
+            {
+                "paths": ["source.jpeg"],
+                "question": "Review visible layout",
+                "expected_sha256": {
+                    "source.jpeg": hashlib.sha256(self.jpeg.read_bytes()).hexdigest()
+                },
+            },
+        )
+        self.assertEqual(invocation.images[0]["width"], 75)
+        self.assertEqual(invocation.images[0]["height"], 50)
 
     def test_traversal_symlinks_and_unbounded_requests_are_rejected(self):
         invalid_requests: list[dict[str, object]] = [

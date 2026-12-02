@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "scope": "Current-source route smoke only; no component acquisition or model inference",
+  "binary": "target/debug/gents-harness",
+  "bind": "127.0.0.1:8798",
+  "config": "config/mock.json",
+  "health": "ok",
+  "company_registration": "local owner registration succeeded",
+  "request": {
+    "method": "POST",
+    "path": "/api/companies/capability-smoke/planning/00000000-0000-4000-8000-000000000001/capabilities/acquire",
+    "body": {
+      "report_directory": "data/mcp-workflow-check/00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "http_status": 400,
+  "response_category": "missing_parent_planning_checkpoint",
+  "execution_authorized": false,
+  "promotion_authorized": false,
+  "provider_cost_usd": 0,
+  "process_shutdown": "clean Ctrl+C",
+  "limitation": "This route smoke proves dispatch and fail-closed parent admission, not a complete acquisition or CEO inference run."
+}

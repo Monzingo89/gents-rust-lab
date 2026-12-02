@@ -130,3 +130,49 @@ The latest current-source rerun also passes all fifteen static groups and all
 A subsequent live VS Code inspection shows five Rust diagnostics and no Python
 diagnostics in the unfiltered Problems panel. One unsaved Rust buffer is
 preserved; disk checks do not establish the contents of that buffer.
+
+### Current runtime split verification, November 30, 2026
+
+The current source passes `npm run check:python` for 181 first-party files and
+all fifteen configured Ruff, formatting, Pyright and Mypy checks. The current
+report is `data/python-checks/c0b311e7-2b72-48b6-8fbd-ba75304c318f/report.json`.
+A first
+combined `unittest` discovery from the development-only `.venv` ran 302 tests:
+299 passed and three errored before test bodies because that environment does
+not install the optional `torch`, `numpy` and `openpyxl` runtime packages. This
+is an unsupported mixed-environment invocation, not a source diagnostic.
+
+The supported split previously passed all eight audio tests in `.venv-media` and
+all 16 document tests in `.venv-inference`; the other 299 dependency-independent
+tests also passed in `.venv`. Python bytecode compilation for the first-party Python
+trees passes. No dependency was installed, no checker was weakened, and no
+model or network call was made. See the portable record in
+[the runtime evidence manifest](evidence/python-runtime-check-2026-11-30.json).
+
+The canonical test command is now `npm run test:python`. It routes the 294
+dependency-independent tests through `.venv`, the eight audio tests through
+`.venv-media`, and the 16 XLSX/document tests through `.venv-inference`; all
+318 pass. Running every test pattern through `.venv` remains an unsupported
+mixed-environment invocation and still reports only the three expected missing
+optional imports. No test is skipped and no diagnostic is suppressed. A live
+VS Code Problems-panel check currently reports no workspace problems; that
+editor observation complements, but does not replace, the reproducible checks
+above.
+
+### Current-source CEO completion smoke, November 30, 2026
+
+An isolated current-source harness accepted the same owner-preserved free-text
+task through the real CEO planning endpoint, retained a rejected local 4B
+proposal, then accepted the next local CEO proposal after the existing fixed
+schema checks. The host froze that ready proposal through the existing company
+intake, approval and governance boundaries and admitted the real ordered company
+run. The run emitted local inference start/end, authorization, stage acceptance,
+completion-review and terminal events and finished `completed` with zero
+provider cost. No external service, cloud fallback, tool, file or network
+operation was used. The portable record is
+`evidence/ceo-adaptive-completion-2026-11-30.json`.
+
+This is evidence for one bounded no-tool CEO-to-completion path, including a
+model-output rejection and retry. The test driver supplied the owner approval
+and policy installation after planning; it does not qualify dynamic tool
+provisioning, a worker MCP task, or the full browser approval path.

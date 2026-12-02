@@ -28,6 +28,14 @@ pub(crate) fn inventory_metadata(body: &Value) -> Vec<&Value> {
         .filter(|manifest| manifest["source_kind"] == "inventory_document")
         .collect()
 }
+pub(crate) fn image_metadata(body: &Value) -> Vec<&Value> {
+    body["source_files"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|manifest| manifest["source_kind"] == "image_reference")
+        .collect()
+}
 pub(crate) fn validate_inventory_sources(body: &Value, proposal: &Value) -> Result<()> {
     for source in proposal["native_contracts"]["sources"]
         .as_array()
@@ -107,27 +115,40 @@ pub(crate) fn prepare(incoming: &Value) -> Result<Prepared> {
             .and_then(|s| s.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
-        let (bytes, encoded, binary) = if extension == "json" && upload.path.ends_with(".json") {
-            ensure!(
-                upload.bytes_hex.is_none(),
-                "JSON attachments require exact UTF-8 text"
-            );
-            let text = upload.text.context("JSON attachment text required")?;
-            gents_local_mcp::functions::validate_table_text(&text)?;
-            json_total += text.len();
-            (text.as_bytes().to_vec(), text, false)
-        } else {
-            ensure!(
-                matches!(extension.as_str(), "csv" | "xlsx") && upload.text.is_none(),
-                "attach JSON tables or hex-encoded CSV/XLSX documents"
-            );
-            let encoded = upload
-                .bytes_hex
-                .context("CSV/XLSX attachment bytes_hex required")?;
-            let bytes = document_worker::unhex(&encoded)?;
-            ensure!(!bytes.is_empty(), "attached document is empty");
-            (bytes, encoded, true)
-        };
+        let image = matches!(extension.as_str(), "png" | "jpg" | "jpeg" | "webp");
+        let (bytes, encoded, binary, source_kind) =
+            if extension == "json" && upload.path.ends_with(".json") {
+                ensure!(
+                    upload.bytes_hex.is_none(),
+                    "JSON attachments require exact UTF-8 text"
+                );
+                let text = upload.text.context("JSON attachment text required")?;
+                gents_local_mcp::functions::validate_table_text(&text)?;
+                json_total += text.len();
+                (text.as_bytes().to_vec(), text, false, "table")
+            } else if image {
+                ensure!(
+                    upload.text.is_none(),
+                    "image attachments require hex-encoded bytes"
+                );
+                let encoded = upload
+                    .bytes_hex
+                    .context("image attachment bytes_hex required")?;
+                let bytes = document_worker::unhex(&encoded)?;
+                ensure!(!bytes.is_empty(), "attached image is empty");
+                (bytes, encoded, true, "image")
+            } else {
+                ensure!(
+                    matches!(extension.as_str(), "csv" | "xlsx") && upload.text.is_none(),
+                    "attach JSON tables or hex-encoded CSV/XLSX documents"
+                );
+                let encoded = upload
+                    .bytes_hex
+                    .context("CSV/XLSX attachment bytes_hex required")?;
+                let bytes = document_worker::unhex(&encoded)?;
+                ensure!(!bytes.is_empty(), "attached document is empty");
+                (bytes, encoded, true, "table")
+            };
         total += bytes.len();
         ensure!(
             total <= MAX_UPLOAD_BYTES && json_total <= 32768,
@@ -145,7 +166,11 @@ pub(crate) fn prepare(incoming: &Value) -> Result<Prepared> {
         let mut manifest = json!({"id":upload.id,"path":upload.path,"bytes":bytes.len(),"sha256":gents_local_mcp::digest(&bytes)});
         if binary {
             manifest["encoding"] = json!("hex");
-            manifest["source_kind"] = json!("inventory_document");
+            manifest["source_kind"] = json!(if source_kind == "image" {
+                "image_reference"
+            } else {
+                "inventory_document"
+            });
             manifest["format"] = json!(extension);
         }
         result.push((manifest, encoded));
@@ -153,7 +178,11 @@ pub(crate) fn prepare(incoming: &Value) -> Result<Prepared> {
     // All byte/count/identity checks precede process work. The caller has not
     // opened a planning transaction and nothing is retained on parser failure.
     for (manifest, encoded) in &mut result {
-        if manifest["encoding"] == "hex" {
+        if manifest["source_kind"] == "image_reference" {
+            let described =
+                document_worker::transform_image(&json!({"op":"inspect","source_hex":encoded}))?;
+            manifest["image"] = described;
+        } else if manifest["encoding"] == "hex" {
             let described = document_worker::transform(
                 &json!({"op":"inspect","format":manifest["format"],"source_hex":encoded}),
             )?;
@@ -360,6 +389,39 @@ mod tests {
             )))
             .unwrap(),
             bytes
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn image_preflight_retains_pixels_as_hash_bound_reference_metadata() {
+        let png = "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082";
+        let (root, db, id, mut body) = setup();
+        retain(
+            &db,
+            id,
+            &mut body,
+            &json!([{"id":"egg","path":"egg.png","bytes_hex":png}]),
+        )
+        .unwrap();
+        assert_eq!(body["source_files"][0]["source_kind"], "image_reference");
+        assert_eq!(body["source_files"][0]["format"], "png");
+        assert_eq!(body["source_files"][0]["image"]["source_width"], 1);
+        assert_eq!(body["source_files"][0]["image"]["source_height"], 1);
+        assert_eq!(image_metadata(&body).len(), 1);
+        assert!(!body.to_string().contains(png));
+        let run = Uuid::new_v4();
+        stage(
+            &db,
+            &root,
+            "one",
+            run,
+            &json!({"ceo_planning_id":id,"ceo_source_files":body["source_files"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read(root.join(format!("data/companies/one/runs/{run}/workspace/egg.png")))
+                .unwrap(),
+            document_worker::unhex(png).unwrap()
         );
         std::fs::remove_dir_all(root).unwrap();
     }

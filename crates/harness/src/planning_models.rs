@@ -106,9 +106,9 @@ impl Policy {
                 "invalid native selection adoption boundary"
             );
         }
-        // Only completed native, non-cutoff invalid proposals under this exact
-        // owner policy count. Operator text and unreceived calls do not count.
-        let count:i64=db.query_row("SELECT COUNT(*) FROM audit WHERE run_id=?1 AND kind='ceo_planning_completed' AND json_extract(body,'$.planning_model_selection.policy_sha256')=?2 AND json_extract(body,'$.status')='failed' AND json_type(body,'$.validation_error')='text' AND json_extract(body,'$.local_execution.finish_reason')='stop' AND json_extract(body,'$.local_execution.backend_pid')>0 AND (?3=1 OR json_extract(body,'$.revision')>=?3)",rusqlite::params![session,self.digest()?,i64::try_from(start)?],|row|row.get(0))?;
+        // Only completed native failures with a receipt under this exact owner
+        // policy count. Operator text and unreceived calls do not count.
+        let count:i64=db.query_row("SELECT COUNT(*) FROM audit WHERE run_id=?1 AND kind='ceo_planning_completed' AND json_extract(body,'$.planning_model_selection.policy_sha256')=?2 AND json_extract(body,'$.status')='failed' AND (?3=1 OR json_extract(body,'$.revision')>=?3) AND ((json_type(body,'$.validation_error')='text' AND json_extract(body,'$.local_execution.finish_reason')='stop' AND json_extract(body,'$.local_execution.backend_pid')>0) OR (json_extract(body,'$.inference_failure.code')='local_inference_failed' AND json_type(body,'$.inference_failure.receipt')='object' AND json_extract(body,'$.inference_failure.receipt.backend_pid')>0 AND json_extract(body,'$.inference_failure.receipt.port')>0))",rusqlite::params![session,self.digest()?,i64::try_from(start)?],|row|row.get(0))?;
         Ok((usize::try_from(count)?, phase))
     }
     pub fn select(
@@ -276,6 +276,40 @@ mod tests {
             db.execute(
                 "INSERT INTO audit VALUES('session','ceo_planning_completed',?1)",
                 [bad.to_string()],
+            )
+            .unwrap();
+        }
+        assert_eq!(p.failures(&db, "session").unwrap().0, 1);
+    }
+    #[test]
+    fn receipt_backed_local_inference_failures_advance_without_counting_undispatched_calls() {
+        let p = policy();
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE audit(run_id TEXT,kind TEXT,body TEXT)")
+            .unwrap();
+        let selection = json!({"policy_sha256":p.digest().unwrap()});
+        let dispatched = json!({
+            "revision": 1,
+            "status": "failed",
+            "planning_model_selection": selection,
+            "inference_failure": {
+                "code": "local_inference_failed",
+                "receipt": {"backend_pid": 123, "port": 8797}
+            }
+        });
+        let undispatched = json!({
+            "revision": 2,
+            "status": "failed",
+            "planning_model_selection": {"policy_sha256": p.digest().unwrap()},
+            "inference_failure": {
+                "code": "local_inference_failed",
+                "inference_dispatched": false
+            }
+        });
+        for body in [dispatched, undispatched] {
+            db.execute(
+                "INSERT INTO audit VALUES('session','ceo_planning_completed',?1)",
+                [body.to_string()],
             )
             .unwrap();
         }

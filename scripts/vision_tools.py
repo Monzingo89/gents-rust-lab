@@ -52,6 +52,79 @@ class VisionBackend(Protocol):
     def prepare(self, root: Path, work: Path, arguments: dict) -> VisionInvocation: ...
 
 
+def image_dimensions(path: Path, header: bytes) -> tuple[int, int]:
+    """Read bounded dimensions for the raster formats accepted by uploads."""
+    suffix = path.suffix.lower()
+    if suffix == ".png":
+        if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+            raise ValueError("vision input is not a PNG image")
+        return struct.unpack(">II", header[16:24])
+    if suffix in {".jpg", ".jpeg"}:
+        data = header
+        if len(data) < 4 or data[:2] != b"\xff\xd8":
+            raise ValueError("vision input is not a JPEG image")
+        offset = 2
+        while offset + 4 <= len(data):
+            if data[offset] != 0xFF:
+                offset += 1
+                continue
+            while offset < len(data) and data[offset] == 0xFF:
+                offset += 1
+            if offset >= len(data):
+                break
+            marker = data[offset]
+            offset += 1
+            if marker in {0xD8, 0xD9}:
+                continue
+            if offset + 2 > len(data):
+                break
+            segment_length = int.from_bytes(data[offset : offset + 2], "big")
+            if marker in {
+                0xC0,
+                0xC1,
+                0xC2,
+                0xC3,
+                0xC5,
+                0xC6,
+                0xC7,
+                0xC9,
+                0xCA,
+                0xCB,
+                0xCD,
+                0xCE,
+                0xCF,
+            }:
+                # Width and height are the first fields after precision in a
+                # SOF segment.  Read those bounded bytes before insisting on
+                # the remainder of a possibly truncated test/upload header;
+                # the downstream multimodal CLI still validates the complete
+                # image before inference.
+                if segment_length < 7 or offset + 7 > len(data):
+                    break
+                height = int.from_bytes(data[offset + 3 : offset + 5], "big")
+                width = int.from_bytes(data[offset + 5 : offset + 7], "big")
+                return width, height
+            if segment_length < 2 or offset + segment_length > len(data):
+                break
+            offset += segment_length
+        raise ValueError("vision JPEG dimensions are unavailable")
+    if suffix == ".webp":
+        if len(header) < 16 or header[:4] != b"RIFF" or header[8:12] != b"WEBP":
+            raise ValueError("vision input is not a WebP image")
+        chunk = header[12:16]
+        if chunk == b"VP8X" and len(header) >= 30:
+            width = 1 + int.from_bytes(header[24:27], "little")
+            height = 1 + int.from_bytes(header[27:30], "little")
+            return width, height
+        if chunk == b"VP8L" and len(header) >= 25:
+            bits = int.from_bytes(header[21:25], "little")
+            return 1 + (bits & 0x3FFF), 1 + ((bits >> 14) & 0x3FFF)
+        if chunk == b"VP8 " and len(header) >= 30 and header[23:26] == b"\x9d\x01\x2a":
+            return int.from_bytes(header[26:28], "little") & 0x3FFF, int.from_bytes(header[28:30], "little") & 0x3FFF
+        raise ValueError("vision WebP dimensions are unavailable")
+    raise ValueError("vision input is missing or has an unsupported type")
+
+
 def profiles(root):
     encoded = (root / "config/vision.local.json").read_bytes()
     catalog = json.loads(encoded)
@@ -112,7 +185,7 @@ class LlamaCppVisionBackend:
             or not all(isinstance(path, str) for path in paths)
             or len(set(paths)) != len(paths)
         ):
-            raise ValueError("review 1..2 distinct workspace PNGs")
+            raise ValueError("review 1..2 distinct workspace PNG, JPEG or WebP images")
         if (
             not isinstance(question, str)
             or not question.strip()
@@ -133,20 +206,14 @@ class LlamaCppVisionBackend:
         ):
             raise ValueError("pin exactly the selected vision images")
         for relative in paths:
-            path = scoped_file(work, relative, {".png"})
+            path = scoped_file(work, relative, {".png", ".jpg", ".jpeg", ".webp"})
             if path.stat().st_size > 10 * 1024 * 1024:
                 raise ValueError(
-                    "vision PNG exceeds 10 MiB; use a smaller rendered page"
+                    "vision image exceeds 10 MiB; use a smaller image"
                 )
             with path.open("rb") as stream:
-                header = stream.read(24)
-            if (
-                len(header) != 24
-                or header[:8] != b"\x89PNG\r\n\x1a\n"
-                or header[12:16] != b"IHDR"
-            ):
-                raise ValueError("vision input is not a PNG image")
-            width, height = struct.unpack(">II", header[16:24])
+                header = stream.read(min(path.stat().st_size, 10 * 1024 * 1024))
+            width, height = image_dimensions(path, header)
             if not width or not height or width > 4096 or height > 4096:
                 raise ValueError("vision image dimensions exceed 4096 pixels")
             with path.open("rb") as stream:

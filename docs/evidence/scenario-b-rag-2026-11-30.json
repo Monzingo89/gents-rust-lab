@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-30",
+  "scenario": "B-rag-task",
+  "status": "bounded_pass",
+  "command": "python3 scripts/task_engine_live.py --model qwen3-4b",
+  "scope": "Isolated current-source task-engine RAG trial with one pinned local Qwen3-4B call, a frozen source and literal answer oracle, followed by deterministic lookup and exact-cache repetition. This is not production profile admission or general routing competence.",
+  "checks": {
+    "local_model_pin_verified": true,
+    "source_grounded_answer": true,
+    "literal_oracle_passed": true,
+    "citation_bytes_retained": true,
+    "one_generative_call": true,
+    "no_tool_calls": true,
+    "exact_repeat_avoids_generation": true,
+    "paid_provider_calls": false,
+    "production_profile_admission": false,
+    "owned_process_cleanup": true
+  },
+  "answer": "Gerald Ford",
+  "verification_state": "citations_checked_answer_unverified",
+  "source": {
+    "source_id": "ford-library-paraphrase",
+    "revision": "2026-11-18-trial-v1",
+    "start_byte": 0,
+    "end_byte": 119,
+    "content_sha256": "835aad1be868083cd0eaa648ef7d740fd75b089591da56e5607241dd504e106a"
+  },
+  "model": {
+    "path": "models/qwen3-4b-instruct/Qwen3-4B-Q4_K_M.gguf",
+    "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+  },
+  "measurements": {
+    "rag_elapsed_micros": 8374306,
+    "rag_input_tokens": 666,
+    "rag_output_tokens": 281,
+    "rag_memory_bytes": 3925327872,
+    "generative_model_calls": 1,
+    "tool_calls": 0,
+    "exact_first_path": "deterministic_lookup",
+    "exact_repeat_path": "exact_answer_cache",
+    "exact_repeat_generative_calls": 0,
+    "actual_provider_cost_usd": 0,
+    "elapsed_seconds": 8.769622000050731
+  },
+  "binary_sha256": "8a3592028f6875600ffdc08bdc0e0ca360e4135d7e6a670ae94340c8eb482748",
+  "limits": [
+    "One fixed historical question and one source only.",
+    "The runtime reports citation bytes checked but factual accuracy remains unverified beyond the frozen literal oracle.",
+    "This does not qualify general RAG, model routing, or Scenarios C-J."
+  ]
+}

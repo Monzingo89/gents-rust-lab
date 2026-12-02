@@ -69,6 +69,53 @@ pub fn permitted_capabilities(constraints: &Value) -> Result<BTreeSet<String>> {
         })
         .collect())
 }
+
+/// Return whether the retained owner request explicitly forbids tool use.
+///
+/// This is intentionally conservative: ordinary mentions of tools are not a
+/// prohibition.  Only direct prohibitions (or a `no other ... tools` list)
+/// narrow the host capability set.  The CEO still chooses the actors and
+/// workflow; this is an owner boundary, not a workflow shortcut.
+pub fn owner_forbids_tools(task_request: &Value) -> bool {
+    let Some(text) = task_request["original_ask"]
+        .as_str()
+        .or_else(|| task_request["input"]["original_ask"].as_str())
+    else {
+        return false;
+    };
+    let lower = text.to_ascii_lowercase();
+    [
+        "no tools",
+        "without tools",
+        "do not use tools",
+        "don't use tools",
+        "do not use any tools",
+        "don't use any tools",
+    ]
+    .iter()
+    .any(|phrase| lower.contains(phrase))
+        || lower.find("no other").is_some_and(|start| {
+            let rest = &lower[start..];
+            rest.char_indices()
+                .take_while(|(index, _)| *index < 192)
+                .take_while(|(_, character)| !matches!(character, '.' | ';'))
+                .map(|(_, character)| character)
+                .collect::<String>()
+                .contains("tool")
+        })
+}
+
+/// Apply explicit owner tool prohibitions after the regular planning ceiling.
+pub fn permitted_capabilities_for_request(
+    constraints: &Value,
+    task_request: &Value,
+) -> Result<BTreeSet<String>> {
+    let mut allowed = permitted_capabilities(constraints)?;
+    if owner_forbids_tools(task_request) {
+        allowed.clear();
+    }
+    Ok(allowed)
+}
 pub fn validate_tool_ceiling(stages: &[Stage], constraints: &Value) -> Result<()> {
     if constraints.get("tool_ceiling").is_some() {
         let allowed = permitted_capabilities(constraints)?;
@@ -80,6 +127,14 @@ pub fn validate_tool_ceiling(stages: &[Stage], constraints: &Value) -> Result<()
             );
         }
     }
+    Ok(())
+}
+
+pub fn validate_owner_tool_boundary(stages: &[Stage], task_request: &Value) -> Result<()> {
+    ensure!(
+        !owner_forbids_tools(task_request) || stages.iter().all(|stage| stage.tools.is_empty()),
+        "CEO assignment exceeds the owner's explicit no-tool requirement"
+    );
     Ok(())
 }
 pub fn parse(proposal: &Value) -> Result<Vec<Stage>> {
@@ -381,6 +436,48 @@ mod tests {
             permitted_capabilities(&Value::Null).unwrap(),
             capabilities()
         );
+    }
+    #[test]
+    fn explicit_owner_no_tool_language_closes_the_capability_set() {
+        let request = json!({"original_ask":"Using only this note, add no other facts, files, tools or outside claims."});
+        assert!(owner_forbids_tools(&request));
+        assert!(owner_forbids_tools(&json!({
+            "input": {"original_ask": request["original_ask"]}
+        })));
+        assert!(permitted_capabilities_for_request(&Value::Null, &request)
+            .unwrap()
+            .is_empty());
+        let stages = vec![Stage {
+            actor: "Writer".into(),
+            task: "Write from retained input".into(),
+            tools: vec![],
+            acceptance: vec!["Preserve the supplied facts".into()],
+        }];
+        validate_owner_tool_boundary(&stages, &request).unwrap();
+        let mut with_tool = stages;
+        with_tool[0].tools.push("files:read".into());
+        assert!(validate_owner_tool_boundary(&with_tool, &request).is_err());
+    }
+
+    #[test]
+    fn ordinary_tool_mentions_do_not_close_the_capability_set() {
+        let request = json!({"original_ask":"Choose the right tool to inspect the local source."});
+        assert!(!owner_forbids_tools(&request));
+        assert!(!permitted_capabilities_for_request(&Value::Null, &request)
+            .unwrap()
+            .is_empty());
+    }
+    #[test]
+    fn bounded_no_other_tool_scan_is_utf8_safe() {
+        let within_bound = json!({
+            "original_ask": format!("no other {} tools", "é".repeat(80))
+        });
+        assert!(owner_forbids_tools(&within_bound));
+
+        let beyond_bound = json!({
+            "original_ask": format!("no other {} tools", "é".repeat(120))
+        });
+        assert!(!owner_forbids_tools(&beyond_bound));
     }
     #[test]
     fn frozen_owner_ceiling_is_enforced_again_at_policy_installation() {

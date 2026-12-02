@@ -143,6 +143,8 @@ impl ToolRepository for InstalledRepositories<'_> {
                         | "owned_rust_call"
                         | "table_document"
                         | "image_asset"
+                        | "pdf_render"
+                        | "pdf_inspect"
                         | "item_batch"
                         | "item_export"
                         | "transcript_match"

@@ -10,6 +10,7 @@ mod autonomy;
 mod banking;
 mod campaign;
 mod candidate_workflow;
+mod capability_provisioning;
 mod ceo_contracts;
 mod ceo_fastpath;
 mod ceo_planning;
@@ -54,9 +55,11 @@ mod office_activity;
 mod operator_answers;
 mod output_routing;
 mod oversight;
+mod owned_capability;
 mod owned_catalog;
 mod owned_inputs;
 mod owned_planning;
+mod owned_registration;
 mod owned_selection;
 mod owned_work;
 mod owner_staging;
@@ -2055,6 +2058,13 @@ async fn main() -> Result<()> {
         .route("/api/companies/{company}/tasks", post(task_operation).layer(DefaultBodyLimit::max(98304)))
         .route("/api/companies/{company}/planning", get(ceo_plan_list))
         .route("/api/companies/{company}/components",get(owned_component_list))
+        .route("/api/companies/{company}/components/acquire", post(owned_component_acquire))
+        .route("/api/companies/{company}/planning/{id}/capabilities/provision", post(capability_provision))
+        .route("/api/companies/{company}/components/{component_id}/register", post(owned_component_register))
+        .route("/api/companies/{company}/components/{component_id}/registration", get(owned_component_registration_status))
+        .route("/api/companies/{company}/components/{component_id}/registration/authorize", post(owned_component_registration_authorize))
+        .route("/api/companies/{company}/components/{component_id}/registration/revoke", post(owned_component_registration_revoke))
+        .route("/api/companies/{company}/planning/{id}/capabilities/acquire", post(owned_capability_acquire))
         .route("/api/companies/{company}/planning/{id}/blueprint", post(company_blueprint))
         .route("/api/companies/{company}/planning/{id}/prepare", post(company_prepare))
         .route("/api/companies/{company}/planning/{id}/prepare-guided", post(company_prepare_guided))
@@ -2146,7 +2156,7 @@ async fn main() -> Result<()> {
 
 async fn public_config(State(s): State<Shared>) -> Json<Value> {
     Json(
-        json!({"startup_id":std::env::var("GENTS_STARTUP_ID").ok(),"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"inventory_attachments":cfg!(target_os="macos"),"model_access_review":true,"planning_continuation":s.config.planning_model_policy.is_some(),"adaptive_initial_planning":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake_version":2,"planning_tool_ceiling":true,"planning_tool_capabilities":ceo_team::capabilities(),"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.","grounded_answers_enabled":s.config.task_answers.is_some(),
+        json!({"startup_id":std::env::var("GENTS_STARTUP_ID").ok(),"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"inventory_attachments":cfg!(target_os="macos"),"image_attachments":cfg!(target_os="macos"),"model_access_review":true,"planning_continuation":s.config.planning_model_policy.is_some(),"adaptive_initial_planning":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake_version":2,"planning_tool_ceiling":true,"planning_tool_capabilities":ceo_team::capabilities(),"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.","grounded_answers_enabled":s.config.task_answers.is_some(),
         "agents":planning_catalog::actor_models(&s.config.agents),
         "catalog_providers":s.config.judges.as_ref().map(|j|j.models.values().map(|c|c.model.provider.clone()).collect::<std::collections::BTreeSet<_>>()).unwrap_or_default(),
         "judges":s.config.judges.as_ref().map(|j|json!({"router_provider":j.router.provider,"router_model":j.router.model,"completion_provider":j.completion.provider,"completion_model":j.completion.model,"max_rounds":j.max_rounds,"max_calls":j.max_calls})),
@@ -2182,6 +2192,224 @@ async fn owned_component_list(
             )
         })
 }
+async fn owned_component_acquire(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(company): Path<String>,
+    Json(input): Json<Value>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    let Some(object) = input.as_object() else {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component acquisition requires report_directory".into(),
+        ));
+    };
+    if object.len() != 1 || !object.contains_key("report_directory") {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component acquisition accepts only report_directory".into(),
+        ));
+    }
+    let report_directory = input["report_directory"]
+        .as_str()
+        .ok_or((
+            StatusCode::BAD_REQUEST,
+            "component acquisition report_directory must be a string".into(),
+        ))?
+        .to_owned();
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        owned_catalog::acquire(&root, &company, &who, &report_directory).await
+    })
+    .await
+    .map(Json)
+    .map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            "Component acquisition failed owner and evidence checks; no execution or promotion authority granted."
+                .to_owned(),
+        )
+    })
+}
+async fn owned_component_register(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, component_id)): Path<(String, String)>,
+    Json(input): Json<Value>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    if !input.is_object() || input.as_object().is_some_and(|value| !value.is_empty()) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component registration accepts an empty JSON object; authority is host-controlled"
+                .into(),
+        ));
+    }
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        owned_registration::register(&root, &company, &who, &component_id).await
+    })
+    .await
+    .map(Json)
+    .map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            "Component could not be freshly verified for owner review; no execution or promotion authority granted.".to_owned(),
+        )
+    })
+}
+async fn owned_component_registration_status(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, component_id)): Path<(String, String)>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        owned_registration::status(&root, &company, &who, &component_id).await
+    })
+    .await
+    .map(Json)
+    .map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            "Component registration status unavailable; no execution or promotion authority granted."
+                .to_owned(),
+        )
+    })
+}
+async fn owned_component_registration_authorize(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, component_id)): Path<(String, String)>,
+    Json(input): Json<Value>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    let Some(object) = input.as_object() else {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component authorization requires run_id, actor and policy_revision".into(),
+        ));
+    };
+    if object.len() != 3
+        || !object.contains_key("run_id")
+        || !object.contains_key("actor")
+        || !object.contains_key("policy_revision")
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component authorization accepts only run_id, actor and policy_revision".into(),
+        ));
+    }
+    let run = input["run_id"]
+        .as_str()
+        .and_then(|value| Uuid::parse_str(value).ok())
+        .ok_or((
+            StatusCode::BAD_REQUEST,
+            "component authorization run_id must be a UUID".into(),
+        ))?;
+    let actor = input["actor"]
+        .as_str()
+        .ok_or((
+            StatusCode::BAD_REQUEST,
+            "component authorization actor must be a string".into(),
+        ))?
+        .to_owned();
+    let policy_revision = input["policy_revision"].as_u64().ok_or((
+        StatusCode::BAD_REQUEST,
+        "component authorization policy_revision must be an integer".into(),
+    ))?;
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        owned_registration::authorize(
+            &root,
+            &company,
+            &who,
+            &component_id,
+            run,
+            &actor,
+            policy_revision,
+        )
+        .await
+    })
+    .await
+    .map(Json)
+    .map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            "Component could not be authorized for the requested owner job; no promotion authority granted."
+                .to_owned(),
+        )
+    })
+}
+async fn owned_component_registration_revoke(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, component_id)): Path<(String, String)>,
+    Json(input): Json<Value>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    if !input.is_object() || input.as_object().is_some_and(|value| !value.is_empty()) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "component revocation accepts an empty JSON object".into(),
+        ));
+    }
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_registration::revoke(&root, &company, &who, &component_id)
+        .map(Json)
+        .map_err(|_| {
+            (
+                StatusCode::BAD_REQUEST,
+                "Component revocation unavailable; no execution or promotion authority granted."
+                    .to_owned(),
+            )
+        })
+}
+async fn owned_capability_acquire(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, id)): Path<(String, Uuid)>,
+    Json(input): Json<Value>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        owned_capability::acquire_and_plan(&s, &root, &company, &who, id, &input).await
+    })
+    .await
+    .map(Json)
+    .map_err(|error| {
+        (
+            StatusCode::BAD_REQUEST,
+            format!(
+                "Capability acquisition or CEO planning failed: {error}. No execution or promotion authority was granted."
+            ),
+        )
+    })
+}
+async fn capability_provision(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path((company, id)): Path<(String, Uuid)>,
+) -> std::result::Result<Json<Value>, ApiError> {
+    let who = owner(&s, &h).await?;
+    let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
+    owned_work::wait(async move {
+        capability_provisioning::provision(&s, &root, &company, &who, id).await
+    })
+    .await
+    .map(Json)
+    .map_err(|error| {
+        (
+            StatusCode::BAD_REQUEST,
+            format!(
+                "CEO capability provisioning failed: {error}. No execution or promotion authority was granted."
+            ),
+        )
+    })
+}
 async fn ceo_plan_read(
     State(s): State<Shared>,
     h: HeaderMap,
@@ -2189,9 +2417,13 @@ async fn ceo_plan_read(
 ) -> std::result::Result<Json<Value>, ApiError> {
     let who = owner(&s, &h).await?;
     let root = std::env::current_dir().map_err(|e| storage_error(e.into()))?;
-    ceo_planning::read(&root, &company, &who, id)
-        .map(Json)
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
+    let mut body = ceo_planning::read(&root, &company, &who, id)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+    owned_capability::attach(&root, &company, &who, id, &mut body)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+    capability_provisioning::attach(&root, &company, &who, id, &mut body)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+    Ok(Json(body))
 }
 async fn company_hardware(
     State(s): State<Shared>,

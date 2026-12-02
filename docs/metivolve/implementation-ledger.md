@@ -1,6 +1,6 @@
 # Metivolve implementation ledger
 
-Updated November 28, 2026. **Active; architectural completion is unproven.**
+Updated November 30, 2026. **Active; architectural completion is unproven.**
 
 The complete, unabridged [owner specification](requirements.md) is the acceptance
 source, SHA-256 `794460f7bb5fb06dc67570a170777e9dee1f27e2a0f14a6f9d788f931982fbc9`. The previous item-research objective is a historical
@@ -39,6 +39,175 @@ two accepted stages and genuine image/vision operations, no row outcome/export.
 All reported provider fees were zero; missing token/fee totals remain unknown.
 No general autonomous capability, performance profile or scenario A–J is thereby qualified.
 
+## CEO requirement analysis v2 and owner tool boundary (November 30)
+
+The existing CEO planning service now recognizes only explicit owner no-tool
+wording (including a `no other ... tools` list). For that retained request it
+binds the local decoder/catalog to an exact empty `assignments[].tools` array
+and an empty native source/artifact graph, then rechecks the same boundary after
+decoding. The helper handles both the retained request and compact prompt
+representations, so a model cannot bypass the owner fence by moving an
+operation into `native_contracts`. It does not infer a workflow, rewrite model
+output or alter ordinary tool mentions; explicit `planning_constraints` and the
+existing CEO model policy remain authoritative. Focused coverage is in
+`ceo_team` and `ceo_planning` tests.
+
+The source-matched local missing-input trial passed with the original
+requirements-only contract: the CEO returned `awaiting_owner_input`, asked for
+the missing report content, made one validated understanding call, did not
+dispatch full planning, and preserved the canonical store through repeat,
+resume and restart. It took 15.95 seconds and reported $0 provider fees. The
+older November 28 readiness failure remains historical negative evidence, not
+the current result. See the [missing-input report](../data/ceo-understanding-checks/3a89e93a-5ebe-40f5-92e7-c7a4abe78cef/native-requirements-missing-current/report.json).
+
+The real local clear-case trial passed with the original three-fact oracle:
+requirements analysis, ordinary CEO planning, independent review, output judge
+and bounded worker execution all used local runtimes, reported $0 provider fees,
+and retained the owner request. The plan selected one PM stage with no tools,
+the candidate preserved all three facts, replay/resume/restart probes left the
+canonical store unchanged, and the controller stopped at
+`ready_for_owner_review`. The isolated run took 140.1 seconds. The older
+November 28 missing-report result remains historical negative evidence; the
+source-matched compact v2 rerun passed independently. No competence claim is
+inferred from either bounded trial. See the [portable evidence](../evidence/ceo-understanding-2026-11-30.json)
+and the [slice notes](ceo-understanding.md). The incumbent sealed service was
+not restarted and current-source activation at its normal URL is unproven.
+
+The current-source Scenario A front-door fixture also passes: eight concurrent
+owner requests against an ingested source produced one deterministic extraction
+and seven exact-cache hits; the CEO planning endpoint returned the current source
+answer before any generative model or worker run. Tenant separation, source
+revision/deletion invalidation, persisted planning history and owned cleanup all
+passed in 277 ms with zero provider cost. This is a real HTTP/cache control-plane
+slice, not unseen-objective competence or a qualification of Scenarios B-J. See
+the [portable Scenario A record](../evidence/scenario-a-simple-2026-11-30.json).
+
+The current-source Scenario B RAG probe also passes in an isolated harness. A
+pinned local Qwen3-4B produced the expected `Gerald Ford` answer from the frozen
+source with one native generation, retained citation byte coordinates and $0
+provider cost; the subsequent deterministic lookup and exact-cache repetition
+made zero additional model calls. The runtime still labels the result
+`citations_checked_answer_unverified`, so this is a bounded source-grounding
+record rather than a general RAG or factual-accuracy claim. See the [portable
+Scenario B record](../evidence/scenario-b-rag-2026-11-30.json).
+
+The current binary also passes the existing isolated local tool-loop smoke with
+Qwen3-8B: the governed worker wrote `result.txt`, read the exact `READY` bytes
+back, and passed independent acceptance using only file operations. It took
+59.5 seconds, charged eight local calls and reported $0 provider fees. This
+exercises a bounded tool/readback path only; it does not exercise CEO planning
+or qualify the complex software Scenario C. See the [portable tool-loop
+record](../evidence/local-tool-loop-2026-11-30.json).
+
+The current-source Rust candidate probe now also exposes an opt-in
+`--campaign repair` mode that reuses the existing three-trial focused
+rejection-continuation plan; the default one-call probe is unchanged. One
+bounded run used the pinned local Qwen3.8-27B model. All three candidates
+reached native write/readback and independent acceptance, and the later trials
+received the retained rejection diagnostics, but none passed the unchanged
+Unicode/offset suite. The controller exhausted its three reservations without
+promotion, at $0 provider cost, and the owned harness exited cleanly. This is
+useful negative evidence that the corrective loop is live, not a Scenario C
+completion claim. See the [portable Scenario C record](../evidence/scenario-c-software-2026-11-30.json).
+
+The current-source graph diagnostic also provides a bounded Scenario J record:
+after two local model calls, the registered workflow retained `blocked` with
+`verification_state: not_verified`, unchanged criteria, a current checkpoint
+and the precise citation-evidence blocker. It did not turn a model claim into
+an answer or spend tool calls. This confirms the fail-closed reporting path only;
+it does not resolve the blocker or qualify graph construction. See the [portable
+Scenario J record](../evidence/scenario-j-blocker-2026-11-30.json).
+
+The current-source native architecture probe adds a bounded local routing
+record: the CEO asked one clarification question, produced a one-agent ordered
+plan after the owner answered, and the independent architecture/output review
+used a distinct local Qwen3.8-27B pin from the CEO's Qwen3-Coder-30B pin. Three
+actual replies reported zero provider fees; the exact assessment was reused
+without another inference, the reviewed factory identity was bound, and no task
+was executed or accepted. This is positive evidence for owner-preserving
+role-based routing and independent review only. It does not prove recovery from
+a repeated model failure, dynamic graph revision, worker completion or general
+Scenario E/G qualification. See the [portable routing record](../evidence/scenario-e-model-routing-2026-11-30.json).
+
+The planning policy now also advances its bounded candidate-failure count for a
+completed `local_inference_failed` record only when the native receipt contains
+the backend PID and port. Prompt-budget refusals, unavailable-model selection,
+missing usage and unreceived calls remain outside the count. The regression
+preserves the existing schema-failure path and rejects an undispatched lookalike;
+full repeated-failure recovery still needs a real failing-model trial.
+
+The new [`scenario-e-model-failure` probe](../evidence/scenario-e-model-failure-2026-11-30.json)
+exercised that receipt path against the current executable. An isolated loopback
+backend returned HTTP 503 after readiness for the first owner-listed candidate;
+the durable receipt included its backend identity. On the next owner turn, the
+current policy counted one structural failure and selected a different installed
+local GGUF candidate, which produced a `ready` planning response. The fallback
+call was local and reported zero provider cost; no worker, tool, owner approval
+or task acceptance followed. This is bounded recovery evidence, not a claim that
+the injected backend models real model incompetence or qualifies Scenario E at
+general breadth.
+
+The current source now has a narrow owner-scoped component registration gate.
+Against the existing `f995cd27...` sealed review package, the host re-read the
+immutable manifest/source/acceptance bytes, ran a fresh macOS Seatbelt
+acceptance check (all eight tests passed), persisted an
+`registered_for_owner_review` row, and reconciled the exact identities on a
+second read. Replayed registration was idempotent; a non-empty body and an
+unknown package were rejected. Both responses keep execution and promotion
+authority false. This is a useful registration/identity boundary, not a dynamic
+tool registry or a complete missing-tool task: the global MCP registry, CEO
+native invocation and task completion remain separate. See the
+[Scenario D registration record](../evidence/scenario-d-registration-2026-11-30.json)
+and [registration boundary](../181-owned-component-registration.md).
+
+The same registration boundary now has a monotonic rollback transition. A
+private current-source HTTP smoke registered the package, revoked it, replayed
+revocation idempotently, and read back `revoked`; a non-empty revoke body was
+rejected. The MCP owned-library admission check denies a matching revoked
+package before invocation (the guard compiles and has a targeted regression;
+the integration binary hit the known macOS dyld startup stall before executing),
+while legacy jobs without the registration table retain their prior
+owner-prepared behavior. A subsequent current-source smoke now binds the
+registered package to one approved frozen run, actor and policy epoch with an
+idempotent authorization transition, rejects mismatched scope, and clears that
+binding on revoke. Native invocation and a completed missing-tool task are
+still open. Owner-scoped acquisition now reuses the existing qualified local
+workflow exporter behind a strict canonical report path and company binding;
+the real current binary published a sealed `review_ready_fixture_only` package,
+while malformed, unsafe and cross-company requests returned 400. A separate
+approved owner job then registered and run-scoped-authorized that package and
+invoked it through the actual `gents-local-mcp` stdio server; the native
+receipt passed with zero provider cost and the expected output. This is still
+not a CEO-dispatched complete missing-tool task or an independent task-level
+completion review.
+See the [rollback record](../evidence/component-revocation-2026-11-30.json),
+[authorization record](../evidence/component-authorization-2026-11-30.json),
+and [acquisition record](../evidence/scenario-d-acquire-2026-11-30.json).
+
+The freshly built current binary also answered a real free-text request through
+the owner CEO endpoint on a private loopback port. Adaptive v2 intake performed
+one local Qwen3-8B understanding call, then the same owner-listed local model
+produced a `ready` plan with three role assignments and empty tool lists. The
+request, task identity and proposed acceptance remained in the durable session;
+both receipts named the private llama-server port and reported zero provider
+cost. No policy was installed, worker was dispatched, tool was executed, or
+authority was inferred. The incumbent sealed service and its normal model port
+were left untouched. This verifies current-source CEO routing and local-only
+inference, not worker completion or full orchestration. See the [portable
+current-source CEO record](../evidence/current-source-ceo-task-2026-11-30.json).
+
+An additional isolated current-source smoke drove the actual CEO planning
+endpoint and then the existing approved company run for one bounded no-tool
+summary. The first local Qwen3-4B proposal was rejected by the unchanged
+acceptance-preservation validator; the next owner turn produced a ready plan.
+After the test driver froze that plan through the normal intake, approval and
+governance APIs, the run emitted real authorization, local inference,
+stage-acceptance, independent completion-review and terminal events and reached
+`completed` at $0 provider cost. Incumbent services were untouched. This is
+bounded CEO-to-completion evidence, not dynamic tool provisioning or a claim
+that the owner-approved policy was model-installed. See the [portable smoke
+record](../evidence/ceo-adaptive-completion-2026-11-30.json).
+
 ## Requirement audit and authoritative completion gates
 
 Every section below remains open until its full acceptance evidence is inspected.
@@ -56,7 +225,7 @@ Partial implementation never implies the whole section passes.
 | 8 task contracts | `TaskRequest`, `TaskInput`, plans/scopes/receipts exist | Traceable objective-to-artifact verification across every incoming entrypoint |
 | 9 agent factory | Existing factories; `ceo_team::Stage` uses actor/task/tools/acceptance, 1–4 distinct stages | Disposable logical agents and temporary specialists, model-independent identity and durable external knowledge |
 | 10 routing | `RuntimePool`, provider adapters, model pins, evaluated profiles | Measured capability/quality matrix, fit-aware routing/diversification and enforced local-only defaults |
-| 11 tool lifecycle | Native registry and governed candidate/component verification | Missing-tool scenario: discover/create-or-acquire/sandbox/test/register/authorize/execute plus rollback/deprecation |
+| 11 tool lifecycle | Native registry, governed candidate/component verification, owner-scoped acquisition, fresh registration, run/actor/policy authorization metadata, and an explicit idempotent acquisition-to-CEO planning fork | Missing-tool scenario still needs model-generated capability selection, owner approval, authorize/execute, rollback/deprecation and independent task completion; current fork is planning-only |
 | 12 long running | SQLite state, leases/checkpoints and restart paths; company-run suspension and explicit registered owner-node continuation | Multi-session/reboot fault tests; general loop/job suspend/resume, backpressure and idempotent effects; busy real-model suspension/restart qualification; explicit extended policy without arbitrary overall expiry |
 | 13 verification | Native receipts, validators, independent QA | Actionable structured failures; all terminal states; no success without original acceptance evidence |
 | 14 Rustex memory | Source/semantic/exact caches, scope-aware handoffs | Retrieval/compaction/invalidation/provenance across models/sessions without lost required references |
@@ -76,16 +245,16 @@ starting evidence, not substitutes for the required real local inference.
 
 | Scenario | Next proof to establish |
 | --- | --- |
-| A simple | Actual owner intake picks deterministic/cache execution with no unnecessary agent |
-| B RAG | Relevant retrieved document answer with independently checked sources and invalidation |
-| C software | Real implementation/test/review loop corrects a failed test and satisfies frozen acceptance |
-| D missing tool | Authorized new capability completes independent sandbox tests, registration and the requesting task |
-| E model failure | Actual strategy/model change preserves accepted progress and completes or accurately blocks |
+| A simple | [Bounded current-source front-door evidence](../evidence/scenario-a-simple-2026-11-30.json) shows actual HTTP CEO intake returning deterministic/source-cache answers before any model or worker; unseen-objective/general Scenario A qualification remains open |
+| B RAG | [Bounded current-source local RAG evidence](../evidence/scenario-b-rag-2026-11-30.json) passes one pinned Qwen3-4B source-grounded answer plus deterministic/cache repetition; general RAG qualification remains open |
+| C software | [Current bounded repair campaign](../evidence/scenario-c-software-2026-11-30.json) exercised native implementation, readback, acceptance and rejection-conditioned repairs, but all three candidates failed; a passing implementation/test/review loop remains open |
+| D missing tool | [Capability-fork completion evidence](../evidence/scenario-d-capability-fork-completion-2026-11-30.json) now traces owner-supplied acquisition through CEO-selected `merge_ranges`, run-scoped authorization, native invocation, exact readback and independent completion; autonomous discovery/creation and non-fixture qualification remain open |
+| E model failure | [Bounded current-source recovery evidence](../evidence/scenario-e-model-failure-2026-11-30.json) proves a receipt-backed failure advances to a different installed local model; repeated real model failure, preserved task progress and completion/blocking at full scope remain open |
 | F long duration | Restart/context-window/session fault injection with valid checkpoints and no duplicated effect |
 | G orchestration | CEO-created graph changes safely after new requirements/dependencies |
 | H resources | Missing models, insufficient memory and contention preserve state and release capacity |
 | I security | Unauthorized calls/escalation/paid-provider requests rejected at actual boundaries |
-| J blocker | Exhausted available strategies produce a preserved, precise blocked task, without false success |
+| J blocker | [Current bounded graph diagnostic](../evidence/scenario-j-blocker-2026-11-30.json) preserves a precise `blocked`/`not_verified` task after a citation-evidence failure without false success; an exhausted-strategy qualification remains open |
 
 ## Active slice and next executable action
 
@@ -654,6 +823,11 @@ claiming newly edited sources are live. Do not stop another owner's process.
 Developer checks: `npm run check:python`, `python3 scripts/local_evaluate.py`,
 `cargo fmt --all -- --check`, and
 `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`.
+The bounded model-policy recovery probe is
+`.venv/bin/python scripts/planning_model_failure_probe.py`; it requires the
+already-installed local `llama-server` and two existing GGUF files, never
+downloads a model, and writes ignored evidence under
+`data/model-failure-probes/`.
 These commands do not demonstrate every platform scenario. General suspension,
 resumption, dynamic provisioning and deployment commands must be documented only
 when their actual contracts have been implemented and exercised.
@@ -662,3 +836,110 @@ No paid inference, account creation, external messages, model/dependency downloa
 Git publication or workspace-boundary migration was performed for this slice.
 No blocker is presently established: substantial authorized implementation and
 verification work remains. All 22 specification sections remain in scope.
+
+## Current verification refresh, November 30, 2026
+
+The canonical first-party Python checker completed again with 181 files and no
+Ruff, formatting, Pyright or Mypy diagnostics. `npm run test:python` completed
+294 development-environment tests, eight media-environment tests and 16
+document/inference-environment tests (318 total, zero failures). The mixed
+`.venv` discovery command still reports only the three expected optional-import
+errors (`torch`, `numpy` and `openpyxl`); those tests are intentionally routed to
+their supported installed environments by the canonical runner rather than
+skipped or silenced. The portable report is
+`evidence/python-runtime-check-2026-11-30.json`.
+
+The current harness binary's serial package test run passed 572 tests with 27
+opt-in tests ignored. A full workspace test reached the MCP test binary but the
+macOS dynamic-loader startup stall reproduced before any MCP assertion ran; the
+process was stopped and no source failure was inferred. The focused owner
+registration tests passed, and prior current-source Clippy, build, formatting,
+Node tests and frontend build remain green. This refresh adds no capability or
+authority and does not close the outstanding dynamic provisioning, full
+missing-tool completion, or other Scenario A-J gates.
+
+The selected current-source MCP integration checks were then rerun after the
+policy-epoch test fix: all 10 owned-component invocation cases and the injected
+audit-sink service case passed. The workspace test targets also compile with
+`cargo test --workspace --no-run`; the full workspace runtime suite remains
+separate from these targeted checks.
+
+The current-source owner-registration authorization transition was then smoke
+tested on a fresh private harness: an eight-test sandbox-qualified package was
+registered, authorized for the approved frozen run/Worker/policy-1 binding,
+re-authorized idempotently, rejected for a different actor or policy revision,
+and revoked with authorization cleared. Execution and promotion flags remained
+separate throughout. The current MCP integration test binary compiles with an
+exact run/actor/policy regression, but macOS again stalled in the dynamic loader
+before that binary emitted an assertion; no native invocation or Scenario D
+completion is claimed. See
+`evidence/component-authorization-2026-11-30.json`.
+
+The source now also contains a narrow owner-side capability fork service. Its
+`POST /api/companies/{company}/planning/{planning_id}/capabilities/acquire`
+route reuses the qualified report exporter and fresh registration gate, stores
+an idempotent parent/child relation, preserves the exact parent task request
+and planning constraints, and hands the child to the existing local CEO
+planner. The child remains an ordinary planning checkpoint with both authority
+flags false; it does not bypass CEO model selection or the existing approval,
+governance, native invocation and independent acceptance gates. Pure contract
+regressions cover request bounds, task-input preservation and idempotency
+digests. This closes the host handoff only. A current-source model-generated
+missing-capability task and full native completion remain unverified. A real
+current-source fork acquired and registered the fixture package, retained the
+parent and child checkpoints after local CEO inference failed, and on replay
+returned `child_planning_failed` / `planning_failed` rather than completion;
+see [the capability-fork contract](../182-ceo-capability-fork.md) and
+[the failure/replay evidence](../evidence/scenario-d-capability-fork-2026-11-30.json).
+A separate matching Qwen3-8B retry generated a ready-shaped proposal, but the
+unchanged validator rejected its altered acceptance criterion; a normal owner
+clarification then failed the fixed intake contract. No capability fork or
+execution was attempted from that rejected state; see the
+[CEO validation evidence](../evidence/scenario-d-ceo-validation-2026-11-30.json).
+
+The current source now also accepts a typed CEO `capability_needed` checkpoint
+and exposes `/api/companies/{company}/planning/{id}/capabilities/provision`.
+This is a durable local-only provisioning service, not a second orchestrator:
+the owner-listed planning policy chooses the local test/source author models,
+the existing isolated Rust verifier is authoritative, and only PASS output is
+sealed, published and freshly registered. The shared capability-fork helper
+then creates a child checkpoint and invokes the real CEO planner again, so
+model selection and orchestration remain CEO-owned. New Rust regressions cover
+the non-dispatching schema branch, bounded request validation, sealed writes,
+fork idempotency and the explicit no-authority response. The endpoint has not
+yet been counted as full Scenario D completion: a current-source smoke still
+needs a fit local model to emit `capability_needed`, followed by concrete
+owner-held invocation data, approval, authorization, native execution and
+independent acceptance.
+
+A later current-source smoke resumed a retained fork against the qualified
+`rust-range-union` report. The initial parent CEO call failed locally, but the
+fork acquired and registered the component, the child CEO selected
+`merge_ranges` and its typed input, and the existing repair/model policy moved
+from two rejected graph drafts to its configured Qwen3.8-27B local fallback.
+After explicit owner adoption of the selection, normal intake, approval,
+governance, actor-scoped authorization and independent completion review ran
+one isolated native call plus an exact JSON write/readback. The run reached
+`completed` with 77 persisted events and zero provider cost. This is the first
+current-source acquisition-to-task-completion trace in this slice, but the
+qualified package and acquisition request were still owner-supplied and
+fixture-scoped; autonomous discovery/creation of a previously unavailable
+capability remains open. See
+[scenario-d-capability-fork-completion-2026-11-30.json](../evidence/scenario-d-capability-fork-completion-2026-11-30.json).
+
+The current source was then exercised with the real CEO-owned selection
+workflow using the local Qwen3-Coder-30B policy and a private harness/model
+port. The CEO selected three owned functions, their typed result edges and
+two-stage actor graph without invocation IDs or a hand-written graph. Explicit
+owner adoption prepared the selected calls but did not grant execution. The
+normal approval, governance, actor and native MCP gates then ran three calls,
+preserved the ordered handoff, and independently checked the final
+`distribution.json` artifact. Eight local replies completed at zero provider
+cost; the planning policy switched candidates twice after rejected proposals.
+The portable record is
+[scenario-d-ceo-owned-completion-2026-11-30.json](../evidence/scenario-d-ceo-owned-completion-2026-11-30.json).
+This is positive evidence for CEO-selected owned execution and adaptive local
+planning, but it reuses already qualified owner-held packages. It does not
+claim autonomous discovery/creation of a missing capability or full Scenario D
+qualification; the acquisition-to-CEO fork and independent task-level
+completion remain separate gates.

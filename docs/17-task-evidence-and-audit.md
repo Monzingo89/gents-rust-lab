@@ -68,7 +68,7 @@ Artifacts distinguish deterministic tool work (zero LLM calls/tokens) from model
 ## Verification
 
 ```sh
-python3 -m unittest discover -s scripts -p 'test_*.py'
+npm run test:python
 cargo test --workspace --locked
 python3 scripts/task_evidence_smoke.py
 ```

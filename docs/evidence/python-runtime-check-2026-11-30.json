@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "scope": "First-party Python runtime checks only; no model inference, network access, or dependency installation",
+  "static": {
+    "command": "npm run check:python",
+    "report": "data/python-checks/c0b311e7-2b72-48b6-8fbd-ba75304c318f/report.json",
+    "python_files": 181,
+    "checks": 15,
+    "passed": true,
+    "diagnostics": []
+  },
+  "syntax": {
+    "command": ".venv/bin/python -m compileall -q scripts mcp/media mcp/documents docs/companies docs/evidence",
+    "exit_code": 0
+  },
+  "runtime": {
+    "canonical": {
+      "command": "npm run test:python",
+      "tests": 318,
+      "passed": 318,
+      "errors": 0,
+      "environments": {
+        ".venv": 294,
+        ".venv-media": 8,
+        ".venv-inference": 16
+      },
+      "note": "The runner keeps optional media and document imports in their supported environments; no tests are skipped."
+    },
+    "default_environment": {
+      "command": ".venv/bin/python -m unittest discover -s scripts -p 'test_*.py'",
+      "tests": 302,
+      "passed": 299,
+      "errors": 3,
+      "errors_are_environment_only": true,
+      "missing_modules": ["torch", "numpy", "openpyxl"],
+      "note": "The development environment intentionally excludes optional media and document runtime dependencies. Use npm run test:python for the supported split."
+    },
+    "media_environment": {
+      "command": ".venv-media/bin/python -m unittest discover -s scripts -p 'test_audio_*.py'",
+      "tests": 8,
+      "passed": 8,
+      "errors": 0
+    },
+    "document_environment": {
+      "command": ".venv-inference/bin/python -m unittest discover -s scripts -p 'test_item_documents.py'",
+      "tests": 16,
+      "passed": 16,
+      "errors": 0
+    }
+  },
+  "source_changes_for_check": 2,
+  "provider_cost_usd": 0
+}

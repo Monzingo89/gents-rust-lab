@@ -1276,6 +1276,15 @@ mod tests {
         }
     }
     #[test]
+    fn prepared_owned_root_compiles_to_a_native_artifact() {
+        let inputs = json!([{"id":"call-identity-u64","tool":"owned_rust_call","arguments":{"binding_id":"call-identity-u64","arguments":["7"]}}]);
+        let raw = json!({"status":"ready","question":"","capability_mode":"native_graph_v2","input_owners":{"call-identity-u64":"Engineer Gent"},"definition_of_done":["Native receipt is written and read back"],"assignments":[{"actor":"Engineer Gent","tools":[],"task":"Invoke the retained component and save its native result","acceptance":["Native receipt is written and read back"]}],"native_contracts":{"sources":[],"artifacts":[{"path":"identity.json","source":"call-identity-u64","writer":"Engineer Gent","pointer":"/output","encoding":"json"}]}});
+        let (owned, _) = compile_input_owners(&raw, &inputs).unwrap();
+        let (scoped, _) = compile_graph_capabilities(&owned, &inputs).unwrap();
+        let (rooted, _) = compile_fixed_roots(&scoped, &inputs).unwrap();
+        compile_with_inputs(&rooted, &inputs).unwrap();
+    }
+    #[test]
     fn source_output_collision_is_rejected_during_planning_compilation() {
         let inputs =
             json!([{"id":"file-input","tool":"table_read_json","arguments":{"path":"input.json"}}]);

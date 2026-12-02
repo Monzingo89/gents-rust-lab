@@ -1,0 +1,73 @@
+{
+  "evidence_version": 1,
+  "observed_at": "2026-11-30",
+  "scope": "Current-source private CEO planning smoke; no worker execution or owner approval",
+  "source_revision": "52b69a8",
+  "source_dirty_at_build": true,
+  "server": "http://127.0.0.1:8799",
+  "model_server_port": 8792,
+  "company_id": "current-source-ceo-smoke-20261130",
+  "planning_id": "9c06c588-3540-4ce8-90dd-faf7031605e9",
+  "task_id": "dde35cca-2a17-4571-9dd9-0566593b876b",
+  "task": "Give a concise local-only plan for verifying that the repository lint checks pass.",
+  "request": {
+    "route": "POST /api/companies/{company}/planning/{id}",
+    "operation": "plan",
+    "version": 2,
+    "initial_planning": "adaptive",
+    "planning_mode": "reasoning",
+    "proposed_acceptance": [
+      "Return a bounded plan with explicit local-only validation steps."
+    ]
+  },
+  "result": {
+    "status": "ready",
+    "revision": 1,
+    "policy_installed": false,
+    "tools_executed": false,
+    "execution_authorized": false,
+    "task_accepted": false,
+    "assignments": [
+      "Lead Architect Gent",
+      "Engineer Gent",
+      "Compliance Security & QA Engineer"
+    ],
+    "assignment_tools": [[], [], []]
+  },
+  "local_inference": [
+    {
+      "phase": "understanding",
+      "model": "Qwen3-8B Admin Judge",
+      "provider": "local",
+      "backend_pid": 48155,
+      "port": 8792,
+      "cost_usd": 0.0,
+      "accepted_protocol": true
+    },
+    {
+      "phase": "planning",
+      "model": "Qwen3-8B Admin Judge",
+      "provider": "local",
+      "backend_pid": 48343,
+      "port": 8792,
+      "cost_usd": 0.0,
+      "finish_reason": "stop"
+    }
+  ],
+  "authority": {
+    "owner_approval": "not_requested",
+    "worker_execution": "not_started",
+    "promotion": "not_authorized"
+  },
+  "validation": [
+    "Current binary answered through the real CEO planning endpoint.",
+    "Both inference receipts identify the private local llama-server port.",
+    "The task request and proposed acceptance were retained in the session.",
+    "The incumbent sealed harness and its port 8791 were not stopped or restarted.",
+    "Provider-reported cost was zero; no cloud fallback was enabled."
+  ],
+  "limitations": [
+    "This smoke ends at a CEO ready plan and does not prove worker completion, MCP execution, or Scenario G orchestration.",
+    "The private current-source server was used so the normal incumbent URL was not changed."
+  ]
+}

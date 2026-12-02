@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "scope": "Current-source bounded native CEO clarification, local model routing, independent architecture review and factory binding; no task execution or completion claim",
+  "probe": {
+    "id": "5b526630-0742-4081-ae69-fb3c0f023b1c",
+    "planning_id": "882a5d04-e796-4da8-9ea2-07c22da9c21e",
+    "assessment_id": "b40d2149-a234-4205-a6ce-4c5d43c60d29",
+    "binary_sha256": "f79081570515ed7ce174a3e35e942049aed4986b6d70510fa2223392f080bfdb",
+    "config_sha256": "23b4f92d345691164eebb68202c55732f07c3d228234367542187a063ae04e28"
+  },
+  "intake": {
+    "first_turn": "question",
+    "second_turn": "ready",
+    "question_preserved_owner_intent": true,
+    "selected_architecture": "ordered",
+    "selected_agent_count": 1,
+    "selected_tools": [],
+    "factory_reference_bound": true
+  },
+  "local_inference": {
+    "actual_model_calls": 3,
+    "provider_fees_usd": 0,
+    "input_tokens": 6011,
+    "output_tokens": 2642,
+    "elapsed_ms": 199629,
+    "ceo_candidate_id": "coder_primary",
+    "ceo_model_sha256": "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad",
+    "judge_candidate_id": "reasoning_fallback",
+    "judge_model_sha256": "322e194ff79741c7baa497c240f677f54b201b0efab44ca8e50f122b39123482",
+    "distinct_weight_pins": true,
+    "all_replies_reported_local_execution": true
+  },
+  "result": {
+    "status": "ready_for_owner_review",
+    "execution_authorized": false,
+    "task_accepted": false,
+    "canonical_assessment_reused_without_second_inference": true,
+    "owned_processes_shutdown": true,
+    "provider_cost_usd": 0
+  },
+  "interpretation": {
+    "positive": "The current source preserves owner clarification, lets the CEO choose a minimal ordered plan, routes CEO and independent review to distinct local pins, and binds the reviewed architecture into the existing factory.",
+    "remaining_gap": "This does not inject a repeated model failure, prove a strategy change after accepted progress, execute a worker, or qualify general Scenario E/G autonomy."
+  }
+}

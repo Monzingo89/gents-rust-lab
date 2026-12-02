@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-30",
+  "slice": "isolated local model governed file loop",
+  "status": "passed",
+  "command": "npm run test:company:local",
+  "scope": "Current-source isolated Rust harness with one Qwen3-8B local model, run-scoped governance, native file write/read and independent byte-for-byte acceptance. This is a bounded tool-loop smoke, not CEO planning or general software capability.",
+  "task": "Create result.txt containing exactly READY, read it back, and finish citing the file.",
+  "checks": {
+    "local_model": "Qwen3-8B",
+    "admin_admission_allowed": true,
+    "write_receipt": true,
+    "readback_receipt": true,
+    "readback_text": "READY",
+    "only_files_tools": true,
+    "independent_acceptance": true,
+    "artifact_bytes_sha256_verified": true,
+    "paid_provider_calls": false,
+    "owned_process_cleanup": true
+  },
+  "measurements": {
+    "model_calls": 8,
+    "provider_cost_usd": 0.0,
+    "elapsed_seconds": 59.5,
+    "artifact_sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+  },
+  "binary_sha256": "8a3592028f6875600ffdc08bdc0e0ca360e4135d7e6a670ae94340c8eb482748",
+  "driver_sha256": "d528c230b90014dd430239eda211e233ae600c0523c8542086dfc784810c6aba",
+  "limits": [
+    "The smoke does not exercise the CEO planning path.",
+    "The task is a deterministic file fixture, not a complex software objective.",
+    "No Scenario C completion or general autonomy claim follows."
+  ]
+}

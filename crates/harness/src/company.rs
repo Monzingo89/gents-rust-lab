@@ -94,6 +94,7 @@ pub(crate) fn connect(root: &Path, company: &str, owner: &str, create: bool) -> 
         CREATE TABLE IF NOT EXISTS jobs(run_id TEXT PRIMARY KEY, intake TEXT NOT NULL, digest TEXT NOT NULL, approval TEXT, state TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, run_id TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS capabilities(id TEXT PRIMARY KEY, manifest TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'quarantined');
+        CREATE TABLE IF NOT EXISTS owned_component_registrations(component_id TEXT PRIMARY KEY, package_sha256 TEXT NOT NULL, source_sha256 TEXT NOT NULL, api_sha256 TEXT NOT NULL, tests_sha256 TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, registered INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS training(id TEXT PRIMARY KEY, manifest TEXT NOT NULL, state TEXT NOT NULL, review TEXT);
         CREATE TABLE IF NOT EXISTS milestones(id TEXT NOT NULL,run_id TEXT NOT NULL,title TEXT NOT NULL,agent TEXT NOT NULL,due_ms INTEGER,state TEXT NOT NULL,evidence TEXT NOT NULL,PRIMARY KEY(run_id,id));
         CREATE TABLE IF NOT EXISTS meetings(id TEXT PRIMARY KEY,run_id TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL);
@@ -125,7 +126,7 @@ pub(crate) fn connect(root: &Path, company: &str, owner: &str, create: bool) -> 
     Ok(db)
 }
 
-fn audit(db: &Connection, run: &str, kind: &str, body: Value) -> Result<()> {
+pub(crate) fn audit(db: &Connection, run: &str, kind: &str, body: Value) -> Result<()> {
     db.execute(
         "INSERT INTO audit(run_id,kind,body,created) VALUES (?1,?2,?3,?4)",
         params![run, kind, body.to_string(), crate::now_ms() as i64],

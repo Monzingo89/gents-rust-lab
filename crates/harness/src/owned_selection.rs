@@ -102,7 +102,7 @@ pub fn review(session: &Value, proposal: &Value) -> Result<Option<Value>> {
         eligible(session)
             && matches!(
                 proposal["status"].as_str(),
-                Some("question" | "selection_review")
+                Some("question" | "selection_review" | "capability_needed")
             ),
         "owned selection drafts require a non-dispatching discovery phase"
     );
@@ -112,7 +112,8 @@ pub fn review(session: &Value, proposal: &Value) -> Result<Option<Value>> {
         "owned selection draft exceeds bounds"
     );
     ensure!(
-        calls.is_empty() == (proposal["status"] == "question"),
+        calls.is_empty()
+            == (proposal["status"] == "question" || proposal["status"] == "capability_needed"),
         "clarification must have no calls; selection_review requires a concrete draft"
     );
     if calls.is_empty() {
@@ -279,7 +280,7 @@ pub fn bind_schema(schema: &mut Value, packet: &Value) {
     schema["properties"]["status"]["enum"] = if first {
         json!(["question"])
     } else {
-        json!(["question", "selection_review"])
+        json!(["question", "selection_review", "capability_needed"])
     };
     for key in ["assignments", "definition_of_done"] {
         schema["properties"][key]["minItems"] = json!(0);
@@ -541,14 +542,39 @@ mod tests {
             0
         );
         assert_eq!(
-            schema["oneOf"][1]["properties"]["status"]["const"],
+            schema["oneOf"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|branch| branch["properties"]["status"]["const"] == "selection_review")
+                .unwrap()["properties"]["status"]["const"],
             "selection_review"
         );
+        let review = schema["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|branch| branch["properties"]["status"]["const"] == "selection_review")
+            .unwrap();
         assert_eq!(
-            schema["oneOf"][1]["properties"]["owned_selection_proposal"]["minItems"],
+            review["properties"]["owned_selection_proposal"]["minItems"],
             1
         );
-        let schema = &schema["oneOf"][1];
+        let capability = schema["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|branch| branch["properties"]["status"]["const"] == "capability_needed")
+            .unwrap();
+        assert_eq!(
+            capability["properties"]["owned_selection_proposal"]["maxItems"],
+            0
+        );
+        assert!(capability["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("capability_request")));
+        let schema = review;
         assert_eq!(schema["properties"]["assignments"]["maxItems"], 0);
         assert_eq!(
             schema["properties"]["native_contracts"]["properties"]["sources"]["maxItems"],

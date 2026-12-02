@@ -1,4 +1,4 @@
-"""One installed local author call, existing governed custody and frozen Rust acceptance.
+"""Installed local author trials with governed custody and frozen Rust acceptance.
 
 Opt in explicitly; run under local_evaluate.run_check for owned process-group bounds.
 No model download, retry, production qualification or source promotion.
@@ -10,6 +10,7 @@ import json
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 import local_sqlite as sqlite3
 from experiment_loop import Controller
@@ -50,6 +51,12 @@ def main():
         default="full",
         help="Existing owner-frozen candidate context mode; default preserves the original example",
     )
+    parser.add_argument(
+        "--campaign",
+        choices=("single", "repair"),
+        default="single",
+        help="Run one frozen trial or the existing bounded rejection-repair campaign",
+    )
     args = parser.parse_args()
     model_relative, model_sha = MODELS[args.model]
     model_path = ROOT / model_relative
@@ -69,16 +76,29 @@ def main():
     (inputs / "acceptance.rs").write_text(suite)
     signal = inputs / "evidence.json"
     save(signal, {"owner_evaluation": "frozen; not yet dispatched"})
-    plan = json.loads((ROOT / "config/experiment-loop.rust-example.json").read_bytes())
+    plan_name = (
+        "config/experiment-loop.focused-example.json"
+        if args.campaign == "repair"
+        else "config/experiment-loop.rust-example.json"
+    )
+    plan_path = ROOT / plan_name
+    plan = json.loads(plan_path.read_bytes())
     plan["company"] = identifier
     plan["evidence_paths"] = [str(signal.relative_to(ROOT))]
-    if args.prompt_profile == "focused":
-        plan["experiments"][0]["candidate_workflow"]["prompt_profile"] = "focused"
+    for experiment in plan["experiments"]:
+        workflow = experiment["candidate_workflow"]
+        if args.prompt_profile == "focused":
+            workflow["prompt_profile"] = "focused"
+        else:
+            workflow.pop("prompt_profile", None)
     spec = plan["experiments"][0]["evaluation"]
     assert digest(inputs / "acceptance.rs") == spec["tests_sha256"], (
         "Original acceptance changed"
     )
-    spec["tests_path"] = str((inputs / "acceptance.rs").relative_to(ROOT))
+    for experiment in plan["experiments"]:
+        experiment["evaluation"]["tests_path"] = str(
+            (inputs / "acceptance.rs").relative_to(ROOT)
+        )
     model = {
         "provider": "local",
         "model": args.model + " bounded Rust candidate trial",
@@ -111,9 +131,9 @@ def main():
         "harness_sha256": digest(ROOT / "target/debug/gents-harness"),
         "probe_sha256": digest(Path(__file__)),
         "acceptance_fixture_sha256": digest(tests),
-        "example_plan_sha256": digest(
-            ROOT / "config/experiment-loop.rust-example.json"
-        ),
+        "example_plan_sha256": digest(plan_path),
+        "plan_path": plan_name,
+        "campaign": args.campaign,
         "deadline_seconds": 210,
         "production_profile_admission": False,
     }
@@ -126,6 +146,7 @@ def main():
         "model_sha256": model_sha,
         "model_path": model_relative,
         "prompt_profile": args.prompt_profile,
+        "campaign": args.campaign,
         "verified_task_completion": False,
         "generative_model_calls": None,
         "paid_calls": None,
@@ -148,32 +169,62 @@ def main():
             )
             report["freeze"] = controller.freeze(plan)
             # Explicit host signal after freezing, not model-selected scheduling.
-            save(signal, {"owner_evaluation": "dispatch the frozen one-call trial"})
+            save(
+                signal,
+                {
+                    "owner_evaluation": (
+                        "dispatch the frozen local Rust repair campaign"
+                        if args.campaign == "repair"
+                        else "dispatch the frozen one-call trial"
+                    )
+                },
+            )
             dispatched = controller.poll()
             report["dispatch"] = dispatched
             assert dispatched["status"] == "dispatched", dispatched
-            run = dispatched["run_id"]
             started = time.monotonic()
             deadline = started + 210
+            last_result = None
             while True:
                 observed = controller.poll()
-                report["observed"] = observed
                 if observed["status"] == "result":
+                    last_result = observed
+                    if args.campaign == "single":
+                        break
+                    time.sleep(0.2)
+                    continue
+                if observed["status"] == "exhausted":
                     break
-                if observed["status"] != "observing" or time.monotonic() > deadline:
-                    api(f"/api/runs/{run}/cancel", {})
+                if observed["status"] in {"observing", "dispatched", "skipped"}:
+                    if time.monotonic() > deadline:
+                        raise AssertionError(
+                            "Frozen trial did not reach a confirmed result; no replay"
+                        )
+                    time.sleep(0.2)
+                    continue
+                if time.monotonic() > deadline:
+                    if observed.get("run_id"):
+                        api(f"/api/runs/{observed['run_id']}/cancel", {})
                     raise AssertionError(
                         "Frozen trial did not reach a confirmed result; no replay"
                     )
                 time.sleep(0.2)
             report["task_elapsed_seconds"] = time.monotonic() - started
             report["controller"] = controller.status()
-            snapshot = json.loads(
-                (controller.folder / run / "observed-run.json").read_bytes()
-            )
-            calls = [
-                event for event in snapshot["events"] if event.get("reply") is not None
-            ]
+            calls: list[dict[str, Any]] = []
+            trial_results: list[dict[str, Any]] = []
+            for trial_record in report["controller"]["trials"]:
+                trial_run = trial_record["run_id"]
+                snapshot = json.loads(
+                    (controller.folder / trial_run / "observed-run.json").read_bytes()
+                )
+                calls.extend(
+                    event
+                    for event in snapshot["events"]
+                    if event.get("reply") is not None
+                )
+                if isinstance(trial_record.get("result"), dict):
+                    trial_results.append(trial_record["result"])
             report["call_receipts"] = calls
             with sqlite3.connect(
                 ROOT / "data/companies" / identifier / "brain.sqlite3"
@@ -182,32 +233,61 @@ def main():
                     "SELECT COUNT(*) FROM inference_attempt_reservations"
                 ).fetchone_required()[0]
             report["inference_attempt_reservations"] = reservations
-            native = len(calls) == 1 and isinstance(
-                calls[0]["reply"].get("local_execution"), dict
+            native = bool(calls) and all(
+                isinstance(event["reply"].get("local_execution"), dict)
+                for event in calls
             )
             if native:
-                reply = calls[0]["reply"]
-                local = reply["local_execution"]
-                report.update(
-                    generative_model_calls=1,
-                    paid_calls=0,
-                    actual_provider_cost_usd=reply["usage"].get("cost_usd"),
-                    input_tokens=reply["usage"].get("input"),
-                    output_tokens=reply["usage"].get("output"),
-                    observed_context_tokens=local.get("observed_context_tokens"),
-                    resident_memory_bytes=None
+                usages = [event["reply"]["usage"] for event in calls]
+                locals_ = [event["reply"]["local_execution"] for event in calls]
+                context_tokens = sorted(
+                    {
+                        local.get("observed_context_tokens")
+                        for local in locals_
+                        if local.get("observed_context_tokens") is not None
+                    }
+                )
+                resident_bytes = [
+                    None
                     if local.get("resident_kib") is None
-                    else local["resident_kib"] * 1024,
+                    else local["resident_kib"] * 1024
+                    for local in locals_
+                ]
+                report.update(
+                    generative_model_calls=len(calls),
+                    paid_calls=0,
+                    actual_provider_cost_usd=sum(
+                        usage.get("cost_usd", 0) for usage in usages
+                    ),
+                    input_tokens=sum(usage.get("input", 0) for usage in usages),
+                    output_tokens=sum(usage.get("output", 0) for usage in usages),
+                    observed_context_tokens=(
+                        (context_tokens[0] if context_tokens else None)
+                        if len(calls) == 1
+                        else context_tokens
+                    ),
+                    resident_memory_bytes=(
+                        resident_bytes[0]
+                        if len(resident_bytes) == 1 and len(calls) == 1
+                        else resident_bytes
+                    ),
                     memory_scope="Backend RSS at reply, not peak or GPU allocation",
                 )
+            final_result = trial_results[-1] if trial_results else None
+            report["observed"] = (
+                last_result
+                if last_result is not None
+                else {"status": "exhausted", "result": final_result}
+            )
             assert (
                 digest(output / "criteria.json") == criteria_sha
                 and digest(model_path) == model_sha
             )
             report["verified_task_completion"] = (
                 native
-                and reservations == 1
-                and observed["result"]["independently_accepted"] is True
+                and reservations == len(calls)
+                and final_result is not None
+                and final_result["independently_accepted"] is True
                 and report["actual_provider_cost_usd"] == 0
             )
     except Exception as error:
