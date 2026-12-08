@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify retained security backports before one narrowly scoped audit exception."""
+"""Verify reviewed dependency sources and audit the desktop without exceptions."""
 
 import hashlib
 import json
@@ -31,14 +31,8 @@ def verify_backports(root=ROOT):
                 raise ValueError(
                     "vendored source hash mismatch: " + name + "/" + relative
                 )
-    source = (vendor / "glib-0.18.5/src/variant_iter.rs").read_text()
-    if (
-        "let mut p: *mut libc::c_char = std::ptr::null_mut();" not in source
-        or "                &mut p," not in source
-    ):
-        raise ValueError("required GLib out-pointer backport missing")
     manifest = (root / "src-tauri/Cargo.toml").read_text()
-    for name in pins:
+    for name in ("serde_with-3.25.0",):
         if "vendor/" + name not in manifest:
             raise ValueError("backport not patched into desktop graph")
 
@@ -51,8 +45,6 @@ def main():
             "audit",
             "--deny",
             "warnings",
-            "--ignore",
-            "RUSTSEC-2024-0429",
             "--file",
             str(ROOT / "src-tauri/Cargo.lock"),
             "--json",
@@ -74,7 +66,7 @@ def main():
                 "status": "PASS",
                 "vulnerabilities": audit["vulnerabilities"]["count"],
                 "backport_source_verified": True,
-                "version_advisory_exception": "RUSTSEC-2024-0429: exact upstream two-line fix is retained and hash verified; original package version preserved",
+                "version_advisory_exception": None,
                 "other_advisories_ignored": False,
             }
         )

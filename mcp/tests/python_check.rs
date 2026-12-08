@@ -1,5 +1,7 @@
 mod support;
-use gents_local_mcp::{authority::Authority, governance, python_check, Phase, Registry};
+#[cfg(target_os = "macos")]
+use gents_local_mcp::{authority::Authority, governance, Phase};
+use gents_local_mcp::{python_check, Registry};
 use serde_json::{json, Value};
 use support::Fixture;
 

@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-08",
+  "base_branch": "codex/feature/public-research-view",
+  "base_sha": "18506328b494088f09911ea26b4e977621c0c065",
+  "scope": [
+    "root Cargo workspace including dev dependencies",
+    "independent Tauri lockfile",
+    "active vendored standalone dev graph",
+    "npm lockfile including dev and optional dependencies",
+    "all five tracked Python environments and their resolved transitives for Apple Silicon/Python 3.12",
+    "pinned GitHub Actions advisory queries"
+  ],
+  "repairs": {
+    "serde_json": "1.0.157",
+    "url": "2.5.9",
+    "cookie": "0.18.3",
+    "pin-project-lite": "0.2.19",
+    "filelock": "4.3.0",
+    "tauri": "2.13.0",
+    "chrono": "Unused optional adapter removed through hash-verified serde_with 3.25.0 patch; explicit legacy feature activation fails closed",
+    "obsolete_vendor_dev_graphs": "Retired GLib 0.18 and GTK macro backports; maintained upstream graph replaces them"
+  },
+  "advisory_exceptions": [],
+  "checks": {
+    "workspace_rust_tests": {
+      "passed": 990,
+      "ignored_opt_in": 44
+    },
+    "python_unit_tests": {
+      "passed": 326
+    },
+    "node_tests": {
+      "passed": 238,
+      "skipped": 0
+    },
+    "bounded_offline_integration_checks": {
+      "passed": true,
+      "count": 11,
+      "elapsed_ms": 139248.077
+    },
+    "workspace_build": "passed",
+    "strict_clippy": "passed",
+    "macos_desktop_all_targets_check": "passed",
+    "web_build": "passed",
+    "ten_page_preview_and_production_site_validation": "passed",
+    "ci_lifecycle_reliability_factory_coordination_network_checks": "passed",
+    "audit_script_ruff_and_mypy": "passed",
+    "altered_source_snapshot_negative_control": "rejected",
+    "generic_api_key_negative_control": "detected",
+    "macos_desktop_build": "passed",
+    "indexed_source_publication_and_secret_scan": "passed",
+    "substituted_skill_link_negative_control": "rejected"
+  },
+  "limits": [
+    "Local fixture success is not real-model task qualification. Opt-in model tests were not run.",
+    "Linux and fresh-host macOS CI must pass on the proposed commit before merge.",
+    "Scans cover declared/resolved repository package graphs, not every operator-installed environment or a built container OS image."
+  ],
+  "preserved_work": "Original dirty checkout is excluded from this merge and will be restored onto gents-xmas."
+}

@@ -255,11 +255,13 @@ fn stage_handoff_ready(state: &Checkpoint) -> bool {
 /// reader intentionally rejects hidden path components. The bytes remain
 /// hash-bound to the renderer output; this is only a confined host copy, not a
 /// new worker-authored artifact.
+type PdfVisualReviewBatch = (Vec<String>, serde_json::Map<String, Value>, Vec<Value>);
+
 fn pdf_visual_review_batch(
     workspace: &Path,
     receipt: &Value,
     reviewed: &std::collections::BTreeMap<String, String>,
-) -> Result<Option<(Vec<String>, serde_json::Map<String, Value>, Vec<Value>)>> {
+) -> Result<Option<PdfVisualReviewBatch>> {
     let pdf_hash = receipt["sha256"]
         .as_str()
         .context("PDF inspection receipt is missing its current hash")?;

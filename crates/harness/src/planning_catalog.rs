@@ -83,7 +83,7 @@ pub fn catalog() -> Value {
             "name":name,"description":capability["contract"],
             "inputSchema":capability["input_schema"],
             "read_only":read_only,"deterministic":false,
-            "external_effects":!read_only,
+            "external_effects":!read_only || matches!(name, "web_search" | "web_read"),
             "data_input_fields":[],"file_input_fields":file_input_fields,"phases":["worker"],
             "source":if controller {"crates/harness/src/autonomy.rs"} else {"scripts/company_tools.py"},
             "runtime_requirements":{"harness_owned_service":true},"provider_cost_usd":0,

@@ -42,3 +42,67 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''^scripts/fixtures/mcp\-owned\-allocation\-chain\.mjs$''']
 regexes = ['''^363c8080343c39321d76c6282755aed0de37ae533cbc693b22146d39a61d3826$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/153\-mlx\-task\-ui\-2026\-11\-19\.json$''']
+regexes = ['''^393aa9a78f2933719b168c14d7c19d3f5066c41535cf3aca39c1302a62debf8f$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/158\-dotnet\-api\-checks\-2026\-11\-19\.json$''']
+regexes = ['''^17f90acc69ca7743f4b7514724aeafad9fe860a08ecbdf9a3e3163cdcb027fa1$''','''^ef23f694ff39309666c3306e4e0d2c765fe67f7cc1581b5d730c6c7d19f452b3$''','''^f2b227a33e6c59972e6313e9b916a55a13b2cd2bc6c3945bc00ac20bebe908f5$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/component\-authorization\-2026\-11\-30\.json$''']
+regexes = ['''^337a6eec5e59505b1527dcd712998c03f2357ae7697c0b29089a4c40d075f487$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/model\-services\-2026\-11\-24\.json$''']
+regexes = ['''^2daad3eb13bf417fd2176f06812660ead8ef8c9dd711b0dc84885c3f9cdb80be$''','''^38b0f46e8f4d94b231c7d7916554a85f28b4cac150d65e3863efb310bfc72550$''','''^fc963f07044c4f888873493b5ef35c5d17721233b6504918306d3832012b5d7c$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/scenario\-d\-capability\-fork\-completion\-2026\-11\-30\.json$''']
+regexes = ['''^bca0a8d27b2ddef65243bf7c04187dd23d448a80230a6a7dc64d3a5769a04c3b$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/scenario\-d\-registration\-2026\-11\-30\.json$''']
+regexes = ['''^337a6eec5e59505b1527dcd712998c03f2357ae7697c0b29089a4c40d075f487$''']
+
+[[allowlists]]
+description = "Reviewed public source or API SHA-256 in retained evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/evidence/services\-and\-python\-checks\-2026\-11\-21\.json$''']
+regexes = ['''^a6d63ac57da644b1fba93e79778c0cd77a045a41f0af7789a3dd6bc0fae3ed73$''']
+
+[[allowlists]]
+description = "Exact reviewed upstream source hashes in vendor provenance"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^src-tauri/vendor/provenance\.json$''']
+regexes = ['''^5f8e839c64081b473342f0158f243c5a0aec4a3b57c02043988ab652a520c794$''','''^7bf0f1ad2b3288f635ee4036773ed6b8e4df99328f6d73448a0d79b5660fcebb$''','''^a75477bd1b84f4abf52ec8e47866c61c79362d3b13ba9b78e02941f88dbeda32$''','''^d8cba9f00a63992bf0ac4965d3badbffaa5c5df9764ba455e8deca859bc93d8d$''','''^db774bb3b77123f95807b470758bf790c768f191a89cead1524256facd751de4$''','''^e13fd36b5d44eacf157ccb70b3dd03090a843b58b0ef62544e1ced0341d6fef7$''']

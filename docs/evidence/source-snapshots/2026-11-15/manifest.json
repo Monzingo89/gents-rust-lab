@@ -1,0 +1,13 @@
+{
+  "revision": "23b7d823956586a3a4d760767d7eb5b7e18d63a3",
+  "scope": "Exact original sources bound by the November evidence, not qualification of later runtime refactors.",
+  "files": {
+    "scripts/public_research.py": "c17df6baf8ccaa74bc85a28a47364da6ba60281e46e5c53fe4204ef28191e702",
+    "docs/evidence/python-review-candidate-2026-11-15.py": "9e22a17fc6d13de5e1cb5bb45fb21b3d5f7ba5b8fd4e638274f5a66cc6ef2e07",
+    "docs/evidence/python-review-host-checks-2026-11-15.py": "85318640a1901a8ff0da0cbc43dded4f2af75d48ba7713425502aeb7ef9d4cf4",
+    "scripts/showcase_observer.py": "bacbf530a2507816fcefc93835d3f84b1bb1f01f581a540dc6ea77d83f050219",
+    "scripts/fixtures/showcase-observer/acceptance.py": "32f4790f778f55c9e29bc903dcbe239c1d9bb1fb7a488c81c9f5e9330bd58e57",
+    "scripts/fixtures/showcase-observer/company_tests.py": "f88e469e6da69a9aa33a7c9303eff58b10eb4f447511f790dcc08b33c891fa70",
+    "scripts/fixtures/showcase-observer/company_quality.py": "8fb6050750b525e0080bc7a9eede6336612b381b483ad3af5c71dbad038b5e9e"
+  }
+}

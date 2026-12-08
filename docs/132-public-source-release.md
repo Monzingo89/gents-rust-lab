@@ -16,23 +16,28 @@ python3 scripts/verify_introduction.py
 python3 scripts/audit-desktop-dependencies.py
 npm audit --audit-level=low
 cargo audit --deny warnings
-uv tool run --python 3.12 pip-audit --disable-pip --no-deps -r mcp/media/requirements.lock -r config/document-requirements.txt -r config/inference-requirements.txt
+# In an isolated audit environment with pip-audit==2.10.1 and uv==0.11.29:
+python scripts/audit-python-dependencies.py
 ```
 
-The optional desktop GTK 3 graph uses exact, retained security backports. Its
-audit script verifies every retained source hash before accepting the single
-GLib advisory version exception. See [the patch explanation](../src-tauri/vendor/README.md).
-Do not claim zero warnings from an unmodified desktop lockfile audit.
+The current optional desktop uses maintained GTK/GLib packages. Its audit script
+verifies the reviewed serde_with patch and rejects all advisories and warnings,
+without exceptions. Retired GTK backports remain in Git history. The dependency
+workflow also resolves and audits standalone vendored development graphs.
+See [the patch explanation](../src-tauri/vendor/README.md).
 
 Before publication, stage only reviewed source, run `npm run release:audit` with
 Gitleaks installed, and scan reachable history with `gitleaks git --redact`.
 The indexed-source scanner rejects model/data/env artifacts and matching local
-credential values; its generic-pattern scan has six individually reviewed public literals on exact source paths
+credential values; its generic-pattern scan has individually reviewed public literals on exact source paths
 in `.gitleaks.toml`. A clean scan reduces exposure risk; it cannot prove
 that all possible credentials or vulnerabilities are absent.
 
-The declared Python pins are checked without resolving or installing optional model
-engines. This scope does not audit every possible operator-installed environment.
+Every tracked Python requirements manifest is discovered and resolved separately,
+including document, item-evidence, development-check, inference and media
+dependencies. Auditing uses metadata for the supported Apple Silicon/Python 3.12
+target without installing model engines or weights. This scope does not audit
+every possible operator-installed environment.
 The release updated pypdf from 6.21.2 to 6.21.4 to address seven reported advisories;
 four real document-renderer tests and three PDF boundary tests passed afterward.
 The cloud JWT library was also updated from 9.3.1 to 10.4.0 after GitHub identified
