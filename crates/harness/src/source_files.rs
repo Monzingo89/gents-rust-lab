@@ -314,6 +314,7 @@ mod tests {
         }
         assert!(validate_inventory_sources(&body,&json!({"native_contracts":{"sources":[{"tool":"table_read_json","arguments":{"path":"other.json"}}]}})).is_ok());
     }
+    #[cfg(target_os = "macos")]
     #[test]
     fn thousand_row_csv_is_retained_exactly_without_forcing_a_source_graph() {
         let (root, db, id, mut body) = setup();
@@ -355,6 +356,7 @@ mod tests {
         }
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[cfg(target_os = "macos")]
     #[test]
     fn xlsx_stages_binary_bytes_and_preserves_sheet_metadata() {
         let generated=document_worker::transform(&json!({"op":"create","format":"xlsx","columns":["ID","Description"],"rows":[{"ID":"00001","Description":"same item"}]})).unwrap();
@@ -392,6 +394,7 @@ mod tests {
         );
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[cfg(target_os = "macos")]
     #[test]
     fn image_preflight_retains_pixels_as_hash_bound_reference_metadata() {
         let png = "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082";
@@ -425,6 +428,22 @@ mod tests {
         );
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn document_and_image_preflights_fail_closed_without_platform_isolation() {
+        let (root, db, id, mut body) = setup();
+        let original = body.clone();
+        for path in ["inventory.csv", "inventory.xlsx", "reference.png"] {
+            let incoming = json!([{"id":"input","path":path,
+                "bytes_hex":document_worker::hex(b"ID\n00001\n")}]);
+            let error = retain(&db, id, &mut body, &incoming).unwrap_err();
+            assert!(error.to_string().contains("isolation"), "{error}");
+            assert!(stored(&db, id).unwrap().is_empty());
+            assert_eq!(body, original);
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     fn setup() -> (std::path::PathBuf, Connection, Uuid, Value) {
         let root = std::env::temp_dir().join(format!("gents-attachments-{}", Uuid::new_v4()));
         crate::company::operation(

@@ -25,5 +25,48 @@
     }
   ],
   "global_rule_suppressions_added": false,
-  "frozen_evaluator_modified": false
+  "frozen_evaluator_modified": false,
+  "rust_json_review": {
+    "head": "dece477c317b1010ff91f92f2755876878115c26",
+    "analysis": 2343345511,
+    "sarif_sha256": "c6baa569105ce13ece3818a332d1929bcc7a3c41f6d0fd8ba660e407263553fd",
+    "classifications": [
+      {
+        "alert": 10,
+        "path": "mcp/src/transports/http.rs",
+        "reason": "JSON Value parsing only; bearer/Host/Origin checks precede parsing and run/actor identity is host-owned. Session.handle validates RPC and current grants; no object gadgets or code execution.",
+        "sha256": "bb6845d59d1985c6be95be84b7e73dd3d178fcae6ac626000de0937dfcc4cf8f"
+      },
+      {
+        "alert": 11,
+        "path": "crates/harness/src/company_factory/guided.rs",
+        "reason": "deny_unknown_fields Request on owner-authenticated API; current ready revision, saved architecture assessment and policy digest are checked. Parsing cannot install execution grants.",
+        "sha256": "cab5e98a2d44660dfacade87233e4954d6e4cacfe87d9d5b3a905c267e9e84d5"
+      },
+      {
+        "alert": 12,
+        "path": "crates/harness/src/company_factory/repositories.rs",
+        "reason": "Owner-authenticated preview deserializes deny_unknown_fields PreviewRequest after owner-bound session read. Composition is read-only and returns execution_authorized=false.",
+        "sha256": "51a66f6205374fcc8b05c5cbb7e2a42a481031bc3ec6d38a53b3564ece2a0a04"
+      },
+      {
+        "alert": 13,
+        "path": "crates/harness/src/company_factory/preparation.rs",
+        "reason": "Owner-bound prepare deserializes deny_unknown_fields Request, compiles validated contracts and checks frozen assessment/revision/digests. It returns an unapproved candidate, not execution authority.",
+        "sha256": "3fa897a94cd402879f0d074afd8697d4ad8c9d7ee079dc739000a89f6b37caf5"
+      },
+      {
+        "alert": 14,
+        "path": "crates/harness/src/ceo_team.rs",
+        "reason": "Derived deny_unknown_fields Stage vector is validated for bounded stage count, actor identity, task size, allowed tools and owner ceilings. JSON parsing instantiates data only, not executable classes.",
+        "sha256": "9ca2ff23d18b9f395c624cd89ef6fdd3491723b77bc84b50bb772f190b375dc1"
+      },
+      {
+        "alert": 15,
+        "path": "crates/harness/src/company.rs",
+        "reason": "Operator-only governance_install parses Policy as JSON data; UUID/expected revision, saved intake and CEO ceilings are validated in an immediate transaction before governance::save. Owner authentication precedes this route.",
+        "sha256": "c18cf30e870bf300706974f5c679cb5aee0e89495950feae90d15cde7dc1712a"
+      }
+    ]
+  }
 }
