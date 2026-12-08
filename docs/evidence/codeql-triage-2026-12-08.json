@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08",
+  "analysis_id": 2343293746,
+  "sarif_sha256": "77581f7d4ec29e1b9f9246f1ada7089d43056e7b9effee0c71e10a714007a9ef",
+  "classifications": [
+    {
+      "alert": 17,
+      "rule": "py/clear-text-logging-sensitive-data",
+      "classification": "false positive",
+      "flow": "Public owner-evaluation answer-key E001-E012 identifiers and field names -> mismatch diagnostics -> stdout. Candidate row values are never printed by those error paths.",
+      "basis": "The checked-in answer key and CSV are explicitly fictional published POC fixtures. Original evaluator and criteria are preserved."
+    },
+    {
+      "alert": 16,
+      "rule": "py/clear-text-storage-sensitive-data",
+      "classification": "false positive",
+      "flow": "Fictional contractor employee IDs -> operator-scoped local HTML audit artifact.",
+      "basis": "The compiler is restricted to the single fictional company/profile, exact reviewed policies and a frozen evidence package. HTML is escaped and stored under the confined owner-created 0700 audit directory; no network publication or credentials. This is the explicitly requested local artifact, not a secret or authentication credential. Real employee workflows would need a separate privacy review."
+    },
+    {
+      "alert": 18,
+      "rule": "py/insecure-protocol",
+      "classification": "fixed",
+      "repair": "The shared HTTPS context now sets minimum_version=TLSv1_2 explicitly; the fallback connection constructor reuses that context."
+    }
+  ],
+  "global_rule_suppressions_added": false,
+  "frozen_evaluator_modified": false
+}

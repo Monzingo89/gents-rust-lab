@@ -28,6 +28,16 @@ class CompanyTools(unittest.TestCase):
     def tool(self, action, **args):
         return tools.execute("one", self.run_id, action, args)
 
+    def test_https_context_keeps_certificate_checks_and_a_modern_tls_floor(self):
+        context = tools.tls_context()
+        self.assertGreaterEqual(context.minimum_version, tools.ssl.TLSVersion.TLSv1_2)
+        self.assertEqual(context.verify_mode, tools.ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        with patch.object(tools, "tls_context", return_value=context) as factory:
+            connection = tools.PinnedHTTPS("docs.python.org")
+            self.assertIs(connection._tls_context, context)
+            factory.assert_called_once_with()
+
     def test_integer_arithmetic_is_exact_bounded_and_not_code_execution(self):
         result = self.tool(
             "integer_arithmetic",

@@ -1,7 +1,8 @@
 mod support;
-use gents_local_mcp::{angular_check, Registry};
+use gents_local_mcp::Registry;
 #[cfg(target_os = "macos")]
 use gents_local_mcp::{
+    angular_check,
     authority::Authority,
     governance,
     task_engine::validators::{Binding, NativeReceipt},

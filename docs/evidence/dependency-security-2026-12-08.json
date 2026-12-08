@@ -56,5 +56,11 @@
     "Linux and fresh-host macOS CI must pass on the proposed commit before merge.",
     "Scans cover declared/resolved repository package graphs, not every operator-installed environment or a built container OS image."
   ],
-  "preserved_work": "Original dirty checkout is excluded from this merge and will be restored onto gents-xmas."
+  "preserved_work": "Original dirty checkout is excluded from this merge and will be restored onto gents-xmas.",
+  "security_followup": {
+    "linux_import_gate": "Angular-only imports gated to macOS; assertions unchanged",
+    "tls": "Explicit TLS 1.2 minimum and fallback reuse; certificate/hostname validation regression passed",
+    "codeql_triage": "See codeql-triage-2026-12-08.json; two synthetic-fixture findings classified after SARIF flow review, original evaluators unchanged",
+    "copilot": "API returned ACTOR_INELIGIBLE; user decision requested before merging without that review"
+  }
 }

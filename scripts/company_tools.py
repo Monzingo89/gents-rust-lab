@@ -330,6 +330,7 @@ def source_checks(path, work):
 
 def tls_context():
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     if Path("/etc/ssl/cert.pem").is_file():
         context.load_verify_locations("/etc/ssl/cert.pem")
     return context
@@ -341,7 +342,7 @@ class PinnedHTTPS(http.client.HTTPSConnection):
         # loses the caller's configured certificate store and mocked transport.
         context = kwargs.pop("context", None)
         if context is None:
-            context = ssl.create_default_context()
+            context = tls_context()
         super().__init__(*args, context=context, **kwargs)
         self._tls_context = context
 
