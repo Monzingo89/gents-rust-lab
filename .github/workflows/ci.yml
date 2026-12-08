@@ -30,6 +30,13 @@ jobs:
         run: |
           python3 -m venv .venv-inference
           .venv-inference/bin/pip install -r config/document-requirements.txt -r config/item-evidence-requirements.txt
+      - name: Harden the disposable macOS document runtime
+        if: runner.os == 'macOS'
+        run: |
+          python_runtime_prefix=$(python3 -c 'import sys; print(sys.base_prefix)')
+          sudo chmod -R go-w "$python_runtime_prefix"
+          chmod -R go-w .venv-inference
+          chmod go-w mcp/documents/worker.py mcp/documents/image_worker.py
       - name: Rust format, lint and tests
         run: |
           cargo +1.99.1 fmt --all -- --check
