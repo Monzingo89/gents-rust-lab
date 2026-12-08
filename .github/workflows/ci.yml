@@ -28,14 +28,18 @@ jobs:
           python-version: '3.12'
       - name: Install the pinned document dependencies used by source-file tests
         run: |
-          python3 -m venv .venv-inference
-          .venv-inference/bin/pip install -r config/document-requirements.txt -r config/item-evidence-requirements.txt
+          python3 -m venv .venv-ci-tools
+          .venv-ci-tools/bin/python -m pip install pip==26.3
+          .venv-ci-tools/bin/python -m pip install -r config/audit-requirements.txt
+          .venv-ci-tools/bin/uv venv --managed-python --python 3.12.13 .venv-inference
+          .venv-ci-tools/bin/uv pip install --python .venv-inference/bin/python -r config/document-requirements.txt -r config/item-evidence-requirements.txt
       - name: Harden the disposable macOS document runtime
         if: runner.os == 'macOS'
         run: |
           python_runtime_prefix=$(python3 -c 'import sys; print(sys.base_prefix)')
           sudo chmod -R go-w "$python_runtime_prefix"
-          chmod -R go-w .venv-inference
+          document_runtime_prefix=$(.venv-inference/bin/python -c 'import sys; print(sys.base_prefix)')
+          chmod -R go-w "$document_runtime_prefix" .venv-inference
           chmod go-w mcp/documents/worker.py mcp/documents/image_worker.py
       - name: Rust format, lint and tests
         run: |

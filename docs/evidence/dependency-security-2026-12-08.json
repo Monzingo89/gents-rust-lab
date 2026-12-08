@@ -7,7 +7,7 @@
     "independent Tauri lockfile",
     "active vendored standalone dev graph",
     "npm lockfile including dev and optional dependencies",
-    "all five tracked Python environments and their resolved transitives for Apple Silicon/Python 3.12",
+    "all six tracked Python environments, including CI tooling and their resolved transitives for Apple Silicon/Python 3.12",
     "pinned GitHub Actions advisory queries"
   ],
   "repairs": {
@@ -18,7 +18,9 @@
     "filelock": "4.3.0",
     "tauri": "2.13.0",
     "chrono": "Unused optional adapter removed through hash-verified serde_with 3.25.0 patch; explicit legacy feature activation fails closed",
-    "obsolete_vendor_dev_graphs": "Retired GLib 0.18 and GTK macro backports; maintained upstream graph replaces them"
+    "obsolete_vendor_dev_graphs": "Retired GLib 0.18 and GTK macro backports; maintained upstream graph replaces them",
+    "pip": "26.3",
+    "uv": "0.13.4"
   },
   "advisory_exceptions": [],
   "checks": {
@@ -49,7 +51,12 @@
     "generic_api_key_negative_control": "detected",
     "macos_desktop_build": "passed",
     "indexed_source_publication_and_secret_scan": "passed",
-    "substituted_skill_link_negative_control": "rejected"
+    "substituted_skill_link_negative_control": "rejected",
+    "all_six_python_dependency_graphs": "passed",
+    "audit_tool_environment_including_installer": "passed",
+    "managed_python_source_attachment_checks": {
+      "passed": 9
+    }
   },
   "limits": [
     "Local fixture success is not real-model task qualification. Opt-in model tests were not run.",

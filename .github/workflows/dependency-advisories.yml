@@ -77,6 +77,8 @@ jobs:
       - name: Audit every Python environment and its transitive dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/python-audit"
-          "$RUNNER_TEMP/python-audit/bin/pip" install pip-audit==2.10.1 uv==0.11.29
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip install pip==26.3
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip install -r config/audit-requirements.txt
           export PATH="$RUNNER_TEMP/python-audit/bin:$PATH"
           "$RUNNER_TEMP/python-audit/bin/python" scripts/audit-python-dependencies.py
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip_audit --strict

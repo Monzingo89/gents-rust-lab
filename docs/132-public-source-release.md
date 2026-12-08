@@ -16,7 +16,7 @@ python3 scripts/verify_introduction.py
 python3 scripts/audit-desktop-dependencies.py
 npm audit --audit-level=low
 cargo audit --deny warnings
-# In an isolated audit environment with pip-audit==2.10.1 and uv==0.11.29:
+# In an isolated environment installed from config/audit-requirements.txt:
 python scripts/audit-python-dependencies.py
 ```
 
@@ -34,7 +34,7 @@ in `.gitleaks.toml`. A clean scan reduces exposure risk; it cannot prove
 that all possible credentials or vulnerabilities are absent.
 
 Every tracked Python requirements manifest is discovered and resolved separately,
-including document, item-evidence, development-check, inference and media
+including CI tooling, document, item-evidence, development-check, inference and media
 dependencies. Auditing uses metadata for the supported Apple Silicon/Python 3.12
 target without installing model engines or weights. This scope does not audit
 every possible operator-installed environment.
