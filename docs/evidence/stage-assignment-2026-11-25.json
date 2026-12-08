@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Current-stage building dossier presentation only; no routing, execution, animation or model competence qualification",
+  "passed": true,
+  "before_files": 1415,
+  "changed_existing": [
+    "docs/162-local-execution-baseline.md",
+    "scripts/task-activity.test.mjs",
+    "web/app.js",
+    "web/assets/task-activity.js"
+  ],
+  "unchanged_existing_files": 1411,
+  "new_files": [
+    "docs/item-research/stage-assignment.md",
+    "docs/evidence/stage-assignment-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "docs/162-local-execution-baseline.md": "f80e34cb2a5c0352d034001e6c777ecd007594e6491b39e43b107bc781f82f77",
+    "scripts/task-activity.test.mjs": "f1b14b594fb9d86696d45758f2f92874d46a0378b53d252ba1d1b9f75d0cf3de",
+    "web/app.js": "dd5c2de4da0b117f464df5e9ca4598c18e7532525389a82db4d852e3c9decf3b",
+    "web/assets/task-activity.js": "9c3e6191df34e5aff4ec76646a70b8aa8e2044f5290e98afe630e93a4ee15e27",
+    "docs/item-research/stage-assignment.md": "479a6e77628d65e39b95f30ebe9a54c9b5380f298e2e154beb04180c9a7d7095"
+  },
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "evidence": {
+    "plan.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/plan.json",
+      "sha256": "0245d477e84ce2a554424e21252f5f59d2f5e69cda9289f7b07d9b4e5aa43990"
+    },
+    "before-sha256.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/before-sha256.json",
+      "sha256": "9e64706a991120b2bdd4da96975b206fee8876efc96e2bfa6e1ceece48d4a58c"
+    },
+    "baseline.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/baseline.json",
+      "sha256": "f56e7d1d43999ef46f231c0473fbaa667aab306af5e68fdab082f09b3554f5f8"
+    },
+    "candidate-checks.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/candidate-checks.json",
+      "sha256": "bfdc31721f61c5c30a052e43616689484fe96a61be03d88c6e95b78d3edc056e"
+    },
+    "profile-before.log": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/profile-before.log",
+      "sha256": "a5f5ad3d8f646172eb3ea29bdda83fb43caded539fe324742192bfb2541516f8"
+    },
+    "profile-candidate.log": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/profile-candidate.log",
+      "sha256": "c32cc99b720b0e05b0c9211cf6b65cd74c4d91d2d6176690250ccbfc85e642c4"
+    },
+    "checks.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/checks.json",
+      "sha256": "e7618b68662d674e415bcb2a4bfdd89c1c0bcff71219bfcf56ed5d9949e398ea"
+    },
+    "baseline11-check.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/baseline11-check.json",
+      "sha256": "aee92a87591debd1ac8bef6aa50f1927fed34c278bad421e4453c4650014cfc7"
+    },
+    "browser.mjs": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser.mjs",
+      "sha256": "74e9f0e9a84de565a3a47c62a3e36ee8ec2ff9a25c4ed01a6f8c63243ff6988f"
+    },
+    "browser-run.py": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-run.py",
+      "sha256": "82f592a83f99273f4c8590210f48f7b9da46955ef32418688eaee4713a66fbdf"
+    },
+    "browser-check.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-check.json",
+      "sha256": "0f517c7f8b5b62392e21e67fb081b1a7787edbcc5fcd56a852964793032125fa"
+    },
+    "browser-report.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-report.json",
+      "sha256": "4c3a10c27a3259b9cb4f16fe1ec490c92a72f70a1e1e87b81cdc1af09bbfbf1a"
+    },
+    "browser-cleanup.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-cleanup.json",
+      "sha256": "9319e053449666940e24a2ef39710b251ffa68b8e4a2c6a13cdac0b38f9f8771"
+    },
+    "current-assignment.png": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/current-assignment.png",
+      "sha256": "230add62cb4447034c349258b56b0b4fa11c3a470041c3d812f7f7646a0e9d51"
+    },
+    "stopped-responsibilities.png": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/stopped-responsibilities.png",
+      "sha256": "2955d054a21299c02c940ac2cbcbde2422885aa81b7cd3986b602681a02ca9ca"
+    },
+    "browser-attempt-1/browser-check.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-attempt-1/browser-check.json",
+      "sha256": "6036f488fcb92e92fdffdcd93e81237259ae07ba0f4979f1ccfd8eb427b0e944"
+    },
+    "browser-attempt-1/browser-cleanup.json": {
+      "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/browser-attempt-1/browser-cleanup.json",
+      "sha256": "4ce7c7e39a74c327914c43677721cc9ad98e71f7ee0fd0a42be5fcd889e3663a"
+    }
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/1c1eea9d-da97-45df-bb9e-b4d085911a43/report.json",
+    "sha256": "91c4c2350858fd127850a949174cb2b058c901484303bdb7044efb3e4c49f2e8"
+  },
+  "preceding_unchanged_rust_checks": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/checks.json",
+    "sha256": "22737fa3e17e7167e74c058f1a31f4d56a1aac390117ccd82f7ba9f8357a93a3"
+  },
+  "unchanged_python": {
+    "path": "data/python-checks/7abe8091-cd0c-4386-8750-e1672e77e616/report.json",
+    "sha256": "2812927ef692c6212b0b7a1a9510725d6217b8aee3af9e074a247ab51dfbf3e5"
+  },
+  "validation_counts": {
+    "new_regressions": 7,
+    "screen_tests_passed": 29,
+    "rust_office_passed": 9,
+    "rust_usage_passed": 3,
+    "native_progress_passed": 4,
+    "offline_integration_commands_passed": 11,
+    "unchanged_python_files": 178,
+    "unchanged_python_checks_passed": 15
+  },
+  "original_test_bytes_preserved": true,
+  "native_schema_model_grant_and_routing_unchanged": true,
+  "fixture_measurements": {
+    "actual_model_calls": 0,
+    "task_mutations": 0,
+    "provider_runtime_fees_usd": 0,
+    "total_development_or_hardware_cost_usd": null
+  },
+  "full_goal_qualified": false,
+  "remaining": [
+    "Correct native batch-creator diagnostic and real claim/outcome/export completion.",
+    "All immutable inventory/video/matching/approved-account/human-handoff requirements."
+  ],
+  "slice_diff": {
+    "path": "data/stage-assignment-checks/25b5d970-7c2f-43ea-a678-cd2149fc2c42/final-slice.diff",
+    "sha256": "8eb9f89686d2ecefddb9879db2a9489c47dc64dd162dd283dff942574d9191f9"
+  }
+}

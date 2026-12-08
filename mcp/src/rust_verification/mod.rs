@@ -42,11 +42,7 @@ fn specs(intake: &Value) -> Result<Vec<Spec>> {
                         && crate::workspace_path::is_safe_relative_path(p))
                 && spec.source_path != spec.tests_path
                 && paths.insert(&spec.source_path)
-                && spec.tests_sha256.len() == 64
-                && spec
-                    .tests_sha256
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+                && crate::service::integrity::is_sha256(&spec.tests_sha256),
             "invalid frozen Rust check"
         );
     }
@@ -73,6 +69,25 @@ pub fn capture_readback(
     result: &Value,
     revision: u64,
 ) -> Result<()> {
+    capture_readback_with_repository(
+        &crate::repository::Engine::default(),
+        db,
+        scope,
+        name,
+        args,
+        result,
+        revision,
+    )
+}
+pub(crate) fn capture_readback_with_repository(
+    persistence: &crate::repository::Engine,
+    db: &Connection,
+    scope: &Scope,
+    name: &str,
+    args: &Value,
+    result: &Value,
+    revision: u64,
+) -> Result<()> {
     if name != "files"
         || args["op"] != "read"
         || scope.phase != crate::Phase::Worker
@@ -92,7 +107,17 @@ pub fn capture_readback(
         .any(|spec| spec.actor == scope.actor && args["path"] == spec.source_path)
     {
         install(db)?;
-        db.execute("INSERT INTO rust_source_readbacks VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(run_id,policy_revision,actor,path) DO UPDATE SET source_sha256=excluded.source_sha256,arguments_sha256=excluded.arguments_sha256,result_sha256=excluded.result_sha256",params![scope.run.to_string(),revision as i64,scope.actor,args["path"].as_str(),result["sha256"].as_str(),crate::digest(&serde_json::to_vec(args)?),crate::digest(&serde_json::to_vec(result)?)])?;
+        persistence
+            .repository::<crate::repository::entities::RustReadback>(db)
+            .upsert(&crate::repository::entities::RustReadback {
+                run_id: scope.run.to_string(),
+                policy_revision: revision as i64,
+                actor: scope.actor.clone(),
+                path: args["path"].as_str().map(str::to_owned),
+                source_sha256: result["sha256"].as_str().map(str::to_owned),
+                arguments_sha256: crate::digest(&serde_json::to_vec(args)?),
+                result_sha256: crate::digest(&serde_json::to_vec(result)?),
+            })?;
     }
     Ok(())
 }
@@ -122,22 +147,13 @@ pub fn execute(context: &crate::ToolContext<'_>, path: &str) -> Result<Value> {
         .as_str()
         .context("Rust source text missing")?;
     let tests_text = tests["text"].as_str().context("acceptance text missing")?;
-    crate::safety::require_persistable(source_text)?;
-    crate::safety::require_persistable(tests_text)?;
-    let outcome = (|| -> Result<Value> {
-        source_policy::validate(source_text, false)?;
-        let count = source_policy::validate(tests_text, true)?;
-        sandbox::verify(source_text, tests_text, count)
-    })();
-    let mut result = match outcome {
-        Ok(value) => value,
-        Err(error) => json!({"passed":false,"stage":"admission","diagnostics":error.to_string()}),
-    };
+    let mut result = verify_snapshot(
+        source_text,
+        source["sha256"].as_str().context("source hash missing")?,
+        tests_text,
+        &spec.tests_sha256,
+    )?;
     result["source_path"] = json!(path);
-    result["source_sha256"] = source["sha256"].clone();
-    result["tests_sha256"] = tests["sha256"].clone();
-    result["provider_cost_usd"] = json!(0);
-    result["promotion_authorized"] = json!(false);
     if context
         .policy
         .authorize(
@@ -167,6 +183,39 @@ pub fn execute(context: &crate::ToolContext<'_>, path: &str) -> Result<Value> {
             result.to_string()
         ],
     )?;
+    Ok(result)
+}
+
+/// Private trusted-host snapshot evaluation, also used by the governed tool.
+/// Receives bytes and identities, never paths or authority. A returned PASS is
+/// scoped to this frozen suite; it is not a native run receipt or promotion.
+pub fn verify_snapshot(
+    source: &str,
+    source_sha256: &str,
+    tests: &str,
+    tests_sha256: &str,
+) -> Result<Value> {
+    ensure!(
+        crate::digest(source.as_bytes()) == source_sha256
+            && crate::digest(tests.as_bytes()) == tests_sha256,
+        "snapshot source or acceptance identity mismatch"
+    );
+    crate::safety::require_persistable(source)?;
+    crate::safety::require_persistable(tests)?;
+    let outcome = (|| -> Result<Value> {
+        source_policy::validate(source, false)?;
+        let count = source_policy::validate(tests, true)?;
+        sandbox::verify(source, tests, count)
+    })();
+    let mut result = match outcome {
+        Ok(value) => value,
+        Err(error) => json!({"passed":false,"stage":"admission","diagnostics":error.to_string()}),
+    };
+    result["source_sha256"] = json!(source_sha256);
+    result["tests_sha256"] = json!(tests_sha256);
+    result["provider_cost_usd"] = json!(0);
+    result["promotion_authorized"] = json!(false);
+    crate::safety::require_persistable(&result.to_string())?;
     Ok(result)
 }
 pub fn completion(

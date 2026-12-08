@@ -3,7 +3,7 @@ use crate::protocol::{error, Session};
 use anyhow::{bail, Result};
 use serde_json::Value;
 use std::io::{BufRead, Write};
-const MAX_FRAME: usize = 65536;
+const MAX_FRAME: usize = crate::service::rpc::MAX_FRAME_BYTES;
 pub fn read_frame(reader: &mut impl BufRead) -> Result<Option<Vec<u8>>> {
     let mut frame = Vec::new();
     loop {
@@ -41,14 +41,7 @@ pub fn serve(
             Err(_) => Some(error(Value::Null, -32700, "Invalid JSON")),
         };
         if let Some(response) = response {
-            let mut bytes = serde_json::to_vec(&response)?;
-            if bytes.len() > MAX_FRAME - 1 {
-                bytes = serde_json::to_vec(&error(
-                    response["id"].clone(),
-                    -32603,
-                    "Tool output exceeds bounded frame",
-                ))?;
-            }
+            let bytes = crate::service::rpc::encode_response(&response, MAX_FRAME - 1)?;
             writer.write_all(&bytes)?;
             writer.write_all(b"\n")?;
             writer.flush()?;

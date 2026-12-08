@@ -38,7 +38,21 @@ pub async fn invoke(
     arguments: &Value,
     cancel: &AtomicBool,
 ) -> Result<Value> {
+    invoke_with_call_id(root, scope, name, arguments, cancel, uuid::Uuid::new_v4()).await
+}
+
+/// Trusted-host correlation only. This ID grants no authority and is never
+/// taken from model arguments or MCP request metadata.
+pub async fn invoke_with_call_id(
+    root: &Path,
+    scope: &Scope,
+    name: &str,
+    arguments: &Value,
+    cancel: &AtomicBool,
+    call_id: uuid::Uuid,
+) -> Result<Value> {
     scope.validate()?;
+    anyhow::ensure!(!call_id.is_nil(), "native call identity must be nonempty");
     if !handles(name) {
         bail!("unregistered native MCP function");
     }
@@ -90,9 +104,68 @@ pub async fn invoke(
     if transport == "sse" {
         command.env("GENTS_MCP_TOKEN", &token);
     }
+    if let Some(path) = std::env::var_os("GENTS_SUPPORT_ROOT") {
+        command.env("GENTS_SUPPORT_ROOT", path);
+    }
     let requirements = crate::Registry::new().runtime_requirements(name)?;
+    if name == "audio_transcribe" {
+        command.env("GENTS_NATIVE_CALL_ID", call_id.to_string());
+    }
+    if matches!(name, "audio_transcribe" | "transcription_models") {
+        if let Some(home) = std::env::var_os("HOME") {
+            command.env("HOME", home);
+        }
+    }
+    if requirements.installed_public_browser {
+        for name in ["GENTS_NODE", "GENTS_RESEARCH_BROWSER"] {
+            if let Some(path) = std::env::var_os(name) {
+                command.env(name, path);
+            }
+        }
+        if std::env::var_os("GENTS_RESEARCH_BROWSER").is_none() {
+            if let Some(path) = std::env::var_os("GENTS_ANGULAR_BROWSER") {
+                command.env("GENTS_RESEARCH_BROWSER", path);
+            }
+        }
+    }
     if requirements.installed_rustc {
         command.env("GENTS_RUSTC", crate::rust_verification::compiler_path()?);
+    }
+    if requirements.installed_python {
+        command.env("GENTS_PYTHON", crate::python_check::interpreter_path()?);
+    }
+    if requirements.installed_dotnet {
+        command.env("GENTS_DOTNET", crate::dotnet_check::executable_path()?);
+    } else if matches!(name, "get_task_status" | "cancel_task")
+        && std::env::var_os("GENTS_DOTNET").is_some()
+    {
+        // Optional host runtime custody for revalidating stored SDK receipts.
+        // Ordinary task status does not require installing/configuring .NET.
+        if let Ok(path) = crate::dotnet_check::executable_path() {
+            command.env("GENTS_DOTNET", path);
+        }
+    }
+    if requirements.installed_angular
+        || (matches!(name, "get_task_status" | "cancel_task")
+            && std::env::var_os("GENTS_NODE").is_some())
+    {
+        match crate::angular_check::runtime::HostSdk::configured() {
+            Ok(sdk) => {
+                if let Some(home) = std::env::var_os("HOME") {
+                    command.env("HOME", home);
+                }
+                for (name, path) in [
+                    ("GENTS_NODE", sdk.node),
+                    ("GENTS_ANGULAR_MODULES", sdk.angular),
+                    ("GENTS_PLAYWRIGHT_DRIVER", sdk.driver),
+                    ("GENTS_ANGULAR_BROWSER", sdk.browser),
+                ] {
+                    command.env(name, path);
+                }
+            }
+            Err(error) if requirements.installed_angular => return Err(error),
+            Err(_) => {}
+        }
     }
     let call_timeout = Duration::from_secs(requirements.call_timeout_seconds);
     let mut child = command.spawn()?;

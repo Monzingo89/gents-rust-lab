@@ -28,6 +28,10 @@ jobs:
           result=0
           cargo audit --deny warnings --file Cargo.lock || result=1
           python3 scripts/audit-desktop-dependencies.py || result=1
+          for manifest in src-tauri/vendor/*/Cargo.toml; do
+            cargo generate-lockfile --manifest-path "$manifest" || { result=1; continue; }
+            cargo audit --deny warnings --file "${manifest%Cargo.toml}Cargo.lock" || result=1
+          done
           exit "$result"
   javascript:
     runs-on: ubuntu-latest
@@ -42,26 +46,26 @@ jobs:
       - name: Audit the locked dependency graph without running package scripts
         run: npm audit --audit-level=low
 
-  gtk-backports:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Install GLib test headers and pinned Rust
+      - name: Install desktop headers
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes libglib2.0-dev pkg-config
-          rustup toolchain install 1.99.1 --profile minimal
-      - name: Check macros and all optimized GLib library tests
-        env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/target/vendor-check
-          RUST_BACKTRACE: full
-        run: |
-          cargo +1.99.1 check --manifest-path src-tauri/vendor/glib-macros-0.18.5/Cargo.toml
-          cargo +1.99.1 check --manifest-path src-tauri/vendor/gtk3-macros-0.18.2/Cargo.toml
-          cargo +1.99.1 test --release --manifest-path src-tauri/vendor/glib-0.18.5/Cargo.toml --lib --config "patch.crates-io.glib-macros.path='$GITHUB_WORKSPACE/src-tauri/vendor/glib-macros-0.18.5'" -- --test-threads=1 --nocapture
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Check the maintained desktop dependency graph
+        run: cargo +1.99.1 check --manifest-path src-tauri/Cargo.toml --all-targets --locked
 
   python-pins:
     runs-on: ubuntu-latest
@@ -70,8 +74,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Audit declared Python pins without installing model engines
+      - name: Audit every Python environment and its transitive dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/python-audit"
-          "$RUNNER_TEMP/python-audit/bin/pip" install pip-audit==2.10.1
-          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.lock -r config/document-requirements.txt -r config/inference-requirements.txt
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip install pip==26.3
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip install -r config/audit-requirements.txt
+          export PATH="$RUNNER_TEMP/python-audit/bin:$PATH"
+          "$RUNNER_TEMP/python-audit/bin/python" scripts/audit-python-dependencies.py
+          "$RUNNER_TEMP/python-audit/bin/python" -m pip_audit --strict

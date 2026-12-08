@@ -76,10 +76,7 @@ impl Tool for TableReadJson {
         let expected = arguments.get("expected_sha256").and_then(Value::as_str);
         if let Some(hash) = expected {
             ensure!(
-                hash.len() == 64
-                    && hash
-                        .bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+                crate::service::integrity::is_sha256(hash),
                 "expected_sha256 must be 64 lowercase hexadecimal characters"
             );
         }

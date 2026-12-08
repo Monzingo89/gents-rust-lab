@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "scope": "Incremental model-observation reader and one interactive CEO case. All platform sections remain active; shared reasoning allowance remains a required fix.",
+  "git_head": "2059b1112c917db7461a64891309d6ae61eac94a",
+  "implementation": [
+    "crates/harness/src/role_probe/observations.rs",
+    "crates/harness/src/role_probe.rs",
+    "crates/harness/src/ceo_planning.rs",
+    "crates/harness/src/architecture_review/mod.rs",
+    "scripts/company_tools.py",
+    "scripts/test_company_tools.py"
+  ],
+  "baseline_and_final": {
+    "harness_passed": 516,
+    "harness_ignored": 27,
+    "native_passed": 149,
+    "python_files": 179,
+    "python_static_groups": 15,
+    "python_tool_tests": 32,
+    "offline_integrations": 11,
+    "checks": [
+      {
+        "name": "fmt-apply",
+        "command": [
+          "cargo",
+          "fmt",
+          "--all"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 758.632,
+        "log": "fmt-apply.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observations": []
+      },
+      {
+        "name": "harness",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-harness",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 82066.392,
+        "log": "harness.log",
+        "log_sha256": "6f6cc38a49c9689aa5ffcc97ed7ce9fbee3d6171ea15dc45b40a53719771ed1c",
+        "observations": []
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--offline",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 11474.882,
+        "log": "clippy.log",
+        "log_sha256": "5505a24ef8b06bb5cc61382e15a0c5da55ac20da5ea7e2e8b5b4f7c0e9de8c47",
+        "observations": []
+      },
+      {
+        "name": "native-denials-serial",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-local-mcp",
+          "--lib",
+          "--test",
+          "governed_tools",
+          "--test",
+          "native_task_queue",
+          "--test",
+          "workspace_files",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 55318.586,
+        "log": "native-denials-serial.log",
+        "log_sha256": "c615694f98f461ecde249b1947dfa4e7512dd67b487e4e9ec9f02fbe7799e841",
+        "observations": []
+      },
+      {
+        "name": "native-denials-original",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-local-mcp",
+          "--lib",
+          "--test",
+          "governed_tools",
+          "--test",
+          "native_task_queue",
+          "--test",
+          "workspace_files",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5413.506,
+        "log": "native-denials-original.log",
+        "log_sha256": "1a1ced36c7b1dc974bb0a3e7d84cd41e65b3ccde9bc31fedb49ae38715c78405",
+        "observations": []
+      },
+      {
+        "name": "build",
+        "command": [
+          "cargo",
+          "build",
+          "--workspace",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 16661.003,
+        "log": "build.log",
+        "log_sha256": "5e34dd60bae3b02fcc7686796848e368222313949a9ffefe359134fe951f4abc",
+        "observations": []
+      },
+      {
+        "name": "baseline",
+        "command": [
+          "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+          "scripts/local_evaluate.py"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 141711.306,
+        "log": "baseline.log",
+        "log_sha256": "8b3f3edf401bf1bb79f6a1cb39f867cf81b4208cfb1744e802f024c7cfaf997b",
+        "observations": []
+      }
+    ],
+    "python_report": "data/python-checks/e0ba1c31-b610-411d-9c39-0c96faa3977d/report.json",
+    "baseline_report": "data/local-evaluation/deb3c960-269a-403d-be13-78ab73eebac3/report.json"
+  },
+  "retained_failures": [
+    "Initial new fixture path aliases rejected; only test root canonicalization corrected.",
+    "Original 180-second native startup timeout; sampled loader wait is not a proven cause.",
+    "Identical cached native command had two child wall-time failures; final serial and original parallel commands passed without changed limits.",
+    "First-turn CEO asked an unnecessary question.",
+    "Confirmation and first repair received negative independent architecture reviews."
+  ],
+  "native_summary": {
+    "native_replies": 17,
+    "input_tokens": 43972,
+    "output_tokens": 1783,
+    "provider_fees_usd": 0,
+    "paid_runtime_calls": 0,
+    "largest_native_resident_kib_sample": 12346400,
+    "scope": "Native reply samples and reported usage across one original readiness benchmark and three retained-session diagnostic phases. Not peak/GPU memory or general quality qualification.",
+    "budget_finding": {
+      "run_id": "93cf3958-ded5-4beb-9c3d-e0f07514db6f",
+      "approved_max_model_calls": 8,
+      "actual_worker_and_completion_replies": 2,
+      "shared_reservation_ledger_exists": false,
+      "status": "Existing coordination worker/reviewer adapters bypass the shared inference-attempt reservation path. The observed two calls stayed below eight, but this does not prove the approved ceiling is enforced. Required follow-up; no historical debit fabricated."
+    },
+    "incumbent": {
+      "pids": [
+        "43478"
+      ],
+      "health": 200
+    },
+    "cleanup": {
+      "observed_backend_pids": [
+        34567,
+        39759,
+        41042,
+        41143,
+        41264,
+        41277,
+        43263,
+        43369,
+        43495,
+        43507,
+        43677,
+        43758,
+        43834,
+        43846,
+        43905,
+        43989
+      ],
+      "all_observed_backends_stopped": true,
+      "observed_model_ports": [
+        61437,
+        62882,
+        62981,
+        63131
+      ],
+      "all_observed_model_ports_closed": true,
+      "trial_lifecycles": {
+        "real-ceo": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "e7782cfd-8fcd-42ad-b304-3ea32feb68c9",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": null,
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 51.18035558308475
+        },
+        "continuation": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "5b9995c2-69e5-4243-9260-f84457917a29",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": "RuntimeError",
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 107.51971879100893
+        },
+        "repairs": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "36ae9733-e596-48e5-92cf-0e611794affe",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": null,
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 195.7011329169618
+        }
+      }
+    }
+  },
+  "canonical_identity": {
+    "worker": "Engineer Gent",
+    "worker_model": "Qwen3-Coder-30B",
+    "ceo_initial": "Qwen3-8B",
+    "ceo_final": "Phi-4",
+    "worker_selection_changed": false,
+    "judge_prose_identity_error": "Judge rationale named Lead Architect Gent; canonical plan and native execution identify Engineer Gent."
+  },
+  "limitations": [
+    "Observation availability does not establish runtime availability.",
+    "Two fixed readiness cases are not production or task-quality qualification.",
+    "Readiness context 8192 differs from configured worker runtime default 16384.",
+    "One confirmation and two bounded UI-compatible repairs were needed; this was not unassisted autonomy.",
+    "The completed eight-call intake used two reasoning calls without shared ledger debits; shared ceiling enforcement is not proven.",
+    "No actual UI animation visual inspection for this trial.",
+    "Other operating/development costs and GPU allocation remain unknown."
+  ],
+  "private_evidence": "data/model-observation-checks/c846b5db-262d-4596-97c7-93da892e2027",
+  "real-ceo": {
+    "passed": false,
+    "scope": "Real local CEO planning and independent criterion-review protocol only. No worker, task completion, scenario qualification or policy promotion.",
+    "checks": {
+      "ceo_ready": false,
+      "original_objective_retained": true,
+      "original_criteria_retained": false,
+      "tools_unselected": false,
+      "no_jobs_dispatched": true,
+      "reply_budget": true,
+      "frozen_criteria_unchanged": true,
+      "native_receipts": true
+    },
+    "provider_cost_usd": null,
+    "paid_runtime_calls": null,
+    "elapsed_seconds": 51.183830666937865
+  },
+  "continuation": {
+    "passed": false,
+    "scope": "Interactive retained-session continuation with one verifier confirmation of existing requirements. Not autonomous scenario qualification. No override of CEO staffing, model policy, architecture judge, grants or task acceptance.",
+    "checks": {
+      "ceo_ready": true,
+      "original_objective_retained": true,
+      "original_criteria_retained": true,
+      "independent_architecture_ready": false
+    },
+    "run_id": "ff07f646-f002-4dc1-8822-cc63ce851531",
+    "failure_type": "RuntimeError",
+    "elapsed_seconds": 107.52345404191874,
+    "provider_fees_usd": 0.0
+  },
+  "repairs": {
+    "passed": true,
+    "scope": "At most two existing retained-feedback repairs through the unmodified UI request constructor and normal local policy, then conditional normal owner admission/execution. No original task/oracle change, manual model selection or gate override.",
+    "checks": {
+      "ceo_ready": true,
+      "original_objective_retained": true,
+      "original_criteria_retained": true,
+      "independent_architecture_ready": true,
+      "runtime_completed": true,
+      "literal_two_fact_sentences": true,
+      "independent_completion_receipt": true,
+      "frozen_case_unchanged": true,
+      "call_ceiling": true
+    },
+    "run_id": "93cf3958-ded5-4beb-9c3d-e0f07514db6f",
+    "approved_intake_sha256": "929d0f67a397b2abf0646e4d772da96a7336c315a4cfce347b5d7ca2d807954c",
+    "candidate": "The Cedar rehearsal is scheduled for Tuesday. The Harbor checklist remains under review.",
+    "elapsed_seconds": 195.70496129198,
+    "provider_fees_usd": 0.0
+  }
+}

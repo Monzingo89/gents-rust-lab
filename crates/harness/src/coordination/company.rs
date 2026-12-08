@@ -60,12 +60,21 @@ pub(super) async fn inference_event(
     .await
 }
 struct ObservedWorkers<'a> {
+    root: &'a std::path::Path,
     native: native::NativeWorkers<'a>,
     app: &'a App,
     run: Uuid,
     active: Mutex<Option<(Uuid, String)>>,
 }
 impl ObservedWorkers<'_> {
+    fn model(&self, turn: &Turn) -> Option<String> {
+        self.app
+            .config
+            .agents
+            .iter()
+            .find(|a| a.id == turn.actor)
+            .map(|a| format!("local / {}", a.worker.model))
+    }
     async fn event(
         &self,
         id: Uuid,
@@ -74,20 +83,13 @@ impl ObservedWorkers<'_> {
         message: &str,
         reply: Option<Reply>,
     ) -> Result<()> {
-        let model = self
-            .app
-            .config
-            .agents
-            .iter()
-            .find(|a| a.id == turn.actor)
-            .map(|a| format!("local / {}", a.worker.model));
         inference_event(
             self.app,
             (self.run, id),
             (&turn.actor, "coordination"),
             kind,
             message,
-            model,
+            self.model(turn),
             reply,
         )
         .await
@@ -103,6 +105,16 @@ impl WorkerPort for ObservedWorkers<'_> {
         cancel: &AtomicBool,
     ) -> Result<Reply> {
         let id = Uuid::new_v4();
+        crate::inference_budget::admit(
+            self.app,
+            self.root,
+            self.run,
+            id,
+            (&turn.actor, "coordination"),
+            ("planning", self.model(turn)),
+            cancel,
+        )
+        .await?;
         *self
             .active
             .lock()
@@ -204,6 +216,11 @@ pub async fn maybe_execute(
         task == contract.objective && criteria == contract.definition_of_done,
         "coordination start differs from owner contract"
     );
+    {
+        let runs = app.runs.lock().await;
+        let events = &runs.get(&id).context("run missing")?.events;
+        crate::inference_budget::check_resume(&root, &company, &owner, id, events)?;
+    }
     let mut models = BTreeMap::new();
     for role in &contract.roles {
         let agent = app
@@ -215,9 +232,11 @@ pub async fn maybe_execute(
         models.insert(role.actor.clone(), agent.worker.clone());
     }
     let workers = ObservedWorkers {
+        root: &root,
         native: native::NativeWorkers::new(
             &root,
             &app.gateway.local,
+            &app.model_pins,
             &contract,
             models,
             &format!("{company}:{id}"),
@@ -250,6 +269,7 @@ pub async fn maybe_execute(
             native: review::native::NativeReviewer {
                 root: &root,
                 runtime: &app.gateway.local,
+                pins: &app.model_pins,
                 contract: &review_contract,
                 scope: &scope,
             },
@@ -291,4 +311,180 @@ pub async fn maybe_execute(
         status: "candidate_submitted",
         output: candidate.to_string(),
     }))
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::*;
+    use crate::coordination::review::{contract::ReviewContract, ReviewerPort};
+    use std::sync::atomic::Ordering;
+
+    // No inference is possible: every model path is deliberately missing.
+    // This exercises the actual company observers, ledger and durable events.
+    struct Fixture {
+        root: PathBuf,
+        company: String,
+        run: Uuid,
+        app: App,
+    }
+    impl Fixture {
+        fn new() -> Self {
+            let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .canonicalize()
+                .unwrap();
+            let company = format!("budget-observer-{}", Uuid::new_v4());
+            let run = Uuid::new_v4();
+            crate::company::operation(
+                &root,
+                &company,
+                "owner",
+                &json!({"op":"register","name":"Synthetic budget observer fixture"}),
+            )
+            .unwrap();
+            let frozen = crate::company::operation(&root, &company, "owner", &json!({"op":"intake","run_id":run,"intake":{"idea":"Synthetic dispatch budget fixture","acceptance":"One committed attempt maximum","exclusions":"All actual inference","timeline":"Test","company_signer":"Owner","provider_signer":"Fixture","budget_usd":0,"max_model_calls":1}})).unwrap();
+            crate::company::operation(
+                &root,
+                &company,
+                "owner",
+                &json!({"op":"approve","run_id":run,"digest":frozen["jobs"][0]["digest"]}),
+            )
+            .unwrap();
+            let state = serde_json::from_value(json!({"company_id":company,"owner":"owner","task":"Synthetic budget fixture","events":[],"status":"running","created_at_ms":crate::now_ms(),"updated_at_ms":crate::now_ms(),"idempotency_key":null,"request_digest":"synthetic"})).unwrap();
+            let port = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+            let model_port = port.local_addr().unwrap().port();
+            drop(port);
+            let app = App {
+                shutting_down: AtomicBool::new(false),
+                restart_requested: AtomicBool::new(false),
+                restart_notify: tokio::sync::Notify::new(),
+                config: serde_json::from_slice(
+                    &std::fs::read(root.join("config/mock.json")).unwrap(),
+                )
+                .unwrap(),
+                runs: tokio::sync::Mutex::new(std::collections::HashMap::from([(run, state)])),
+                gateway: crate::provider::Gateway {
+                    client: reqwest::Client::new(),
+                    local: crate::runtime_pool::RuntimePool::serial_at_port(
+                        root.clone(),
+                        model_port,
+                    )
+                    .unwrap(),
+                },
+                auth: crate::auth::Auth::new(true).unwrap(),
+                store: crate::store::Store::open(":memory:").unwrap(),
+                recent_starts: tokio::sync::Mutex::new(std::collections::HashMap::new()),
+                training_cancels: tokio::sync::Mutex::new(std::collections::HashMap::new()),
+                office: crate::office_activity::Service::new(
+                    crate::company::directory(&root, &company)
+                        .unwrap()
+                        .join("office"),
+                )
+                .unwrap(),
+                task_answers: crate::task_answers::Service::default(),
+                model_pins: crate::model_pins::ModelPins::default(),
+                task_workflows: crate::task_workflows::Service::default(),
+            };
+            Self {
+                root,
+                company,
+                run,
+                app,
+            }
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(
+                crate::company::directory(&self.root, &self.company).unwrap(),
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn failed_worker_preparation_consumes_the_shared_review_allowance() {
+        let f = Fixture::new();
+        let model: crate::provider::Model = serde_json::from_value(json!({"provider":"local","model":"SIMULATED missing model","path":"models/budget-fixture-does-not-exist.gguf"})).unwrap();
+        let program: Contract = serde_json::from_value(json!({"version":1,"coordination":"ordered","objective":"Synthetic dispatch budget fixture","definition_of_done":["No real inference"],"input":{},"roles":[{"actor":"Worker","assignment":"Fixture only","model_sha256":"a".repeat(64)}],"max_delegations":1,"peer_rounds":1})).unwrap();
+        let turn = program::next(&program, &[]).unwrap().unwrap();
+        let workers = ObservedWorkers {
+            root: &f.root,
+            native: native::NativeWorkers::new(
+                &f.root,
+                &f.app.gateway.local,
+                &f.app.model_pins,
+                &program,
+                BTreeMap::from([("Worker".into(), model.clone())]),
+                "synthetic-budget-observer",
+            )
+            .unwrap(),
+            app: &f.app,
+            run: f.run,
+            active: Mutex::new(None),
+        };
+        let cancel = f.app.runs.lock().await.get(&f.run).unwrap().cancel.clone();
+        assert!(workers
+            .complete(&turn, &json!({"fixture":true}), 1, &cancel)
+            .await
+            .is_err());
+        let db = crate::company::connect(&f.root, &f.company, "owner", false).unwrap();
+        assert_eq!(
+            db.query_row(
+                "SELECT COUNT(*) FROM inference_attempt_reservations WHERE run_id=?1",
+                [f.run.to_string()],
+                |row| row.get::<_, i64>(0)
+            )
+            .unwrap(),
+            1
+        );
+        let contract:ReviewContract = serde_json::from_value(json!({"version":1,"coordination_sha256":program.sha256().unwrap(),"model_policy_sha256":"c".repeat(64),"reviewer":{"id":"fixture-reviewer","model":model,"sha256":"b".repeat(64),"minimum_memory_mib":512},"candidate_from":["Worker"],"maximum_calls":1})).unwrap();
+        let reviewer = review::observed::ObservedReviewer {
+            native: review::native::NativeReviewer {
+                root: &f.root,
+                runtime: &f.app.gateway.local,
+                pins: &f.app.model_pins,
+                contract: &contract,
+                scope: "synthetic-budget-observer",
+            },
+            app: &f.app,
+            run: f.run,
+            active: Mutex::new(None),
+        };
+        let error = reviewer
+            .complete(&json!({"fixture":true}), 1, &cancel)
+            .await
+            .err()
+            .expect("shared allowance must stop review");
+        assert!(error
+            .downcast_ref::<crate::inference_budget::Exhausted>()
+            .is_some());
+        assert!(cancel.load(Ordering::Relaxed));
+        let runs = f.app.runs.lock().await;
+        let run = &runs[&f.run];
+        assert_eq!(run.inference_budget_stop.as_ref().unwrap().used, 1);
+        assert_eq!(
+            run.events
+                .iter()
+                .filter(|e| e.kind == "call_started")
+                .count(),
+            1
+        );
+        assert_eq!(
+            run.events
+                .iter()
+                .filter(|e| e.kind == "inference_attempt_reserved")
+                .count(),
+            1
+        );
+        assert_eq!(
+            run.events
+                .iter()
+                .filter(|e| e.kind == "inference_budget_denied")
+                .count(),
+            1
+        );
+        assert!(run.events.iter().all(|e| e.reply.is_none()));
+        assert!(workers.active.lock().unwrap().is_none());
+        assert!(reviewer.active.lock().unwrap().is_none());
+    }
 }

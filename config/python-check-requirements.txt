@@ -1,0 +1,9 @@
+# Development checks only. Model runtime environments remain separate.
+# Mypy uses the target interpreter's import paths; install the pinned
+# types-openpyxl package into .venv-inference as well for document analysis.
+ruff==0.17.6
+mypy==2.4.1
+pyright==1.1.414
+types-Markdown==3.11.3.20261108
+types-reportlab==5.1.0.20261104
+types-openpyxl==3.1.5.20261017

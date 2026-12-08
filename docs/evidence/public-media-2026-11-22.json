@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-23T02:28:15.144228+00:00",
+  "scope": "Generic public media/caption source capability; full item-research goal remains active",
+  "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+  "cargo_members": [
+    "crates/harness",
+    "mcp"
+  ],
+  "excluded_desktop": "src-tauri",
+  "original_files": 1290,
+  "missing_original_files": [],
+  "changed_original_paths": [
+    "mcp/src/repository/README.md",
+    "mcp/src/repository/entities.rs",
+    "config/company-tool-inputs.json",
+    "config/company-tools.json",
+    "config/python-check-requirements.txt",
+    "docs/162-local-execution-baseline.md",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+    "infra/Dockerfile",
+    "mcp/src/angular_check/browser_profile.mjs",
+    "mcp/src/authority.rs",
+    "mcp/src/client.rs",
+    "mcp/src/functions/media_generate.rs",
+    "mcp/src/functions/mod.rs",
+    "mcp/src/lib.rs",
+    "mcp/src/service/mod.rs",
+    "mcp/src/skills.rs",
+    "mcp/src/workspace.rs",
+    "pyrightconfig.json",
+    "scripts/browser-public-http.mjs",
+    "scripts/check_python.py"
+  ],
+  "source_sha256": {
+    "config/company-tool-inputs.json": "834fe9f4b9ac8197b3a3effd5c4b40231a153e92241b8b844d8e18782f4be985",
+    "config/company-tools.json": "25710c62b33d7a7e0505e1dbc60b99ef269e4930c5fc42339468bc6660a6fb15",
+    "config/public-network-policy.json": "cd7c5d8007d4ecb4c1ddd1852812ab2c8270f11d7c4c160c28556957af7a36b9",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "docs/162-local-execution-baseline.md": "a6a67395508c504120d56901083e9cb73a6e0a915275903d5e8e9009f2ef8881",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/public-captions/SKILL.md": "b3620d51613c31c8896022ba5d28b3c2e8e352cf9ec19ab57621ac74c4cc907b",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/public-video-download/SKILL.md": "d59da4ad1512823bca355e94db021ee9db94c5cfde77a8d7b2212ecfc99f06bb",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json": "ebb36fc3a65141bd30e076754bfd9ba1149d1c2a73094002c86147490bb95b03",
+    "docs/item-research/media.md": "5eda0e2ecca9db86aa704fe584e4328ad7a2416db44fb0bb5568e389ddb9aa39",
+    "infra/Dockerfile": "8a2f68ff47d720af9dc0657e4f9dde6a7cc11d90e2fdab9d1e5f09ca65567d24",
+    "mcp/src/angular_check/browser_profile.mjs": "27fbb0437f9f88d5f3e0e736bfe1317c6aafd09fdb9bc41b465112935cd9b164",
+    "mcp/src/authority.rs": "efcb4205da3b943acc059e41ef0d63342a5c6ea3fd9a347d33afdc079faa83fe",
+    "mcp/src/client.rs": "d81bcb64fd2a0e9211aa2336b5666655aa59fd96d704f364df42f7df8532d8b2",
+    "mcp/src/functions/image_asset.rs": "084b023f86f99770b3f1a0d79cd8844e9f1efa019d165b68580058529a35ff83",
+    "mcp/src/functions/item_batch.rs": "c081e23d955401be52e7a58e43bf0efdc1782553777dead342b08303b65890af",
+    "mcp/src/functions/media_generate.rs": "e9df2aba496ded50be37fffd6c8df46b6208fb5d4286c62efd1b7b5862cb9821",
+    "mcp/src/functions/mod.rs": "c8b815ebfe67e8919fa64a5e8994c82a982dd3756887fd8d4e3980accd37d12e",
+    "mcp/src/functions/public_capture.rs": "ecba0eef9cecfd1f0b9c16326e6d35479b8d80c7586b0bcbb8f1a6e92e53595b",
+    "mcp/src/functions/transcript_match.rs": "31582f592ac37eb652f191f161e48865ef7055abf431bf43d7c81f68e37d93e7",
+    "mcp/src/item_research/mod.rs": "029051b3dfe882b7aa9f9e5b8d01bec33e07d12447dfb3c19af57b8fc20c7781",
+    "mcp/src/lib.rs": "79ecacd181a13911e83e8f59207ff2a9fb8279ea0f12ea5a971c1cfcc59d6dfc",
+    "mcp/src/public_capture.rs": "3facf03177c4f1527ebb0fa3be24e6430e415d804abee367bf312d7ea1b3ec6b",
+    "mcp/src/registry_public_capture.rs": "d98abcec59a42ca2df4934ec55b9c4ca6cdd9518fd9c946607c4a3b993406286",
+    "mcp/src/repository/README.md": "51187642e7e277815969a54e6a0b7b554dd55455762e522553e8202deb68fc81",
+    "mcp/src/repository/entities.rs": "31124dfaf5727f0795dbd011f958e912b8d101bcd160d3733af57ee243b69878",
+    "mcp/src/service/mod.rs": "0c6255967df43bc8dd1b215e8f30912fcff8257775d5a0dcd110b21e5f874155",
+    "mcp/src/skills.rs": "aed39cae1e4f43442bedffcc523c0553aa94ec5fec70b78270482de920f1261b",
+    "mcp/src/transcript.rs": "7e7fb5828f0c2692c606a185f8534ad83afc5eececc0049276f1b3528f08995a",
+    "mcp/src/workspace.rs": "ae59d47379e14bf3e64b5c731a762768a91a6ada86f8cb69ad20707d81708a06",
+    "mcp/tests/public_capture.rs": "a30a1ee8f67114a18cf0823dcb8056aa5eb9c1b7b617047e898d9b9415719d25",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/browser-public-http.mjs": "aa18e953d44e236075d6a03de5f3dda5383c6fd745085d0cd4ca554e6eac308d",
+    "scripts/check_python.py": "4dd7a4ff27ec101a6873caee10b3c01e5a271484e981f2d89b241e5b89bd5040",
+    "scripts/fixtures/research-browser-driver.mjs": "1715247d4b32babfd4620e67777dcc82dee6cf17cca067fed6711305f719ac94",
+    "scripts/public-media.mjs": "3c632816588eff28688c53df32f0aa8fc1f5acf6ba433e34d62506896232d0b7",
+    "scripts/public-media.test.mjs": "2ffba11c788c27566d8f837d1592a5fd26526dfebd46bc195a1732933838b1df",
+    "scripts/public-network.mjs": "51d602007bbc48d1b23404c7419419d5bb7fa4cb8bbdfdd0a57ae5d3fc8587f1",
+    "scripts/research-browser.mjs": "2337b828140742251051f24cb4186b42b8e6e185581bebf888f9339074075e9e",
+    "scripts/research-browser.test.mjs": "34e55c685faa5a5655f516a53996cb81e54ef19332769d83609c5a60a95a6154"
+  },
+  "privacy_classifier_changed": false,
+  "original_evaluators_changed": false,
+  "validation": {
+    "clippy_workspace_all_targets": true,
+    "rustfmt": true,
+    "focused_native_tests": 51,
+    "caption_and_ranking_unit_tests": 4,
+    "actual_public_media_trial": true,
+    "node_tests": 16,
+    "python": {
+      "passed": true,
+      "files": 174,
+      "ruff": true,
+      "ruff_format": true,
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "mypy_unannotated_bodies": true,
+      "report": "data/python-checks/3e62cfbf-f620-4f1c-8ea5-b68cec154a84/report.json",
+      "report_sha256": "aad22e0bf913cba9cc285664e483f6f1bbc3cd6dbfd77e32c93744291ed4ff6d"
+    },
+    "fixed_baseline": {
+      "passed": true,
+      "checks": 11,
+      "elapsed_ms": 163720.073,
+      "harness_sha256": "9a03b47f244316c4d2f1ad051c71dff69dd0b383d672bbf2cf4c88f659e36e56",
+      "report": "data/local-evaluation/5dabcd2f-bb5d-4a58-a1a2-513fcfe7bbf3/report.json",
+      "report_sha256": "47d0dce08938c8208278553e49633bf0bd4ab9c7d67a6a4e6a6f76b661fdf735",
+      "scope": "synthetic integration fixtures; not real-model task qualification"
+    },
+    "container_inputs": {
+      "literal_source_paths_resolved": 133,
+      "linux_image_build_or_runtime": null
+    },
+    "final_full_workspace_tests": "not rerun; final evidence covers the named focused cases, strict all-target compilation/lints and the fixed integration baseline",
+    "cache_identity_followup": "Filesystem adapter/path code added to shared implementation digest after the focused suite; final parser tests, strict Clippy and fixed baseline use that final digest"
+  },
+  "real_public_trial": {
+    "directory": "data/public-media-trials/65991a7c-2a9f-43d9-a838-36d7edb7678e",
+    "criteria_sha256": "730d582a671bfb053f4226844374dd4a00458537dce7466391a4c77b8363d6e1",
+    "caption_cues": 14,
+    "caption_raw_bytes": 966,
+    "caption_normalized_bytes": 1034,
+    "caption_file_sha256": "e60df0e22413dd2d7891e0966052807119a74f8f0fa9b6ae449fbd048b1bfe7f",
+    "video_bytes": 4372373,
+    "video_sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254",
+    "range_validator": "etag",
+    "video_decode": {
+      "format": {
+        "duration": "52.208333"
+      },
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "height": 480,
+          "width": 854
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ]
+    },
+    "caption_provenance_verified": true,
+    "caption_video_alignment_verified": false,
+    "identity_verified": false,
+    "scope": "Native source acquisition, retained source-linked ranking and independent confined decoder; not a CEO, exact-item or real-ASR task"
+  },
+  "failed_trials": [
+    {
+      "directory": "data/public-media-trials/3d04f5b8-f760-4e89-a077-edca1924d7a4",
+      "result": "privacy gate rejected standalone host millisecond timestamps; protocol v2 now emits UTC date strings; original gate unchanged"
+    },
+    {
+      "directory": "data/public-media-trials/214495a8-7a65-4e52-b040-4eef48688219",
+      "result": "caption/lineage succeeded; MDN video endpoint returned empty HTTP 503; clearer HTTP diagnostics added; independent W3C example selected only for a new frozen trial"
+    }
+  ],
+  "compatibility": {
+    "capture_protocol": 2,
+    "new_capture_time": "UTC ISO strings captured_at/received_at; subtitle offsets remain integer milliseconds",
+    "retained_records": "original metadata/result/receipt bytes retained; additive producer-column migration defaults older rows to public_capture",
+    "binary_limits": "ordinary create_bytes remains 8 MiB; larger reviewed publication/complete binary reads cap at 64 MiB; complete text reads retain 16 MiB"
+  },
+  "retained_logs": {
+    "caption-parser-initial-compile": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/caption-parser-initial-compile.log",
+      "sha256": "1744d51d80b1b2437612a11423987e9b06e6fb0f6f791a4749d8687de10b3fd5"
+    },
+    "caption-parser-final-4": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/caption-parser-final-4.log",
+      "sha256": "f81fcd59332fd7f91ac8bab718db9b6bc5d31031b54fc70f072c89a5baa2edbe"
+    },
+    "focused-native-51": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/focused-native-51.log",
+      "sha256": "608eeae070f8c8ace9b16b714ab829f744c4d042ff50bcf203cec1f4b2b4ac0d"
+    },
+    "clippy-final-current": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/clippy-final-current.log",
+      "sha256": "d05f3c677639a0a1469a20e521608b95e80dba056e975a13f81106a17f9f1385"
+    },
+    "node-current-16": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/node-current-16.log",
+      "sha256": "6a65bfe954327ead7c466ba6a520faa892d596b621b9243aa27973eeef78d4d4"
+    },
+    "public-media-trial-1-privacy-block": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/public-media-trial-1-privacy-block.log",
+      "sha256": "d53b9b08810ab717c2b01a4bf5c121be3a38d94f96bc6b25d83d95001107ad77"
+    },
+    "public-media-trial-2-http-unavailable": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/public-media-trial-2-http-unavailable.log",
+      "sha256": "3bff5adfc81f1b3fb6f262075d94521174c7497df4faedfed65570e4c4b388c3"
+    },
+    "public-media-trial-3-passed": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/public-media-trial-3-passed.log",
+      "sha256": "2e8d2d88d436a5ba949b5c71165e165d10edd7e6fdf56176dfb6376135480910"
+    },
+    "unit-test-root-alias-resolved": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/unit-test-root-alias-resolved.log",
+      "sha256": "a771fb4a667fd5f79539eed4bd069ab9ec896198d2dc92ff40b7769b0aa68b7f"
+    },
+    "container-inputs-133": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/container-inputs-133.log",
+      "sha256": "09ed0d94828562ed82d101eac665e5b530fd81aa078d793963f1a00a49f5ba69"
+    },
+    "python-static-current": {
+      "path": "data/public-media-checks/551e1f88-9edb-49e0-940d-6b03369aeed4/python-static-current.log",
+      "sha256": "de47e7af7b7124923aa6194754e9e61bb1846517004e91b04bbf9e7f310f64ee"
+    }
+  },
+  "new_runtime_skills": [
+    "public-captions",
+    "public-video-download"
+  ],
+  "runtime_grants_automatically_added": false,
+  "remaining": [
+    "actual public YouTube retrieval qualification",
+    "local ASR using current model admission, shared runtime lease and budgets",
+    "independent local vision/model selection",
+    "owner credential/session custody and human challenge resume",
+    "explicitly authorized optional notifications",
+    "spreadsheet task intake",
+    "actual bounded CEO end-to-end item mission"
+  ],
+  "host_observations": {
+    "ffmpeg_and_ffprobe_installed": true,
+    "whisper_cli_installed": true,
+    "cached_whisper_checkpoint_present": true,
+    "governed_asr_tool_implemented": false,
+    "models_downloaded": false
+  },
+  "model_calls": 0,
+  "provider_inference_cost_usd": 0,
+  "cost_scope": "No inference dispatched by these checks; excludes development, electricity, hardware and the incumbent company",
+  "production_company_restarted": false,
+  "new_source_staged_or_committed": false
+}

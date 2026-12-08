@@ -40,7 +40,7 @@ pub fn request_identity(authority: &dyn Authority, scope: &Scope, path: &str) ->
         json!({"run":scope.run,"actor":scope.actor,
             "policy_revision":policy.revision,"source_path":path,
             "source_sha256":source["sha256"],"tests_sha256":tests["sha256"],
-            "frozen_tests_sha256":spec.tests_sha256,"implementation":implementation
+            "frozen_tests_sha256":spec.tests_sha256,"shared_services":crate::service::implementation_identity(),"implementation":implementation
         })
         .to_string()
         .as_bytes(),

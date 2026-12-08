@@ -15,7 +15,7 @@ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const names=['report.json','planning.json','events.json','execution-review.json'];
 const profilePath=/^data\/mcp-workflow-check\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\/runtime-profile\.json$/;
 
-export async function exportQualifiedComponent(root,reportDirectory){
+export async function exportQualifiedComponent(root,reportDirectory,expectedCompany=null){
  assert(/^data\/mcp-workflow-check\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(reportDirectory),'Component export needs one existing workflow report directory');
  const reads=await Promise.allSettled(names.map(name=>readOwnedEvidence(root,reportDirectory+'/'+name)));
  for(const read of reads)if(read.status==='rejected')throw read.reason;
@@ -23,6 +23,7 @@ export async function exportQualifiedComponent(root,reportDirectory){
  const report=JSON.parse(evidence['report.json']),plan=JSON.parse(evidence['planning.json']),saved=JSON.parse(evidence['events.json']),review=JSON.parse(evidence['execution-review.json']);
  assert.equal(report.status,'PASS','Incomplete/failed reports cannot become review packages');
  assert(uuid.test(report.run)&&/^[a-z][a-z0-9-]{0,63}$/.test(report.company),'Invalid source company/run identity');
+ if(expectedCompany!==null)assert.equal(report.company,expectedCompany,'Workflow report belongs to a different owner company');
  const fixture=fixtureFromId(report.fixture_id);
  assert(fixture.kind==='rust_library'&&report.fixture_sha===fixtureDigest(fixture),'Current reviewed Rust fixture required');
  const workspace=`data/companies/${report.company}/runs/${report.run}/workspace/`;
@@ -63,9 +64,10 @@ export async function exportQualifiedComponent(root,reportDirectory){
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const {values}=parseArgs({options:{report:{type:'string'},verify:{type:'string'}}});
+ const {values}=parseArgs({options:{report:{type:'string'},verify:{type:'string'},company:{type:'string'}}});
  assert.equal([values.report,values.verify].filter(Boolean).length,1,'Choose exactly one --report DIRECTORY or --verify COMPONENT_ID');
+ assert(!values.company||values.report,'--company requires --report DIRECTORY');
  const root=new URL('../',import.meta.url);
- if(values.report)console.log(JSON.stringify(await exportQualifiedComponent(root,values.report)));
+ if(values.report)console.log(JSON.stringify(await exportQualifiedComponent(root,values.report,values.company??null)));
  else{const packet=await verifyComponentPackage(root,values.verify);console.log(JSON.stringify({status:'PACKAGE_INTEGRITY_PASS',component_id:packet.id,manifest:packet.manifest,context:packet.context,execution_authorized:false,promotion_authorized:false,scope:'Stored review-package integrity only; no current source qualification, native acceptance rerun, tool activation or promotion.'}));}
 }

@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-22",
+  "scope": "First-party Python diagnostic cleanup and native CSV/XLSX/pixel foundation; full item-finding goal remains incomplete.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "commit_created": false,
+    "original_files_checked": 1290,
+    "original_files_changed_by_this_goal": [
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/service/mod.rs",
+      "pyrightconfig.json",
+      "scripts/check_python.py"
+    ],
+    "original_files_missing": []
+  },
+  "python": {
+    "first_party_files": 173,
+    "static_checks_passed": true,
+    "static_check_count": 15,
+    "static_report": "data/python-checks/b50a87df-d14a-4e72-99ea-5eff0176f23a/report.json",
+    "static_report_sha256": "89c6928b79811b2b43e26ea78fb08b4e9ec9b438339bf549642a4ae512ebda0b",
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "mypy_check_untyped_defs": true,
+    "mypy_follow_untyped_imports": true,
+    "suppressions_added": 0,
+    "unit_tests_passed": 300,
+    "unit_tests_failed": 0,
+    "unit_test_environments": {
+      ".venv-media": 285,
+      ".venv-inference": 15
+    },
+    "baseline_pyright_errors": 6,
+    "ruff_safe_fixes_and_formatting_applied": true,
+    "global_python_environment_changed": false
+  },
+  "rust": {
+    "full_workspace_before_final_python_reader_change": {
+      "passed": 738,
+      "failed": 0,
+      "ignored": 34
+    },
+    "final_strict_workspace_all_targets_clippy_passed": true,
+    "final_rustfmt_passed": true,
+    "final_worker_isolation_test_passed": 1,
+    "final_native_tool_integration_passed": 3,
+    "source_change_note": "The full workspace suite preceded the final XLSX used-range/output-budget change. Final Python checks, 15 document tests, native isolation and all 3 affected native tool integrations passed after it."
+  },
+  "capabilities": {
+    "native_tools": [
+      "table_document",
+      "image_asset"
+    ],
+    "automatic_grants_added": false,
+    "runtime_approved_skills_added": false,
+    "verified_real_item_tasks": 0,
+    "generative_model_calls": 0,
+    "paid_runtime_calls": 0,
+    "provider_inference_fees_usd": 0,
+    "model_downloads": 0,
+    "python_packages_installed": true,
+    "cost_scope": "Provider runtime inference only; development, electricity and hardware are excluded."
+  },
+  "limitations": [
+    "Native byte isolation is implemented for macOS only; unsupported platforms fail explicitly.",
+    "XLSX writes create derived data tables rather than preserve arbitrary workbook layout.",
+    "XLSX raw numeric values do not preserve display-only identifier formatting.",
+    "Browser/video evidence, durable item progress, runtime skills, owner-account handling, spreadsheet task upload and a real CEO trial remain unimplemented or unverified.",
+    "No owner inventory, credentials or account approval was supplied.",
+    "No fresh CodeQL analysis or every optional installed-model/platform test was run."
+  ],
+  "source_sha256": {
+    "config/company-tool-inputs.json": "84a294b9640c582b5cfe64e74b00173c856987d47c8b96765652763a67dbc29b",
+    "config/company-tools.json": "fe1333fc887bca199e5c53f80e7582a0a86ce1941a09955c85440fb4103f8c89",
+    "config/item-evidence-requirements.txt": "e66f4ba13eb0a215f851bd95d9f3411dde186d33142edc964501b0e6eae84171",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "4dd7a4ff27ec101a6873caee10b3c01e5a271484e981f2d89b241e5b89bd5040",
+    "scripts/test_item_documents.py": "3e2d6d9da6fa12e1c59888e8a1ddc2df17c11613ab1cdda38da5568a9d19f81c",
+    "mcp/documents/worker.py": "4cd3e4ae1de4e210d67ea635e3a86531bf197291a414939c0e431b0663ddc677",
+    "mcp/documents/image_worker.py": "d3a606334e7d3e711850e70cc6646834a421ddf8657efbe5be8148d65979c407",
+    "mcp/src/functions/table_document.rs": "277659d5045d67b3562558727feb5ead3c0564b2a17cc1b25f8b96755c27c46e",
+    "mcp/src/functions/image_asset.rs": "9bec0cd62a96abca5bf612ee2a4150944f77d8d98e95c95aae96de8fe93e57d4",
+    "mcp/src/service/document_worker.rs": "737b930bbb27e3ba27d81c768527ffc65b8a0d5ad7cb09d655fcf7f3b1bbc0b8",
+    "mcp/tests/table_document.rs": "ae7b40cc1fb2275874f9b1d34d8ace044249c6f77d8ef5fccb9965a3f580e96c",
+    "mcp/tests/image_asset.rs": "f4ab8472b96a084362bf136b86ff985e6c68ad0f4066fa0aa89d3df83eecb589"
+  },
+  "logs": {
+    "python_baseline": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/python_baseline.log",
+      "sha256": "4f8dfde1af7193037b42c2f3b07df4175cfeed7b065d2e1feedfe1bf45dbe11c"
+    },
+    "python_final": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/python_final.log",
+      "sha256": "68aeeab9bad921b76ac7ed247857b2194c0edcf57ccda0dbc15fb7241d3ee193"
+    },
+    "python_media_tests": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/python_media_tests.log",
+      "sha256": "3eeca3648a2da0a7418d7ec99f4e94304b0b40063782e5ac9ec1f234d6cc27fc"
+    },
+    "python_document_tests": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/python_document_tests.log",
+      "sha256": "cc3b89d38da75a4dafa3b78c0c70457c2218aeea89555efd6a8d98e40c7f4be5"
+    },
+    "xlsx_dimension_failure_before_fix": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/xlsx_dimension_failure_before_fix.log",
+      "sha256": "895d511722fc4928fc053aedaa5853c0c5d4e590ad48e0e9b8a7a5cdf8a11a9b"
+    },
+    "rust_workspace_tests_before_final_reader_fix": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/rust_workspace_tests_before_final_reader_fix.log",
+      "sha256": "9ee8502d693ca74af8d1bf3ad89a0abfe0684e4d963b8dab18bbdf97a0712dc1"
+    },
+    "rust_final_clippy": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/rust_final_clippy.log",
+      "sha256": "9bb5375e79c05edecf000cf260dec7788bcfcc8f224d2d34cffd2e992c118fd5"
+    },
+    "rust_final_format": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/rust_final_format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust_final_isolation": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/rust_final_isolation.log",
+      "sha256": "b5cfc1e04950acb3515a2f3fed7f08aabc2aa301c5875e92919a1ef293289604"
+    },
+    "rust_final_tool_integration": {
+      "path": "data/item-evidence-checks/eb3f314f-f51b-4cec-aee1-62e10ab40afb/rust_final_tool_integration.log",
+      "sha256": "25fc917e8c550e890fda3c30995a3a742846dd1a9306f41837d120f691842614"
+    }
+  }
+}

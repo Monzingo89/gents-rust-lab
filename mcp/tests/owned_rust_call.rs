@@ -72,6 +72,92 @@ fn exact_owned_invocation_has_canonical_source_input_and_epoch_bound_evidence() 
     );
 }
 #[test]
+fn revoked_owner_registration_blocks_an_otherwise_valid_invocation() {
+    let f = prepare(SOURCE);
+    let db = f.db();
+    db.execute_batch(
+        "CREATE TABLE owned_component_registrations(component_id TEXT PRIMARY KEY, package_sha256 TEXT NOT NULL, source_sha256 TEXT NOT NULL, api_sha256 TEXT NOT NULL, tests_sha256 TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, registered INTEGER NOT NULL);",
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO owned_component_registrations VALUES (?1,?1,'b','c','d','revoked','{}',1)",
+        ["a".repeat(64)],
+    )
+    .unwrap();
+    let error = Registry::new()
+        .call(&f.authority, &f.scope, "owned_rust_call", request())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("registration revoked"), "{error}");
+    assert_eq!(
+        db.query_row::<i64, _, _>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='owned_rust_call_results'",
+            [],
+            |row| row.get(0)
+        )
+        .unwrap(),
+        0
+    );
+}
+#[test]
+fn authorized_owner_registration_requires_exact_run_actor_and_policy_epoch() {
+    let f = prepare(SOURCE);
+    let db = f.db();
+    let policy_revision = governance::load(&db, &f.scope.run.to_string())
+        .unwrap()
+        .unwrap()
+        .revision;
+    db.execute_batch(
+        "CREATE TABLE owned_component_registrations(component_id TEXT PRIMARY KEY, package_sha256 TEXT NOT NULL, source_sha256 TEXT NOT NULL, api_sha256 TEXT NOT NULL, tests_sha256 TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, registered INTEGER NOT NULL);",
+    )
+    .unwrap();
+    let package = "a".repeat(64);
+    let verification = json!({
+        "authorization": {
+            "run_id": f.scope.run.to_string(),
+            "actor": "Worker",
+            "policy_revision": policy_revision
+        }
+    });
+    db.execute(
+        "INSERT INTO owned_component_registrations VALUES (?1,?1,'b','c','d','authorized_for_run',?2,1)",
+        rusqlite::params![package, verification.to_string()],
+    )
+    .unwrap();
+    assert_eq!(call(&f)["value"]["passed"], true);
+
+    let mut wrong_actor = verification;
+    wrong_actor["authorization"]["actor"] = json!("Reader");
+    db.execute(
+        "UPDATE owned_component_registrations SET verification=?1",
+        [wrong_actor.to_string()],
+    )
+    .unwrap();
+    let error = Registry::new()
+        .call(&f.authority, &f.scope, "owned_rust_call", request())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("bound to another run or actor"), "{error}");
+
+    let wrong_epoch = json!({
+        "authorization": {
+            "run_id": f.scope.run.to_string(),
+            "actor": "Worker",
+            "policy_revision": policy_revision - 1
+        }
+    });
+    db.execute(
+        "UPDATE owned_component_registrations SET verification=?1",
+        [wrong_epoch.to_string()],
+    )
+    .unwrap();
+    let error = Registry::new()
+        .call(&f.authority, &f.scope, "owned_rust_call", request())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("policy epoch is stale"), "{error}");
+}
+#[test]
 fn actor_phase_input_epoch_grant_and_terminal_state_are_independent_denials() {
     let f = prepare(SOURCE);
     let registry = Registry::new();

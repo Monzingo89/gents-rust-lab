@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-27",
+  "observed_at_utc": "2026-11-27T23:25:49.143209+00:00",
+  "scope": "Owner suspension for existing checkpointed company runs; partial Metivolve implementation, not architectural completion",
+  "implementation": [
+    "Persist owner suspension before signalling cancellation; finalize suspended status only after parent execution/session cleanup.",
+    "Recheck owner stop under final lifecycle lock; cancellation takes precedence.",
+    "Recover persisted owner stops before auto-resume; retain suspended runs through ordinary terminal-history expiry and capacity eviction.",
+    "Reuse one execution-checkpoint admission helper for suspension and existing original-contract owner resume.",
+    "Expose existing-company CLI suspend/resume commands; cancel an idle suspended run without dispatch.",
+    "Keep actor native inference admission denied under a suspended parent."
+  ],
+  "code_sources": {
+    "crates/harness/src/main.rs": {
+      "before_sha256": "e3ea8de67fd255bdfa0c45bec87ea8485e69853644ab046c548a7c3170226c05",
+      "after_sha256": "c55b5756f7316e84465a05ebf508f3ff610e3887546ca261a9939309c048b0f8"
+    },
+    "crates/harness/src/company.rs": {
+      "before_sha256": "7815556dce25635b44ce5948c1cdf1bc1ac45b058eb35bc0d0e51dcb9076d0da",
+      "after_sha256": "07318a1a562fc9466e066ee0ffb6d6f3ae957ebcb2148cc300e36a8b87cc2e02"
+    },
+    "mcp/tests/native_task_queue.rs": {
+      "before_sha256": "80e9e69e91fe23da0a9be861022cdc90944578be9c6b4410d0a8f261662476ea",
+      "after_sha256": "9c96abc3b4ba48b627c9c0b1924588c53e035f7435c33abf87e6b22001acaa00"
+    },
+    "scripts/gents.py": {
+      "before_sha256": "2787a2376cb56a35b4273c857e1cecd35ec789a1174ceb459bf80f55b2fbb340",
+      "after_sha256": "5a29cefeb46514ea76e81f972637ffe9144648a66ec193d4b0dee5b8d2bc15a1"
+    },
+    "scripts/test_company_client.py": {
+      "before_sha256": "2520beb501c275b4470e78ddb4ccbc11518efc91277ef0f4c4fd3e1e97d9f815",
+      "after_sha256": "8ad887beb23616939db51c8fa573e4ab40a607039a4d2f809d914d4865eebea9"
+    },
+    "scripts/autonomy_smoke.py": {
+      "before_sha256": "b29aa0305ea69b47502f50bcc5042d574e04416ce07b82d008f2d6fab98e7e62",
+      "after_sha256": "769ab44c58fa750f1a08d303918086d4e754b4e8d4ff62506b789a1b8e6f8726"
+    }
+  },
+  "validation": {
+    "passed": true,
+    "core_checks": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/cached/checks.json",
+    "harness_passed": 507,
+    "harness_ignored_opt_in": 27,
+    "native_governance_intake_queue_workspace_passed": 47,
+    "http_fixture": {
+      "command": "python3 scripts/autonomy_smoke.py",
+      "simulated_model_decisions": true,
+      "actual_http_journals_process_restart": true,
+      "coverage": [
+        "owner suspension and idempotent repeat",
+        "fault-injected persisted pending-stop state",
+        "no automatic resume despite enabled recovery",
+        "original question identity across restart and explicit resume",
+        "suspended-history retention",
+        "cancellation of suspended run",
+        "original existing uncertain-effect and sandbox regressions"
+      ]
+    },
+    "python_report": "data/python-checks/65d1fc89-9a7d-43d5-9627-2dfcb6fda700/report.json",
+    "python_files": 178,
+    "python_static_groups": 15,
+    "python_units": {
+      "media": 298,
+      "documents": 20,
+      "report": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/python-units/checks.json"
+    },
+    "baseline_eleven": "data/local-evaluation/8f161fa5-f2e7-4a2b-bbbe-bd76418bcd54/report.json",
+    "strict_clippy": "cargo clippy --workspace --all-targets --offline --locked -- -D warnings",
+    "format": "cargo fmt --all -- --check"
+  },
+  "retained_failures": {
+    "red_resume_regression": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/red.json",
+    "native_compilation_timeout_180s": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/final/checks.json",
+    "native_compilation_then_test_startup_timeout_180s": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/verified/checks.json",
+    "native_startup_cause": "unknown; identical cached composite command passed at the unchanged 180 second limit",
+    "readonly_artifact_probes": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/binary-readonly-probes.json",
+    "new_test_code_pyright_failures_fixed": "data/python-checks/d1d41383-146a-40d6-a555-3ca811d1f8cf/report.json",
+    "new_test_code_format_failure_fixed": "data/python-checks/2e5ec859-2880-4795-8c78-e13b6cba48dc/report.json"
+  },
+  "repository_model_discovery": {
+    "report": "data/suspension-checks/679ee066-eaae-4d2b-8e5e-1750611990b6/local-model-discovery.json",
+    "physical_weight_files": 24,
+    "physical_bytes": 109719832508,
+    "metadata_artifacts": 17,
+    "metadata_failures": 0,
+    "weights_loaded": false,
+    "weight_fingerprints_computed": false,
+    "qualified_models_inferred_from_presence": false,
+    "external_stores_inventoried": false
+  },
+  "runtime_measurements": {
+    "actual_inference_calls": 0,
+    "paid_inference_calls": 0,
+    "runtime_provider_fees_usd": 0,
+    "hardware_electricity_and_development_costs_usd": null
+  },
+  "limitations": [
+    "No busy real-model suspension or general autonomous scenario A-J qualification.",
+    "This controls checkpointed company runs, not separate owner-task/native-job suspension contracts.",
+    "Per-operation limits and the original overall run ceilings remain unchanged; extended-duration policy remains open.",
+    "General registered-workflow completed-node outputs remain in process memory; durable node continuation is next.",
+    "Existing incumbent service was preserved; these tests used private hosts, not a live upgrade."
+  ],
+  "migration": {
+    "cargo_membership_changed": false,
+    "new_services_or_dependencies": false,
+    "new_grants_or_model_assignments": false,
+    "git_history_or_external_repositories_changed": false,
+    "run_metadata": "Optional suspension_requested boolean defaults false for previous checkpoints; new endpoints require a current harness."
+  }
+}

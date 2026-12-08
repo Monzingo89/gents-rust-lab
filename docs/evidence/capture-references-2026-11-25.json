@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Native crop source references; complete item-research objective remains active.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "committed_or_pushed": false
+  },
+  "full_goal_qualified": false,
+  "requirements": {
+    "path": "docs/item-research/requirements.md",
+    "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "changes": [
+    "Existing crop operation accepts a canonical capture_id and optional currently shared source_actor; literal path/hash and inspect APIs remain supported.",
+    "Preparation and publication reuse the injected repository and retained-capture service; no wrong literal hash is overridden.",
+    "Source capture lineage remains native and distinct from semantic item identity."
+  ],
+  "new_executor_pool_registry_or_di_framework": false,
+  "fixed_model_or_workflow_added": false,
+  "policy_grants_acceptance_or_original_evaluators_changed": false,
+  "source_sha256": {
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "config/company-tool-inputs.json": "d301f6678f82bdeb06eb107ed11b034eedef1e2458e09a50f882b4617125e4d3",
+    "config/company-tools.json": "39062e0e5184e40e7ae9ef3d02fa4a74d975cf4bccf15a820e9762d10a29e310",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/contracts.rs": "cf45fafaa2906f1daf759bfe51de8c19c61f20e720dd91a5f138be5cac30756e",
+    "mcp/src/functions/image_asset.rs": "d674383586ed22bd0c6f3a98bb99d63e021d98c9197e78f93bc4f5d76a94ae20",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "mcp/tests/capture_image.rs": "18b2aab5eedb726670689f7e81e72d4fefdfcfeaf25774df928658acc549f0a6",
+    "mcp/tests/image_asset.rs": "c939e353c7c90763c95f6bfc1f36a5eb883db1911da789a5942f5cb7cfb92a60",
+    "mcp/tests/public_capture.rs": "a30a1ee8f67114a18cf0823dcb8056aa5eb9c1b7b617047e898d9b9415719d25",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293"
+  },
+  "source_custody": {
+    "before_regular_source_files": 1388,
+    "unchanged_existing_files": 1383,
+    "changed_existing_files": [
+      "mcp/src/functions/image_asset.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/contracts.rs"
+    ],
+    "missing_existing_files": [],
+    "new_regular_files": [
+      "docs/item-research/capture-references.md",
+      "mcp/tests/capture_image.rs",
+      "docs/evidence/capture-references-2026-11-25.json"
+    ],
+    "prior_baseline_bytes_preserved": true
+  },
+  "baseline_before": {
+    "name": "baseline-image-capture",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "gents-local-mcp",
+      "--test",
+      "image_asset",
+      "--test",
+      "public_capture",
+      "--offline",
+      "--locked"
+    ],
+    "passed": true,
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 27280.573,
+    "log": "baseline-image-capture.log",
+    "log_sha256": "7061c42a3a672b1ecb1ab4539b46f44936bce4ee0a9fb4fc6b20d09871d927ca",
+    "observations": []
+  },
+  "negative_before": {
+    "name": "reference-regression-before",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "gents-local-mcp",
+      "--test",
+      "capture_image",
+      "--offline",
+      "--locked"
+    ],
+    "passed": false,
+    "exit_code": 101,
+    "timed_out": false,
+    "elapsed_ms": 62397.593,
+    "log": "reference-regression-before.log",
+    "log_sha256": "2a9bf9e175562c4906af8760e7cb6fa9c98ec4cd0458297a5ca9c43fa709dfd6",
+    "observations": []
+  },
+  "retained_compile_failure": {
+    "result": {
+      "name": "core",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--test",
+        "capture_image",
+        "--test",
+        "image_asset",
+        "--test",
+        "public_capture",
+        "--test",
+        "item_research",
+        "--test",
+        "repository_layer",
+        "--offline",
+        "--locked"
+      ],
+      "passed": false,
+      "exit_code": 101,
+      "timed_out": false,
+      "elapsed_ms": 11641.12,
+      "log": "core.log",
+      "log_sha256": "13de4331bd0fc15ef949a3fca2c13703699f54cf1aedd83414becb6416a8ec6c",
+      "observations": []
+    },
+    "reason": "Integration test used crate-private validator; moved test into the contracts module without changing visibility."
+  },
+  "check_directory": "data/capture-reference-checks/5a51fd1a-8719-4935-99ad-83ff3ac9b17f",
+  "full_checks": {
+    "path": "data/capture-reference-checks/5a51fd1a-8719-4935-99ad-83ff3ac9b17f/checks.json",
+    "sha256": "145e82f75ef92051544a48357c504d0624b9e6e130b814cda979d7d4ce60dc2a"
+  },
+  "final_checks_after_probe_evidence_only_adjustment": {
+    "path": "data/capture-reference-checks/5a51fd1a-8719-4935-99ad-83ff3ac9b17f/final-test-checks.json",
+    "sha256": "ee93431f0385a9d07a00cc5f80d5d4bbe74ef551354932261dc39e46be7552de"
+  },
+  "baseline11": {
+    "path": "data/local-evaluation/07448973-91fb-44e2-8b02-cca9d2598698/report.json",
+    "sha256": "f1b4354ded3882ad6469309e057756fb654838bf1a3824f6854499afb777a8af"
+  },
+  "python": {
+    "first_party_files": 176,
+    "all_sources_and_check_config_unchanged": true,
+    "prior_clean_15_check_report": {
+      "path": "data/python-checks/19f7e762-2d0a-4a88-9008-a33f6b08e298/report.json",
+      "sha256": "407dc0c8d12407c4b163cc30ad12b75f6e1bab90d1c26c65845e51a26a34e2b9"
+    },
+    "rerun_this_slice": false
+  },
+  "actual_model_free_probe": {
+    "passed": true,
+    "elapsed_ms": 4258.286,
+    "source_url": "https://en.wikipedia.org/wiki/Playing_card",
+    "http_status": 200,
+    "loaded_images": 10,
+    "native_completed_calls": {
+      "public_capture": 1,
+      "image_asset": 1,
+      "item_batch": 3,
+      "item_export": 1
+    },
+    "crop": {
+      "width": 64,
+      "height": 64,
+      "purpose": "API-only corner fixture, not item localization",
+      "caller_supplied_sha256": false
+    },
+    "exported_rows": 1,
+    "row_status": "unresolved",
+    "source_provenance_verified": true,
+    "identity_verified": false,
+    "model_calls": 0,
+    "account_actions": 0,
+    "provider_inference_cost_usd": 0,
+    "sqlite_integrity": "ok",
+    "task_or_model_qualification": false,
+    "reports": [
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/freeze.json",
+        "sha256": "5b5ecbdf87fa10c8960f412261a87e12eb4454ec059461ab991f86a7fbe83c39"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/capture.json",
+        "sha256": "64119316e6d1876b4419661a61789e082519ff413fb785b220aaa6e8a4d6e660"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/crop.json",
+        "sha256": "e9ff6a269b2111f9817561799abdbb53f79eda153a370f0f5d65398696d649f7"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/record.json",
+        "sha256": "eb27612ea2c0e290059601328d530c28c6f14762f9f8832036cd39bc640fca7a"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/export.json",
+        "sha256": "fd18ca31b1a5ea96e761b4c051686a4f3ac11c5d1f009fee33a2002ac7f20934"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/report.json",
+        "sha256": "923b5cbdbf8e7e2effa52ffe6e6810eaaaf86b3b911756fc08659055164f431f"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/page.png",
+        "sha256": "0035680739824a82819fd04bae41876154c72c773fabaf791ceddadabe5023b3"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/crop.png",
+        "sha256": "aab760767b3472361ab14f238e1017adab5802a6bb0a6b5aed43c384cb3ae8c8"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/results.csv",
+        "sha256": "4ca35e8d8958112ff57bb98713d2d957ec3356cb26fa8c09b91297d8b8490b95"
+      },
+      {
+        "path": "data/capture-reference-trials/bffa15da-6518-4f07-abf6-cd02d61eab6c/brain.sqlite3",
+        "sha256": "bd4671d5d47272814e60a6261f1f64762b02de64f39dd8484d280c39a72b73e5"
+      }
+    ],
+    "command_report": {
+      "path": "data/capture-reference-checks/5a51fd1a-8719-4935-99ad-83ff3ac9b17f/actual-reference.json",
+      "sha256": "7e957d244addbf7e62840a9c5671fff60db7cbe34228fe657da938ed9d1dc5ec"
+    }
+  },
+  "new_ceo_tasks": 0,
+  "private_reasoning_or_backend_error_bodies_published": false,
+  "architecture_migration_required": false,
+  "incumbent_observation": {
+    "pid": 43478,
+    "llama_pid": 43913,
+    "health_status": 200,
+    "restarted": false,
+    "bundle_id": "84049a6c51581793bba54b757ab1a851b0bd6d18997ecee1e4ebe0dff34d8ed0"
+  },
+  "remaining": [
+    "Bounded native artifact handles in accepted-stage handoffs.",
+    "Generic source-bound spatial observations, then actual crop/content qualification.",
+    "Evidence-backed CEO repair under unchanged request, original acceptance and normal gates.",
+    "Full video/ASR, owner session/human challenge, authorized notifications and thousand-row requirements remain."
+  ],
+  "progress_classification": "progress"
+}

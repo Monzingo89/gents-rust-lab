@@ -1,0 +1,278 @@
+{
+  "date": "2026-11-27",
+  "scope": "Existing CEO architecture-review criterion mapping, canonical admission, repair feedback and building display. No general task/graph/model qualification.",
+  "git": {
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "preserved_existing_work": true
+  },
+  "private_evidence": "data/architecture-coverage-checks/7c340aeb-7d31-4779-9051-a1812efeaf74",
+  "implementation": {
+    "review_contract_version": 2,
+    "new_fields": [
+      "Review.coverage",
+      "CriterionCoverage.criterion",
+      "CriterionCoverage.stages",
+      "CriterionCoverage.status"
+    ],
+    "legacy_unversioned_contract_preserved": true,
+    "unknown_versions_fail_closed": true,
+    "new_model_calls_or_services": 0,
+    "judge_reply_token_limit_unchanged": 1024,
+    "frozen_criteria_and_proposal_not_rewritten": true,
+    "native_execution_acceptance_separate": true
+  },
+  "baseline": {
+    "architecture_tests": 13,
+    "passed": true
+  },
+  "retained_red_regression": {
+    "passed": false,
+    "expected": "review_required",
+    "observed_before_fix": "ready_for_owner_review",
+    "original_timeout_seconds": 180
+  },
+  "validation": {
+    "checks": [
+      {
+        "name": "fmt-apply",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 733.515,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "architecture",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 39342.427,
+        "log_sha256": "5b36faa6c22354838f69f9bfdb04ddd614a49d5a85bdbeaa421e2aebecfefe76"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 13956.102,
+        "log_sha256": "f52f0dffe987acd1bc6679c09b91349e10a0b8f11a6a21ebef260a955461107e"
+      },
+      {
+        "name": "architecture-ui",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 69.721,
+        "log_sha256": "f3fb0c30a6f7df1d00e05606b87e0d509f64807bf18cdc1188fb3fcd687b2537"
+      },
+      {
+        "name": "fmt-check",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 790.674,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "harness",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5222.713,
+        "log_sha256": "f2f225c388308e20c08b9ef4f16799e054dfa65f31c5eb4f7711671bf625046a"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 20678.568,
+        "log_sha256": "7e67e649bc6377178801519a9c4dbf7615011ab942f3637ff9cfd5d9fbb63b83"
+      },
+      {
+        "name": "architecture-ui-final",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 71.386,
+        "log_sha256": "dcf22733b7c8986cd1321e2b88565755f8aa98dfce50a7330f34abd04a059864"
+      },
+      {
+        "name": "offline-baseline",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 141784.796,
+        "log_sha256": "0d629f740c15ef09429af08d7e7b40a95e4e41e9d274fd30b5da95c732a48043"
+      }
+    ],
+    "architecture_cases": 17,
+    "harness_passed": 511,
+    "harness_ignored": 27,
+    "ui_request_cases": 4,
+    "original_integration_report": "data/local-evaluation/08c45df1-0bd8-4a4e-a870-899e218900f9/report.json",
+    "original_integration_checks": 11,
+    "browser": {
+      "passed": true,
+      "scope": "Actual building DOM with SIMULATED architecture/planning replies; no inference, permission installation, task approval or execution.",
+      "repair_posts": 3,
+      "lost_reply_not_replayed": true,
+      "double_click_dispatched_once": true,
+      "accepted_review_has_no_repair": true,
+      "complete_criterion_mapping_visible": true,
+      "missing_criterion_mapping_visible": true,
+      "missing_coverage_has_no_execution": true,
+      "new_revision_needs_new_review": true,
+      "late_reply_after_authentication_change_ignored": true,
+      "original_requirement_fields_not_resubmitted": true,
+      "page_errors": []
+    },
+    "browser_supervisor": {
+      "name": "criterion-review-browser",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 3368.559,
+      "log_sha256": "be2094fe0996a60543ab5f8c367a4deec432e2f7a6edc033c18ea5c4f431a09b"
+    }
+  },
+  "source_preservation": {
+    "changed_existing": [
+      "crates/harness/src/architecture_review/contracts.rs",
+      "crates/harness/src/architecture_review/journal.rs",
+      "crates/harness/src/architecture_review/mod.rs",
+      "crates/harness/src/architecture_review/tests.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/metivolve/implementation-ledger.md",
+      "scripts/architecture-repair-browser-smoke.mjs",
+      "scripts/architecture-review.test.mjs",
+      "web/assets/architecture-review.js"
+    ],
+    "unchanged_existing": 1429,
+    "deleted": [],
+    "new_files": [
+      "docs/metivolve/criterion-review.md",
+      "docs/evidence/criterion-review-2026-11-27.json"
+    ],
+    "assertions": {
+      "crates/harness/src/architecture_review/tests.rs": {
+        "original_assertions": 107,
+        "current_assertions": 139,
+        "original_assertions_preserved_verbatim": true
+      },
+      "scripts/architecture-review.test.mjs": {
+        "original_assertions": 17,
+        "current_assertions": 22,
+        "original_assertions_preserved_verbatim": true
+      },
+      "scripts/architecture-repair-browser-smoke.mjs": {
+        "original_assertions": 18,
+        "current_assertions": 19,
+        "original_assertions_preserved_verbatim": true
+      }
+    },
+    "python_sources_checking_configs_cargo_manifests_model_policy_unchanged": true
+  },
+  "real_diagnostic": {
+    "qualified": false,
+    "reason": "Independent architecture judge returned revise; no worker or task completion.",
+    "configured_policy_source": "config/company.local.json",
+    "policy_bytes_unchanged": true,
+    "harness_sha256": "b4dfe70262977e68e6d9dd17ae8e3b999a4f871d9803d94f5106243f9ba047da",
+    "selected_actor": "Engineer Gent",
+    "architecture_ceo": "Qwen3-8B Admin Judge",
+    "independent_judge": "Phi-4",
+    "criterion_mapping_returned": true,
+    "overall_verdict": "revise",
+    "worker_dispatched": false,
+    "task_completed": false,
+    "native_replies": 4,
+    "input_tokens": 4984,
+    "output_tokens": 452,
+    "provider_fees_usd": 0.0,
+    "paid_runtime_calls": 0,
+    "largest_native_resident_kib_sample": 12341312,
+    "measurement_scope": "Native reply samples, not a peak or GPU allocation.",
+    "supervised_elapsed_ms": 59483.751,
+    "original_oracle_and_driver_unchanged": true,
+    "original_aggregate_cost_unknown": true,
+    "receipt_analysis_reconciles_existing_ceo_message_and_three_review_receipts": true,
+    "electricity_gpu_peak_and_development_cost_unknown": true
+  },
+  "cleanup": {
+    "owned_native_backend_pids": [
+      {
+        "pid": 27001,
+        "alive": false
+      },
+      {
+        "pid": 27073,
+        "alive": false
+      },
+      {
+        "pid": 27184,
+        "alive": false
+      },
+      {
+        "pid": 27197,
+        "alive": false
+      }
+    ],
+    "owned_model_ports": [
+      {
+        "port": 60941,
+        "listening": false
+      }
+    ],
+    "incumbent": {
+      "listener_pids": [
+        "43478"
+      ],
+      "health_status": 200,
+      "original_pid_preserved": true
+    },
+    "real_trial_lifecycle": {
+      "schema_version": 1,
+      "scope": "owned probe control plane; not model/tool/task readiness",
+      "native_bundle_id": null,
+      "startup_id": "8d27b853-eeda-4e3d-aa57-1fe8edc2c9db",
+      "control_plane_ready": true,
+      "child_exit_code": 0,
+      "shutdown_forced": false,
+      "failure_type": null,
+      "cleanup_failure_type": null,
+      "elapsed_seconds": 59.3743535829708
+    },
+    "browser_lifecycle": {
+      "schema_version": 1,
+      "scope": "owned probe control plane; not model/tool/task readiness",
+      "native_bundle_id": null,
+      "startup_id": "d46b4328-e802-47b1-89d0-9a64325c4097",
+      "control_plane_ready": true,
+      "child_exit_code": 0,
+      "shutdown_forced": false,
+      "failure_type": null,
+      "cleanup_failure_type": null,
+      "elapsed_seconds": 4.174327415996231
+    }
+  },
+  "retained_invocation_failure": {
+    "path": "browser/lifecycle.json",
+    "type": "AttributeError",
+    "cause": "My browser runner used api.base instead of the existing api.server attribute.",
+    "owned_harness_exit_code": 0,
+    "corrected_runner_source_and_deadlines_unchanged": true
+  },
+  "limitations": [
+    "Coverage completeness validates model-reported structure, not semantic correctness or executed work.",
+    "Legacy unversioned assessments are not retroactively qualified.",
+    "No worker/task completion or scenario A-J is established by the real negative diagnostic.",
+    "The prior three failed native decomposition trials remain failed.",
+    "No general CEO graph revision, conditional/nested loop, dynamic tool provisioning, extended policy or Open WebUI ownership was established.",
+    "Historical seeded-fixture verifier remains unchanged and is not a current diagnostic oracle.",
+    "The original incumbent remains on its older sealed binary.",
+    "All 22 specification sections remain open."
+  ],
+  "next_action": "Trace pin-bound current benchmark/model qualification evidence through existing registry and strategic-review ports; then exercise structured repair and governed graph revisions through the real CEO under original criteria, scope, receipts and remaining budgets."
+}

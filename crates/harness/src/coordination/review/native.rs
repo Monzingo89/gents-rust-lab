@@ -5,6 +5,7 @@ use std::path::Path;
 pub struct NativeReviewer<'a> {
     pub root: &'a Path,
     pub runtime: &'a RuntimePool,
+    pub pins: &'a crate::model_pins::ModelPins,
     pub contract: &'a ReviewContract,
     pub scope: &'a str,
 }
@@ -18,30 +19,9 @@ impl NativeReviewer<'_> {
         )
     }
     async fn preflight(&self) -> Result<()> {
-        let root = self.root.to_path_buf();
-        let candidate = self.contract.reviewer.clone();
-        tokio::task::spawn_blocking(move || -> Result<()> {
-            let memory = gents_local_mcp::host_memory::Snapshot::capture(
-                &gents_local_mcp::host_memory::NativeMemoryProbe,
-            )?;
-            ensure!(
-                memory.effective_total()? >= candidate.minimum_memory_mib * 1024 * 1024,
-                "review model exceeds current host/process floor"
-            );
-            crate::model_artifact::verify(
-                &root,
-                candidate
-                    .model
-                    .path
-                    .as_deref()
-                    .context("review model path missing")?,
-                &candidate.sha256,
-            )
-            .map_err(anyhow::Error::msg)?;
-            Ok(())
-        })
-        .await??;
-        Ok(())
+        self.pins
+            .verify_candidate(self.root, &self.contract.reviewer)
+            .await
     }
 }
 #[async_trait]

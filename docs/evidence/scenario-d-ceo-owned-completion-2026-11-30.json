@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "scenario": "D",
+  "scope": "Current-source local CEO selection of owner-held capabilities followed by governed native execution; this is not autonomous missing-capability acquisition.",
+  "observed_at": "2026-11-30",
+  "command": "node scripts/mcp-workflow-check.mjs --case owned-ceo-selection --approved-workflow --runtime-config config/company.mcp-development-adaptive-planner.json",
+  "report": {
+    "path": "data/mcp-workflow-check/508e8831-26c4-4a32-8c4b-01959f45729b/report.json",
+    "sha256": "076a3899718527da5c98460aa9d322f2bd283db8ccdebf9a1871f0189b402463",
+    "planning_path": "data/mcp-workflow-check/508e8831-26c4-4a32-8c4b-01959f45729b/planning.json",
+    "planning_sha256": "660e8fdeed4f0de25a93eb2dc24b14345b1f321166f0d6966d39cce9c5374a71",
+    "events_path": "data/mcp-workflow-check/508e8831-26c4-4a32-8c4b-01959f45729b/events.json",
+    "events_sha256": "86a3094b72da786b0e0a5a39664d40140e4e8991eb6d0a2e7f06329584c24e98",
+    "execution_review_path": "data/mcp-workflow-check/508e8831-26c4-4a32-8c4b-01959f45729b/execution-review.json",
+    "execution_review_sha256": "94a8393cfc4925d63345472fbf9601c64a50d1f7ea8ba813f0d875a1ba649fac"
+  },
+  "result": {
+    "fixture_id": "owned-ceo-selection",
+    "fixture_sha256": "4cfbbec1685f9ca4f598127fa8e220f67ddb767e43cf6ffbb753b93ebb490a53",
+    "planning_session": "614508c4-4eb8-43e4-9700-3e6391fa62b0",
+    "run_id": "df99a23d-8f1b-44bf-8d8b-e9fb6a8e18c3",
+    "status": "PASS",
+    "provider_cost_usd": 0,
+    "completed_local_replies": 8,
+    "local_input_tokens": 59098,
+    "local_output_tokens": 5018,
+    "planning_model_candidates_used": ["coder_primary", "reasoning_fallback"],
+    "planning_model_switches": 2,
+    "ceo_selected_owned_calls": true,
+    "ceo_owned_function_selection_verified": true,
+    "selected_owned_calls": 3,
+    "retained_invocations": 3,
+    "native_source_calls": 3,
+    "native_dependency_edges": 2,
+    "ordered_handoff": true,
+    "deterministic_authorizations": 7,
+    "deterministic_nonallows": 0,
+    "final_admin_evidence_complete": true,
+    "artifact": {
+      "path": "distribution.json",
+      "native_result": {"some": ["53", "106", "212", "266", "372"]}
+    },
+    "source_unchanged": true,
+    "replayed_sources_or_writes": false,
+    "owner_authorization_mode": "approved_workflow",
+    "owner_prepared_ingress": true,
+    "owned_component_package_ids": [
+      "1ca45cd95e2ecebbf58213bc5b531298246b02b26be1316bf1ceaeb279af8087",
+      "b303664178bcff536110b89b6624515065a4955c13de38cd8fc77cc8d21cf856",
+      "f995cd27fa8782a9ee59fb84286e997ddfb01f39fd3a4284d0d40f769fdcf14c"
+    ]
+  },
+  "claims_not_made": [
+    "The model did not discover or create a previously unavailable capability.",
+    "The reused fixture packages were not globally promoted.",
+    "This synthetic workflow does not qualify arbitrary-objective Scenario D."
+  ],
+  "local_only": true,
+  "cloud_fallback": false,
+  "incumbent_services_untouched": true
+}

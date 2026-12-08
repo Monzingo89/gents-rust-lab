@@ -208,6 +208,25 @@ pub fn capture(
     result: &Value,
     revision: u64,
 ) -> Result<()> {
+    capture_with_repository(
+        &crate::repository::Engine::default(),
+        db,
+        scope,
+        tool,
+        arguments,
+        result,
+        revision,
+    )
+}
+pub(crate) fn capture_with_repository(
+    persistence: &crate::repository::Engine,
+    db: &Connection,
+    scope: &Scope,
+    tool: &str,
+    arguments: &Value,
+    result: &Value,
+    revision: u64,
+) -> Result<()> {
     if scope.phase != crate::Phase::Worker {
         return Ok(());
     }
@@ -236,7 +255,21 @@ pub fn capture(
                 .context("native source lacks the frozen projection pointer")?;
             encoded(value, &binding.encoding)?;
             let value_json = value.to_string();
-            db.execute("INSERT INTO mcp_binding_sources_v1(run_id,policy_revision,path,actor,tool,arguments_sha256,result_sha256,pointer,value_json,value_sha256,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11) ON CONFLICT(run_id,policy_revision,path) DO UPDATE SET arguments_sha256=excluded.arguments_sha256,result_sha256=excluded.result_sha256,value_json=excluded.value_json,value_sha256=excluded.value_sha256,created=excluded.created",params![scope.run.to_string(),revision as i64,binding.path,scope.actor,tool,argument_sha,result_sha,binding.pointer,value_json,digest(value_json.as_bytes()),now_ms() as i64])?;
+            persistence
+                .repository::<crate::repository::entities::BindingSource>(db)
+                .upsert(&crate::repository::entities::BindingSource {
+                    run_id: scope.run.to_string(),
+                    policy_revision: revision as i64,
+                    path: binding.path.clone(),
+                    actor: scope.actor.clone(),
+                    tool: tool.to_owned(),
+                    arguments_sha256: argument_sha.clone(),
+                    result_sha256: result_sha.clone(),
+                    pointer: binding.pointer.clone(),
+                    value_sha256: digest(value_json.as_bytes()),
+                    value_json,
+                    created: now_ms() as i64,
+                })?;
         }
         if !binding.receipt_only
             && tool == "files"
@@ -250,7 +283,19 @@ pub fn capture(
                 let artifact_sha = result["sha256"]
                     .as_str()
                     .context("native file receipt lacks artifact hash")?;
-                db.execute("INSERT INTO mcp_binding_artifacts_v1(run_id,policy_revision,path,actor,op,arguments_sha256,result_sha256,artifact_sha256,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9) ON CONFLICT(run_id,policy_revision,path,op) DO UPDATE SET arguments_sha256=excluded.arguments_sha256,result_sha256=excluded.result_sha256,artifact_sha256=excluded.artifact_sha256,created=excluded.created",params![scope.run.to_string(),revision as i64,binding.path,scope.actor,op,argument_sha,result_sha,artifact_sha,now_ms() as i64])?;
+                persistence
+                    .repository::<crate::repository::entities::BindingArtifact>(db)
+                    .upsert(&crate::repository::entities::BindingArtifact {
+                        run_id: scope.run.to_string(),
+                        policy_revision: revision as i64,
+                        path: binding.path.clone(),
+                        actor: scope.actor.clone(),
+                        op: op.to_owned(),
+                        arguments_sha256: argument_sha.clone(),
+                        result_sha256: result_sha.clone(),
+                        artifact_sha256: artifact_sha.to_owned(),
+                        created: now_ms() as i64,
+                    })?;
             }
         }
     }

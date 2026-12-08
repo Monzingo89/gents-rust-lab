@@ -50,11 +50,9 @@ pub fn scope_authority(authority: &dyn Authority, scope: &Scope) -> Result<Optio
     ))
 }
 fn hash(value: &Value) -> bool {
-    value.as_str().is_some_and(|v| {
-        v.len() == 64
-            && v.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    })
+    value
+        .as_str()
+        .is_some_and(crate::service::integrity::is_sha256)
 }
 fn source_allowed(
     registry: &Registry,

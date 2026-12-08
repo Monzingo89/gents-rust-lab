@@ -36,3 +36,7 @@ __pycache__/
 *.key
 # Per-machine editor executable paths
 /.vscode/settings.json
+/.python-analysis/
+/.mypy_cache/
+/.ruff_cache/
+/.pytest_cache/

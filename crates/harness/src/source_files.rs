@@ -1,23 +1,73 @@
 //! Owner-supplied bytes stay outside inference and are staged only at approved admission.
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::service::document_worker;
 use rusqlite::{params, Connection};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::path::Path;
 use uuid::Uuid;
 
+pub const MAX_UPLOAD_BYTES: usize = document_worker::LIMIT;
+pub const MAX_WIRE_BYTES: usize = 20 * 1024 * 1024;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Upload {
     id: String,
     path: String,
-    text: String,
+    #[serde(default)]
+    text: Option<String>,
+    #[serde(default)]
+    bytes_hex: Option<String>,
+}
+pub(crate) struct Prepared(Vec<(Value, String)>);
+pub(crate) fn inventory_metadata(body: &Value) -> Vec<&Value> {
+    body["source_files"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|manifest| manifest["source_kind"] == "inventory_document")
+        .collect()
+}
+pub(crate) fn image_metadata(body: &Value) -> Vec<&Value> {
+    body["source_files"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|manifest| manifest["source_kind"] == "image_reference")
+        .collect()
+}
+pub(crate) fn validate_inventory_sources(body: &Value, proposal: &Value) -> Result<()> {
+    for source in proposal["native_contracts"]["sources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        if source["tool"] == "table_read_json" {
+            ensure!(!inventory_metadata(body).iter().any(|file| file["path"] == source["arguments"]["path"]),
+                "table_read_json reads JSON tables, not attached CSV/XLSX inventory documents; select a compatible registered document reader");
+        }
+    }
+    Ok(())
 }
 fn install(db: &Connection) -> Result<()> {
     db.execute_batch("CREATE TABLE IF NOT EXISTS ceo_source_files(session TEXT NOT NULL,id TEXT NOT NULL,manifest TEXT NOT NULL,content TEXT NOT NULL,PRIMARY KEY(session,id));")?;
     Ok(())
 }
-fn stored(db: &Connection, session: Uuid) -> Result<Vec<(Value, String)>> {
+fn content(manifest: &Value, encoded: &str) -> Result<Vec<u8>> {
+    let bytes = match manifest.get("encoding") {
+        None => encoded.as_bytes().to_vec(),
+        Some(value) if value == "hex" => document_worker::unhex(encoded)?,
+        _ => anyhow::bail!("unsupported retained source encoding"),
+    };
+    ensure!(
+        bytes.len() <= MAX_UPLOAD_BYTES
+            && manifest["sha256"] == gents_local_mcp::digest(&bytes)
+            && manifest["bytes"] == bytes.len(),
+        "retained source bytes differ from manifest"
+    );
+    Ok(bytes)
+}
+fn stored(db: &Connection, session: Uuid) -> Result<Vec<(Value, Vec<u8>)>> {
     install(db)?;
     let mut query =
         db.prepare("SELECT manifest,content FROM ceo_source_files WHERE session=?1 ORDER BY id")?;
@@ -27,85 +77,202 @@ fn stored(db: &Connection, session: Uuid) -> Result<Vec<(Value, String)>> {
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     rows.into_iter()
-        .map(|(manifest, text)| {
+        .map(|(manifest, encoded)| {
             let manifest: Value = serde_json::from_str(&manifest)?;
-            ensure!(
-                manifest["sha256"] == gents_local_mcp::digest(text.as_bytes())
-                    && manifest["bytes"] == text.len(),
-                "retained source bytes differ from manifest"
-            );
-            Ok((manifest, text))
+            let bytes = content(&manifest, &encoded)?;
+            Ok((manifest, bytes))
         })
         .collect()
 }
-/// Runs inside the planning transaction. A rejected turn retains no attachment.
-pub fn retain(db: &Connection, session: Uuid, body: &mut Value, incoming: &Value) -> Result<()> {
-    install(db)?;
+/// Authenticate the owner first, then run this byte-only preflight outside any
+/// planning writer transaction. No inference, grants, paths in Python or network.
+pub(crate) fn prepare(incoming: &Value) -> Result<Prepared> {
     let uploads: Vec<Upload> = serde_json::from_value(if incoming.is_null() {
         json!([])
     } else {
         incoming.clone()
     })?;
     ensure!(uploads.len() <= 8, "at most eight attached files");
+    let mut result = Vec::new();
+    let mut total = 0;
+    let mut json_total = 0;
     for upload in uploads {
         ensure!(
+            crate::ceo_contracts::valid_id(&upload.id),
+            "invalid attached input id"
+        );
+        ensure!(
             upload.path.len() <= 120
-                && upload.path.ends_with(".json")
-                && !upload.path.contains('/')
+                && !upload.path.starts_with('.')
                 && upload
                     .path
                     .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
-                && !upload.path.starts_with('.'),
-            "attached tables require a plain JSON filename"
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)),
+            "attached sources require a plain filename"
         );
-        // Reject executable/nested/ambiguous table data before persistence.
-        gents_local_mcp::functions::validate_table_text(&upload.text)?;
-        let manifest = json!({"id":upload.id,"path":upload.path,"bytes":upload.text.len(),"sha256":gents_local_mcp::digest(upload.text.as_bytes())});
-        let descriptor = json!([{"id":upload.id,"tool":"table_read_json","arguments":{"path":upload.path,"expected_sha256":manifest["sha256"]}}]);
-        body["source_inputs"] =
-            crate::ceo_contracts::merge_inputs(&body["source_inputs"], &descriptor)?;
+        let extension = Path::new(&upload.path)
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let image = matches!(extension.as_str(), "png" | "jpg" | "jpeg" | "webp");
+        let (bytes, encoded, binary, source_kind) =
+            if extension == "json" && upload.path.ends_with(".json") {
+                ensure!(
+                    upload.bytes_hex.is_none(),
+                    "JSON attachments require exact UTF-8 text"
+                );
+                let text = upload.text.context("JSON attachment text required")?;
+                gents_local_mcp::functions::validate_table_text(&text)?;
+                json_total += text.len();
+                (text.as_bytes().to_vec(), text, false, "table")
+            } else if image {
+                ensure!(
+                    upload.text.is_none(),
+                    "image attachments require hex-encoded bytes"
+                );
+                let encoded = upload
+                    .bytes_hex
+                    .context("image attachment bytes_hex required")?;
+                let bytes = document_worker::unhex(&encoded)?;
+                ensure!(!bytes.is_empty(), "attached image is empty");
+                (bytes, encoded, true, "image")
+            } else {
+                ensure!(
+                    matches!(extension.as_str(), "csv" | "xlsx") && upload.text.is_none(),
+                    "attach JSON tables or hex-encoded CSV/XLSX documents"
+                );
+                let encoded = upload
+                    .bytes_hex
+                    .context("CSV/XLSX attachment bytes_hex required")?;
+                let bytes = document_worker::unhex(&encoded)?;
+                ensure!(!bytes.is_empty(), "attached document is empty");
+                (bytes, encoded, true, "table")
+            };
+        total += bytes.len();
+        ensure!(
+            total <= MAX_UPLOAD_BYTES && json_total <= 32768,
+            "attached sources exceed 8 MiB total or 32768 JSON bytes"
+        );
+        ensure!(
+            !result
+                .iter()
+                .any(|(m, _): &(Value, String)| m["id"] == upload.id
+                    || m["path"]
+                        .as_str()
+                        .is_some_and(|p| p.eq_ignore_ascii_case(&upload.path))),
+            "attached input IDs and paths must be unique"
+        );
+        let mut manifest = json!({"id":upload.id,"path":upload.path,"bytes":bytes.len(),"sha256":gents_local_mcp::digest(&bytes)});
+        if binary {
+            manifest["encoding"] = json!("hex");
+            manifest["source_kind"] = json!(if source_kind == "image" {
+                "image_reference"
+            } else {
+                "inventory_document"
+            });
+            manifest["format"] = json!(extension);
+        }
+        result.push((manifest, encoded));
+    }
+    // All byte/count/identity checks precede process work. The caller has not
+    // opened a planning transaction and nothing is retained on parser failure.
+    for (manifest, encoded) in &mut result {
+        if manifest["source_kind"] == "image_reference" {
+            let described =
+                document_worker::transform_image(&json!({"op":"inspect","source_hex":encoded}))?;
+            manifest["image"] = described;
+        } else if manifest["encoding"] == "hex" {
+            let described = document_worker::transform(
+                &json!({"op":"inspect","format":manifest["format"],"source_hex":encoded}),
+            )?;
+            manifest["document"] = described;
+        }
+        crate::security::require_persistable(&manifest.to_string())?;
+    }
+    Ok(Prepared(result))
+}
+fn descriptor(body: &mut Value, manifest: &Value) -> Result<()> {
+    if manifest.get("encoding").is_none() {
+        let input = json!([{"id":manifest["id"],"tool":"table_read_json","arguments":{"path":manifest["path"],"expected_sha256":manifest["sha256"]}}]);
+        body["source_inputs"] = crate::ceo_contracts::merge_inputs(&body["source_inputs"], &input)?;
+    } else {
+        ensure!(
+            !body["source_inputs"]
+                .as_array()
+                .is_some_and(|inputs| inputs.iter().any(|input| input["id"] == manifest["id"])),
+            "inventory attachment id conflicts with a native input"
+        );
+    }
+    Ok(())
+}
+/// Runs inside the existing planning transaction; prepared bytes cannot install
+/// tool policy or force a workflow. A rejected turn retains no attachment.
+pub(crate) fn retain_prepared(
+    db: &Connection,
+    session: Uuid,
+    body: &mut Value,
+    prepared: &Prepared,
+) -> Result<()> {
+    install(db)?;
+    for (manifest, encoded) in &prepared.0 {
+        descriptor(body, manifest)?;
+        let bytes = content(manifest, encoded)?;
         let existing = stored(db, session)?;
-        if let Some((old, text)) = existing.iter().find(|(m, _)| m["id"] == manifest["id"]) {
+        if let Some((old, old_bytes)) = existing.iter().find(|(m, _)| m["id"] == manifest["id"]) {
             ensure!(
-                *old == manifest && *text == upload.text,
+                old == manifest && *old_bytes == bytes,
                 "attached input ids are immutable; start a new conversation"
             );
         } else {
             ensure!(
-                !existing.iter().any(|(m, _)| m["path"] == manifest["path"]),
+                !existing.iter().any(|(m, _)| m["path"]
+                    .as_str()
+                    .is_some_and(|p| p.eq_ignore_ascii_case(manifest["path"].as_str().unwrap()))),
                 "attached source paths must be unique"
             );
             db.execute(
                 "INSERT INTO ceo_source_files VALUES(?1,?2,?3,?4)",
                 params![
                     session.to_string(),
-                    upload.id,
+                    manifest["id"].as_str().unwrap(),
                     manifest.to_string(),
-                    upload.text
+                    encoded
                 ],
             )?;
         }
     }
     let retained = stored(db, session)?;
     ensure!(
-        retained.len() <= 8 && retained.iter().map(|(_, t)| t.len()).sum::<usize>() <= 32768,
-        "attached sources exceed eight files or 32768 total bytes"
+        retained.len() <= 8
+            && retained.iter().map(|(_, b)| b.len()).sum::<usize>() <= MAX_UPLOAD_BYTES
+            && retained
+                .iter()
+                .filter(|(m, _)| m.get("encoding").is_none())
+                .map(|(_, b)| b.len())
+                .sum::<usize>()
+                <= 32768,
+        "attached sources exceed file or byte limits"
     );
-    // Every retained file must still be represented by an immutable exact input.
-    for (m, _) in &retained {
-        let descriptor = json!([{"id":m["id"],"tool":"table_read_json","arguments":{"path":m["path"],"expected_sha256":m["sha256"]}}]);
-        body["source_inputs"] =
-            crate::ceo_contracts::merge_inputs(&body["source_inputs"], &descriptor)?;
+    for (manifest, _) in &retained {
+        descriptor(body, manifest)?;
     }
+    let manifests = json!(retained.iter().map(|(m, _)| m).collect::<Vec<_>>());
+    ensure!(
+        manifests.to_string().len() <= 16384,
+        "attachment metadata exceeds planning budget"
+    );
     if !retained.is_empty() {
-        body["source_files"] = json!(retained.iter().map(|(m, _)| m).collect::<Vec<_>>());
+        body["source_files"] = manifests;
     }
     Ok(())
 }
-/// All paths use the descriptor-relative MCP adapter. Existing different bytes
-/// are a conflict, never overwritten. A partial failed staging can be inspected
-/// and retried: matching bytes are retained, and no agent has been dispatched.
+#[cfg(test)]
+pub fn retain(db: &Connection, session: Uuid, body: &mut Value, incoming: &Value) -> Result<()> {
+    retain_prepared(db, session, body, &prepare(incoming)?)
+}
+/// Descriptor-relative no-replace staging preserves matching partial work and
+/// rejects conflicts. Approved source bytes are never normalized or overwritten.
 pub fn stage(
     db: &Connection,
     root: &Path,
@@ -136,6 +303,147 @@ pub fn stage(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn inventory_format_check_does_not_treat_binary_documents_as_fixed_json() {
+        let body = json!({"source_files":[{"path":"items.csv","source_kind":"inventory_document"},{"path":"items.xlsx","source_kind":"inventory_document"},{"path":"other.json"}]});
+        for path in ["items.csv", "items.xlsx"] {
+            let mut proposal = json!({"native_contracts":{"sources":[{"tool":"table_read_json","arguments":{"path":path}}]}});
+            assert!(validate_inventory_sources(&body, &proposal).is_err());
+            proposal["native_contracts"]["sources"][0]["tool"] = json!("table_document");
+            assert!(validate_inventory_sources(&body, &proposal).is_ok());
+        }
+        assert!(validate_inventory_sources(&body,&json!({"native_contracts":{"sources":[{"tool":"table_read_json","arguments":{"path":"other.json"}}]}})).is_ok());
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn thousand_row_csv_is_retained_exactly_without_forcing_a_source_graph() {
+        let (root, db, id, mut body) = setup();
+        let bytes =
+            format!("ID,Description\r\n{}", "00001,same item\r\n".repeat(1000)).into_bytes();
+        let uploads = json!([{"id":"inventory","path":"inventory.CSV","bytes_hex":document_worker::hex(&bytes)}]);
+        retain(&db, id, &mut body, &uploads).unwrap();
+        assert_eq!(body["source_inputs"], json!([]));
+        assert_eq!(body["source_files"][0]["document"]["total_rows"], 1000);
+        assert!(!body.to_string().contains("same item"));
+        assert!(!body.to_string().contains("bytes_hex"));
+        assert_eq!(inventory_metadata(&body).len(), 1);
+        let run = Uuid::new_v4();
+        let intake = json!({"ceo_planning_id":id,"ceo_source_files":body["source_files"]});
+        stage(&db, &root, "one", run, &intake).unwrap();
+        let path = root.join(format!(
+            "data/companies/one/runs/{run}/workspace/inventory.CSV"
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::write(&path, b"ID\nchanged\n").unwrap();
+        assert!(stage(&db, &root, "one", run, &intake).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"ID\nchanged\n");
+        let mut conflict = json!({"source_inputs":[{"id":"inventory","tool":"table_read_json","arguments":{"path":"other.json"}}]});
+        assert!(retain(&db, Uuid::new_v4(), &mut conflict, &uploads).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn failed_document_preflight_retains_nothing() {
+        let (root, db, id, mut body) = setup();
+        let invalid = json!([{"id":"inventory","path":"inventory.csv","bytes_hex":document_worker::hex(b"ID,ID\n1,2\n")}]);
+        assert!(retain(&db, id, &mut body, &invalid).is_err());
+        assert!(stored(&db, id).unwrap().is_empty());
+        for value in [
+            json!([{"id":"empty","path":"empty.csv","bytes_hex":""}]),
+            json!([{"id":"mixed","path":"bad.csv","bytes_hex":"00","text":"[]"}]),
+            json!([{"id":"binary-json","path":"bad.json","bytes_hex":"5b5d"}]),
+        ] {
+            assert!(prepare(&value).is_err());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn xlsx_stages_binary_bytes_and_preserves_sheet_metadata() {
+        let generated=document_worker::transform(&json!({"op":"create","format":"xlsx","columns":["ID","Description"],"rows":[{"ID":"00001","Description":"same item"}]})).unwrap();
+        let encoded = generated["output_hex"].as_str().unwrap();
+        let bytes = document_worker::unhex(encoded).unwrap();
+        assert!(std::str::from_utf8(&bytes).is_err());
+        let (root, db, id, mut body) = setup();
+        retain(
+            &db,
+            id,
+            &mut body,
+            &json!([{"id":"inventory","path":"inventory.xlsx","bytes_hex":encoded}]),
+        )
+        .unwrap();
+        assert_eq!(
+            body["source_files"][0]["document"],
+            json!({"format":"xlsx","sheets":["Sheet"],"table_data_read":false})
+        );
+        assert_eq!(body["source_inputs"], json!([]));
+        let run = Uuid::new_v4();
+        stage(
+            &db,
+            &root,
+            "one",
+            run,
+            &json!({"ceo_planning_id":id,"ceo_source_files":body["source_files"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read(root.join(format!(
+                "data/companies/one/runs/{run}/workspace/inventory.xlsx"
+            )))
+            .unwrap(),
+            bytes
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn image_preflight_retains_pixels_as_hash_bound_reference_metadata() {
+        let png = "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082";
+        let (root, db, id, mut body) = setup();
+        retain(
+            &db,
+            id,
+            &mut body,
+            &json!([{"id":"egg","path":"egg.png","bytes_hex":png}]),
+        )
+        .unwrap();
+        assert_eq!(body["source_files"][0]["source_kind"], "image_reference");
+        assert_eq!(body["source_files"][0]["format"], "png");
+        assert_eq!(body["source_files"][0]["image"]["source_width"], 1);
+        assert_eq!(body["source_files"][0]["image"]["source_height"], 1);
+        assert_eq!(image_metadata(&body).len(), 1);
+        assert!(!body.to_string().contains(png));
+        let run = Uuid::new_v4();
+        stage(
+            &db,
+            &root,
+            "one",
+            run,
+            &json!({"ceo_planning_id":id,"ceo_source_files":body["source_files"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read(root.join(format!("data/companies/one/runs/{run}/workspace/egg.png")))
+                .unwrap(),
+            document_worker::unhex(png).unwrap()
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn document_and_image_preflights_fail_closed_without_platform_isolation() {
+        let (root, db, id, mut body) = setup();
+        let original = body.clone();
+        for path in ["inventory.csv", "inventory.xlsx", "reference.png"] {
+            let incoming = json!([{"id":"input","path":path,
+                "bytes_hex":document_worker::hex(b"ID\n00001\n")}]);
+            let error = retain(&db, id, &mut body, &incoming).unwrap_err();
+            assert!(error.to_string().contains("isolation"), "{error}");
+            assert!(stored(&db, id).unwrap().is_empty());
+            assert_eq!(body, original);
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     fn setup() -> (std::path::PathBuf, Connection, Uuid, Value) {
         let root = std::env::temp_dir().join(format!("gents-attachments-{}", Uuid::new_v4()));
         crate::company::operation(

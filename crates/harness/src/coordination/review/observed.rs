@@ -10,6 +10,12 @@ pub struct ObservedReviewer<'a> {
     pub active: Mutex<Option<Uuid>>,
 }
 impl ObservedReviewer<'_> {
+    fn model(&self) -> Option<String> {
+        Some(format!(
+            "local / {}",
+            self.native.contract.reviewer.model.model
+        ))
+    }
     async fn event(
         &self,
         call: Uuid,
@@ -23,10 +29,7 @@ impl ObservedReviewer<'_> {
             ("Independent Reviewer", "reasoning_acceptance"),
             kind,
             message,
-            Some(format!(
-                "local / {}",
-                self.native.contract.reviewer.model.model
-            )),
+            self.model(),
             reply,
         )
         .await
@@ -39,6 +42,16 @@ impl ReviewerPort for ObservedReviewer<'_> {
     }
     async fn complete(&self, packet: &Value, revision: u64, cancel: &AtomicBool) -> Result<Reply> {
         let id = Uuid::new_v4();
+        crate::inference_budget::admit(
+            self.app,
+            self.native.root,
+            self.run,
+            id,
+            ("Independent Reviewer", "reasoning_acceptance"),
+            ("planning", self.model()),
+            cancel,
+        )
+        .await?;
         *self
             .active
             .lock()

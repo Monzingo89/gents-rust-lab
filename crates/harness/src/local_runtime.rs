@@ -22,6 +22,10 @@ struct State {
     reasoning_tokens: u32,
 }
 
+#[cfg(test)]
+#[path = "local_runtime/native_cancel.rs"]
+mod native_cancel;
+
 pub struct LocalRuntime {
     root: PathBuf,
     binary: Option<PathBuf>,
@@ -108,7 +112,7 @@ impl LocalRuntime {
         let generation = crate::local_generation::GenerationBudget::for_model(model, max_tokens)?;
         generation.arguments(self.bounded_reasoning_supported)?;
         let context_tokens = model.context_tokens.unwrap_or(16384) as usize;
-        if !(2048..=16384).contains(&context_tokens)
+        if !(2048..=crate::provider::MAX_LOCAL_CONTEXT).contains(&context_tokens)
             || (model.provider == "local"
                 && generation.total_generation_tokens as usize + 256 >= context_tokens)
         {
@@ -124,6 +128,31 @@ impl LocalRuntime {
         if state.context_tokens != context_tokens {
             stop(&mut state).await;
             state.context_tokens = context_tokens;
+        }
+        let mut model_input = input.to_owned();
+        let task_contract = system.starts_with("LOCAL_TASK_INTAKE:")
+            || system.starts_with("LOCAL_TASK_STAGE:")
+            || system.starts_with("LOCAL_GROUNDED_ANSWER:");
+        let mlx_kwargs = if task_contract {
+            json!({"enable_thinking":false})
+        } else {
+            json!({})
+        };
+        if model.provider == "mlx" && task_contract {
+            let mut packet: Value = serde_json::from_str(input)?;
+            let schema = if system.starts_with("LOCAL_TASK_INTAKE:") {
+                task_intake_schema(system, &packet)?
+            } else if system.starts_with("LOCAL_TASK_STAGE:") {
+                gents_local_mcp::task_engine::workflows::bound_reply_schema_for_tools(
+                    &serde_json::from_value::<Vec<String>>(packet["allowed_tools"].clone())?,
+                    packet["evidence_required"].as_bool().unwrap_or(true),
+                )
+            } else {
+                gents_local_mcp::task_engine::grounded::reply_schema()
+            };
+            packet["required_output_schema"] = schema;
+            packet["output_contract_note"]=json!("Return only JSON matching required_output_schema. This schema describes output, not tools or permissions.");
+            model_input = serde_json::to_string(&packet)?;
         }
         let path = self.resolve_model(
             model.path.as_deref().context("local model path missing")?,
@@ -158,8 +187,24 @@ impl LocalRuntime {
             stop(&mut state).await;
             state.session = session.to_string();
         }
+        let prompt_preflight =
+            if model.provider == "mlx" && (task_contract || model.context_tokens.is_some()) {
+                let preflight = crate::mlx_prompt::count(
+                    &self.root,
+                    &path,
+                    &crate::context::messages(system, &model_input),
+                    &mlx_kwargs,
+                    cancel,
+                )
+                .await?;
+                preflight.allowance(model.context_tokens, generation.total_generation_tokens)?;
+                Some(preflight)
+            } else {
+                None
+            };
         let mut last_error = None;
-        for level in state.recovery_level..3 {
+        let recovery_attempts = if model.provider == "mlx" { 1 } else { 3 };
+        for level in state.recovery_level..recovery_attempts {
             state.recovery_level = level;
             match self.ensure_loaded(&mut state, &path, cancel).await {
                 Ok(()) => {
@@ -176,28 +221,35 @@ impl LocalRuntime {
             }
         }
         if let Some(error) = last_error {
+            if model.provider == "mlx" {
+                bail!(
+                    "Owned MLX startup failed; no unsupported GPU/CPU fallback claimed: {error:#}"
+                );
+            }
             bail!("GPU, reduced GPU offload, and CPU load attempts exhausted: {error:#}");
         }
-        let mut portable_input = input.to_owned();
-        if model.provider == "local" {
+        let artifact_inputs = crate::context::artifact_input_coverage(&model_input)?;
+        let inventory_claim_inputs = crate::context::inventory_claim_input_coverage(&model_input)?;
+        let mut portable_input = model_input;
+        let native_prompt = if model.provider == "local" {
             // Count the selected model's actual chat template and tokenizer;
             // reserve output space before dispatching expensive inference.
-            loop {
+            Some(loop {
                 let messages = crate::context::messages(system, &portable_input);
-                let count = self.prompt_tokens(&messages, &generation).await?;
+                let tokens = self.prompt_tokens(&messages, &generation).await?;
                 let available = gents_local_mcp::packet_budget::packet_budget(
                     state.context_tokens,
                     (generation.total_generation_tokens as usize).saturating_add(256),
                     usize::MAX,
                 );
-                if count <= available {
-                    break;
+                if tokens.len() <= available {
+                    break tokens;
                 }
                 let smaller = portable_input.len().saturating_mul(3) / 4;
                 let compacted = crate::context::trim_optional(&portable_input, smaller)?;
                 if compacted == portable_input {
                     return Err(crate::local_generation::PromptBudgetExceeded {
-                        prompt_tokens: count,
+                        prompt_tokens: tokens.len(),
                         available_tokens: available,
                         context_tokens: state.context_tokens,
                         generation_tokens: generation.total_generation_tokens,
@@ -205,8 +257,15 @@ impl LocalRuntime {
                     .into());
                 }
                 portable_input = compacted;
-            }
-        }
+            })
+        } else {
+            None
+        };
+        crate::context::check_artifact_input_coverage(&artifact_inputs, &portable_input)?;
+        crate::context::check_inventory_claim_input_coverage(
+            &inventory_claim_inputs,
+            &portable_input,
+        )?;
         let start = Instant::now();
         let mut body = json!({
             "model": model.model,
@@ -225,8 +284,20 @@ impl LocalRuntime {
             // MLX maps this owned alias to BOTH the local base and its CLI adapter.
             // Sending only the base path would silently omit the configured adapter.
             body["model"] = json!("default_model");
+            body["chat_template_kwargs"] = mlx_kwargs;
         }
         if let Some(mut schema) = schema_for(system).filter(|_| model.provider != "mlx") {
+            if system.starts_with("LOCAL_TASK_INTAKE:") {
+                let input: Value = serde_json::from_str(&portable_input)?;
+                schema = task_intake_schema(system, &input)?;
+            }
+            if system.starts_with("LOCAL_TASK_STAGE:") {
+                let input: Value = serde_json::from_str(&portable_input)?;
+                schema = gents_local_mcp::task_engine::workflows::bound_reply_schema_for_tools(
+                    &serde_json::from_value::<Vec<String>>(input["allowed_tools"].clone())?,
+                    input["evidence_required"].as_bool().unwrap_or(true),
+                );
+            }
             if system.starts_with("FACTORY_WORK_V2:") {
                 schema = crate::coordination::evidence::schema(&crate::context::task_input(
                     &portable_input,
@@ -244,6 +315,12 @@ impl LocalRuntime {
             }
             if system.starts_with("COMPANY_JUDGE") {
                 bind_company_review_schema(&mut schema, &portable_input)?;
+            }
+            if system.starts_with("ARCHITECTURE_JUDGE:") {
+                let packet = crate::context::task_input(&portable_input)?;
+                schema = crate::architecture_review::contracts::bound_review_schema(
+                    &packet["context"]["proposal"],
+                )?;
             }
             if system.starts_with("MEMORY_RECALL_SELECT:") {
                 schema = crate::semantic_memory::selection_schema(&portable_input)?;
@@ -264,28 +341,25 @@ impl LocalRuntime {
                 schema = crate::semantic_memory::bound_schema(&portable_input)?;
             }
             if system.starts_with("COMPANY_OPERATOR") || system.starts_with("EXECUTIVE_RECOVERY") {
-                let envelope: Value = serde_json::from_str(&portable_input)?;
-                if envelope
-                    .pointer("/envelope/policy_revision")
-                    .and_then(Value::as_u64)
-                    .is_some()
-                {
-                    let allowed = envelope["role_capabilities"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .filter_map(|item| item["id"].as_str().map(str::to_owned))
-                        .collect();
-                    if std::collections::BTreeSet::is_empty(&allowed) {
-                        bail!("governance provides no action capabilities for this runtime actor");
-                    }
-                    crate::contracts::restrict_actions(&mut schema, &allowed);
-                }
+                bind_operator_schema(&mut schema, &portable_input)?;
             }
             body["response_format"] = json!({
                 "type":"json_schema",
                 "json_schema":{"name":"gents_response","strict":true,"schema":schema}
             });
+        }
+        // Structured text is JSON data, not a model-specific chat/tool envelope.
+        // Reuse the exact admitted native template tokens and the same schema;
+        // keep reasoning-enabled and MLX requests on their existing chat path.
+        let native_json = model.provider == "local"
+            && path.is_file()
+            && !generation.enabled()
+            && body.get("response_format").is_some();
+        if native_json {
+            body = native_json_request(
+                &body,
+                native_prompt.as_deref().context("native prompt missing")?,
+            )?;
         }
         let dispatched_at_ms = crate::now_ms();
         let backend_pid = state
@@ -293,12 +367,14 @@ impl LocalRuntime {
             .as_ref()
             .and_then(Child::id)
             .context("owned backend process missing")?;
+        let endpoint = if native_json {
+            "completion"
+        } else {
+            "v1/chat/completions"
+        };
         let send = self
             .client
-            .post(format!(
-                "http://127.0.0.1:{}/v1/chat/completions",
-                self.port
-            ))
+            .post(format!("http://127.0.0.1:{}/{endpoint}", self.port))
             .json(&crate::contracts::InferenceWire(&body))
             .bearer_auth(&self.api_key)
             .send();
@@ -322,7 +398,7 @@ impl LocalRuntime {
             read_completion(response, receipt).await
         };
         tokio::pin!(request);
-        let (value, diagnostic) = loop {
+        let (mut value, mut diagnostic) = loop {
             tokio::select! {
                 result = &mut request => break result?,
                 _ = tokio::time::sleep(Duration::from_millis(200)) => {
@@ -333,7 +409,18 @@ impl LocalRuntime {
                 }
             }
         };
+        if native_json {
+            let usage = native_json_usage(&value);
+            diagnostic.record_usage(&json!({"usage":usage.clone()}));
+            value = native_json_response(&value, usage)
+                .map_err(|_| diagnostic.observe(FailureStage::FinalContent))?;
+        }
         let received_at_ms = crate::now_ms();
+        if let Some(preflight) = &prompt_preflight {
+            if value["usage"]["prompt_tokens"].as_u64() != Some(preflight.prompt_tokens as u64) {
+                return Err(diagnostic.observe(FailureStage::FinalContent).into());
+            }
+        }
         let (text, reasoning_observed) =
             crate::local_generation::final_content(&value, generation.enabled())
                 .map_err(|_| diagnostic.observe(FailureStage::FinalContent))?;
@@ -352,6 +439,8 @@ impl LocalRuntime {
                     })
                     .map(str::to_owned),
                 task_input_sha256: Some(crate::context::task_fingerprint(&portable_input)),
+                artifact_inputs,
+                inventory_claim_inputs,
                 backend_pid,
                 port: self.port,
                 dispatched_at_ms,
@@ -368,6 +457,7 @@ impl LocalRuntime {
                 generation_budget: (model.provider == "local").then_some(generation.clone()),
                 separated_reasoning_observed: (model.provider == "local")
                     .then_some(reasoning_observed),
+                prompt_preflight,
             }),
             usage: Usage {
                 input: usage["prompt_tokens"].as_u64(),
@@ -391,7 +481,7 @@ impl LocalRuntime {
         &self,
         messages: &Value,
         generation: &crate::local_generation::GenerationBudget,
-    ) -> Result<usize> {
+    ) -> Result<Vec<i32>> {
         let template: Value = self
             .client
             .post(format!("http://127.0.0.1:{}/apply-template", self.port))
@@ -417,10 +507,18 @@ impl LocalRuntime {
             .error_for_status()?
             .json()
             .await?;
-        Ok(tokens["tokens"]
+        tokens["tokens"]
             .as_array()
             .context("local tokenizer returned no tokens")?
-            .len())
+            .iter()
+            .map(|value| {
+                value
+                    .as_i64()
+                    .and_then(|id| i32::try_from(id).ok())
+                    .filter(|id| *id >= 0)
+                    .context("local tokenizer returned an invalid token id")
+            })
+            .collect()
     }
 
     pub async fn stop_owned(&self) {
@@ -808,6 +906,41 @@ fn validate_flags(path: &Path) -> Result<(bool, bool)> {
     ))
 }
 
+fn bind_operator_schema(schema: &mut Value, input: &str) -> Result<()> {
+    let envelope: Value = serde_json::from_str(input)?;
+    if envelope
+        .pointer("/envelope/policy_revision")
+        .and_then(Value::as_u64)
+        .is_some()
+    {
+        let allowed = envelope["role_capabilities"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|item| {
+                let Some(id) = item["id"].as_str() else {
+                    return Vec::new();
+                };
+                if let Some(grants) = item["granted_operations"].as_array() {
+                    grants
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .filter(|grant| grant.split(':').next() == Some(id))
+                        .map(str::to_owned)
+                        .collect()
+                } else {
+                    vec![id.to_owned()]
+                }
+            })
+            .collect();
+        if std::collections::BTreeSet::is_empty(&allowed) {
+            bail!("governance provides no action capabilities for this runtime actor");
+        }
+        crate::contracts::restrict_actions(schema, &allowed);
+    }
+    Ok(())
+}
+
 fn bind_company_review_schema(schema: &mut Value, input: &str) -> Result<()> {
     let packet = crate::context::task_input(input)?;
     let criteria = packet
@@ -819,6 +952,20 @@ fn bind_company_review_schema(schema: &mut Value, input: &str) -> Result<()> {
 }
 
 fn schema_for(system: &str) -> Option<Value> {
+    if system.starts_with("LOCAL_TASK_INTAKE:") {
+        return Some(intake_schema(
+            system,
+            &gents_local_mcp::task_engine::routing::profiles()
+                .into_keys()
+                .collect::<Vec<_>>(),
+        ));
+    }
+    if system.starts_with("LOCAL_TASK_STAGE:") {
+        return Some(gents_local_mcp::task_engine::workflows::reply_schema());
+    }
+    if system.starts_with("LOCAL_GROUNDED_ANSWER:") {
+        return Some(gents_local_mcp::task_engine::grounded::reply_schema());
+    }
     if system.starts_with("OUTPUT_INTENT_JUDGE:") {
         return Some(crate::output_routing::schema());
     }
@@ -848,8 +995,16 @@ fn schema_for(system: &str) -> Option<Value> {
         }
         return Some(schema);
     }
-    if system.starts_with("LOCAL_CANDIDATE_AUTHOR:") {
+    if system.starts_with("LOCAL_CANDIDATE_AUTHOR:")
+        || system.starts_with("LOCAL_CANDIDATE_AUTHOR_FOCUSED:")
+    {
         return Some(gents_local_mcp::proposals::author_schema());
+    }
+    if system.starts_with("LOCAL_CAPABILITY_TEST_AUTHOR:") {
+        return Some(crate::capability_provisioning::test_author_schema());
+    }
+    if system.starts_with("LOCAL_CAPABILITY_SOURCE_AUTHOR:") {
+        return Some(crate::capability_provisioning::source_author_schema());
     }
     if system.starts_with("RISK_POLICY:") {
         return Some(crate::release_policy::schema());
@@ -936,6 +1091,45 @@ fn schema_for(system: &str) -> Option<Value> {
     }
 }
 
+fn native_json_request(chat: &Value, tokens: &[i32]) -> Result<Value> {
+    let schema = chat
+        .pointer("/response_format/json_schema/schema")
+        .context("native JSON request requires its bound schema")?;
+    Ok(json!({
+        "prompt":tokens,"json_schema":schema,"n_predict":chat["max_tokens"],
+        "temperature":chat["temperature"],"stream":false,"grammar_lazy":false,
+        // Native completions otherwise echo the entire private prompt/settings.
+        "response_fields":["content","stop","stop_type","truncated","tokens_evaluated","tokens_predicted"]
+    }))
+}
+
+fn native_json_usage(value: &Value) -> Value {
+    json!({"prompt_tokens":value["tokens_evaluated"].as_u64(),
+        "completion_tokens":value["tokens_predicted"].as_u64()})
+}
+
+fn native_json_response(value: &Value, usage: Value) -> Result<Value> {
+    anyhow::ensure!(value["stop"] == true, "native JSON completion is not final");
+    anyhow::ensure!(
+        value["truncated"] == false,
+        "native JSON context was truncated or not reported"
+    );
+    let reason = match value["stop_type"].as_str() {
+        Some("eos" | "word") => "stop",
+        Some("limit") => "length",
+        _ => bail!("native JSON completion stop type is missing or unsupported"),
+    };
+    let content = value["content"]
+        .as_str()
+        .context("native JSON completion has no content")?;
+    if reason == "stop" {
+        // Do not hand malformed control output to a caller's lenient decoder.
+        serde_json::from_str::<Value>(content)
+            .context("native JSON completion is not one complete JSON value")?;
+    }
+    Ok(json!({"choices":[{"message":{"content":content},"finish_reason":reason}],"usage":usage}))
+}
+
 /// Bounded transport decoding, independent of model loading and task authority.
 async fn read_completion(
     mut response: reqwest::Response,
@@ -972,6 +1166,159 @@ async fn read_completion(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_json_keeps_the_admitted_prompt_schema_and_output_limit() {
+        let schema = json!({"type":"object","properties":{"literal":{"type":"string"}},"required":["literal"],"additionalProperties":false});
+        let chat = json!({"messages":[{"role":"user","content":"private prompt"}],
+            "max_tokens":512,"temperature":0.1,
+            "response_format":{"json_schema":{"schema":schema}}});
+        let request = native_json_request(&chat, &[1, 700, 9]).unwrap();
+        assert_eq!(request["prompt"], json!([1, 700, 9]));
+        assert_eq!(request["json_schema"], schema);
+        assert_eq!(request["n_predict"], chat["max_tokens"]);
+        assert_eq!(request["temperature"], chat["temperature"]);
+        assert_eq!(request["grammar_lazy"], false);
+        assert_eq!(request["stream"], false);
+        assert_eq!(
+            request["response_fields"],
+            json!([
+                "content",
+                "stop",
+                "stop_type",
+                "truncated",
+                "tokens_evaluated",
+                "tokens_predicted"
+            ])
+        );
+        assert!(!request.to_string().contains("private prompt"));
+        assert!(native_json_request(&json!({}), &[1]).is_err());
+    }
+
+    #[test]
+    fn native_json_preserves_literal_data_and_known_usage_without_echoed_settings() {
+        let content = r#"{"literal":"<think>data</think>","unicode":"🂡"}"#;
+        for stop_type in ["eos", "word"] {
+            let native = json!({"content":content,"stop":true,"stop_type":stop_type,
+                "truncated":false,"tokens_evaluated":17,"tokens_predicted":11,
+                "tokens_cached":13,"prompt":"private prompt","generation_settings":{"private":"setting"}});
+            let result = native_json_response(&native, native_json_usage(&native)).unwrap();
+            assert_eq!(
+                crate::local_generation::final_content(&result, false).unwrap(),
+                (content, false)
+            );
+            assert_eq!(result["choices"][0]["finish_reason"], "stop");
+            assert_eq!(
+                result["usage"],
+                json!({"prompt_tokens":17,"completion_tokens":11})
+            );
+            assert!(!result.to_string().contains("private"));
+            // Native tokens_cached reports final KV occupancy, not cached input usage.
+            assert!(result
+                .pointer("/usage/prompt_tokens_details/cached_tokens")
+                .is_none());
+        }
+        assert_eq!(
+            native_json_usage(&json!({})),
+            json!({"prompt_tokens":null,"completion_tokens":null})
+        );
+        assert_eq!(
+            native_json_usage(&json!({"tokens_evaluated":-1,"tokens_predicted":"secret"})),
+            json!({"prompt_tokens":null,"completion_tokens":null})
+        );
+    }
+
+    #[test]
+    fn native_json_rejects_incomplete_transport_and_discards_length_limited_content() {
+        let valid =
+            json!({"content":"{\"answer\":true}","stop":true,"stop_type":"eos","truncated":false});
+        for (field, value) in [
+            ("stop", json!(false)),
+            ("stop", Value::Null),
+            ("truncated", json!(true)),
+            ("truncated", Value::Null),
+            ("stop_type", json!("private backend data")),
+            ("stop_type", Value::Null),
+            ("content", json!({"private":"data"})),
+        ] {
+            let mut invalid = valid.clone();
+            invalid[field] = value;
+            let error = native_json_response(&invalid, native_json_usage(&invalid)).unwrap_err();
+            assert!(!error.to_string().contains("private"));
+        }
+        let mut limited = valid;
+        limited["stop_type"] = json!("limit");
+        for (content, valid_json) in [
+            ("{\"answer\":true}", true),
+            ("{\"answer\":", false),
+            ("private prefix {}", false),
+            ("{} trailing", false),
+            ("", false),
+        ] {
+            limited["content"] = json!(content);
+            let result = native_json_response(&limited, native_json_usage(&limited)).unwrap();
+            assert_eq!(result["choices"][0]["finish_reason"], "length");
+            assert_eq!(
+                crate::local_generation::final_content(&result, false).unwrap(),
+                ("", false)
+            );
+            if valid_json {
+                continue;
+            }
+            let mut stopped = limited.clone();
+            stopped["stop_type"] = json!("eos");
+            let error = native_json_response(&stopped, native_json_usage(&stopped)).unwrap_err();
+            assert!(!error.to_string().contains("private"));
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "one actual installed native JSON protocol call; explicit GENTS_NATIVE_JSON_PROBE_MODEL fixture required"]
+    async fn actual_native_json_preserves_literal_data() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let fixture =
+            std::env::var("GENTS_NATIVE_JSON_PROBE_MODEL").expect("GENTS_NATIVE_JSON_PROBE_MODEL");
+        let mut model: Model = serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
+        assert_eq!(model.provider, "local");
+        assert_eq!(model.local_reasoning_tokens.unwrap_or(0), 0);
+        let path = root.join(model.path.as_deref().unwrap());
+        assert!(path.is_file());
+        let weight_sha256 = crate::company::file_hash(&path).unwrap();
+        // This synthetic protocol check has one frozen 512-token final allowance.
+        model.local_final_tokens = Some(512);
+        let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+        let runtime = LocalRuntime::at_port(root, port).unwrap();
+        let literal = "literal <think>inner</think>";
+        let input = json!({"request":"Return exactly this synthetic write_file proposal; it will not be executed.",
+            "proposal":{"action":"write_file","path":"literal.txt","content":literal,"stdin":null,"summary":"Synthetic protocol fixture"}});
+        let result = tokio::time::timeout(Duration::from_secs(180), runtime.complete(&model,
+            "POC_WORKER: Return only the supplied proposal as JSON. Preserve literal content exactly. No actual file or tool action is authorized by this protocol check.",
+            &input.to_string(), 512, &AtomicBool::new(false))).await;
+        runtime.stop_owned().await;
+        let reply = result.unwrap().unwrap();
+        let parsed: Value = serde_json::from_str(&reply.text).unwrap();
+        let passed = parsed == input["proposal"]
+            && reply
+                .local_execution
+                .as_ref()
+                .unwrap()
+                .finish_reason
+                .as_deref()
+                == Some("stop")
+            && reply.usage.input.is_some()
+            && reply.usage.output.is_some();
+        let evidence = json!({"passed":passed,"weight_sha256":weight_sha256,"reply":reply,
+            "scope":"One actual native JSON protocol call with literal control-tag data. No tool executed, no business competence or general model qualification established."});
+        if let Ok(output) = std::env::var("GENTS_NATIVE_JSON_PROBE_REPORT") {
+            std::fs::write(output, serde_json::to_vec_pretty(&evidence).unwrap()).unwrap();
+        }
+        assert!(passed, "native JSON protocol or literal-data check failed");
+    }
 
     #[tokio::test]
     async fn failure_receipts_distinguish_http_json_body_and_size_without_payloads() {
@@ -1230,6 +1577,83 @@ mod tests {
         for action in catalog.keys() {
             assert!(actions.contains(&json!(action)), "missing {action}");
         }
+    }
+    #[test]
+    fn operator_decoder_binds_native_operation_grants_for_direct_and_ordered_calls() {
+        let mut schema = schema_for("COMPANY_OPERATOR: Next action").unwrap();
+        let packet = json!({"envelope":{"policy_revision":1},"role_capabilities":[
+            {"id":"item_batch","granted_operations":["item_batch:create","email_send"]},
+            {"id":"image_asset","granted_operations":["image_asset:crop"]},
+            {"id":"finish"}
+        ]});
+        bind_operator_schema(&mut schema, &packet.to_string()).unwrap();
+        let choices = schema["properties"]["proposal"]["oneOf"]
+            .as_array()
+            .unwrap();
+        let direct = choices
+            .iter()
+            .find(|c| c["properties"]["action"]["const"] == "item_batch")
+            .unwrap();
+        assert_eq!(
+            gents_local_mcp::contracts::operation_names(&direct["properties"]["arguments"]),
+            ["create".to_owned()].into()
+        );
+        let plan = choices
+            .iter()
+            .find(|c| c["properties"]["actions"].is_object())
+            .unwrap();
+        let batch = plan["properties"]["actions"]["items"]["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["properties"]["action"]["const"] == "item_batch")
+            .unwrap();
+        assert_eq!(batch, direct);
+        let image = choices
+            .iter()
+            .find(|c| c["properties"]["action"]["const"] == "image_asset")
+            .unwrap();
+        assert_eq!(
+            gents_local_mcp::contracts::operation_names(&image["properties"]["arguments"]),
+            ["crop".to_owned()].into()
+        );
+        assert_eq!(
+            image["properties"]["arguments"]["oneOf"]
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
+        assert!(!allowed_actions(&schema).contains(&json!("email_send")));
+    }
+    #[test]
+    fn operator_schema_keeps_legacy_root_capabilities_and_rejects_empty_current_scope() {
+        use gents_local_mcp::contracts::ToolContracts;
+        let original = schema_for("COMPANY_OPERATOR: Next action").unwrap();
+        let mut legacy = original.clone();
+        bind_operator_schema(&mut legacy, &json!({"role_capabilities":[]}).to_string()).unwrap();
+        assert_eq!(legacy, original);
+        let mut root = original.clone();
+        bind_operator_schema(
+            &mut root,
+            &json!({"envelope":{"policy_revision":1},"role_capabilities":[{"id":"item_batch"}]})
+                .to_string(),
+        )
+        .unwrap();
+        let batch = root["properties"]["proposal"]["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["properties"]["action"]["const"] == "item_batch")
+            .unwrap();
+        assert_eq!(
+            batch["properties"]["arguments"],
+            gents_local_mcp::contracts::EmbeddedContracts
+                .input_schema("item_batch")
+                .unwrap()
+        );
+        let mut empty = original;
+        assert!(bind_operator_schema(&mut empty,&json!({"envelope":{"policy_revision":1},"role_capabilities":[{"id":"item_batch","granted_operations":[]}]}).to_string()).is_err());
     }
     #[test]
     fn recovery_decoder_cannot_emit_cooled_tools_or_change_admin_authorization() {
@@ -1654,4 +2078,75 @@ mod tests {
         }
         runtime.stop_owned().await;
     }
+}
+#[test]
+fn focused_candidate_uses_the_same_strict_source_output_schema() {
+    let full = schema_for("LOCAL_CANDIDATE_AUTHOR: source only").unwrap();
+    let focused = schema_for("LOCAL_CANDIDATE_AUTHOR_FOCUSED: source only").unwrap();
+    assert_eq!(full, focused);
+    assert_eq!(focused["additionalProperties"], false);
+    assert!(focused["properties"].get("prompt_profile").is_none());
+}
+
+#[test]
+fn capability_authors_use_strict_bounded_json_schemas() {
+    let tests = schema_for("LOCAL_CAPABILITY_TEST_AUTHOR: acceptance").unwrap();
+    let source = schema_for("LOCAL_CAPABILITY_SOURCE_AUTHOR: implementation").unwrap();
+    assert_eq!(tests["additionalProperties"], false);
+    assert_eq!(source["additionalProperties"], false);
+    assert_eq!(tests["required"], json!(["tests", "summary"]));
+    assert_eq!(source["required"], json!(["source", "summary"]));
+    assert_eq!(
+        tests["properties"]["tests"]["maxLength"],
+        crate::capability_provisioning::MAX_GENERATION_BYTES
+    );
+    assert_eq!(
+        source["properties"]["source"]["maxLength"],
+        crate::capability_provisioning::MAX_GENERATION_BYTES
+    );
+}
+
+fn intake_schema(system: &str, profiles: &[String]) -> Value {
+    use gents_local_mcp::task_engine::intake;
+    if system.starts_with(intake::REQUIREMENTS_PREFIX) {
+        intake::requirements_schema(profiles)
+    } else {
+        intake::schema(profiles)
+    }
+}
+
+fn task_intake_schema(system: &str, packet: &Value) -> Result<Value> {
+    let profiles: Vec<String> = serde_json::from_value(packet["available_profiles"].clone())?;
+    anyhow::ensure!(
+        !profiles.is_empty() && profiles.len() <= 32,
+        "invalid intake profile catalog"
+    );
+    Ok(intake_schema(system, &profiles))
+}
+
+#[test]
+fn requirement_analysis_uses_its_versioned_contract_on_both_local_wire_paths() {
+    use gents_local_mcp::task_engine::intake;
+    let packet = json!({"available_profiles":["general"]});
+    assert_eq!(
+        task_intake_schema(intake::INSTRUCTION, &packet).unwrap(),
+        intake::schema(&["general".into()])
+    );
+    assert_eq!(
+        task_intake_schema(&intake::requirements_instruction(), &packet).unwrap(),
+        intake::requirements_schema(&["general".into()])
+    );
+    assert_eq!(
+        schema_for(&intake::requirements_instruction()).unwrap(),
+        intake::requirements_schema(
+            &gents_local_mcp::task_engine::routing::profiles()
+                .into_keys()
+                .collect::<Vec<_>>()
+        )
+    );
+    assert!(task_intake_schema(
+        intake::REQUIREMENTS_PREFIX,
+        &json!({"available_profiles":[]})
+    )
+    .is_err());
 }

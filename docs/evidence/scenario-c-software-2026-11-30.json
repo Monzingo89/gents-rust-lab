@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "scenario": "C-complex-software-development",
+  "status": "bounded_negative",
+  "command": "PYTHONPATH=\"$PWD/scripts:$PWD/mcp\" .venv/bin/python scripts/rust_candidate_live.py --model qwen3.8-27b --prompt-profile focused --campaign repair",
+  "source_report": "data/local-evaluation/rust-live-da748016d78c46f4981e/report.json",
+  "scope": "Current-source local Rust candidate campaign using the existing frozen implementation, native write/readback, independent acceptance and rejection-conditioned repair plan. It is a bounded software loop, not a general software-development qualification.",
+  "checks": {
+    "local_model_pin_verified": true,
+    "frozen_acceptance_unchanged": true,
+    "implementation_attempts_reached_native_evaluation": true,
+    "failed_acceptance_triggered_predeclared_repairs": true,
+    "independent_acceptance": false,
+    "promotion_authorized": false,
+    "paid_provider_calls": false,
+    "owned_process_cleanup": true
+  },
+  "measurements": {
+    "model": "Qwen3.8-27B",
+    "model_sha256": "322e194ff79741c7baa497c240f677f54b201b0efab44ca8e50f122b39123482",
+    "harness_sha256": "f79081570515ed7ce174a3e35e942049aed4986b6d70510fa2223392f080bfdb",
+    "acceptance_tests_sha256": "94f2bb5de1a1197070e971dea1348e23f25daafe9e6c0bdd520a771aed23b3ba",
+    "repair_trials": 3,
+    "native_model_calls": 3,
+    "durable_reservations": 3,
+    "accepted_trials": 0,
+    "elapsed_seconds": 145.636271083029,
+    "actual_provider_cost_usd": 0.0
+  },
+  "observed_failures": [
+    "The first candidate returned None for an empty string at offset 0 with a positive limit.",
+    "The repair candidates returned None when the byte limit extended past the final complete character (for example text=\"a\", limit=2)."
+  ],
+  "limits": [
+    "The campaign exhausted its three predeclared calls without independent acceptance.",
+    "No candidate was edited, promoted or installed by the host.",
+    "This does not qualify Scenario C or any other Scenario A-J requirement."
+  ]
+}

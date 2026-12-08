@@ -1,0 +1,19 @@
+{
+  "include": [
+    "scripts",
+    "mcp/media",
+    "docs/evidence",
+    "docs/companies/we-need-getns-llc/owner-evaluation",
+    "mcp/documents"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "standard",
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": [
+    "scripts",
+    ".python-analysis",
+    ".venv-inference/lib/python3.12/site-packages",
+    ".venv-media/lib/python3.12/site-packages"
+  ]
+}

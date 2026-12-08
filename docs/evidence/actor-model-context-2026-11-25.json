@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Loaded actor model reference metadata shared across existing API, CEO planning and independent review; not model admission or competence",
+  "passed": true,
+  "before_files": 1413,
+  "changed_existing": [
+    "crates/harness/src/architecture_review/mod.rs",
+    "crates/harness/src/ceo_planning.rs",
+    "crates/harness/src/main.rs",
+    "crates/harness/src/planning_catalog.rs",
+    "docs/162-local-execution-baseline.md"
+  ],
+  "unchanged_existing_files": 1408,
+  "new_files": [
+    "docs/item-research/actor-models.md",
+    "docs/evidence/actor-model-context-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "crates/harness/src/architecture_review/mod.rs": "ede38339f681001e94e1e63646a5a08c7c0ad0b702d79382b969653b94a736ac",
+    "crates/harness/src/ceo_planning.rs": "ad8722493fc12c4b099df7ec9d1f70eb820ce1310417e6983b19e6a3745fe3ac",
+    "crates/harness/src/main.rs": "e3ea8de67fd255bdfa0c45bec87ea8485e69853644ab046c548a7c3170226c05",
+    "crates/harness/src/planning_catalog.rs": "7e80adc4f565e9deb032417be0b9ff88260db53a229d3b6fea43363c9ea7df2b",
+    "docs/162-local-execution-baseline.md": "afbfd58d08f78b68f494dbd1e7db04961c308678ff251829e851f420d83cdde6",
+    "docs/item-research/actor-models.md": "c6d456ea2bef90beb833cdade2a6c5897522c41c35fcf5ccb8abeced2ef91712"
+  },
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "before_manifest": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/before-sha256.json",
+    "sha256": "28fc7a7324a3a406541107f93c59f4f320c81b4cd3986037a44f0a923f6f35d2"
+  },
+  "plan": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/plan.json",
+    "sha256": "bb6849a4fc6fcaeb053b29eb664ed893d305751323f17b79dcb1de86e9812533"
+  },
+  "baseline": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/baseline.json",
+    "sha256": "925f55f4bf7285e0cb58f46640c3ffa6004ebf3bbb09c31d54361299acb2a46d"
+  },
+  "initial_targeted": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/targeted.json",
+    "sha256": "d384a4bab5aa0734a9267e5868e5a09df2dd59b33e5c456066a4c986bbd57459"
+  },
+  "checks": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/checks.json",
+    "sha256": "22737fa3e17e7167e74c058f1a31f4d56a1aac390117ccd82f7ba9f8357a93a3"
+  },
+  "preservation": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/preservation.json",
+    "sha256": "951220268cdbde1a70974f21e31a985be2d9f9f157632bc513728b0caf1a24c3"
+  },
+  "incumbent_api_compatibility": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/incumbent-api-shape.json",
+    "sha256": "899addd0047a7c23a2f3dd0d60d5f1f1bdbfdbeba9841c5cf0918828d0ef0e6f"
+  },
+  "slice_diff": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/slice.diff",
+    "sha256": "2884530cae7cfc82b82126f1e4ea25923979118d484371466ab7afa07698d8d7"
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/fcf767e0-a829-4b02-aef9-8e96155d9925/report.json",
+    "sha256": "38c76c4566ae8b6a92d5664b680b06b8e5970d62a36a4bd0fc3329597a9cfd95"
+  },
+  "unchanged_python": {
+    "path": "data/python-checks/7abe8091-cd0c-4386-8750-e1672e77e616/report.json",
+    "sha256": "2812927ef692c6212b0b7a1a9510725d6217b8aee3af9e074a247ab51dfbf3e5"
+  },
+  "validation_counts": {
+    "harness_passed": 503,
+    "harness_opt_in_ignored": 27,
+    "native_governance_file_passed": 46,
+    "offline_integration_commands_passed": 11,
+    "unchanged_python_files": 178,
+    "unchanged_python_checks_passed": 15
+  },
+  "configured_actor_count": 6,
+  "projection_fields": [
+    "id",
+    "specialty",
+    "planner_provider",
+    "planner_model",
+    "worker_provider",
+    "worker_model"
+  ],
+  "existing_api_shape_and_order_preserved": true,
+  "original_test_bodies_preserved": true,
+  "no_model_policy_grant_or_native_schema_changes": true,
+  "fixture_measurements": {
+    "generative_model_calls": 0,
+    "paid_calls": 0,
+    "provider_runtime_fees_usd": 0,
+    "total_development_or_hardware_cost_usd": null
+  },
+  "full_goal_qualified": false,
+  "remaining": [
+    "Current-assignment display repair, correct batch-namespace comprehension/repair and a complete real task; final allowed planning revision retained at 9.",
+    "Actual complete real task and all original inventory/video/matching/approved-account/human-handoff requirements."
+  ],
+  "real_repair": {
+    "report.json": {
+      "path": "data/ceo-public-research-trials/2aacc531-caac-43bc-beac-c13088264bc9/report.json",
+      "sha256": "14225462a8af2878774c0893d3e62e45ccb7adf1956b9d6e260a731a4e309a3a"
+    },
+    "repair-observation.json": {
+      "path": "data/ceo-public-research-trials/2aacc531-caac-43bc-beac-c13088264bc9/repair-observation.json",
+      "sha256": "9303b686f04f0ec9022b9e0a21dd1ef47f75d3258bfd7da0a0b3ec13360197d0"
+    },
+    "actor-model-input-proof.json": {
+      "path": "data/ceo-public-research-trials/2aacc531-caac-43bc-beac-c13088264bc9/actor-model-input-proof.json",
+      "sha256": "5e8e1fdcc485850876beca9edcf634d21343c83925e8e4a08153e5192d76a341"
+    },
+    "driver-preservation.json": {
+      "path": "data/ceo-public-research-trials/2aacc531-caac-43bc-beac-c13088264bc9/driver-preservation.json",
+      "sha256": "ea04adacff45f123c5f6fafcd7f6d06b4a8aa8beaf7e2104d19cd04cf480c1a2"
+    },
+    "cleanup-observation.json": {
+      "path": "data/ceo-public-research-trials/2aacc531-caac-43bc-beac-c13088264bc9/cleanup-observation.json",
+      "sha256": "58718056ebc9fe5ab89a189f472acd1e78a49a9456d2a00db6a6cd8cecd6b172"
+    }
+  },
+  "real_execution": {
+    "report.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/report.json",
+      "sha256": "824e563352bb3f6c038a2ab0ece7b4c3f43f0a4f9dc39b432579a2a6ace00989"
+    },
+    "execution-observation.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/execution-observation.json",
+      "sha256": "cb798d470ad42e9ff8dec9b3acbf88300e6e97f7f7c62f807ab289defd49028f"
+    },
+    "driver-preservation.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/driver-preservation.json",
+      "sha256": "8e9875844b20b180bec82ed28b57684e41665d481f4a0e381013f60d7fe5c141"
+    },
+    "persisted-terminal-run.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/persisted-terminal-run.json",
+      "sha256": "55381006423632eba2042f67ba87d233e0d8e13ab132b0f00ec85a5fc4929188"
+    },
+    "postmortem-oracle.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/postmortem-oracle.json",
+      "sha256": "0be21362a451d05fbd95904b4cfbf0dd3873271100152a2fb6f487dc0fed43f0"
+    },
+    "cleanup-observation.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/cleanup-observation.json",
+      "sha256": "d68da087ee4bdbc9596e74a88d230e46cf28d3b00df9f07e0db4394bb80c08f1"
+    },
+    "ui-observation.json": {
+      "path": "data/ceo-public-research-trials/2e658a2e-77c6-4865-8248-cc887e93f91c/ui-observation.json",
+      "sha256": "930a1d9fe6c60dcbfcb4551af9c12e9a352c82d7229a7f9bba44237ce19e4166"
+    }
+  },
+  "final_slice_diff": {
+    "path": "data/actor-model-context-checks/b5511340-403f-4545-9b5b-ed17dfeb65ce/final-slice.diff",
+    "sha256": "78c3682abf3aee155ea3d78d8e1237c3cbb05ed97747f790cd73b27f69385635"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source": "pasted-text-1.txt",
+  "sha256": "794460f7bb5fb06dc67570a170777e9dee1f27e2a0f14a6f9d788f931982fbc9",
+  "sections": 22,
+  "validation_scenarios": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+  ],
+  "status": "active; completion unproven"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "python": "/opt/homebrew/opt/openai-whisper/libexec/bin/python",
+  "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+  "profiles": {
+    "whisper-tiny-cpu": {
+      "engine": "whisper_cpu",
+      "model": "~/.cache/whisper/tiny.pt",
+      "sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
+      "minimum_available_bytes": 1073741824,
+      "maximum_audio_ms": 180000
+    }
+  }
+}

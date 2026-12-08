@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "kind": "ceo_capability_fork_current_source",
+  "observed_at": "2026-11-30",
+  "endpoint": "POST /api/companies/{company}/planning/{planning_id}/capabilities/acquire",
+  "company": "mcp-workflow-check",
+  "parent_planning_id": "b216cc81-1b4f-4090-8c2a-c4197e3605eb",
+  "child_planning_id": "ef59e860-7fdd-47cb-b80c-2653dea223f0",
+  "parent_task_request": "Use an owner-approved local capability to combine two integer ranges and retain the exact result.",
+  "report_directory": "data/mcp-workflow-check/0ae4ceb2-bfdb-4fa2-b9c8-d1053f3df937",
+  "component_id": "cf22acefdfa0751f04b3e6d24eca28bb9e46bb785369442d3dadbbcf8e01b4d1",
+  "acquisition": {
+    "status": "review_ready_fixture_only",
+    "execution_authorized": false,
+    "promotion_authorized": false
+  },
+  "registration": {
+    "status": "registered_for_owner_review",
+    "execution_authorized": false,
+    "promotion_authorized": false
+  },
+  "parent_checkpoint": {
+    "status": "failed",
+    "error": "Local CEO inference failed; inspect local runtime diagnostics before retry",
+    "task_request_retained": true,
+    "policy_installed": false,
+    "tools_executed": false
+  },
+  "child_checkpoint": {
+    "status": "failed",
+    "error": "Local CEO inference failed; inspect local runtime diagnostics before retry",
+    "state": "planning_failed"
+  },
+  "replay": {
+    "http_status": 200,
+    "status": "child_planning_failed",
+    "state": "planning_failed",
+    "idempotent": true,
+    "same_child_planning_id": true
+  },
+  "provider_cost_usd": 0,
+  "process_shutdown": "private current-source probe stopped with clean Ctrl+C; incumbent harness/model remained running",
+  "scope": "Real current-source acquisition, registration and CEO-planning fork with an actual local model failure and an idempotent replay. The exact request and child checkpoint were retained, but no worker execution, MCP invocation, independent acceptance or task-level completion is claimed."
+}

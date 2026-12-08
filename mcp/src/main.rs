@@ -4,6 +4,20 @@ use gents_local_mcp::{default_authority, protocol, Phase, Registry, Scope};
 use std::{collections::BTreeMap, path::PathBuf};
 async fn run() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
+    if args == ["--task-schemas"] {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&gents_local_mcp::task_engine::schemas::bundle())?
+        );
+        return Ok(());
+    }
+    if args == ["--implementation-catalog"] {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&Registry::new().catalog())?
+        );
+        return Ok(());
+    }
     if args.len() < 12 || args.len() % 2 != 0 {
         bail!("usage: gents-local-mcp --root REPOSITORY --company COMPANY --owner OWNER --run UUID --actor ACTOR --phase planner|worker");
     }
@@ -75,7 +89,13 @@ async fn run() -> Result<()> {
         }
         _ => bail!("transport must be stdio or sse"),
     }
-    let registry = Registry::new();
+    let persistence = gents_local_mcp::repository::Engine::default();
+    let registry = Registry::with_audit_and_repository(
+        std::sync::Arc::new(
+            gents_local_mcp::service::audit::SqliteAudit::with_repository(persistence.clone()),
+        ),
+        persistence,
+    );
     let mut session = protocol::Session::new(&registry, &authority, &scope);
     protocol::serve(
         &mut std::io::stdin().lock(),

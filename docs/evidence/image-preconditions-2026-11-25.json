@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Current crop admission/preparation observation before independent Admin review, with invalid proposals rejected into existing repair. Full item-research goal remains active.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "committed_or_pushed": false
+  },
+  "requirements": {
+    "path": "docs/item-research/requirements.md",
+    "sha256": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "full_goal_qualified": false,
+  "changes": [
+    "Existing DetachedCall admission reused for host-only preparation observation, no computation/publication/tool receipt.",
+    "Registry image observation uses the exact existing source/capture/new-destination preparation and caller-injected persistence.",
+    "Bad preparations reject only the unexecuted proposal into existing repair; positive snapshots bind exact request and inference epoch, retaining independent Admin and repeated native checks."
+  ],
+  "source_custody": {
+    "before_regular_source_files": 1399,
+    "unchanged_existing_files": 1392,
+    "changed_existing_files": [
+      "crates/harness/src/authorization_context.rs",
+      "crates/harness/src/autonomy.rs",
+      "docs/162-local-execution-baseline.md",
+      "mcp/src/functions/image_asset.rs",
+      "mcp/src/service/detached.rs",
+      "mcp/tests/capture_image.rs",
+      "mcp/tests/image_asset.rs"
+    ],
+    "missing_existing_files": [],
+    "new_regular_files": [
+      "docs/evidence/image-preconditions-2026-11-25.json",
+      "docs/item-research/image-preconditions.md"
+    ],
+    "original_test_bytes_preserved_before_appended_cases": true,
+    "prior_baseline_bytes_preserved": true,
+    "native_image_preparation_and_publication_functions_unchanged": true,
+    "existing_detached_execute_authorize_and_tests_unchanged": true,
+    "python_source_and_configuration_unchanged": true,
+    "runtime_configuration_unchanged": true
+  },
+  "source_sha256": {
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "crates/harness/src/authorization_context.rs": "8d85aeccf1e2df4a1ab5b3f42617098d96a3a87c0440f842e1b2b6247c64ef48",
+    "crates/harness/src/autonomy.rs": "eb1688743cfe33e5c58d09f2898a26f7f9a43627093578ce10a5a7d76376912e",
+    "crates/harness/src/context.rs": "c1807b3e8f620cbd488d7439d3e8bb802f955da88a516eb5191856021713c46c",
+    "crates/harness/src/local_runtime.rs": "65f375542a7849b6627217d7de29f48e2bd901c764f4bd8a8ec8f633da125300",
+    "crates/harness/src/worker_packet.rs": "070643b76eebd0290bf8cef350ade1b477171a8ea288c7dfc24233b557cb4587",
+    "docs/162-local-execution-baseline.md": "499d30a4f7d4678021fa1bd1164d2990d5f68385d7148539b932102eb448380d",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/authority.rs": "2b6c0e48aa8680b2fb01cf8cabb3e65468b3c97ebbcd96901097e93df2b79d33",
+    "mcp/src/functions/image_asset.rs": "152fa690760ed4a89ea21d6e0c84c430d05e2b8e6569ec3e7a21ea76f7ecc9da",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/tests/capture_image.rs": "2608744fa7dddb2ae6c1201d74f6aa53004770b03b4e20fba065038c23348671",
+    "mcp/tests/image_asset.rs": "4ae5a9f2aa9a8d70700843c5480f544b28b551a0c40287fc2cc04f648bbd920e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "scripts/local_evaluate.py": "30312aed2b64a84451d385f7fe7903de3ee10e76b29a31de4f29d92d8ac8f68d",
+    "scripts/local_trial.py": "11e7e699bd26ba9ce4ac3a3511c524731af50cd3d2fb8bbe8601e2f17efd10bf",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293"
+  },
+  "baseline": [
+    {
+      "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/baseline.json",
+      "sha256": "fb89901822e927a05c1ce9cfbe3f153701136f3bf74a07c121da6d7b02f90c7d"
+    },
+    {
+      "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/serial-baseline.json",
+      "sha256": "3ae511c2dbfddfefac30d3e6a9d8b23a7cd072524e86f4446e4ce329e4444f7f"
+    },
+    {
+      "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/authorization-baseline.json",
+      "sha256": "477e1ef5549c67fb24756e56dd3f979cc5758b826f7688538b26ee0ea2e20b27"
+    }
+  ],
+  "retained_check_failures": [
+    {
+      "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/clippy-supervisor-failure.json",
+      "sha256": "deadffc36d22842413d8ba2345b9c39bb2534e4306997ffe35d9b34b2ac43327"
+    },
+    {
+      "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/native-denials-timeout.json",
+      "sha256": "b5cd1ed739059a884aae57a97182065c6e7f28bc04272e78babaa10682fa9fc3"
+    }
+  ],
+  "final_checks": {
+    "path": "data/image-preflight-checks/44cf13e2-425f-4130-a72c-3032d85cf040/final-checks.json",
+    "sha256": "b7d7587b253c89f903a7abd19e0943ede50de2c712e88a3cac7881aba3d53c3b"
+  },
+  "validation": {
+    "mcp_library_passed": 111,
+    "mcp_library_opt_in_ignored": 4,
+    "capture_reference_passed": 11,
+    "capture_reference_opt_in_ignored": 2,
+    "native_pixel_passed": 9,
+    "harness_passed": 487,
+    "harness_opt_in_ignored": 27,
+    "native_denial_intake_queue_file_passed": 46,
+    "clippy_strict_all_targets": true,
+    "rustfmt": true,
+    "offline_integrations_passed": 11,
+    "autonomy_fixture_passed": true,
+    "autonomy_fixture_models": "simulated; not task competence"
+  },
+  "baseline11_report": {
+    "path": "data/local-evaluation/a7bc0983-f365-45f9-ad27-2db39db5e952/report.json",
+    "sha256": "bcdf0b7082be862b3cb79636745a32e776b6ca4b409bede9f2327f7fea86dc43"
+  },
+  "python": {
+    "first_party_files": 176,
+    "checks_passed": 15,
+    "source_and_check_configuration_unchanged": true,
+    "prior_fresh_report": {
+      "path": "data/python-checks/41dc4323-3a40-45ea-a1bd-2da8799396a0/report.json",
+      "sha256": "ceb0216d5395ca08d230b019980bb528199f961c84b8b4bd24480137880d289c"
+    },
+    "observed_runtime_supervisor_error_resolved_in_source": false
+  },
+  "real_trial": {
+    "freeze": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/freeze.json",
+      "sha256": "4528ffadb0eb1eed8690b95489862773ff51f8dcf948532088b1d92c4b4fbcc0"
+    },
+    "command": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/command-check.json",
+      "sha256": "2359c905d5b90a64d54ae27851a52ce633fdcd899e7cf5bd866b00dc498715ca"
+    },
+    "original_failed_report": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/report.json",
+      "sha256": "9172b7d185375d7ad9f57c0673cd7a559ddc6ee4eb4f4cfdc74841930188a18e"
+    },
+    "driver_preservation": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/driver-preservation.json",
+      "sha256": "7778ec26b6d5f2fbf4abe234484c9a93e0c3383c255be1f8caf13ed6c10b430d"
+    },
+    "persisted_terminal_run": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/persisted-terminal-run.json",
+      "sha256": "f4d3c72a63bc94e094b71e501fc02b745df310d14cddc91cadc8d4332fb43d74"
+    },
+    "observation": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/execution-observation.json",
+      "sha256": "ba91175a69751bb98f23f8119a0c3dbe0bba2e7a87ea5962d9f3eb858c8c505e"
+    },
+    "cleanup": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/cleanup-observation.json",
+      "sha256": "56071bc799073ff6d5fe4be72046378f79253aa8c38e98d9b86769599a3c68c7"
+    },
+    "lifecycle": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/lifecycle.json",
+      "sha256": "57d3831b24640d03679467b875449ab4254cea8b33c619055b0d24aae3f7c3cf"
+    },
+    "ui_observation": {
+      "path": "data/ceo-public-research-trials/b91a7003-7134-4c4b-8147-8487e7220826/ui-observation.json",
+      "sha256": "68f95576bc93e307c9cf76629e45a42477c046ac13a960b51a7b0aec0f36da9c"
+    },
+    "passing_precondition": {
+      "event_seq": 205,
+      "passed": true,
+      "request_digest_matches_actual_crop": true,
+      "complete_pre_context_packet_matches_admitted_admin_task": true,
+      "model_verdict": {
+        "decision": "allow",
+        "question": "",
+        "reason": "The action to crop the image using the specified box coordinates is authorized and safe. The operation is within the scope of the task and does not require additional operator input. The tool action is consistent with the recorded evidence and policy."
+      },
+      "effective_verdict_equals_model": true,
+      "native_crop_succeeded": true
+    },
+    "accepted_stages": 2,
+    "vision": {
+      "model_id": "qwen3-vl-8b",
+      "expected_map_pins_actual_crop": true,
+      "native_call_succeeded": true,
+      "question": "Does the image contain five playing cards?",
+      "observation": "Yes.",
+      "generated_unverified": true,
+      "identity_verified": false,
+      "model_pins_verified": true,
+      "usage": {
+        "cost_usd": 0.0,
+        "input": null,
+        "output": null,
+        "source": "local multimodal CLI; exact token usage unavailable, electricity excluded"
+      },
+      "attribute_accuracy_qualified": false,
+      "independent_development_pixel_inspection": "Actual 252 by 190 crop shows a hand holding five playing cards; no coordinates or answers were supplied to the run."
+    },
+    "usage": {
+      "completed_text_replies": 26,
+      "completed_text_usage": {
+        "input": 158964,
+        "output": 5985,
+        "cost_usd": 0
+      },
+      "completed_vision_replies": 1,
+      "vision_exact_tokens_known": false,
+      "known_failed_text_replies": 3,
+      "known_failed_text_usage": {
+        "input": 24575,
+        "output": 12288,
+        "cost_usd": 0
+      },
+      "unknown_cancelled_reply_usage": [
+        {
+          "seq": 279,
+          "model": "local / Qwen3-8B Admin Judge",
+          "usage": null
+        }
+      ],
+      "all_known_failed_finish_reasons": [
+        "length",
+        "length",
+        "length"
+      ],
+      "exact_total_tokens": null,
+      "exact_total_provider_fees": null,
+      "all_reported_provider_fees_zero": true,
+      "paid_calls": 0,
+      "electricity_development_costs": null
+    },
+    "full_task_passed": false,
+    "row_outcome_recorded": false,
+    "export_exists": false,
+    "terminal_status": "cancelled",
+    "terminal_evidence": "Owned SQLite backup with integrity ok; last observed-run JSON was stale running on timeout.",
+    "no_human_answers_or_manual_hash_coordinates": true
+  },
+  "monorepo": {
+    "workspace_and_frontend_manifests_unchanged": true,
+    "repositories_moved_or_history_deleted": false,
+    "new_migration_required": false
+  },
+  "remaining": [
+    "Align operator prompt schemas with current operation grants and remove competing global stage guidance without losing the original task.",
+    "Complete real native claim/outcome/export; the final proposed record had no prior native claim.",
+    "Exercise legitimate repeated row claims against the generic all-history repeat guard before thousand-row qualification.",
+    "Consolidate check-runner process cleanup with the existing liveness-aware helper; active/unknown groups must not count as clean.",
+    "Entire unchanged generic item-research checklist: independent item/attribute matching, video/ASR CEO workflow, approved owner sessions/human challenges, explicit optional notification and 1000-row qualification."
+  ],
+  "launch": {
+    "command": "npm run company",
+    "task_url": "http://127.0.0.1:8788/?autoconnect=1",
+    "entry": "Plan with the CEO",
+    "logs": "launcher terminal",
+    "incumbent_restarted": false,
+    "incumbent_runs_new_source": false
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "scope": "Controlled CSV-sheet rejection through the existing Python/Rust byte-worker boundary; unchanged failure and privacy semantics, no model competence qualification",
+  "passed": true,
+  "before_files": 1419,
+  "changed_existing": [
+    "docs/162-local-execution-baseline.md",
+    "mcp/documents/worker.py",
+    "mcp/src/service/document_worker.rs",
+    "mcp/tests/table_document.rs",
+    "scripts/test_item_documents.py"
+  ],
+  "unchanged_existing_files": 1414,
+  "new_files": [
+    "docs/item-research/document-rejections.md",
+    "docs/evidence/document-rejections-2026-11-25.json"
+  ],
+  "missing_existing_files": [],
+  "source_sha256": {
+    "docs/162-local-execution-baseline.md": "c2d53e5c25f93ebd830d390b7bb322403603c3456f3efb5683719ea3f929e818",
+    "mcp/documents/worker.py": "ea501b84444d087ea63284be936fde1567b81c1c1af591e679627537cd9e968c",
+    "mcp/src/service/document_worker.rs": "06275ef2de64782c2cd3b6a958fd85e981af7166d1bedb61a43e53776f949198",
+    "mcp/tests/table_document.rs": "b39edaf0e579a045bb70a8df9d9e1b6aa731848a47fab5fa494cb921f9a88784",
+    "scripts/test_item_documents.py": "2490fd15ef68282b04e67345e07b886f8ed8753a5846b30453f6c615491cbd65",
+    "docs/item-research/document-rejections.md": "f802516835780dd8e70b6b8dd8dd0f2addee9a31fddda5c6d0d3a999b4e86f51"
+  },
+  "protected_sha256": {
+    "mcp/src/lib.rs": "8bbd872d39812f860907b09f96435b54dec452b02d385faa262a9db0f3f71f70",
+    "mcp/src/governance.rs": "5e3d2418cf404c6fd654b8deacb5b8741d57f83e59ca9af11a429df7ed5af2c6",
+    "mcp/src/contracts.rs": "8d626db1ffcf8d0a0c142401aca940deaf25cfc434f365b7ced7cdc1d45e8d2c",
+    "mcp/src/service/detached.rs": "71be9bfac22d0bbba13cf5095e64e882f4af1178a6e2fc9644e3c69b77e1cf1f",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "crates/harness/Cargo.toml": "b63d6fd2352d4773275b14d68dd3c6c33d4f4849af072ef26d365ddf23ac7312",
+    "mcp/Cargo.toml": "433a9712c3c5de3ab625016584a08d816ff4e57d4cc82a4acb95eeba48d7998e",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "285333fb6f8a6d11a91b0ba53177f13ba51e7e1d1a4e287a98682544c7feaf28",
+    "config/company-tools.json": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/check_python.py": "acfba516109b371130237a3d8554ae13211b1451a612833eaf7702d5e8a460ad"
+  },
+  "evidence": {
+    "plan.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/plan.json",
+      "sha256": "78c056023cf824e736c8f439354032b0822f8bc503bb57326d2d800d668279a6"
+    },
+    "before-sha256.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/before-sha256.json",
+      "sha256": "a81d132afbf7d84c647f51f1db7907b9a2821d3d69a6733bed695b096674df7a"
+    },
+    "baseline.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/baseline.json",
+      "sha256": "1fe295d33d7feb217c6b5ba7f314a04732599a1dc373d80ab1d701575bcf380a"
+    },
+    "red.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/red.json",
+      "sha256": "8588318bed794df26b83ca78a5730e05aa7e5f3301c1d514e36f584628a92141"
+    },
+    "targeted.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/targeted.json",
+      "sha256": "5fc0104867a9feefc38139e21bca4ae721870b5af8f20b983041a2b4dc251449"
+    },
+    "code-preservation.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/code-preservation.json",
+      "sha256": "4e34017bfd0faf58c10f5b38a21014480579043f5ecde9fe554777899789009e"
+    },
+    "checks-initial.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/checks-initial.json",
+      "sha256": "7e34c5350f7c7060b61afff82ed49765e39add3ef992aa260ffd44ce72bd8e2b"
+    },
+    "timeout-observation.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/timeout-observation.json",
+      "sha256": "a6f62fc20853824f968fc4cd401088e8c3684306f3e99c0d0712eb48e915545a"
+    },
+    "checks.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/checks.json",
+      "sha256": "8ec8b67a856899887cbb3b38db0746ad3b4726434bd40330729bdb8fc45d7ab7"
+    },
+    "next-handoff-observation.json": {
+      "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/next-handoff-observation.json",
+      "sha256": "6d7269a1319182f1ecf8196c4d0950294da6aa756bb70f75f91fa3fd6d7267ff"
+    }
+  },
+  "fresh_python_report": {
+    "path": "data/python-checks/f41a7be3-7fc0-400a-b3c9-e57daa86accc/report.json",
+    "sha256": "06fb42151fb2602a329b4d9a2e6a110655ee8ec4c49b5749574b8e8fe1016d06"
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/b5da708d-7f5b-48d8-8965-01aa477239f1/report.json",
+    "sha256": "2da2f067d9c7ea41f1f581df20a59f3156ddb917980bc42b5ad8e36c9d0ab694"
+  },
+  "validation_counts": {
+    "new_regressions": 4,
+    "python_document_passed": 16,
+    "native_table_passed": 3,
+    "native_library_passed": 115,
+    "native_library_opt_in_ignored": 4,
+    "harness_passed": 503,
+    "harness_opt_in_ignored": 27,
+    "inventory_passed": 22,
+    "image_passed": 9,
+    "native_denial_passed": 46,
+    "first_party_python_files": 178,
+    "python_checks_passed": 15,
+    "offline_integration_commands_passed": 11
+  },
+  "original_test_bodies_preserved": true,
+  "safe_ruff_fixes_explicitly_disable_unsafe": true,
+  "checking_configuration_unchanged": true,
+  "denial_timeout_count": 1,
+  "same_denial_command_and_limit_passed_on_retry": true,
+  "fixture_measurements": {
+    "actual_model_calls": 0,
+    "paid_calls": 0,
+    "provider_runtime_fees_usd": 0,
+    "total_development_or_hardware_cost_usd": null
+  },
+  "full_goal_qualified": false,
+  "remaining": [
+    "Prove and share existing accepted-stage handoff construction in ordinary and executive recovery, after existing current authorization.",
+    "Actual complete row/record/export and the entire immutable inventory/video/matching/approved-human/session requirements."
+  ],
+  "slice_diff": {
+    "path": "data/document-rejection-checks/33f4ddca-2f85-4616-8984-1acfce469004/slice.diff",
+    "sha256": "5258cca11d3c199d7385655345b35c24589b2a0a40c33f87dc98286efde30087"
+  }
+}

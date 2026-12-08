@@ -1,0 +1,637 @@
+{
+  "date": "2026-11-24",
+  "timezone": "America/Chicago",
+  "scope": "Bounded capability discovery with exact per-tool contracts and recovery metadata deduplication; no real research-task qualification",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "history_changed": false,
+    "original_paths_present": 1373,
+    "original_paths_missing": [],
+    "modified_existing_paths": [
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/company_factory/repositories.rs",
+      "crates/harness/src/context.rs",
+      "crates/harness/src/main.rs",
+      "crates/harness/src/worker_packet.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/item-research/discovery-catalog.md",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/skills.rs"
+    ],
+    "unrelated_existing_sources_preserved": true
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "cargo_excluded": [
+      "src-tauri"
+    ],
+    "frontend": "existing npm/web",
+    "new_crates": 0,
+    "new_dependencies": 0,
+    "new_registries_or_executors": 0,
+    "new_model_pools": 0,
+    "new_di_container": false,
+    "new_native_tools": [
+      "tool_describe"
+    ],
+    "database_or_permission_schema_migrations": 0,
+    "automatic_grants": false,
+    "cloud_fallback_added": false
+  },
+  "source_sha256": {
+    "Cargo.lock": "b244cae45599ef2e300bc5353620579ddad88051d000eb4af1b717954cc533ff",
+    "Cargo.toml": "7df365c9dfcadaa6166197dd8f05c0d27a54fcff19ee4625a8716a92eda3604f",
+    "config/company-tool-inputs.json": "b1e7e4792b89edf1a47bf3e1d01f38ef77df787af984dc6ab6603702fa42f7ef",
+    "config/company-tools.json": "5bde747c1e4499db7018703aa7ed7e655afa0aab138cac78e601f56f087aa1d4",
+    "config/company.local.json": "de963b3b34004b31fac9d01b807fab978be12891ed77b736e66acaddbdb6f34a",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "config/transcription.local.json": "63f607b38ad834d6cfe977138e725863e4c87a4c17ddd93fef139a0eb63efb9f",
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "crates/harness/src/autonomy.rs": "4de3377d5a3d8bf5d2981bb29bebbe7c200bdaffd792cfcc4e1084b7366e4c77",
+    "crates/harness/src/company_factory/repositories.rs": "faea491883fd65d5f5b407061ed68e8173cc5ce72a63225975b5cb8c024b21e6",
+    "crates/harness/src/context.rs": "e3dd782a2306c5214e74316ad831e50cb24ea32373f86a23687175364bb126a2",
+    "crates/harness/src/main.rs": "4179c3bc8b3be73c50e37b6fb5d8001a94d4d36f8652fb39d0f39f9da7e1229d",
+    "crates/harness/src/worker_packet.rs": "d09da898f028770935229a1370ca78bff1820c0bc2c1b26d9a2962645c4183d3",
+    "docs/162-local-execution-baseline.md": "110692a97c57c49cefe2019f4470b279508f08140e82da2691b297bc2d0e0b0e",
+    "docs/evidence/discovery-catalog-2026-11-24.json": "146104182ea8180a12a7b013c57c8c64f83d075fa894bb7e49da9ec8c131d786",
+    "docs/item-research/capability-context.md": "4f51ec1cd8dc31c10f37d3e05fed1fdbf453224c44ea5ada44f298201c1fcd2c",
+    "docs/item-research/discovery-catalog.md": "01ad35ea2944b31d2a24010aa6dee5b145928877a305144ce8e3c8c13ee73e48",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3",
+    "mcp/src/functions/mod.rs": "053f147353ee8ca45ca9017af1606af84ccd5ef85dd9dd89ee0a3bddf2023f01",
+    "mcp/src/functions/tool_describe.rs": "2c5930a4d5e39f67e5c17bbe4b01f2a486e21e77a0c1b17cf24d87daf3d3c723",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "mcp/src/skills.rs": "0ad8ceb68f106ec17d10f5fdbbccb18ce0d3f05a1bd8984e2436d41032e4865a",
+    "mcp/tests/tool_describe.rs": "4929cac26c5bfeb86b2998b1887fec7c41d35f3dc0e2d33b329d763cf9b656e7",
+    "package.json": "78878ef1dab6ea918b26a86a2c8aca8a04ada3ebc66a5ed2e3b1d12505aff2f3",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/autonomy_smoke.py": "b29aa0305ea69b47502f50bcc5042d574e04416ce07b82d008f2d6fab98e7e62",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293"
+  },
+  "protected_unchanged": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "package.json",
+    "pyrightconfig.json",
+    "config/python-check-requirements.txt",
+    "config/company.local.json",
+    "config/vision.local.json",
+    "config/transcription.local.json",
+    "mcp/src/safety.rs",
+    "scripts/autonomy_smoke.py",
+    "scripts/test_vision_tools.py",
+    "docs/item-research/requirements.md",
+    "docs/evidence/discovery-catalog-2026-11-24.json"
+  ],
+  "existing_tool_contracts_unchanged": true,
+  "slice_diffs": {
+    "config/company-tool-inputs.json": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/config/company-tool-inputs.json.patch",
+      "sha256": "53e5c46af566da55ce283303dd98bd42a7d57486826aab333fbfda76bbeccdd0"
+    },
+    "config/company-tools.json": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/config/company-tools.json.patch",
+      "sha256": "96b6e2e644aabce97dc6ad0897dedcf7cff70037f4962043bd71b4c6ef1326e3"
+    },
+    "crates/harness/src/autonomy.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/crates/harness/src/autonomy.rs.patch",
+      "sha256": "768c4db72f51cf67f48d4ede57f975f1e13f3848ccb3ad818ae0929f3f299eb0"
+    },
+    "crates/harness/src/company_factory/repositories.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/crates/harness/src/company_factory/repositories.rs.patch",
+      "sha256": "97fbca7f23fd2e8672d1be6bf8012e70a74c7c809cf26ac5f6cd3f872dab5f4d"
+    },
+    "crates/harness/src/context.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/crates/harness/src/context.rs.patch",
+      "sha256": "1b7a92d94a3768980d62f66e217dc35ec025191a77a59d53fba34e72be7a4da2"
+    },
+    "crates/harness/src/main.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/crates/harness/src/main.rs.patch",
+      "sha256": "72f90043e9816ba51c2b89f4bd2e0171d0da6728e95cbfa16113dfb41ecf692c"
+    },
+    "crates/harness/src/worker_packet.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/crates/harness/src/worker_packet.rs.patch",
+      "sha256": "64a89e63b99a569567ef6c8470d11b13bc7a4ea24a54d4aefa048735203195a2"
+    },
+    "docs/162-local-execution-baseline.md": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/docs/162-local-execution-baseline.md.patch",
+      "sha256": "0d211085bc7cc61772e3587859c6096c3628aac7fdaab0411ecbb22f9202fcbe"
+    },
+    "mcp/src/functions/mod.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/mcp/src/functions/mod.rs.patch",
+      "sha256": "652655c25ff4cae24ab11179e1ef2f4137bf727eb6e9138182bf60bd874b3a6f"
+    },
+    "mcp/src/skills.rs": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/slice-diffs/mcp/src/skills.rs.patch",
+      "sha256": "c7985d281b618828e028951cb913978b2d09052ee3f3dc701369dd361ff8101c"
+    }
+  },
+  "final_source_freeze": {
+    "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/final-check-source-freeze.json",
+    "sha256": "dd50c5bd68aebdcae9e42ef4372f130269ac447414d5c04505ed206031349083"
+  },
+  "catalog_metadata_measurement": {
+    "capabilities": 64,
+    "full_bytes": 53429,
+    "index_bytes": 23883,
+    "scope": "compiled worker capability metadata bytes; no model/token measurement"
+  },
+  "context_limits_increased": false,
+  "validation": {
+    "baseline": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/baseline.json",
+      "sha256": "cc403d720c7994fa17fbe08e10666921554f17bb77c18a2fc452f47606b78450",
+      "name": "baseline-context",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "context::tests",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 120.737,
+      "log": "baseline-context.log",
+      "log_sha256": "8337e7fdb74793f4a0a31d8f567ae0dc81beeb63f8928d7a3fc8a916116e46c8",
+      "observations": []
+    },
+    "capability-contracts": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/capability-contracts.json",
+      "sha256": "c0f53e2cafcd6de67c8ecae35fe9efa7f57bfce08730d6a8a3ebf7f51b365958",
+      "name": "capability-contracts",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "skills::tests",
+        "--offline",
+        "--locked"
+      ],
+      "passed": false,
+      "exit_code": null,
+      "timed_out": true,
+      "elapsed_ms": 180009.68,
+      "log": "capability-contracts.log",
+      "log_sha256": "2289eadcd1f4225d803acbf35c51ed9da8521aeec970b553698d71ae004e2ad2",
+      "observations": []
+    },
+    "contracts-lib": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/contracts-lib.json",
+      "sha256": "0acde5ea35dd52f9d938cd60c90324dcac2c22bd0b5f71dac61571b4fca04104",
+      "name": "contracts-lib",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "skills::tests",
+        "--offline",
+        "--locked",
+        "--",
+        "--nocapture"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 26399.421,
+      "log": "contracts-lib.log",
+      "log_sha256": "46420897659dd92f3a0172599ff7463ef937cda0aa37f0f1291fede86315313c",
+      "observations": [
+        {
+          "capabilities": 64,
+          "full_bytes": 53429,
+          "index_bytes": 23883,
+          "scope": "compiled worker capability metadata bytes; no model/token measurement"
+        }
+      ]
+    },
+    "describe-permissions": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/describe-permissions.json",
+      "sha256": "8dcfe6e3218de0aa714e2d8111e15a5dfc49374e504a556f14bd1c216dd38fcd",
+      "name": "describe-permissions",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "tool_describe",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 40481.827,
+      "log": "describe-permissions.log",
+      "log_sha256": "c4cd08c7080fd791b51e375ccd5ad5174995483d503ef5540dc2771282f1ac16",
+      "observations": []
+    },
+    "worker-context": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/worker-context.json",
+      "sha256": "fc8e915d5fb23e7bd708f48fec9a00ca760006ce9639814f81cabb529888cb8e",
+      "name": "worker-context",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "context::tests",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 63580.893,
+      "log": "worker-context.log",
+      "log_sha256": "99083bf1bb767cc0080a0375705bb4ce68271b6de81bcbc30389ffde4ce3da6d",
+      "observations": []
+    },
+    "build": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/build.json",
+      "sha256": "837a851eaeb4ed286a0214a61631c700485f8c7468c75967b3c723de8afd0e22",
+      "name": "build",
+      "command": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 15499.706,
+      "log": "build.log",
+      "log_sha256": "de260311dbdc9e2ddae7cc36aa949f521a7c3a30005a9603caeb0adf3a6b2f81",
+      "observations": []
+    },
+    "attention-smoke": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/attention-smoke.json",
+      "sha256": "2c539b8e766adbc9d7e764f6698064ba9c3d288ff08f7b38c9a588837e847340",
+      "name": "attention-smoke",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 102337.968,
+      "log": "attention-smoke.log",
+      "log_sha256": "f168c75a56bacf82b33b189219164043a75a95fddc5686a9163f695eaf3ee8f1",
+      "observations": []
+    },
+    "clippy": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/clippy.json",
+      "sha256": "cb05cace53b24a4cfe3f30bc45d34f53c4a32c97be261aca384ed3fee4cfd7bc",
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 66428.479,
+      "log": "clippy.log",
+      "log_sha256": "7d1b6f77c3ee76319be54075d88129f63d5bd48b279ac43e352847cdd7111497",
+      "observations": []
+    },
+    "rustfmt": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/rustfmt.json",
+      "sha256": "d4417e08a9d15d7b6eac5a2b5de391055739c3ac4162c3eb493bf75725b95eb6",
+      "name": "rustfmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 775.12,
+      "log": "rustfmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": []
+    },
+    "broker-tests": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/broker-tests.json",
+      "sha256": "ba3b4c0f6f409ba307f9dca6499ef43423133785877a38bfd2ae78112360375c",
+      "name": "broker-tests",
+      "command": [
+        ".venv-inference/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_company_tools.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 256.488,
+      "log": "broker-tests.log",
+      "log_sha256": "ac19527be99c26642f5c3bb0f53b9abf6a60fe7fe9eebba5e1df06906cb6d48d",
+      "observations": []
+    },
+    "harness-all": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/harness-all.json",
+      "sha256": "808657dd571f82e6e32324f91a664502f81a954cf7bc3f07de72e9560767ca0b",
+      "name": "harness-all",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 5465.236,
+      "log": "harness-all.log",
+      "log_sha256": "5c7e847ee141dfca8420d7fcfba939c51552803f7dd7f4831e46ab1401918d5f",
+      "observations": []
+    },
+    "mcp-library": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/mcp-library.json",
+      "sha256": "1049a4e156867bd705bee74d78449010b94092c4ffebb6fc751f3893c67dede8",
+      "name": "mcp-library",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 3066.162,
+      "log": "mcp-library.log",
+      "log_sha256": "e56e3622b35f02279336317afe02fd6e8b2c6aad3a8a81074369a03bbd4ef5ce",
+      "observations": []
+    },
+    "native-denials": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/native-denials.json",
+      "sha256": "50addf2a0125904baece50568ec8c9f6f5ac9b872b701878469aae99b8a45ab2",
+      "name": "native-denials",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--test",
+        "intake_replans",
+        "--test",
+        "governed_tools",
+        "--test",
+        "native_task_queue",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 107766.803,
+      "log": "native-denials.log",
+      "log_sha256": "07751b8215acb4e60d3b8080d1226e0773c2d913d9c15abbde82e3faf3786fa8",
+      "observations": []
+    },
+    "offline-baseline": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/offline-baseline.json",
+      "sha256": "29d4dbfc024762190f438e50b982de9bb4802204692cc28e4116d049f27805ec",
+      "name": "offline-baseline",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 141141.708,
+      "log": "offline-baseline.log",
+      "log_sha256": "0a92fa56954f90ab9b67415937c3354ae3150d9efedc6d2a16307bb1feaf3e84",
+      "observations": []
+    },
+    "harness-final": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/harness-final.json",
+      "sha256": "f9e9d7cd635318635255480e0a281c49f43b8de6a0f56a7552f7b697e7b63d33",
+      "name": "harness-final",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "--offline",
+        "--locked"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 47337.072,
+      "log": "harness-final.log",
+      "log_sha256": "46352e3bac455eeea128c663247e3b0e3b01a58c4bb37e2ef99c9eb7f1d33339",
+      "observations": []
+    },
+    "clippy-final": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/clippy-final.json",
+      "sha256": "2e8948ef266b4635b2716321096a1dd76750f277a01ae3b77fecb30add0ca59c",
+      "name": "clippy-final",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 12562.828,
+      "log": "clippy-final.log",
+      "log_sha256": "86e7ad8b471d8595c50772967718e315518962056350b1eddeb32406897c45a0",
+      "observations": []
+    },
+    "rustfmt-final": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/rustfmt-final.json",
+      "sha256": "97fafc6c5fed2d95d7576ee3ac4e95cad434d8bd12824f83e6b9dd574d088d11",
+      "name": "rustfmt-final",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 772.172,
+      "log": "rustfmt-final.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": []
+    },
+    "baseline-final": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/baseline-final.json",
+      "sha256": "b6091a15857815b066d33a7176d2a52b0886c184e8560385820e24b5828d49b8",
+      "name": "baseline-final",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/local_evaluate.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 158046.669,
+      "log": "baseline-final.log",
+      "log_sha256": "bd3cba46cd11e530c4da9cf0b1e626f84d3a3d635073e17a99a40fce52bf81cc",
+      "observations": []
+    },
+    "attention-final": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/attention-final.json",
+      "sha256": "7ab6cb26c5d228cbf5fc67a96fe349816c60f0d49ee819ad11e85f2c9c352c08",
+      "name": "attention-final",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+        "scripts/autonomy_smoke.py"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 105328.069,
+      "log": "attention-final.log",
+      "log_sha256": "f168c75a56bacf82b33b189219164043a75a95fddc5686a9163f695eaf3ee8f1",
+      "observations": []
+    }
+  },
+  "final_scoped_checks_passed": true,
+  "all_invoked_commands_passed": false,
+  "summary": {
+    "harness_passed": 466,
+    "harness_opt_in_ignored": 26,
+    "mcp_library_passed": 104,
+    "mcp_library_opt_in_ignored": 4,
+    "native_lookup_and_denial_passed": 48,
+    "python_broker_passed": 32,
+    "offline_baseline_passed": 11,
+    "original_attention_smoke_passed": true,
+    "attention_smoke_source_unchanged": true,
+    "rustfmt_passed": true,
+    "strict_workspace_all_target_clippy_passed": true
+  },
+  "python": {
+    "path": "data/python-checks/09afb8ba-3336-418d-b307-abf7950a863d/report.json",
+    "sha256": "a4f2348063707cae98eaa3d93d1b239c02a3d4ee5fa1839340eb77761b66271e",
+    "files": 176,
+    "passed": true,
+    "source_edits": 0,
+    "checking_configuration_changed": false
+  },
+  "offline_baseline": {
+    "path": "data/local-evaluation/1e786462-7918-4e34-b842-6de40867cbc9/report.json",
+    "sha256": "37cdebb7b41c71a5240943963cc7336cf0af99d4741b46845c10223e657a8a19",
+    "scope": "synthetic integration fixtures; not real-model task qualification",
+    "measurements": {
+      "verified_real_tasks": null,
+      "generative_model_calls": 0,
+      "paid_calls": 0,
+      "actual_provider_cost_usd": 0,
+      "estimated_total_cost_usd": null,
+      "resident_bytes": null,
+      "model_context_tokens": null,
+      "cache_hit_ratio": null
+    }
+  },
+  "retained_initial_timeout": {
+    "check": "capability-contracts",
+    "matching_library_tests_passed": 4,
+    "command_timed_out": true,
+    "unrelated_test_executable_startup": true,
+    "sample": {
+      "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/mcp-main-startup.sample",
+      "sha256": "a42ce83f6e948664ac381bad476db81ee87f830aeeb121814f0aa7c34bf40638"
+    },
+    "observed_symbol": "_dyld_start",
+    "assertion_failure_observed": false,
+    "full_package_platform_suite_qualified": false
+  },
+  "earlier_failed_attention_evidence": {
+    "path": "docs/evidence/discovery-catalog-2026-11-24.json",
+    "sha256": "146104182ea8180a12a7b013c57c8c64f83d075fa894bb7e49da9ec8c131d786"
+  },
+  "current_research_state": {
+    "path": "data/capability-context-checks/61363c6b-e17e-460e-bc15-292c5a534fa4/current-state.json",
+    "sha256": "b9eb22877eae76550a73409a0edd9daea275f9a908de10f61c3c88f15ead0d5b",
+    "scope": "Read-only incumbent and retained original research-trial status; no dispatch, approval or restart",
+    "incumbent_pid": 43478,
+    "port": 8788,
+    "health": {
+      "http_status": 200,
+      "body": "ok"
+    },
+    "company": "public-research-trial-084e4a6740b2434087f56d65c8652f86",
+    "retained_planning": {
+      "id": "751ece10-d993-4ed7-a928-8678b2c46398",
+      "revision": 2,
+      "state": "ready"
+    },
+    "research_jobs": 0,
+    "full_goal_complete": false
+  },
+  "runtime_measurements": {
+    "new_real_model_calls": 0,
+    "new_paid_calls": 0,
+    "new_provider_fees_usd": 0,
+    "research_jobs_approved_or_executed": 0,
+    "model_token_usage": null,
+    "peak_or_gpu_memory": null,
+    "hardware_electricity_or_development_cost": null,
+    "real_item_or_model_accuracy_qualified": false
+  },
+  "limits": [
+    "Human question smoke uses simulated model decisions",
+    "Actual CAPTCHA/2FA and authenticated session resume are not implemented or qualified by this smoke",
+    "Original CEO research planning remains revision 2 with no research jobs",
+    "Approved runtime-skill selection and authorized notifications remain open",
+    "Independent speech/vision/item accuracy and actual YouTube research remain unqualified",
+    "No owner inventory or account authorization has been supplied",
+    "Incumbent PID 43478 remains on its older sealed bundle; disposable checks do not update it"
+  ]
+}

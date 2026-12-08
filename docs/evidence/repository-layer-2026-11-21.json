@@ -1,0 +1,1107 @@
+{
+  "date": "2026-11-21",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head_at_start": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_clean": true
+  },
+  "scope": "First-party MCP persistence, shared callers and documentation; no production-company restart, model inference, downloads or paid runtime fallback.",
+  "inspection": {
+    "library": "rusqlite 0.41.1, bundled SQLite and hooks",
+    "pool": "No MCP pool; existing startup Authority is a scoped connection provider. No pool/library/framework was added.",
+    "schema_owners": [
+      "mcp/src/authority.rs",
+      "mcp/src/task_engine/repository.rs",
+      "mcp/src/task_engine/semantic.rs",
+      "mcp/src/task_engine/native.rs",
+      "mcp/src/python_custody.rs",
+      "mcp/src/rust_verification/mod.rs",
+      "crates/harness/src/company.rs",
+      "crates/harness/src/store.rs"
+    ],
+    "library_features_reused": [
+      "bound ToSql parameters",
+      "prepared-statement cache",
+      "query_one consuming RETURNING to completion",
+      "row decoding",
+      "extended SQLite error codes"
+    ],
+    "ddl_and_connection_settings_unchanged": true,
+    "python_boundary": "Existing local_sqlite.py -> owned gents-sqlite-bridge, unchanged"
+  },
+  "implementation": {
+    "directory": "mcp/src/repository",
+    "entity_registration_required": false,
+    "entity_match_in_engine": false,
+    "entities": {
+      "BindingSource": {
+        "table": "mcp_binding_sources_v1",
+        "migrated": [
+          "upsert"
+        ],
+        "key": [
+          "run_id",
+          "policy_revision",
+          "path"
+        ],
+        "updates": [
+          "arguments_sha256",
+          "result_sha256",
+          "value_json",
+          "value_sha256",
+          "created"
+        ],
+        "owner": "mcp/src/artifact_bindings.rs"
+      },
+      "BindingArtifact": {
+        "table": "mcp_binding_artifacts_v1",
+        "migrated": [
+          "upsert"
+        ],
+        "key": [
+          "run_id",
+          "policy_revision",
+          "path",
+          "op"
+        ],
+        "updates": [
+          "arguments_sha256",
+          "result_sha256",
+          "artifact_sha256",
+          "created"
+        ],
+        "owner": "mcp/src/artifact_bindings.rs"
+      },
+      "TaskSource": {
+        "table": "task_sources_v1",
+        "migrated": [
+          "upsert",
+          "get",
+          "delete"
+        ],
+        "key": [
+          "tenant",
+          "subject",
+          "id"
+        ],
+        "updates": [
+          "body",
+          "sha256"
+        ],
+        "owner": "mcp/src/task_engine/repository.rs"
+      },
+      "PythonCustody": {
+        "table": "python_source_custody",
+        "migrated": [
+          "upsert"
+        ],
+        "key": [
+          "run_id",
+          "actor",
+          "policy_revision",
+          "path",
+          "source_sha256",
+          "operation",
+          "offset_bytes"
+        ],
+        "updates": [
+          "arguments",
+          "result"
+        ],
+        "owner": "mcp/src/python_custody.rs"
+      },
+      "RustReadback": {
+        "table": "rust_source_readbacks",
+        "migrated": [
+          "upsert"
+        ],
+        "key": [
+          "run_id",
+          "policy_revision",
+          "actor",
+          "path"
+        ],
+        "updates": [
+          "source_sha256",
+          "arguments_sha256",
+          "result_sha256"
+        ],
+        "owner": "mcp/src/rust_verification/mod.rs"
+      },
+      "NativeWorkerLease": {
+        "table": "task_native_worker_v1",
+        "migrated": [
+          "upsert",
+          "get"
+        ],
+        "key": [
+          "singleton"
+        ],
+        "updates": [
+          "body"
+        ],
+        "owner": "mcp/src/task_engine/native.rs"
+      },
+      "MemoryRecord": {
+        "table": "mcp_memory",
+        "migrated": [
+          "insert"
+        ],
+        "owner": "mcp/src/functions/memory.rs"
+      },
+      "AuditEntry": {
+        "table": "audit",
+        "migrated": [
+          "insert"
+        ],
+        "input": "NewAudit",
+        "output": "i64 SQLite rowid, aliased as seq on the existing journal schema",
+        "owner": "mcp/src/service/audit.rs"
+      },
+      "TaskChunk": {
+        "table": "task_chunks_v1",
+        "migrated": [
+          "insert"
+        ],
+        "owner": "mcp/src/task_engine/repository.rs"
+      },
+      "TaskRecord": {
+        "table": "task_records_v1",
+        "migrated": [
+          "insert",
+          "get"
+        ],
+        "key": [
+          "tenant",
+          "subject",
+          "id"
+        ],
+        "owner": "mcp/src/task_engine/repository.rs"
+      },
+      "TaskAnswer": {
+        "table": "task_answers_v1",
+        "migrated": [
+          "replace",
+          "get"
+        ],
+        "key": [
+          "tenant",
+          "subject",
+          "key"
+        ],
+        "owner": "mcp/src/task_engine/repository.rs"
+      },
+      "RetrievalCache": {
+        "table": "task_retrieval_cache_v1",
+        "migrated": [
+          "replace"
+        ],
+        "owner": "mcp/src/task_engine/repository.rs"
+      },
+      "Embedding": {
+        "table": "task_embeddings_v1",
+        "migrated": [
+          "replace",
+          "get"
+        ],
+        "key": [
+          "tenant",
+          "subject",
+          "identity",
+          "content_sha"
+        ],
+        "owner": "mcp/src/task_engine/semantic.rs"
+      },
+      "SemanticEntry": {
+        "table": "task_semantic_v1",
+        "migrated": [
+          "replace"
+        ],
+        "owner": "mcp/src/task_engine/semantic.rs"
+      }
+    },
+    "migrated_operation_sites": 20,
+    "capabilities": [
+      "Mapping: typed insert input/record, trusted identifiers, binding/decoding",
+      "Upsert: explicit conflict/update lists",
+      "Replace: distinct native INSERT OR REPLACE capability",
+      "Keyed: typed unique-key lookup",
+      "Deletable: separate scoped delete capability"
+    ],
+    "injection": [
+      "stdio and HTTP construct Engine and repository-backed audit sink",
+      "Registry constructs memory/task adapters with Engine clones",
+      "Registry/detached calls pass Engine to binding capture",
+      "Registry passes Engine to Rust/Python custody",
+      "TaskTool injects Engine into task_engine::Repository constructor"
+    ],
+    "transactions": "Every operation uses the supplied Connection or dereferenced Transaction; no implicit connection, commit, rollback, retry, global mutex or pool. Canonical audit and outer workflow commit remain their existing owners.",
+    "observer": "Optional injected table/operation/duration/outcome metadata, no SQL/keys/values; statement outcome is not outer-transaction completion. Default silent.",
+    "extension_evidence": [
+      "Two real binding mappings share insertion/upsert behavior",
+      "Third actual AuditEntry mapping returns generated ID and participates in same rollback",
+      "Nullable test-only mapping extends the engine from a separate module without registration"
+    ]
+  },
+  "compatibility": {
+    "public_catalog_equal": true,
+    "tool_declarations": [
+      {
+        "name": "angular_check",
+        "source": "mcp/src/functions/angular_check.rs",
+        "sha256": "83ccffa62fb34ac16e90f71ef116b9ccf54857d9888ef94913ee8d6fdf76cd19"
+      },
+      {
+        "name": "audio_generate",
+        "source": "mcp/src/functions/media_generate.rs",
+        "sha256": "5cff6f43a102b751a83fef0e13af4c2500505332f416a00451784f06576cfbb1"
+      },
+      {
+        "name": "audio_inspect",
+        "source": "mcp/src/functions/audio_inspect.rs",
+        "sha256": "9b9cd4acdae44a2f6db23e7fce46e5aca3c267e7f6bd7af0b5996ec15d717503"
+      },
+      {
+        "name": "cancel_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "9982fdbd95ad2fb05e0e5dc7bc491ebf6c3d73c526ae9c971952de8ad94c4d23"
+      },
+      {
+        "name": "destructure_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "4fe6728a0686cfb39a3dc03d1b8effb23d5cb8275b4f09e06336ce6a7d4c2040"
+      },
+      {
+        "name": "discover_models",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "a645fabba9abcd8ba9623c7bd18e5a4b22d298a3848a63fff639fabad1bf1a44"
+      },
+      {
+        "name": "dotnet_api_check",
+        "source": "mcp/src/functions/dotnet_check.rs",
+        "sha256": "e22acd61b0b1a923a9a11b0c6f37f522330a0966b3ade1363e6c8df92433fcf9"
+      },
+      {
+        "name": "dotnet_check",
+        "source": "mcp/src/functions/dotnet_check.rs",
+        "sha256": "b368b942246635881f1967affedc7cb9f556c46a04dae3522956da4cf7055c79"
+      },
+      {
+        "name": "execute_task",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "760bd8c6baf375a263dbb56890fbc7a58b87e076c1394876238ce6d66db2ccce"
+      },
+      {
+        "name": "files",
+        "source": "mcp/src/functions/files.rs",
+        "sha256": "91a5c525450f0c158023ba67d8104bad5d9df6fb0b851decbe685b5d7dfd6567"
+      },
+      {
+        "name": "get_task_status",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "a0fb1f1b136abce92640ea490acb380f63c1f9e5f86e91f3feb54095f5c3a054"
+      },
+      {
+        "name": "host_resources",
+        "source": "mcp/src/functions/host_resources.rs",
+        "sha256": "a308486eb64eace3ba95badc258d40c4870ac2dd526f7a592974ba3269be8aa5"
+      },
+      {
+        "name": "image_generate",
+        "source": "mcp/src/functions/media_generate.rs",
+        "sha256": "04580b2c3cc3f20f200fc0f6c50cba1fd17f497dc163f2f2b37544de5dd1b7d2"
+      },
+      {
+        "name": "ingest_sources",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "cf803936bf356fc51937b77f983673b29f5806b01302aac723ce055d0016ec8a"
+      },
+      {
+        "name": "inspect_cache",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "f56c3915279acfda87378b9d8d10b20692681969cf1c84b23bbf65fab1bd2056"
+      },
+      {
+        "name": "integer_arithmetic",
+        "source": "mcp/src/functions/arithmetic.rs",
+        "sha256": "fcf9278d7b9e2c8434e17add0b64a419e2ffbf57cc64bf5a8f512e3de070de76"
+      },
+      {
+        "name": "invalidate_cache",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "13879d003384af578fba4f8a468023f31fb7e219bd1df1e9ae35fd3ac840bdcd"
+      },
+      {
+        "name": "list_capabilities",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "4816fa4fe440c13cf43f9f7a3e1ffdbe09dcc96112c8ee9bd94b89b68da207da"
+      },
+      {
+        "name": "memory_append",
+        "source": "mcp/src/functions/memory.rs",
+        "sha256": "2f562f7fc09f67f9c707b164b75323f33a4c494b77a2d8e73b29ee7f188dff32"
+      },
+      {
+        "name": "memory_search",
+        "source": "mcp/src/functions/memory.rs",
+        "sha256": "5a41815772dd6cd334537096076d5d4b69eb1eddb522062aac13ef901a786596"
+      },
+      {
+        "name": "owned_rust_call",
+        "source": "mcp/src/functions/owned_rust_call.rs",
+        "sha256": "7964fd07ef9b0b387ba6031d7e99dacb1ecd9a66ec6967d4917cf24b6a1f16d3"
+      },
+      {
+        "name": "python_check",
+        "source": "mcp/src/functions/python_check.rs",
+        "sha256": "f1d7f72b5d8e4cb7ebb2893de9ab12ef236e2e7718bfa1a7f80a136eb5b5cbc0"
+      },
+      {
+        "name": "rust_verify",
+        "source": "mcp/src/functions/rust_verify.rs",
+        "sha256": "746d60098f8b84ed25312d0d7e62e0e3ed59824abacc77a92252d3d2474f47db"
+      },
+      {
+        "name": "search_knowledge",
+        "source": "mcp/src/functions/tasks.rs",
+        "sha256": "71a0648e750b6625d274a995797a650542cfb57bbd45a07a6b3eb80475279918"
+      },
+      {
+        "name": "skill_list",
+        "source": "mcp/src/functions/skills.rs",
+        "sha256": "6fa5c17055771f4bb479206b4ed48ea79401d3fd32599b877f8ac94711731121"
+      },
+      {
+        "name": "skill_read",
+        "source": "mcp/src/functions/skills.rs",
+        "sha256": "cd58f89500c5a24352a6ea7af4a5580c79c6e33a426cd8008dc51135a9c6a79b"
+      },
+      {
+        "name": "table_aggregate",
+        "source": "mcp/src/functions/table.rs",
+        "sha256": "87eebf38ce9f339ae22739c4a85269de190081dddd588eff5534eba5db857046"
+      },
+      {
+        "name": "table_join",
+        "source": "mcp/src/functions/table_join.rs",
+        "sha256": "e16fa6d10240f0e90ce32b70563458adc1a6c64a5a3bc8847db224835bb3e73c"
+      },
+      {
+        "name": "table_read_json",
+        "source": "mcp/src/functions/table_read.rs",
+        "sha256": "f7254f41b85e5b675b24455f96a581b0ad34ba85a55810481fca613edfba3375"
+      }
+    ],
+    "catalog_before_canonical_sha256": "3f6146592b96a534adb86840b26eeff83f30609ab6332863e80a020cbbf4bdad",
+    "catalog_after_canonical_sha256": "3f6146592b96a534adb86840b26eeff83f30609ab6332863e80a020cbbf4bdad",
+    "original_mcp_test_support_files_unchanged": 40,
+    "cargo_dependencies_membership_lockfile_unchanged": true,
+    "harness_frontend_python_config_unchanged": true,
+    "preserved_default_public_apis": [
+      "Registry::new/Default/with_audit",
+      "functions::builtins",
+      "SqliteAudit unit sink",
+      "artifact_bindings::capture",
+      "rust_verification::capture_readback",
+      "task_engine::Repository::new",
+      "worker lease functions"
+    ],
+    "binaries_sha256": {
+      "gents-local-mcp": "4c98b079253b61910b078bab48ff0f15a3fa2f788f4f98ee0082f2a1823075e7",
+      "gents-harness": "e15cabd02a4673079169a3bf946603f1e75c6a4c17a3e096a4b28feea6eb04e6",
+      "gents-sqlite-bridge": "14803bdcbb371614ccc533f1135290ead4dff11ae17394d8ffa5c5d058cb07c4"
+    }
+  },
+  "deliberately_specialized": [
+    "authorization and canonical receipt joins",
+    "CAS/state transitions and exact-row update guards",
+    "TTL/range filters, retention and active-task exclusions",
+    "source indexing rules, integrity and acceptance",
+    "schema/migration installation and connection admission",
+    "single-use INSERT OR IGNORE governed candidate registration"
+  ],
+  "explicit_consequences": [
+    "Storage diagnostic text now includes safe operation/table/category metadata; native error remains the source and is accessible via database_error().",
+    "Typed mapped-row reads reject incompatible column types.",
+    "Repository source identity participates in verifier observation invalidation; historical acceptance records are not rewritten.",
+    "Returning full mapped records can allocate more than execute-only SQL; no performance improvement is claimed."
+  ],
+  "validation": {
+    "baseline_mcp": {
+      "command": "cargo test -p gents-local-mcp --offline --locked -- --test-threads=1",
+      "log": "/tmp/gents-repository-baseline.log",
+      "sha256": "41dca11fcb490674e4507c964821c73537e3a35078203bf41ec16147ff6e5d3c",
+      "passed": 292,
+      "failed": 0,
+      "ignored": 10,
+      "finished_doc_tests": true
+    },
+    "first_two_entity_tests": {
+      "command": "cargo test -p gents-local-mcp --offline --locked --test repository_layer -- --test-threads=1",
+      "log": "/tmp/gents-repository-slice1-tests.log",
+      "sha256": "d2ce378ed08b3486eaaadf4cb7e7c8615eeda84a495803f5213b4911bd25376f",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "finished_doc_tests": false
+    },
+    "eight_entity_workspace": {
+      "command": "cargo test --workspace --offline --locked -- --test-threads=1",
+      "log": "/tmp/gents-repository-batch2-workspace-tests.log",
+      "sha256": "958d0eb5f62b194653ce7d876938a56aed744879e5237cf5a8c2bc41f90cd4c9",
+      "passed": 733,
+      "failed": 0,
+      "ignored": 34,
+      "finished_doc_tests": true
+    },
+    "cache_batch": {
+      "command": "cargo test -p gents-local-mcp --offline --locked --test repository_layer --test task_engine --test adaptive_tasks --test task_validators -- --test-threads=1",
+      "log": "/tmp/gents-repository-cache-tests.log",
+      "sha256": "1add6794e1b16fa46f2bd358f52ec8866dc8667cffcd454f7ea326290212ae76",
+      "passed": 41,
+      "failed": 0,
+      "ignored": 0,
+      "finished_doc_tests": false
+    },
+    "final_workspace": {
+      "command": "cargo test --workspace --offline --locked -- --test-threads=1",
+      "log": "/tmp/gents-repository-workspace-tests.log",
+      "sha256": "189ef6540e18765ff961169d0909fa253965183e20a601703502511d8c74bbd9",
+      "passed": 734,
+      "failed": 0,
+      "ignored": 34,
+      "finished_doc_tests": true
+    },
+    "strict_clippy": {
+      "command": "cargo clippy --workspace --all-targets --offline --locked -- -D warnings",
+      "passed": true,
+      "log": "/tmp/gents-repository-final-clippy.log",
+      "sha256": "a62a5cd4f01b9de44b69aedd8d2f1def294b526c9eb3542d0b55dcaf49212b83"
+    },
+    "format": {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "passed": true
+    },
+    "python": {
+      "command": "npm run check:python",
+      "passed": true,
+      "files": 170,
+      "groups": 13,
+      "report": "data/python-checks/b83e9a2a-685b-4628-9125-a7c5580e4559/report.json",
+      "sha256": "88a76c5fcf202363396276d4285a8149659eafd5879b351cd549b5a0ecf1bba7",
+      "bridge_test_log": "/tmp/gents-repository-python-bridge-tests.log",
+      "bridge_test_log_sha256": "6633be537566a8a075b40eaac170be41eb49ec61e3a530d14e20a36943be71cf"
+    },
+    "bounded_integration": {
+      "command": "python3 scripts/local_evaluate.py",
+      "report": "data/local-evaluation/a8467904-d612-48cb-bc86-eb249992bf11/report.json",
+      "sha256": "2dbd90e763c5741a11bf606cf33f56bfff1024f317fabfd5652d6fafe2595f72",
+      "result": {
+        "schema_version": 1,
+        "scope": "synthetic integration fixtures; not real-model task qualification",
+        "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+        "git_status": " M docs/162-local-execution-baseline.md\n M mcp/src/artifact_bindings.rs\n M mcp/src/functions/memory.rs\n M mcp/src/functions/mod.rs\n M mcp/src/functions/tasks.rs\n M mcp/src/lib.rs\n M mcp/src/main.rs\n M mcp/src/python_custody.rs\n M mcp/src/rust_verification/mod.rs\n M mcp/src/service/README.md\n M mcp/src/service/audit.rs\n M mcp/src/service/detached.rs\n M mcp/src/service/mod.rs\n M mcp/src/task_engine/native.rs\n M mcp/src/task_engine/repository.rs\n M mcp/src/task_engine/semantic.rs\n M mcp/src/transports/http.rs\n?? docs/180-shared-repository-layer.md\n?? mcp/src/repository/\n?? mcp/tests/repository_layer.rs\n",
+        "measurements": {
+          "verified_real_tasks": null,
+          "generative_model_calls": 0,
+          "paid_calls": 0,
+          "actual_provider_cost_usd": 0,
+          "estimated_total_cost_usd": null,
+          "resident_bytes": null,
+          "model_context_tokens": null,
+          "cache_hit_ratio": null
+        },
+        "checks": [
+          {
+            "name": "build",
+            "command": [
+              "cargo",
+              "build",
+              "--workspace",
+              "--offline",
+              "--locked"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 12792.742,
+            "log": "build.log",
+            "log_sha256": "624fd4d7e740b29b508dad59348a2bb8f5506d0a7e5face1365585054aad8d6a",
+            "observations": []
+          },
+          {
+            "name": "lifecycle",
+            "command": [
+              "node",
+              "--test",
+              "scripts/company-lifecycle.test.mjs"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 6184.598,
+            "log": "lifecycle.log",
+            "log_sha256": "97484da0be8893b842def5b2f9f533bdecf7432c6cb384d9e5ed51eb1fbd0f82",
+            "observations": []
+          },
+          {
+            "name": "probe-lifecycle",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "scripts",
+              "-p",
+              "test_local_trial.py"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 5201.946,
+            "log": "probe-lifecycle.log",
+            "log_sha256": "8d89f00df8e9c7af235bc162d7f7702fad3cbd1d86fbdcc118a22269de355b8f",
+            "observations": []
+          },
+          {
+            "name": "rust-lifecycle",
+            "command": [
+              "node",
+              "scripts/company-lifecycle-smoke.mjs"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 1869.626,
+            "log": "rust-lifecycle.log",
+            "log_sha256": "4229a397f03170c8e6e22fd31034bff35b767671daa7285ca4441e9a1cdcc749",
+            "observations": [
+              {
+                "fixture": "actual-rust-lifecycle",
+                "passed": true,
+                "instance_binding": true,
+                "sealed_bundle_verified": true,
+                "graceful_shutdown": true,
+                "listener_closed": true,
+                "harness_sha256": "e15cabd02a4673079169a3bf946603f1e75c6a4c17a3e096a4b28feea6eb04e6",
+                "measurements": {
+                  "startup_ms": 767.903,
+                  "shutdown_ms": 723.754,
+                  "resident_bytes": 30228480,
+                  "resident_scope": "single idle harness RSS sample, not model/peak/GPU memory",
+                  "generative_model_calls": 0,
+                  "paid_calls": 0,
+                  "actual_provider_cost_usd": 0,
+                  "verified_real_tasks": null,
+                  "model_context_tokens": null,
+                  "estimated_total_cost_usd": null
+                }
+              }
+            ]
+          },
+          {
+            "name": "frontdoor",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_frontdoor_smoke.py"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 1039.196,
+            "log": "frontdoor.log",
+            "log_sha256": "e93d82e5b40e6cf072e70afe992fc03115326f1a617bfd8d4fb85e84ccfbab20",
+            "observations": [
+              {
+                "fixture": "exact-cache-and-ceo",
+                "checks_passed": true,
+                "measurements": {
+                  "elapsed_ms": 264.136,
+                  "startup_through_concurrent_cache_ms": 207.865,
+                  "resident_bytes": 34308096,
+                  "resident_scope": "single harness RSS sample before shutdown; not peak or model memory",
+                  "generative_model_calls": 0,
+                  "model_context_tokens": 0,
+                  "request_json_bytes": 123,
+                  "cache_requests": 8,
+                  "cache_hits": 7,
+                  "cache_misses": 1,
+                  "cache_hit_ratio": 0.875,
+                  "paid_calls": 0,
+                  "actual_provider_cost_usd": 0,
+                  "estimated_total_cost_usd": null
+                },
+                "completion_scope": "synthetic source/cache fixture only; no model competence claim"
+              }
+            ]
+          },
+          {
+            "name": "grounded",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_workflows_smoke.py",
+              "--grounded"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 3037.15,
+            "log": "grounded.log",
+            "log_sha256": "2aefb5b20685d8f697e89f15787392c963703e75aae052a4955d2c0281ef23cd",
+            "observations": [
+              {
+                "transport": "real HTTP and SQLite",
+                "provider": "mock only; no model load",
+                "executor": "grounded_answer/v1",
+                "duplicate_job_coalesced": true,
+                "shared_job_priority_count": 1,
+                "subscriber_cancel_isolated": true,
+                "priority_released_after_completion_and_invalidation": true,
+                "source_correction_invalidated": true,
+                "retained_company_usage": {
+                  "company": "one",
+                  "coverage_complete": true,
+                  "events_truncated": false,
+                  "generative_model_calls": 0,
+                  "grounded_jobs_without_receipt": 0,
+                  "input_tokens": null,
+                  "jobs_truncated": false,
+                  "malformed_records": false,
+                  "observed_fixture_replies": 1,
+                  "observed_native_replies": 0,
+                  "orphan_returns": false,
+                  "output_tokens": null,
+                  "provider_cost_usd": 0.0,
+                  "running_jobs": 0,
+                  "sampled_at_ms": 1795303026863,
+                  "sampled_jobs": 1,
+                  "schema_version": 1,
+                  "scope": "Retained company task-engine job/call receipts only; includes owner and native actor jobs. Subscriber copies, legacy run journals and local research are excluded. Not lifetime billing or a spending limit.",
+                  "unresolved_workflow_requests": 0,
+                  "workflow_dispatch_records": 0,
+                  "workflow_return_records": 0
+                },
+                "provider_cost_usd": 0
+              }
+            ]
+          },
+          {
+            "name": "routing",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_workflows_smoke.py",
+              "--routing"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 3184.334,
+            "log": "routing.log",
+            "log_sha256": "ca34984eb1faf8d28d17781a61dc66ac798a62ea0656f1929b4411d26666aa47",
+            "observations": [
+              {
+                "analysis_only_worker_dispatches": 0,
+                "transport": "real HTTP and SQLite",
+                "provider": "mock only",
+                "routing_inputs": "Owner-configured synthetic latency values; no benchmark speed claim",
+                "selections": [
+                  {
+                    "supplied_context_json_bytes": 4012,
+                    "selected": "fixture",
+                    "routing_justification": "Selected fixture from host-admitted profile evaluations and explicit memory reservations; initial root packet 5230 bytes fits the host input ceiling; owner-configured full-path latency Some(50) ms. Comparability and optimality are not established by this value."
+                  },
+                  {
+                    "supplied_context_json_bytes": 2,
+                    "selected": "fast",
+                    "routing_justification": "Selected fast from host-admitted profile evaluations and explicit memory reservations; initial root packet 1221 bytes fits the host input ceiling; owner-configured full-path latency Some(1) ms. Comparability and optimality are not established by this value."
+                  }
+                ],
+                "profile_and_memory_filters_preserved": true,
+                "infeasible_request_dispatches": 0,
+                "fixture_dispatches": 2,
+                "generative_model_calls": 0,
+                "provider_cost_usd": 0
+              }
+            ]
+          },
+          {
+            "name": "workflows",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_workflows_smoke.py"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 29953.186,
+            "log": "workflows.log",
+            "log_sha256": "a13bc7268dbfa8df72d3f8c41d1092d3d784e52ccd2fcc1f9f1d80894c99c6e3",
+            "observations": [
+              {
+                "transport": "real HTTP and SQLite",
+                "provider": "mock, zero generative calls",
+                "workflows": [
+                  {
+                    "template": "direct/v1",
+                    "nodes": 1,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "rag/v1",
+                    "nodes": 1,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "tool_loop/v1",
+                    "nodes": 1,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "pipeline/v1",
+                    "nodes": 3,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "hub/v1",
+                    "nodes": 4,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "hierarchy/v1",
+                    "nodes": 5,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "peer/v1",
+                    "nodes": 5,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "critique/v1",
+                    "nodes": 3,
+                    "status": "generated"
+                  },
+                  {
+                    "template": "explore/v1",
+                    "nodes": 4,
+                    "status": "generated"
+                  }
+                ],
+                "duplicate_job_coalesced": true,
+                "shared_job_priority_count": 1,
+                "priority_released_after_completion": true,
+                "subscriber_cancel_isolated": true,
+                "source_correction_invalidated": true,
+                "retained_company_usage": {
+                  "company": "one",
+                  "coverage_complete": true,
+                  "events_truncated": false,
+                  "generative_model_calls": 0,
+                  "grounded_jobs_without_receipt": 0,
+                  "input_tokens": null,
+                  "jobs_truncated": false,
+                  "malformed_records": false,
+                  "observed_fixture_replies": 29,
+                  "observed_native_replies": 0,
+                  "orphan_returns": false,
+                  "output_tokens": null,
+                  "provider_cost_usd": 0.0,
+                  "running_jobs": 0,
+                  "sampled_at_ms": 1795303056757,
+                  "sampled_jobs": 10,
+                  "schema_version": 1,
+                  "scope": "Retained company task-engine job/call receipts only; includes owner and native actor jobs. Subscriber copies, legacy run journals and local research are excluded. Not lifetime billing or a spending limit.",
+                  "unresolved_workflow_requests": 0,
+                  "workflow_dispatch_records": 29,
+                  "workflow_return_records": 29
+                },
+                "provider_cost_usd": 0
+              }
+            ]
+          },
+          {
+            "name": "native-stdio",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_native_smoke.py"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 43753.303,
+            "log": "native-stdio.log",
+            "log_sha256": "9b476d54f360a4daba954445e98d474c89e4aceaab40f2609780b9b79104450d",
+            "observations": [
+              {
+                "transport": "actual native MCP stdio, HTTP owner governance and SQLite",
+                "worker": "mock only; no model weights loaded",
+                "templates": [
+                  {
+                    "template": "direct/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "rag/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "tool_loop/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "pipeline/v1",
+                    "nodes": 3
+                  },
+                  {
+                    "template": "hub/v1",
+                    "nodes": 4
+                  },
+                  {
+                    "template": "hierarchy/v1",
+                    "nodes": 5
+                  },
+                  {
+                    "template": "peer/v1",
+                    "nodes": 5
+                  },
+                  {
+                    "template": "critique/v1",
+                    "nodes": 3
+                  },
+                  {
+                    "template": "explore/v1",
+                    "nodes": 4
+                  }
+                ],
+                "exact_repeat_zero_generation": true,
+                "actor_private": true,
+                "coalesced_subscriber_cancellation": true,
+                "shared_job_priority_count": 1,
+                "priority_released_after_completion": true,
+                "revocation_invalidated": true,
+                "revocation_after_dispatch": true,
+                "revoked_call_id": "0d583338-c633-40e8-897f-e55f78b92c08",
+                "revoked_job_dispatches": 1,
+                "revoked_job_returns": 0,
+                "revoked_executor_settled": true,
+                "regrant_did_not_revive": true,
+                "concurrent_owner_update_stale_rejected": true,
+                "restart_did_not_replay": true,
+                "parent_budget_enforced": true,
+                "parent_budget_reservations": 33,
+                "dispatch_reservations_not_inference_proof": 33,
+                "other_company_not_enabled": true,
+                "provider_cost_usd": 0
+              }
+            ]
+          },
+          {
+            "name": "native-sse",
+            "command": [
+              "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+              "scripts/task_native_smoke.py",
+              "--sse"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 43696.832,
+            "log": "native-sse.log",
+            "log_sha256": "a19f105a9d30a1c59437c5489a1f8be94b9fa9bbc8882a8f526944f82d51886c",
+            "observations": [
+              {
+                "transport": "actual native MCP sse, HTTP owner governance and SQLite",
+                "worker": "mock only; no model weights loaded",
+                "templates": [
+                  {
+                    "template": "direct/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "rag/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "tool_loop/v1",
+                    "nodes": 1
+                  },
+                  {
+                    "template": "pipeline/v1",
+                    "nodes": 3
+                  },
+                  {
+                    "template": "hub/v1",
+                    "nodes": 4
+                  },
+                  {
+                    "template": "hierarchy/v1",
+                    "nodes": 5
+                  },
+                  {
+                    "template": "peer/v1",
+                    "nodes": 5
+                  },
+                  {
+                    "template": "critique/v1",
+                    "nodes": 3
+                  },
+                  {
+                    "template": "explore/v1",
+                    "nodes": 4
+                  }
+                ],
+                "exact_repeat_zero_generation": true,
+                "actor_private": true,
+                "coalesced_subscriber_cancellation": true,
+                "shared_job_priority_count": 1,
+                "priority_released_after_completion": true,
+                "revocation_invalidated": true,
+                "revocation_after_dispatch": true,
+                "revoked_call_id": "7ca34e59-1712-4536-9f0c-01969baf4259",
+                "revoked_job_dispatches": 1,
+                "revoked_job_returns": 0,
+                "revoked_executor_settled": true,
+                "regrant_did_not_revive": true,
+                "concurrent_owner_update_stale_rejected": true,
+                "restart_did_not_replay": true,
+                "parent_budget_enforced": true,
+                "parent_budget_reservations": 33,
+                "dispatch_reservations_not_inference_proof": 33,
+                "other_company_not_enabled": true,
+                "provider_cost_usd": 0
+              }
+            ]
+          },
+          {
+            "name": "screens",
+            "command": [
+              "node",
+              "--test",
+              "scripts/office-activity.test.mjs",
+              "scripts/task-activity.test.mjs",
+              "scripts/room-activity.test.mjs",
+              "scripts/ceo-execution.test.mjs"
+            ],
+            "passed": true,
+            "exit_code": 0,
+            "timed_out": false,
+            "elapsed_ms": 99.969,
+            "log": "screens.log",
+            "log_sha256": "b7897eda79ef5d30f0e3829f66054680def9b63cc6278eea789ecdbe54e9ce6e",
+            "observations": []
+          }
+        ],
+        "harness_sha256": "e15cabd02a4673079169a3bf946603f1e75c6a4c17a3e096a4b28feea6eb04e6",
+        "elapsed_ms": 150840.635,
+        "passed": true
+      }
+    }
+  },
+  "source_changes": [
+    {
+      "path": "mcp/src/artifact_bindings.rs",
+      "before_sha256": "48e1f6e44621761d3d97d9bcc19e7f789d56af847915db5be6de6c80150f7ac1",
+      "after_sha256": "fe47a7c12a6a4f6bcf7bd7e40652e3d216e6982576f08f1fbcdb9074b1422fc7"
+    },
+    {
+      "path": "mcp/src/lib.rs",
+      "before_sha256": "cc348d70f989fde93de1ec23539770fbf556534026e81f2bab5a1cf520d9b86f",
+      "after_sha256": "87900f41e77976a37a3708c72e7b4155c2c5ac491931da8d887650bde51f6c4c"
+    },
+    {
+      "path": "mcp/src/python_custody.rs",
+      "before_sha256": "2f10e5750c4a6e26fb0e201e1e0e1ac086cb898351615e1a6dccf208e7947f8f",
+      "after_sha256": "9e6264bb229b3712d084f920ede43ff7e34d08b3a6397c46d3f590de85627073"
+    },
+    {
+      "path": "mcp/src/main.rs",
+      "before_sha256": "ac310de9f76e63516ecbce91736f70c45ca39222237312dcd35ef72610e712f8",
+      "after_sha256": "f7bb64e7c6a5b370a99777a92cc4fa601ff69ad443614fc57081291be6a48018"
+    },
+    {
+      "path": "mcp/src/transports/http.rs",
+      "before_sha256": "ee557dc0f9298d92f757e3caa31fd47c48a173f765ee39d0bba5a821aeba6fe9",
+      "after_sha256": "bb6845d59d1985c6be95be84b7e73dd3d178fcae6ac626000de0937dfcc4cf8f"
+    },
+    {
+      "path": "mcp/src/task_engine/native.rs",
+      "before_sha256": "d17e3a52fc7ec7b5d2522d30c58e7dd7878e66e12b92811a38ffe3830cbf7164",
+      "after_sha256": "422693f326cd7bd991385a5c1bf220a9b00a81e8e39584a5cd652c7fb9786ed3"
+    },
+    {
+      "path": "mcp/src/task_engine/semantic.rs",
+      "before_sha256": "f40fe3fbf301e4d966847e5bdc8f5edd6a8b0166f9f2a2efde47bf688177d327",
+      "after_sha256": "8304c395e59bad82913aa4915347d3e4bdd4c2df7576ef72c6834da40cadb07f"
+    },
+    {
+      "path": "mcp/src/task_engine/repository.rs",
+      "before_sha256": "d05c20520c12c8ea8ca2e4e113b395a8dc5e1df67846c04e4086f056372dd46d",
+      "after_sha256": "75835741a187cba1d7f5485f3cbd8d4100618b57294ca2cb1aadd43f13030119"
+    },
+    {
+      "path": "mcp/src/functions/tasks.rs",
+      "before_sha256": "cf0a7bd07c6e1202dd8198b2b4b86f7cecfc209f64395ed263dabb8d438495cb",
+      "after_sha256": "0a39cd090c08dbe15833ee5efc85ac408c4769138a0580c4f9e7418d895f80f6"
+    },
+    {
+      "path": "mcp/src/functions/memory.rs",
+      "before_sha256": "b4f33a0dd8f8df9d17545ec0b4619750ce6f577480fb112e3c08be013ebe955b",
+      "after_sha256": "60ee808aafa07baf20551b0ca6033f25d425972968141ec10e76866c1b16f131"
+    },
+    {
+      "path": "mcp/src/functions/mod.rs",
+      "before_sha256": "fc6dedd760c40f97662a0b1f16ddd5ea973b59b5ecc12714de6bf529e8dc50a5",
+      "after_sha256": "bf43a1c34ff080b7367858fe257c3121b694965f028791c2a2448c33e40ac56a"
+    },
+    {
+      "path": "mcp/src/rust_verification/mod.rs",
+      "before_sha256": "5f726b4bcabedd87ee55b61d283d51bdb982a9db2fea4ef3730af7bbc3a95ba9",
+      "after_sha256": "ee877822fe76262dbc26d3b4f2164c8c381023f7f434d8a4541ea97e0b577746"
+    },
+    {
+      "path": "mcp/src/service/detached.rs",
+      "before_sha256": "9f551691b9e6f82152407779ee8afa17cb97ded9f9cd53735f8eee6917116b81",
+      "after_sha256": "46ec6722813c9b50d2bd87af76e9cb90ef12d478f6fe1584784b621fab5e691b"
+    },
+    {
+      "path": "mcp/src/service/audit.rs",
+      "before_sha256": "2ebbe1f472e080f5501248887e6d2f86b973b7cb8592177036d8d7af712ba894",
+      "after_sha256": "528ab93d7bf8f5c5bd3786f57dc820ebab07d202253e3a91422c11fa7647e2f7"
+    },
+    {
+      "path": "mcp/src/service/mod.rs",
+      "before_sha256": "19c5d9546552e1d841ece7ca35367318c21a76226ace0afd62c1cf090fd047a3",
+      "after_sha256": "f974742b9a2fbe59469f3e3d25fea42d0dc0350bde72014f3fe855007f861f7b"
+    }
+  ],
+  "new_rust_files": [
+    {
+      "path": "mcp/src/repository/entities.rs",
+      "sha256": "74163e7778d7b7ee566a0214851dd6ccf17758fb2fff2b599edd0c9774bcd939"
+    },
+    {
+      "path": "mcp/src/repository/error.rs",
+      "sha256": "d38bbd873fe8b6d568f0459289388082dcd94829ed36af17ffbc92c04edd193c"
+    },
+    {
+      "path": "mcp/src/repository/mod.rs",
+      "sha256": "3cf734da347246cfb42f4b47ce5950bf9a054664e172584cb50d78533430d714"
+    },
+    {
+      "path": "mcp/tests/repository_layer.rs",
+      "sha256": "0009c6ed89657cd4886221a5f5d6ca765da2397e9954b4446d9124b9087f32fe"
+    }
+  ],
+  "limits": [
+    "Existing 34 opt-in installed-SDK/model checks were not enabled wholesale.",
+    "No live model/browser/deployment or fresh CodeQL qualification is claimed.",
+    "Verified on macOS; no Linux runtime build was performed.",
+    "No database migration is needed; no historical qualification was promoted by this refactor."
+  ]
+}

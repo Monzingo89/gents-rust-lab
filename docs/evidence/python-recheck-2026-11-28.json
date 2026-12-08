@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-28",
+  "scope": "Fresh current first-party Python diagnostic verification; no Python source or checker configuration change.",
+  "python_files": 179,
+  "static_report": "data/python-checks/b40d07d4-5389-401f-a2b2-b6eadc12a1fa/report.json",
+  "static_passed": true,
+  "static_groups": 15,
+  "editor_project_summary": {
+    "filesAnalyzed": 179,
+    "errorCount": 0,
+    "warningCount": 0,
+    "informationCount": 0,
+    "timeInSec": 7.281
+  },
+  "safe_fixes_changed_sources": [],
+  "unit_and_format_report": "data/python-checks/774a22ec-6076-451a-99cf-c5b21d58766b/report.json",
+  "checks": [
+    {
+      "name": "ruff-safe-fixes",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "ruff-format",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "log_sha256": "29d759ce1d04a65154cb1c9019f22241c62295d109d755bd963fee6729a63a6a"
+    },
+    {
+      "name": "python-media",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "log_sha256": "e2d5f9471c07c204193b2bcb8545a6a972760b95f34313ff418cb018043a6808"
+    },
+    {
+      "name": "python-documents",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "log_sha256": "6a224b44b3589a0e0ed506cce61e8cbad8ab69f54f354b50e3020b2002230d36"
+    }
+  ],
+  "unit_tests": {
+    "python-media": 298,
+    "python-documents": 20
+  },
+  "source_hashes_unchanged": true,
+  "preserved_existing_work": true,
+  "checking_rules_unchanged": true,
+  "limitations": [
+    "No specific remaining diagnostic was reproduced.",
+    "Live editor Problems panel was not inspected in this verification.",
+    "Optional model/training entrypoints and all platform scenarios were not executed.",
+    "The wider platform goal and independent native qualification remain open."
+  ],
+  "latest_recheck": {
+    "static_report": "data/python-checks/e26d39de-5dfa-4fe5-9f5b-f47cb3f18326/report.json",
+    "safe_fixes_format_and_units_report": "data/python-checks/73c6bf3a-c683-40b7-9ceb-d124eaf6ecfc/report.json",
+    "python_files": 179,
+    "static_groups": 15,
+    "unit_tests": 318,
+    "changed_python_sources": [],
+    "passed": true,
+    "rules_changed": false,
+    "editor_problems_panel_inspected": true,
+    "editor_observation": {
+      "window": "tests.rs \u2014 gents-rust-lab",
+      "shown_problems": 5,
+      "python_problems": 0,
+      "rust_paths": [
+        "crates/harness/src/ceo_planning.rs",
+        "crates/harness/src/ceo_planning/intake/tests.rs",
+        "crates/harness/src/ceo_planning/understanding.rs"
+      ],
+      "unsaved_editors": 1,
+      "unsaved_buffers_preserved": true,
+      "scope": "Visible unfiltered Problems panel; disk checks and unsaved editor contents are distinct."
+    }
+  }
+}

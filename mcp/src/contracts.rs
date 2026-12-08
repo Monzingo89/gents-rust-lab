@@ -5,6 +5,28 @@ use serde::{ser::SerializeMap, Serialize, Serializer};
 use serde_json::{json, Map, Value};
 use std::sync::OnceLock;
 
+/// Root operation discriminants, including schema alternatives. Nested payload
+/// fields named `op` are data, not independently grantable operations.
+pub fn operation_names(schema: &Value) -> std::collections::BTreeSet<String> {
+    let mut names = std::collections::BTreeSet::new();
+    let op = &schema["properties"]["op"];
+    if let Some(name) = op["const"].as_str() {
+        names.insert(name.to_owned());
+    }
+    for name in op["enum"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        names.insert(name.to_owned());
+    }
+    for alternative in schema["oneOf"].as_array().into_iter().flatten() {
+        names.extend(operation_names(alternative));
+    }
+    names
+}
+
 pub trait ToolContracts {
     fn input_schema(&self, action: &str) -> Option<Value>;
     fn validate(&self, action: &str, arguments: &Value) -> Result<()>;
@@ -161,12 +183,23 @@ pub(crate) fn validate_value(schema: &Value, value: &Value, path: &str) -> Resul
             }
         }
         Some("string") => {
-            let length = value
+            let text = value
                 .as_str()
-                .with_context(|| format!("{path} must be a string"))?
-                .chars()
-                .count() as u64;
-            range(schema, length, "minLength", "maxLength", path)?;
+                .with_context(|| format!("{path} must be a string"))?;
+            range(
+                schema,
+                text.chars().count() as u64,
+                "minLength",
+                "maxLength",
+                path,
+            )?;
+            // Host-only schema annotation reuses the native adapter's lexical
+            // rule. It performs no I/O and never replaces descriptor confinement.
+            if schema["x-workspace-relative"] == true
+                && !crate::workspace_path::is_safe_relative_path(text)
+            {
+                bail!("{path} must be a safe path relative to this run workspace; do not prepend /workspace/ or use traversal, hidden components or absolute paths");
+            }
         }
         Some("integer") => {
             let number = value
@@ -274,16 +307,26 @@ pub fn unassessed_proposal(value: &Value) -> &Value {
 }
 
 /// Decoder narrowing is guidance, not authority: execution always checks the
-/// current policy again. Walk the shared schema rather than duplicate tools.
+/// current policy again. Root grants retain the complete shared input contract;
+/// subgrants narrow only its registered root operation discriminants.
 pub fn restrict_actions(schema: &mut Value, allowed: &std::collections::BTreeSet<String>) {
     match schema {
         Value::Object(fields) => {
             if let Some(Value::Array(choices)) = fields.get_mut("oneOf") {
-                choices.retain(|choice| {
-                    choice
+                choices.retain_mut(|choice| {
+                    let Some(action) = choice
                         .pointer("/properties/action/const")
                         .and_then(Value::as_str)
-                        .is_none_or(|action| allowed.contains(action))
+                        .map(str::to_owned)
+                    else {
+                        return true;
+                    };
+                    // Opaque legacy calls have no typed argument schema.
+                    restrict_input(
+                        choice.pointer_mut("/properties/arguments"),
+                        &action,
+                        allowed,
+                    )
                 });
             }
             for value in fields.values_mut() {
@@ -299,9 +342,162 @@ pub fn restrict_actions(schema: &mut Value, allowed: &std::collections::BTreeSet
     }
 }
 
+/// Project the shared input contract for prompt/decoder guidance only. This
+/// never mutates the compiled contract or replaces current native admission.
+pub fn restrict_input(
+    schema: Option<&mut Value>,
+    action: &str,
+    allowed: &std::collections::BTreeSet<String>,
+) -> bool {
+    if allowed.contains(action) {
+        return true;
+    }
+    let prefix = format!("{action}:");
+    let operations = allowed
+        .iter()
+        .filter_map(|grant| grant.strip_prefix(&prefix).map(str::to_owned))
+        .collect::<std::collections::BTreeSet<_>>();
+    if operations.is_empty() {
+        return false;
+    }
+    // Opaque/non-discriminated adapters retain their existing shape. Nested
+    // payload fields named op remain data; only root discriminants are scoped.
+    schema.is_none_or(|schema| {
+        operation_names(schema).is_empty() || restrict_operation_shapes(schema, &operations)
+    })
+}
+
+/// Only root discriminants are grantable. Payload fields named op remain data.
+fn restrict_operation_shapes(
+    schema: &mut Value,
+    allowed: &std::collections::BTreeSet<String>,
+) -> bool {
+    if let Some(choices) = schema.get_mut("oneOf").and_then(Value::as_array_mut) {
+        choices.retain_mut(|choice| restrict_operation_shapes(choice, allowed));
+        return !choices.is_empty();
+    }
+    let Some(op) = schema.pointer_mut("/properties/op") else {
+        return false;
+    };
+    let retained = if let Some(name) = op["const"].as_str() {
+        allowed.contains(name)
+    } else if let Some(names) = op.get_mut("enum").and_then(Value::as_array_mut) {
+        names.retain(|name| name.as_str().is_some_and(|name| allowed.contains(name)));
+        !names.is_empty()
+    } else {
+        false
+    };
+    if retained {
+        if schema.get("required").is_none() {
+            schema["required"] = json!([]);
+        }
+        if let Some(required) = schema["required"].as_array_mut() {
+            if !required.contains(&json!("op")) {
+                required.push(json!("op"));
+            }
+        }
+    }
+    retained
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_file_contracts_reject_workspace_prefixes_before_dispatch() {
+        let cases = [
+            (
+                "item_batch",
+                json!({"op":"create","batch":"batch","path":"inventory.csv","expected_sha256":"a".repeat(64)}),
+            ),
+            (
+                "item_export",
+                json!({"batch":"batch","output":"results.csv"}),
+            ),
+            (
+                "table_document",
+                json!({"op":"read","path":"inventory.xlsx"}),
+            ),
+            ("image_asset", json!({"op":"inspect","path":"page.png"})),
+            (
+                "public_capture",
+                json!({"op":"page","url":"https://example.com","output":"page.png"}),
+            ),
+            (
+                "public_media",
+                json!({"op":"captions","url":"https://example.com","output":"captions.json"}),
+            ),
+            (
+                "audio_transcribe",
+                json!({"path":"audio.wav","expected_sha256":"a".repeat(64),"model_id":"tiny-en","output":"transcript.json","start_ms":0,"duration_ms":1000}),
+            ),
+            (
+                "transcript_match",
+                json!({"batch":"batch","row_index":0,"path":"captions.json","expected_sha256":"a".repeat(64)}),
+            ),
+        ];
+        for (tool, arguments) in cases {
+            EmbeddedContracts.validate(tool, &arguments).unwrap();
+            for field in ["path", "output"] {
+                let Some(path) = arguments[field].as_str() else {
+                    continue;
+                };
+                for invalid in [
+                    format!("/workspace/{path}"),
+                    format!("../{path}"),
+                    format!("nested/.hidden/{path}"),
+                    format!("nested\\{path}"),
+                ] {
+                    let mut rejected = arguments.clone();
+                    rejected[field] = json!(invalid);
+                    let error = EmbeddedContracts
+                        .validate(tool, &rejected)
+                        .unwrap_err()
+                        .to_string();
+                    assert!(
+                        error.contains("relative to this run workspace"),
+                        "{tool}.{field}: {error}"
+                    );
+                    assert_eq!(
+                        rejected[field], invalid,
+                        "Validation must not normalize a rejected path"
+                    );
+                }
+            }
+        }
+        // This is lexical validation only: no source file is read or approved.
+        for path in ["missing.csv", "nested/文件 with spaces.csv"] {
+            EmbeddedContracts.validate("item_batch", &json!({"op":"create","batch":"batch","path":path,"expected_sha256":"a".repeat(64)})).unwrap();
+        }
+        // Existing non-workspace/legacy contracts keep their own path semantics.
+        EmbeddedContracts
+            .validate(
+                "model_select",
+                &json!({"path":"candidate/model.gguf","provider":"local","context_tokens":8192}),
+            )
+            .unwrap();
+    }
+    #[test]
+    fn operation_grants_follow_only_registered_root_discriminants() {
+        let schema = json!({"oneOf":[{"properties":{"op":{"const":"read"},"payload":{"properties":{"op":{"const":"not-a-grant"}}}}},{"properties":{"op":{"enum":["create","read"]}}}]});
+        assert_eq!(
+            operation_names(&schema),
+            ["create".to_string(), "read".to_string()].into()
+        );
+        let table = EmbeddedContracts.input_schema("table_document").unwrap();
+        assert_eq!(
+            operation_names(&table),
+            ["read", "create", "update_rows", "delete_rows"]
+                .map(str::to_owned)
+                .into()
+        );
+        assert!(operation_names(
+            &EmbeddedContracts
+                .input_schema("integer_arithmetic")
+                .unwrap()
+        )
+        .is_empty());
+    }
     #[test]
     fn signed_arithmetic_schema_preserves_existing_nonnegative_guards() {
         EmbeddedContracts
@@ -414,5 +610,133 @@ mod tests {
             .validate(call["action"].as_str().unwrap(), &args)
             .unwrap();
         assert_eq!(unassessed_proposal(call), call);
+    }
+
+    #[test]
+    fn operator_decoder_accepts_reference_calls_but_not_mixed_source_forms() {
+        let mut schema = assessed_operator_schema(&[]);
+        restrict_actions(
+            &mut schema,
+            &std::collections::BTreeSet::from(["image_asset".to_owned()]),
+        );
+        let args = json!({"op":"crop","capture_id":uuid::Uuid::nil().to_string(),"output":"crop.png","box":{"left":0,"top":0,"width":1,"height":1}});
+        let mut proposal = json!({"assessment":{"completed_prerequisites":"Source capture exists","next_unmet_requirement":"Crop source pixels"},
+            "proposal":{"action":"image_asset","arguments":args,"summary":"Crop referenced source"}});
+        validate_value(&schema, &proposal, "operator").unwrap();
+        proposal["proposal"]["arguments"]["path"] = json!("source.png");
+        proposal["proposal"]["arguments"]["expected_sha256"] = json!("a".repeat(64));
+        assert!(validate_value(&schema, &proposal, "operator").is_err());
+    }
+    #[test]
+    fn operator_decoder_accepts_native_image_indices_but_not_mixed_rectangles() {
+        let mut schema = assessed_operator_schema(&[]);
+        restrict_actions(
+            &mut schema,
+            &std::collections::BTreeSet::from(["image_asset".to_owned()]),
+        );
+        let args = json!({"op":"crop","capture_id":uuid::Uuid::nil().to_string(),"image_index":0,"output":"crop.png"});
+        let mut proposal = json!({"assessment":{"completed_prerequisites":"Native geometry retained","next_unmet_requirement":"Crop selected region"},"proposal":{"action":"image_asset","arguments":args,"summary":"Crop native image index"}});
+        validate_value(&schema, &proposal, "operator").unwrap();
+        proposal["proposal"]["arguments"]["box"] = json!({"left":0,"top":0,"width":1,"height":1});
+        assert!(validate_value(&schema, &proposal, "operator").is_err());
+    }
+    #[test]
+    fn explicit_vision_contract_requires_hash_map_without_removing_legacy_calls() {
+        let mut args = json!({"paths":["item.png"],"question":"Describe source pixels"});
+        EmbeddedContracts.validate("image_review", &args).unwrap();
+        args["model_id"] = json!("owner-permitted-profile");
+        assert!(EmbeddedContracts.validate("image_review", &args).is_err());
+        args["expected_sha256"] = json!({"item.png":"a".repeat(64)});
+        EmbeddedContracts.validate("image_review", &args).unwrap();
+        args.as_object_mut().unwrap().remove("model_id");
+        EmbeddedContracts.validate("image_review", &args).unwrap();
+    }
+    #[test]
+    fn operation_subgrants_keep_all_native_crop_forms_and_reject_ungranted_plan_steps() {
+        let original = EmbeddedContracts.input_schema("image_asset").unwrap();
+        let mut schema = operator_schema(&[]);
+        restrict_actions(
+            &mut schema,
+            &["image_asset:crop", "item_batch:create", "finish"]
+                .map(str::to_owned)
+                .into(),
+        );
+        let call = |action: &str, args: Value| json!({"action":action,"arguments":args,"summary":"fixture"});
+        let rectangle = json!({"left":0,"top":0,"width":1,"height":1});
+        let native_calls = [
+            call(
+                "image_asset",
+                json!({"op":"crop","path":"source.png","expected_sha256":"a".repeat(64),"output":"a.png","box":rectangle}),
+            ),
+            call(
+                "image_asset",
+                json!({"op":"crop","capture_id":uuid::Uuid::nil().to_string(),"output":"b.png","box":rectangle}),
+            ),
+            call(
+                "image_asset",
+                json!({"op":"crop","capture_id":uuid::Uuid::nil().to_string(),"image_index":0,"output":"c.png"}),
+            ),
+            call(
+                "item_batch",
+                json!({"op":"create","batch":"fixture","path":"inventory.csv","expected_sha256":"a".repeat(64)}),
+            ),
+        ];
+        for native in &native_calls {
+            validate_value(&schema, native, "operator").unwrap();
+        }
+        let inspect = call("image_asset", json!({"op":"inspect","path":"source.png"}));
+        let claim = call("item_batch", json!({"op":"claim","batch":"fixture"}));
+        assert!(validate_value(&schema, &inspect, "operator").is_err());
+        assert!(validate_value(&schema, &claim, "operator").is_err());
+        validate_value(
+            &schema,
+            &json!({"actions":[native_calls[0],native_calls[3]]}),
+            "operator",
+        )
+        .unwrap();
+        assert!(validate_value(
+            &schema,
+            &json!({"actions":[native_calls[0],claim]}),
+            "operator"
+        )
+        .is_err());
+        assert_eq!(
+            EmbeddedContracts.input_schema("image_asset").unwrap(),
+            original
+        );
+        let mut broad = operator_schema(&[]);
+        restrict_actions(
+            &mut broad,
+            &["image_asset", "image_asset:crop"]
+                .map(str::to_owned)
+                .into(),
+        );
+        validate_value(&broad, &inspect, "operator").unwrap();
+    }
+    #[test]
+    fn operation_narrowing_keeps_nested_operation_data_and_opaque_adapters() {
+        let input = json!({"type":"object","properties":{"op":{"type":"string","enum":["read","write"]},"payload":{"type":"object","properties":{"op":{"const":"nested-write"}},"required":["op"],"additionalProperties":false}},"required":["payload"],"additionalProperties":false});
+        let mut schema = json!({"oneOf":[{"type":"object","properties":{"action":{"const":"fixture"},"arguments":input},"required":["action","arguments"],"additionalProperties":false}]});
+        restrict_actions(&mut schema, &["fixture:read".to_owned()].into());
+        validate_value(
+            &schema,
+            &json!({"action":"fixture","arguments":{"op":"read","payload":{"op":"nested-write"}}}),
+            "operator",
+        )
+        .unwrap();
+        assert!(validate_value(
+            &schema,
+            &json!({"action":"fixture","arguments":{"payload":{"op":"nested-write"}}}),
+            "operator"
+        )
+        .is_err());
+        assert_eq!(
+            schema["oneOf"][0]["properties"]["arguments"]["properties"]["payload"],
+            input["properties"]["payload"]
+        );
+        let mut opaque = json!({"oneOf":[{"properties":{"action":{"const":"extension"},"arguments_json":{"type":"string"}}}]});
+        let original = opaque.clone();
+        restrict_actions(&mut opaque, &["extension:read".to_owned()].into());
+        assert_eq!(opaque, original);
     }
 }

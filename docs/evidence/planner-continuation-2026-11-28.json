@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "date": "2026-11-28",
+  "scope": "Server-owned native-review continuation, first-party diagnostic verification and completed-chain fresh-process recovery. The full 22-section platform objective remains active.",
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "prior_dirty_work_preserved": true,
+    "committed_or_published": false
+  },
+  "monorepo": {
+    "members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "desktop_excluded": "src-tauri",
+    "frontend_existing_package": "package.json",
+    "new_crate_database_scheduler_dependency_or_model_pool": false,
+    "external_repositories_moved": false,
+    "nested_git_deleted": false
+  },
+  "sources": {
+    "crates/harness/src/ceo_planning.rs": "b47b49138021857130f467cf66dc1df9e9ac50e9fb32284081e48c5a74e6daee",
+    "crates/harness/src/ceo_planning/repair.rs": "f140298bfbaf64915e381e93333ffa3ebdfdb371a0fba5f0f1e7402abb89528b",
+    "crates/harness/src/ceo_planning/repair/tests.rs": "754885f6b861de47b5d34dbe29172f0b80f3230b2c3bedd261a79b434792cfb4",
+    "crates/harness/src/main.rs": "1151b6aad92c4ce8149fb32874bc22d8ebab59c123988f4ecb384aba99dadd14",
+    "scripts/company_tools.py": "8959be920416b47dc58aa9252bf3064c59fb134cbbcc63ddfe2d6fe358283790",
+    "scripts/test_company_tools.py": "12c30342f46d5fc2e05308e5678aecc12d8be6278bc4b3ca7b9c2fce91028a8d",
+    "scripts/architecture-review.test.mjs": "450794a6e21a10d2cef72077edd98c4784f34ed28973051ffe5893d471274663",
+    "web/app.js": "685e9618947493b85e4181c459449392b0ee3b522d2aef3e715f4f24e11805c1",
+    "web/assets/architecture-review.js": "b657e949588c4c3c7e85d4b187ae241ee63d1d14c9e76e1a9c1850f1573e97ef"
+  },
+  "implementation": {
+    "feedback_bug": "Reasoning packet selection overwrote an already-attached prior_architecture_review. The mode is now selected before the validated feedback is attached.",
+    "owner_operations": [
+      "repair",
+      "continue",
+      "stop_continuation"
+    ],
+    "new_wire_binding": "Optional repair_assessment {id,sha256}; input intent is revalidated against native canonical feedback before inference.",
+    "unchanged_wire_path": "Legacy message_kind=planning_repair remains supported.",
+    "maximum_repairs_per_command": 2,
+    "remaining_limits": "Clipped to original nine-revision conversation ceiling; original sixteen-assessment limit and three-call review protocol retained. Execution max_model_calls is a separate approved job allowance.",
+    "state_storage": "Existing ceo_planning, architecture_assessments and company audit; deterministic assessment IDs and existing OS controller fence.",
+    "stop_semantics": "Cooperative before the next planning or assessment phase. An in-flight phase can finish; this is not immediate native cancellation.",
+    "approval": "Continuation cannot create a job, approve intake, install policy or start workers."
+  },
+  "validation": {
+    "harness_passed": 527,
+    "harness_ignored": 27,
+    "new_rust_cases": 7,
+    "planning_cases": 42,
+    "native_selected_passed": 149,
+    "ui_unit_cases": 34,
+    "architecture_ui_cases": 5,
+    "python_first_party_files": 179,
+    "python_static_groups": 15,
+    "python_units": 318,
+    "original_python_assertion_calls_preserved": 126,
+    "rust_checks": [
+      {
+        "name": "fmt-final",
+        "command": [
+          "cargo",
+          "fmt",
+          "--all"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 900.794,
+        "log": "fmt-final.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observations": []
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-harness",
+          "ceo_planning",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 34784.155,
+        "log": "planning-tests.log",
+        "log_sha256": "d753ace642c6caba8165d46c7d2c4d9eec076c9c7530144005d411c46cf3337e",
+        "observations": []
+      },
+      {
+        "name": "harness-tests",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-harness",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5744.696,
+        "log": "harness-tests.log",
+        "log_sha256": "396d45c0864b9d966db025614bc30d33c6651e72a6dea5fc7f8e334d058ef545",
+        "observations": []
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--offline",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 97616.054,
+        "log": "clippy.log",
+        "log_sha256": "9f455f5a044676703f48ab8cfe89d816d002468113cc124cd41205a81e5c4dae",
+        "observations": []
+      }
+    ],
+    "integration_checks": [
+      {
+        "name": "native-denials-cached",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "gents-local-mcp",
+          "--lib",
+          "--test",
+          "governed_tools",
+          "--test",
+          "native_task_queue",
+          "--test",
+          "workspace_files",
+          "--offline",
+          "--locked"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 127711.822,
+        "log": "native-denials-cached.log",
+        "log_sha256": "534feaf22405a6f95539916f21a3b18dc16a09bd563b7ac7312f7a0adfa570b2",
+        "observations": []
+      },
+      {
+        "name": "baseline",
+        "command": [
+          "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3",
+          "scripts/local_evaluate.py"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 141964.972,
+        "log": "baseline.log",
+        "log_sha256": "e11afc30bdd5ed9830033eb04bd2f367d69eba6e80794f3b3dec2c265365feab",
+        "observations": []
+      },
+      {
+        "name": "ui-unit-final",
+        "command": [
+          "node",
+          "--test",
+          "scripts/architecture-review.test.mjs",
+          "scripts/office-activity.test.mjs",
+          "scripts/room-activity.test.mjs",
+          "scripts/ceo-execution.test.mjs",
+          "scripts/task-activity.test.mjs"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 99.188,
+        "log": "ui-unit-final.log",
+        "log_sha256": "f9eb461b183f099e2eb3b20afdb993d903ebc1d3078e1ec3313a6b7153902dcc",
+        "observations": []
+      },
+      {
+        "name": "ui-build-final",
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 495.589,
+        "log": "ui-build-final.log",
+        "log_sha256": "0c290e4de78083036d468217f15383db2df60649e9451d9faad6926f7f76c753",
+        "observations": []
+      },
+      {
+        "name": "browser-existing",
+        "command": [
+          "node",
+          "scripts/architecture-repair-browser-smoke.mjs",
+          "http://127.0.0.1:8788",
+          "/tmp/gents-planner-continuation-current/browser-existing"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 3594.915,
+        "log": "browser-existing.log",
+        "log_sha256": "be2094fe0996a60543ab5f8c367a4deec432e2f7a6edc033c18ea5c4f431a09b",
+        "observations": [
+          {
+            "passed": true,
+            "scope": "Actual building DOM with SIMULATED architecture/planning replies; no inference, permission installation, task approval or execution.",
+            "repair_posts": 3,
+            "lost_reply_not_replayed": true,
+            "double_click_dispatched_once": true,
+            "accepted_review_has_no_repair": true,
+            "complete_criterion_mapping_visible": true,
+            "missing_criterion_mapping_visible": true,
+            "missing_coverage_has_no_execution": true,
+            "new_revision_needs_new_review": true,
+            "late_reply_after_authentication_change_ignored": true,
+            "original_requirement_fields_not_resubmitted": true,
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "name": "browser-continuation",
+        "command": [
+          "node",
+          "/tmp/gents-planner-continuation-current/continuation-ui.mjs",
+          "http://127.0.0.1:8788",
+          "/tmp/gents-planner-continuation-current/browser-continuation"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2630.262,
+        "log": "browser-continuation.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observations": []
+      }
+    ],
+    "final_ui_checks": [
+      {
+        "name": "ui-unit-preferences",
+        "command": [
+          "node",
+          "--test",
+          "scripts/architecture-review.test.mjs"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 91.713,
+        "log": "ui-unit-preferences.log",
+        "log_sha256": "fe479cef2aa1ecebcd1db66f405d5d7950bccf4181c9520965a645e5c7bf8c5a",
+        "observations": []
+      },
+      {
+        "name": "ui-build-preferences",
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 566.177,
+        "log": "ui-build-preferences.log",
+        "log_sha256": "10344d566cc7f6c5cce4b668f9832d88f60dfaaf1d7f3c1d9c06cec101c5a373",
+        "observations": []
+      },
+      {
+        "name": "browser-preferences",
+        "command": [
+          "node",
+          "/tmp/gents-planner-continuation-current/restore-preferences.mjs",
+          "http://127.0.0.1:8788",
+          "/tmp/gents-planner-continuation-current/browser-preferences"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2001.684,
+        "log": "browser-preferences.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observations": []
+      },
+      {
+        "name": "browser-legacy-final",
+        "command": [
+          "node",
+          "scripts/architecture-repair-browser-smoke.mjs",
+          "http://127.0.0.1:8788",
+          "/tmp/gents-planner-continuation-current/browser-legacy-final"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2568.976,
+        "log": "browser-legacy-final.log",
+        "log_sha256": "be2094fe0996a60543ab5f8c367a4deec432e2f7a6edc033c18ea5c4f431a09b",
+        "observations": [
+          {
+            "passed": true,
+            "scope": "Actual building DOM with SIMULATED architecture/planning replies; no inference, permission installation, task approval or execution.",
+            "repair_posts": 3,
+            "lost_reply_not_replayed": true,
+            "double_click_dispatched_once": true,
+            "accepted_review_has_no_repair": true,
+            "complete_criterion_mapping_visible": true,
+            "missing_criterion_mapping_visible": true,
+            "missing_coverage_has_no_execution": true,
+            "new_revision_needs_new_review": true,
+            "late_reply_after_authentication_change_ignored": true,
+            "original_requirement_fields_not_resubmitted": true,
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "name": "browser-continuation-final",
+        "command": [
+          "node",
+          "/tmp/gents-planner-continuation-current/continuation-ui.mjs",
+          "http://127.0.0.1:8788",
+          "/tmp/gents-planner-continuation-current/browser-continuation-final"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2973.89,
+        "log": "browser-continuation-final.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observations": []
+      }
+    ],
+    "python_static_report": "data/python-checks/e589d24e-dc52-459e-a25d-0782efffb2c5/report.json",
+    "python_units_checks": [
+      {
+        "name": "python-media",
+        "command": [
+          "/Users/rmonzingo/repo-applications/gents-rust-lab/.venv-media/bin/python",
+          "-m",
+          "unittest",
+          "-v",
+          "test_audio_checkpoint_conversion",
+          "scripts/test_audio_monotonic_alignment.py",
+          "scripts/test_audio_timing_gate.py",
+          "scripts/test_audio_weight_dataset.py",
+          "scripts/test_check_python.py",
+          "scripts/test_company_client.py",
+          "scripts/test_company_research.py",
+          "scripts/test_company_schedule.py",
+          "scripts/test_company_tools.py",
+          "scripts/test_completed_memory_proof.py",
+          "scripts/test_desktop_backports.py",
+          "scripts/test_enterprise_campaign.py",
+          "scripts/test_experiment_evaluation.py",
+          "scripts/test_experiment_loop.py",
+          "scripts/test_gents.py",
+          "scripts/test_image_count_evaluation.py",
+          "scripts/test_image_geometry_evaluation.py",
+          "scripts/test_local_evaluate.py",
+          "scripts/test_local_process_groups.py",
+          "scripts/test_local_sqlite.py",
+          "scripts/test_local_trial.py",
+          "scripts/test_mcp_curriculum.py",
+          "scripts/test_model_capability_report.py",
+          "scripts/test_model_inventory.py",
+          "scripts/test_model_provenance.py",
+          "scripts/test_model_security_scan.py",
+          "scripts/test_paired_campaign.py",
+          "scripts/test_pdf_tools.py",
+          "scripts/test_public_network.py",
+          "scripts/test_python_snapshot_check.py",
+          "scripts/test_research_agenda.py",
+          "scripts/test_role_probe_campaign.py",
+          "scripts/test_showcase_observer.py",
+          "scripts/test_task_evidence.py",
+          "scripts/test_task_model_discovery.py",
+          "scripts/test_training.py",
+          "scripts/test_transcription.py",
+          "scripts/test_verify_weight_experiment.py",
+          "scripts/test_vision_tools.py",
+          "scripts/test_weight_output_intent.py",
+          "scripts/test_weight_prompt_formats.py",
+          "scripts/test_weight_reconciliation.py",
+          "scripts/test_weight_task_evaluation.py"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 18231.795,
+        "log": "python-media.log",
+        "log_sha256": "b0c63c0cbb80ce6b6e9e9e4bf93a77bee5e5a679b0c38da675a76b5a14085c91",
+        "observations": [
+          {
+            "comparison_report": "/var/folders/nl/v1k2lz7123ncvc1jp298g6tr0000gn/T/gents-routing-budget-368619df/data/task-engine-routing/2540805a-b211-48b4-a4f4-63d3040491ee/report.json",
+            "passed": false
+          },
+          {
+            "index": "/var/folders/nl/v1k2lz7123ncvc1jp298g6tr0000gn/T/tmp1zkxc8gz/data/model-registry/readiness-index.json",
+            "ready_models": 0
+          }
+        ]
+      },
+      {
+        "name": "python-documents",
+        "command": [
+          "/Users/rmonzingo/repo-applications/gents-rust-lab/.venv-inference/bin/python",
+          "-m",
+          "unittest",
+          "-v",
+          "test_document_renderer",
+          "scripts/test_item_documents.py"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 552.005,
+        "log": "python-documents.log",
+        "log_sha256": "f2521f163261cac456e52f7f80336d6936ccd29b5d0cf0d6a53b77751b901f38",
+        "observations": []
+      }
+    ],
+    "fixed_baseline_report": "data/local-evaluation/b4840145-1322-4d6e-a7b7-44f9fd88665b/report.json",
+    "browser_scope": "Actual building DOM with explicitly simulated review/planning replies; no inference/approval/task execution. Saved 300-second fast preferences are restored and an invalid allowance rejected.",
+    "browser_preferences": {
+      "passed": true,
+      "scope": "Actual isolated DOM with simulated saved preferences. No model, approval or task execution.",
+      "seconds": 300,
+      "speed": "fast",
+      "retained_id": "SIMULATED retained review",
+      "rejected": true
+    },
+    "original_planning_and_ui_unit_bodies_verbatim": true
+  },
+  "real_trial": {
+    "scope": "New native continuation and conditional execution only. RSS samples are not peak/GPU memory; provider fees exclude operating/development costs.",
+    "checks": {
+      "objective_retained": true,
+      "criteria_retained": true,
+      "server_continuation_ready": true,
+      "repeated_command_did_not_infer": true,
+      "review_reached_native_planning": true,
+      "no_execution_from_continuation": true,
+      "literal_two_facts": true,
+      "independent_task_completion": true,
+      "charged_worker_and_review": true,
+      "native_request_bound": true,
+      "frozen_case_unchanged": true,
+      "historical_source_unchanged": true
+    },
+    "native_summary": {
+      "native_replies": 10,
+      "input_tokens": 27647,
+      "output_tokens": 1033,
+      "provider_fees_usd": 0.0,
+      "paid_runtime_calls": 0,
+      "largest_native_resident_kib_sample": 12346192
+    },
+    "elapsed_seconds": 197.01426208403427,
+    "planning_calls": [
+      {
+        "revision": 2,
+        "model": "Qwen3-8B Admin Judge",
+        "input_bound": true
+      },
+      {
+        "revision": 3,
+        "model": "Phi-4",
+        "input_bound": true
+      }
+    ],
+    "canonical_actors": [
+      "Engineer Gent"
+    ],
+    "new_job_id": "aa102363-3996-4adf-b9f0-28d821c9e9a9",
+    "candidate": "The Cedar rehearsal is scheduled for Tuesday. The Harbor checklist remains under review.",
+    "continuation": {
+      "assessment_id": "fd7be2a3-dfd6-4c91-b6d7-e63f04c73643",
+      "execution_authorized": false,
+      "latest_assessment": "a886dd4a-b52d-8681-3e2c-2d7eba42ed6b",
+      "repairs": 2,
+      "scope": "Retained strategic planning checkpoint only. Model reviews do not approve or execute a task; in-flight native replies cannot be replayed.",
+      "status": "ready_for_owner_review",
+      "task_accepted": false
+    },
+    "cleanup": {
+      "backend_pids": [
+        74220,
+        74341,
+        74466,
+        74487,
+        74636,
+        74732,
+        74805,
+        74826,
+        74876,
+        74974
+      ],
+      "all_observed_backends_stopped": true,
+      "model_ports": [
+        51739
+      ],
+      "all_observed_model_ports_closed": true,
+      "lifecycle": {
+        "schema_version": 1,
+        "scope": "owned probe control plane; not model/tool/task readiness",
+        "native_bundle_id": null,
+        "startup_id": "46f72a1e-5fe2-4d20-88f3-c609acbfdf4a",
+        "control_plane_ready": true,
+        "child_exit_code": 0,
+        "shutdown_forced": false,
+        "failure_type": null,
+        "cleanup_failure_type": null,
+        "elapsed_seconds": 197.00429824995808
+      }
+    },
+    "incumbent_config_http": 200,
+    "original_objective": "Write a two-sentence status update using only these supplied facts: the Cedar rehearsal is scheduled for Tuesday; the Harbor checklist remains under review. Preserve both facts without additional claims. This task needs no tool, file, browsing or code actions.",
+    "original_criteria": [
+      "Return exactly two sentences preserving both supplied facts without adding unsupported claims.",
+      "Use only the supplied note; do not browse, invoke tools or create files."
+    ],
+    "initial_state": "An earlier genuine native ready plan and negative independent review, copied without modifying historical evidence.",
+    "external_driver_continuation_commands": 1,
+    "repeated_post": "One additional identical POST tested idempotency, with no new native inference.",
+    "model_selection": "Original native failure policy chose configured_local_1 at one counted failure, configured_local_2 at two; no external model/actor/topology choice.",
+    "worker_hashes": [
+      "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad"
+    ],
+    "completion_reviewer": {
+      "model": "Qwen3-8B Admin Judge",
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+    },
+    "all_runtime_grants_installed_only_after_separate_owner_approval": true,
+    "fresh_unseen_objective_intake_qualified": false,
+    "freeze_sha256": "a641e90937fe5e4f4791eb23f032f703849369864d1c6b5b3b0c79f600ce4f9e",
+    "harness_sha256": "84eabac07a26f4efe2aebdfcab5e3364408495b81121e77ab3a48eb20bdb87e4"
+  },
+  "fresh_process_recovery": {
+    "original_frozen_report": {
+      "passed": true,
+      "scope": "Fresh OS harness process recovering a completed native strategic continuation. Not an in-flight native crash/replay test or complete platform recovery qualification.",
+      "checks": {
+        "current_ready_revision_recovered": true,
+        "independent_review_recovered": true,
+        "no_new_dispatch_or_turn": true,
+        "no_execution_authorized": true,
+        "freeze_unchanged": true,
+        "original_evidence_unchanged": true
+      },
+      "elapsed_seconds": 0.8473088329192251,
+      "counts_before": {
+        "ceo_inference_requested": 3,
+        "ceo_planning_completed": 3,
+        "ceo_planning_started": 3
+      },
+      "counts_after": {
+        "ceo_inference_requested": 3,
+        "ceo_planning_completed": 3,
+        "ceo_planning_started": 3
+      }
+    },
+    "supplemental_store_comparison": {
+      "passed": true,
+      "scope": "Read-only supplemental comparison of both preserved stores. The original restart counter filtered the planning ID and therefore omitted architecture audit rows keyed by assessment IDs. This separately checks all native intent/receipt audits, architecture records, worker/reviewer journals, reservations and jobs. Original frozen restart driver/report were not rewritten.",
+      "checks": {
+        "native_intent_and_receipt_audits": {
+          "identical": true,
+          "original_rows": 27,
+          "restarted_rows": 27,
+          "original_sha256": "212c0597307a21031f30fdca01ff0b150422d3a4793a911a832550dfb73c1211",
+          "restarted_sha256": "212c0597307a21031f30fdca01ff0b150422d3a4793a911a832550dfb73c1211"
+        },
+        "architecture_assessments": {
+          "identical": true,
+          "original_rows": 3,
+          "restarted_rows": 3,
+          "original_sha256": "50ba3e1ef43c5ed98b28f3fdf0994b42d4828ac6f4057a4202c3c4237e440b50",
+          "restarted_sha256": "50ba3e1ef43c5ed98b28f3fdf0994b42d4828ac6f4057a4202c3c4237e440b50"
+        },
+        "worker_turns": {
+          "identical": true,
+          "original_rows": 1,
+          "restarted_rows": 1,
+          "original_sha256": "944833efbccd4ef98ee7f058f080aa25c4499a497f98244f2d0caffc906e5642",
+          "restarted_sha256": "944833efbccd4ef98ee7f058f080aa25c4499a497f98244f2d0caffc906e5642"
+        },
+        "independent_reviews": {
+          "identical": true,
+          "original_rows": 1,
+          "restarted_rows": 1,
+          "original_sha256": "66348e5c3e4043ad369b6a8ce725551ff112ea539ea3eccd7318f1c3b2b62c6e",
+          "restarted_sha256": "66348e5c3e4043ad369b6a8ce725551ff112ea539ea3eccd7318f1c3b2b62c6e"
+        },
+        "budget_reservations": {
+          "identical": true,
+          "original_rows": 2,
+          "restarted_rows": 2,
+          "original_sha256": "50cd5df54d32b090187af5933c5d615960e9d1a427acdca5a5a97bdd6379c7af",
+          "restarted_sha256": "50cd5df54d32b090187af5933c5d615960e9d1a427acdca5a5a97bdd6379c7af"
+        },
+        "jobs": {
+          "identical": true,
+          "original_rows": 1,
+          "restarted_rows": 1,
+          "original_sha256": "7d43d3ebe333824ef9201b71cb27b7799d4f32a5e27a47c10e9213bd84796368",
+          "restarted_sha256": "7d43d3ebe333824ef9201b71cb27b7799d4f32a5e27a47c10e9213bd84796368"
+        }
+      }
+    },
+    "scope": "Completed native continuation only. Pending/unreceived behavior is simulated in regressions; an actual in-flight native process crash was not exercised.",
+    "lifecycle": {
+      "schema_version": 1,
+      "scope": "owned probe control plane; not model/tool/task readiness",
+      "native_bundle_id": null,
+      "startup_id": "2bef7122-f115-4cb2-9f85-600edb5d2c92",
+      "control_plane_ready": true,
+      "child_exit_code": 0,
+      "shutdown_forced": false,
+      "failure_type": null,
+      "cleanup_failure_type": null,
+      "elapsed_seconds": 0.8437119170557708
+    }
+  },
+  "retained_failures": {
+    "missing_feedback_red": {
+      "name": "red-reasoning-feedback",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "ceo_planning::tests::mode_specific_packets_preserve_the_bound_review_without_changing_owner_requirements",
+        "--offline",
+        "--locked",
+        "--",
+        "--exact"
+      ],
+      "passed": false,
+      "exit_code": 101,
+      "timed_out": false,
+      "elapsed_ms": 33265.564,
+      "log": "red-reasoning-feedback.log",
+      "log_sha256": "63a107f6c386157a10cf936b0640fe84a1039d0253eae115ae47be014aaf15b0",
+      "observations": []
+    },
+    "initial_test_helper_import_failure": {
+      "name": "continuation-regressions",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-harness",
+        "ceo_planning::repair",
+        "--offline",
+        "--locked"
+      ],
+      "passed": false,
+      "exit_code": 101,
+      "timed_out": false,
+      "elapsed_ms": 88009.655,
+      "log": "continuation-regressions.log",
+      "log_sha256": "fc3345b15b01823168cea70f5ec5610c26b13c7739fb406a3d036a43e0fc7603",
+      "observations": []
+    },
+    "native_startup_timeout": {
+      "name": "native-denials",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "gents-local-mcp",
+        "--lib",
+        "--test",
+        "governed_tools",
+        "--test",
+        "native_task_queue",
+        "--test",
+        "workspace_files",
+        "--offline",
+        "--locked"
+      ],
+      "passed": false,
+      "exit_code": null,
+      "timed_out": true,
+      "elapsed_ms": 180046.901,
+      "log": "native-denials.log",
+      "log_sha256": "7eeebbc30b0cfb015a4eec59bbeb3badef0c12752fd7d75a4c8dac15837af44c",
+      "observations": []
+    },
+    "cause": "Intermittent pre-test loader delay remains unresolved. Final identical native group passed under its unchanged 180-second limit.",
+    "restart_verifier_coverage": "Original counter filtered planning ID and omitted architecture audit IDs; both frozen artifacts retained. A separate full native-audit/journal/ledger/jobs comparison proves no additional dispatch.",
+    "read_only_probe_error": "A relative path initially failed as_uri(); corrected to an absolute path without mutation."
+  },
+  "preserved_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "crates/harness/Cargo.toml",
+    "mcp/Cargo.toml",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock",
+    "package.json",
+    "package-lock.json",
+    "pyrightconfig.json",
+    "scripts/check_python.py",
+    "scripts/check.sh",
+    "scripts/local_evaluate.py",
+    "scripts/architecture-repair-browser-smoke.mjs",
+    "scripts/local_trial.py",
+    "scripts/inference_budget_smoke.py",
+    "config/company.local.json",
+    "config/python-check-requirements.txt",
+    "config/enterprise-role-probes.json",
+    "config/enterprise-model-roster.json",
+    "crates/harness/src/planning_models.rs",
+    "crates/harness/src/planning_budget.rs",
+    "crates/harness/src/inference_budget.rs",
+    "crates/harness/src/architecture_review/mod.rs",
+    "crates/harness/src/architecture_review/journal.rs",
+    "crates/harness/src/architecture_review/contracts.rs"
+  ],
+  "limitations": [
+    "Normal first-submission review driving and forced initial clarification remain to be traced and integrated; this trial started from an existing ready/negative state.",
+    "Substantive questions and structural/runtime failures stop for owner inspection; broader strategic failure classification remains required.",
+    "Immediate native planning interruption and actual in-flight crash qualification remain open.",
+    "Dynamic/nested/conditional graph revision, capability provisioning, broader model/agent composition and Open WebUI ownership remain unfinished.",
+    "New code was exercised in isolated current-build instances; the older incumbent service was not replaced.",
+    "All 22 platform requirement sections and complete scenario A-J qualifications remain active."
+  ],
+  "next_action": "Drive the existing strategic review/continuation from a durably admitted initial task. Inspect forced clarification, preserve legacy APIs and original intent/criteria, never fabricate owner answers, and freeze a new native objective without a prior ready plan.",
+  "private_evidence": "data/planner-continuation-checks/e6e4ba85-e224-4abf-8ec5-bbd51ab4f33d"
+}

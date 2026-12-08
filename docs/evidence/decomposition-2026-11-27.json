@@ -1,0 +1,449 @@
+{
+  "date": "2026-11-27",
+  "observed_at_utc": "2026-11-28T04:13:05.833366+00:00",
+  "scope": "Declarative read-only task DAG execution through the existing kernel; partial Metivolve progress, real graph planning qualification failed",
+  "architecture_complete": false,
+  "real_graph_production_qualified": false,
+  "implementation_document": "docs/metivolve/decomposition.md",
+  "changes": [
+    "Compile 2..8 proposed work packets and dependency edges into decompose/v1 with one host finalizer; reuse the existing executor, scheduler, model adapter and checkpoint store.",
+    "Preserve scoped node objectives as packet data and bind an admitted model onto the existing plan instead of rebuilding and losing the graph.",
+    "Validate topological identity, objective bounds, unique dependencies, frontier width, tool/validator contracts, local model admission and remaining budgets; leave original criteria and authority host owned.",
+    "Persist/reuse matching graph receipts; invalidate changed admitted objectives before fresh dispatch.",
+    "Generate schemas from Rust; retain old absent-objective wire packets and re-export the moved AtomicSubtask type.",
+    "Protect the opt-in local diagnostic from model source patches; compare only already pinned installed models without changing its task or acceptance checks."
+  ],
+  "code_sources": {
+    "mcp/src/task_engine/adaptive.rs": {
+      "before_sha256": "a0013804bdccd64f9641e249b53d4af4c027b332ac903bd646a690f62a8faa47",
+      "after_sha256": "a86e177cd90c49908900e3ab37d6622a006365140856b7c2e17decbe592bbe36"
+    },
+    "mcp/src/task_engine/contracts.rs": {
+      "before_sha256": "732655c3f6086079274d0692140746918ece55c593c8cd4f6eb9832dafdbbe42",
+      "after_sha256": "646d74767a0595cfb40950c42786ddf6d3d2086cdb3a3eb36197b4721c7b774f"
+    },
+    "mcp/src/task_engine/grounded.rs": {
+      "before_sha256": "bd6e7133023f0acc002670d4ad66aea1f332f25382e9dc3abfabb780319ca67d",
+      "after_sha256": "c36761d93e3a6af0e9369ea806ba2c288df45dfe80107b09b7d5a18124263c38"
+    },
+    "mcp/src/task_engine/intake.rs": {
+      "before_sha256": "378a79aeaee0cd4806844bc730f0d9b92145c3864b448f640bb4700462ecdcd5",
+      "after_sha256": "fb4175a50d427a4ad31ef394d500ed5c8145c987bb102d8deb8f3a583fd23e12"
+    },
+    "mcp/src/task_engine/repository.rs": {
+      "before_sha256": "a5b7a32c64570cdedf22a1a2bc540fa7d94fbdcd7ab3c2763f593a4a598a7ed2",
+      "after_sha256": "ef69c6b2736cf9c3410580f00f4df4bdf00304b72ae1b9a05d1b84879b6e12de"
+    },
+    "mcp/src/task_engine/routing.rs": {
+      "before_sha256": "bde603cc0b93b82b7e6899bc238eb937bb9c2a2559532a48d32ae518069a0f67",
+      "after_sha256": "c2901ccbb088f79bd69143e729ac4a343b4d8f1559f8a3d6a91c296f4e1cbf30"
+    },
+    "mcp/src/task_engine/workflows.rs": {
+      "before_sha256": "bd6bcb2a3ab8d8543b75f1ed1deba0857f564fd5830305635b9d3591ada6ddee",
+      "after_sha256": "e8cd30abb2f1a59ff355570c62270c805fcf1716bce519dac6299bb5511b0f4c"
+    },
+    "mcp/tests/decomposition_graph.rs": {
+      "before_sha256": null,
+      "after_sha256": "891a0a46c76b8527dbaea95bc4dd3df687d2f3adac0032c63c0c6232f9b50c54"
+    },
+    "mcp/tests/workflow_continuation.rs": {
+      "before_sha256": "352f724ecb06de1f0c7a1ab7bce0dd90b21252fcb48689bd546cc56a96d428b4",
+      "after_sha256": "ccd598b834566c2fe57fa0656c285a3879241e464e64c06fed14860bb690c930"
+    },
+    "scripts/company_tools.py": {
+      "before_sha256": "e67d26c07dbaa48890d8cf0d07085e0143d3b29277f11248762813c65db40292",
+      "after_sha256": "ef40ca095a50efec7249d2dd3853b6d3452cbb2f1e7ca401a323d3c4dbcd67e7"
+    },
+    "scripts/task_graph_live.py": {
+      "before_sha256": null,
+      "after_sha256": "50643fb806f6004a17743ada798ebb8a34377067e84b25fd778c6b829f1ea296"
+    },
+    "scripts/test_company_tools.py": {
+      "before_sha256": "fd7bfa9ead575f8a51002bd41996634b04132c8339f5f14bcb83281142c8a06e",
+      "after_sha256": "a2560fa809e0ccd52a4a5470e07826063dc5cba201906357be5ffee07a6e693b"
+    }
+  },
+  "contract_artifact": {
+    "path": "config/schemas/task-engine-v1.json",
+    "before_sha256": "2ace6d5b8467ba79265c04543fdec6ae25824faa8ac7cc86a3e64a63e85a9c60",
+    "after_sha256": "d16c468f03bb5f469067077621f9637adf94122762ad48871c844ad36613eccf",
+    "generator": "target/debug/gents-local-mcp --task-schemas",
+    "comparison_test_unchanged": true
+  },
+  "validation": {
+    "offline_selected_checks_passed": true,
+    "aggregate_report": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/validated-report.json",
+    "initial_graph_candidate": {
+      "engine_and_continuation_passed": 49,
+      "harness_passed": 507,
+      "native_library_governance_queue_workspace_passed": 149,
+      "core_checks": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/final/checks.json",
+      "cached_checks": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/cached/checks.json"
+    },
+    "final_instruction_candidate": {
+      "routing_graph_continuation_passed": 24,
+      "harness_passed": 507,
+      "harness_ignored_opt_in": 27,
+      "strict_workspace_all_target_clippy": true,
+      "format": true,
+      "checks": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/intent-cached/checks.json",
+      "baseline_eleven": "data/local-evaluation/3a0840fb-13b4-4a3c-bf99-996322ab9885/report.json"
+    },
+    "new_regressions": {
+      "declarative_graph_cases": 4,
+      "persisted_graph_resume_case": 1,
+      "protected_probe_red_green": true
+    },
+    "python": {
+      "files": 179,
+      "static_groups": 15,
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "report": "data/python-checks/a07b31aa-94c9-441c-83e2-f4bb2f240443/report.json",
+      "unit_media": 298,
+      "unit_documents": 20,
+      "unit_report": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/cached/checks.json",
+      "unit_check_names": [
+        "python-media",
+        "python-documents"
+      ]
+    },
+    "http_continuation": {
+      "command": "python3 scripts/task_workflows_smoke.py --continuation",
+      "report": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/cached/checks.json",
+      "inference": "mock only",
+      "actual_transport_sqlite_and_forced_graceful_restart": true
+    },
+    "test_preservation": {
+      "existing_continuation_bytes_preserved": true,
+      "protected_paths_removed": [],
+      "protected_paths_added": [
+        "scripts/task_graph_live.py"
+      ],
+      "all_178_previous_python_files_present": true,
+      "new_python_files": [
+        "scripts/task_graph_live.py"
+      ],
+      "original_company_tools_assertions_unchanged": true,
+      "original_company_tools_assertion_count": 126
+    },
+    "oracle_preservation": {
+      "original_task_and_all_acceptance_checks_ast_exact": true,
+      "change": "CLI selects one of two already pinned installed models; artifact-size-specific residency remains host checked"
+    }
+  },
+  "real_model_trials": {
+    "common_frozen_acceptance_contract": {
+      "input": {
+        "constraints": [
+          "Local inference only; no tools, files, external research or paid services"
+        ],
+        "original_ask": "As a task-graph diagnostic, independently check each supplied label has two words. Compare both independent checks in a third work packet, then integrate them. Do not add a manager or repeat the final integration. Return only both original labels separated by ' | ', retaining their supplied order.",
+        "output": {
+          "format": "text",
+          "language": "en"
+        },
+        "supplied_context": {
+          "first_label": "Blue Cedar",
+          "second_label": "Amber Finch"
+        }
+      },
+      "answer": "Blue Cedar | Amber Finch",
+      "template": "decompose/v1",
+      "work_packets": 3,
+      "independent_roots": 2,
+      "max_calls": 6,
+      "max_tokens": 8192,
+      "max_retries": 0,
+      "max_replans": 0,
+      "deadline_seconds": 120,
+      "scope": "Explicit topology diagnostic with model-proposed work packets; not arbitrary CEO strategy or task qualification"
+    },
+    "trials": [
+      {
+        "report": "data/task-graph-live/c2083820-3fdd-4424-a0fb-317fe772c441/report.json",
+        "report_sha256": "a11d037811edb517fdd02c07778a2981e2a37c8391bb8eceeab42b3caf5899c2",
+        "criteria_sha256": "19535db6001bdb32cdc49dbafe002c004adce4cbd2f084d639fb6c384eff50ab",
+        "probe_sha256": "22e2b827d8675e11049d0208be8ab729e0e96d8ebf04529aaea8f53a46c9125c",
+        "harness_sha256": "9cb478b9155b32b6ab2dd6fe9cb056537fd17f73d3123f5aba3e818b2d2ad395",
+        "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+        "model_key": "qwen3-4b",
+        "passed": false,
+        "checks": {
+          "generated": true,
+          "literal_answer": true,
+          "declarative_graph": false,
+          "work_packets": false,
+          "independent_roots": false,
+          "node_objectives": true,
+          "requested_dependencies": false,
+          "current_checkpoint": true,
+          "native_returns": true,
+          "budget": true,
+          "unverified_runtime_label": true,
+          "criteria_unchanged": true
+        },
+        "runtime_status": "generated",
+        "verification_state": "generation_only_unverified",
+        "actual_template": "direct/v1",
+        "intake_work_shape": "atomic",
+        "intake_decomposition_useful": false,
+        "intake_evidence_required": false,
+        "blockers": [],
+        "native_returns": 2,
+        "all_dispatch_return_call_ids_matched": true,
+        "observed_calls": [
+          {
+            "phase": "intake",
+            "node_id": null,
+            "model": "trial",
+            "identity": "local/Existing bounded graph diagnostic@7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+          },
+          {
+            "phase": "worker",
+            "node_id": "answer",
+            "model": "trial",
+            "identity": "local/Existing bounded graph diagnostic@7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+          }
+        ],
+        "input_tokens": 1365,
+        "output_tokens": 579,
+        "reported_provider_fee_usd": 0.0,
+        "paid_calls": 0,
+        "checkpoint_frames": 1,
+        "frozen_job_input_exact": true,
+        "checkpoint_body_hashes_valid": true,
+        "elapsed_seconds": 12.307600250001997,
+        "backend_rss_at_reply_bytes": [
+          3969056768,
+          4147806208
+        ],
+        "owned_lifecycle": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "4569778c-df37-4efc-b718-30ec61ac282a",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": "RuntimeError",
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 13.024005625047721
+        }
+      },
+      {
+        "report": "data/task-graph-live/7322c796-49a5-4371-b8dc-f7fd984862d2/report.json",
+        "report_sha256": "eb93c59e26723f4e751b59d9f3002353253b3be1b035999dde728dadbb4dc962",
+        "criteria_sha256": "7440aafa21fd08bc1d52c5715c8a1eb2a6ad8e9ce29184e1c6be375101ca48b9",
+        "probe_sha256": "22e2b827d8675e11049d0208be8ab729e0e96d8ebf04529aaea8f53a46c9125c",
+        "harness_sha256": "1ea69c541498dc698463f1fc7914945eb489897aa1ee0e2a6393e12a470bac91",
+        "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+        "model_key": "qwen3-4b",
+        "passed": false,
+        "checks": {
+          "generated": false,
+          "literal_answer": false,
+          "declarative_graph": false,
+          "work_packets": false,
+          "independent_roots": false,
+          "node_objectives": true,
+          "requested_dependencies": false,
+          "current_checkpoint": true,
+          "native_returns": true,
+          "budget": true,
+          "unverified_runtime_label": false,
+          "criteria_unchanged": true
+        },
+        "runtime_status": "blocked",
+        "verification_state": "not_verified",
+        "actual_template": "direct/v1",
+        "intake_work_shape": "atomic",
+        "intake_decomposition_useful": false,
+        "intake_evidence_required": false,
+        "blockers": [
+          "Stage failed validation/provider: citation not in actual retrieved evidence"
+        ],
+        "native_returns": 2,
+        "all_dispatch_return_call_ids_matched": true,
+        "observed_calls": [
+          {
+            "phase": "intake",
+            "node_id": null,
+            "model": "trial",
+            "identity": "local/Existing bounded graph diagnostic@7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+          },
+          {
+            "phase": "worker",
+            "node_id": "answer",
+            "model": "trial",
+            "identity": "local/Existing bounded graph diagnostic@7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+          }
+        ],
+        "input_tokens": 1417,
+        "output_tokens": 663,
+        "reported_provider_fee_usd": 0.0,
+        "paid_calls": 0,
+        "checkpoint_frames": 1,
+        "frozen_job_input_exact": true,
+        "checkpoint_body_hashes_valid": true,
+        "elapsed_seconds": 13.18111545802094,
+        "backend_rss_at_reply_bytes": [
+          3924738048,
+          4114038784
+        ],
+        "owned_lifecycle": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "c8346e3f-8d00-442f-a9ee-6747824117dc",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": "RuntimeError",
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 13.906365541974083
+        }
+      },
+      {
+        "report": "data/task-graph-live/f343111d-98b7-4499-8005-babb29ca398a/report.json",
+        "report_sha256": "1284ebe5dc844bb8bebef1899c7c29959a4416df8a3c2722d303d3ef87635a56",
+        "criteria_sha256": "fe3a1c8a55de51bfd5bfd25928d6a5b7e918dc127f9e65797c4c65131f81d4bf",
+        "probe_sha256": "50643fb806f6004a17743ada798ebb8a34377067e84b25fd778c6b829f1ea296",
+        "harness_sha256": "1ea69c541498dc698463f1fc7914945eb489897aa1ee0e2a6393e12a470bac91",
+        "model_sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+        "model_key": "qwen3-8b",
+        "passed": false,
+        "checks": {
+          "generated": false,
+          "literal_answer": false,
+          "declarative_graph": false,
+          "work_packets": false,
+          "independent_roots": false,
+          "node_objectives": true,
+          "requested_dependencies": false,
+          "current_checkpoint": false,
+          "native_returns": true,
+          "budget": true,
+          "unverified_runtime_label": false,
+          "criteria_unchanged": true
+        },
+        "runtime_status": "blocked",
+        "verification_state": "not_verified",
+        "actual_template": "rag/v1",
+        "intake_work_shape": "atomic",
+        "intake_decomposition_useful": false,
+        "intake_evidence_required": true,
+        "blockers": [
+          "No current evidence; retrieval miss is not a negative fact."
+        ],
+        "native_returns": 1,
+        "all_dispatch_return_call_ids_matched": true,
+        "observed_calls": [
+          {
+            "phase": "intake",
+            "node_id": null,
+            "model": "trial",
+            "identity": "local/Existing bounded graph diagnostic@d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+          }
+        ],
+        "input_tokens": 844,
+        "output_tokens": 362,
+        "reported_provider_fee_usd": 0.0,
+        "paid_calls": 0,
+        "checkpoint_frames": 0,
+        "frozen_job_input_exact": true,
+        "checkpoint_body_hashes_valid": true,
+        "elapsed_seconds": 16.445623666979373,
+        "backend_rss_at_reply_bytes": [
+          6477512704
+        ],
+        "owned_lifecycle": {
+          "schema_version": 1,
+          "scope": "owned probe control plane; not model/tool/task readiness",
+          "native_bundle_id": null,
+          "startup_id": "dbb31e83-a10b-4b84-a5af-f93ddf51fa35",
+          "control_plane_ready": true,
+          "child_exit_code": 0,
+          "shutdown_forced": false,
+          "failure_type": "RuntimeError",
+          "cleanup_failure_type": null,
+          "elapsed_seconds": 17.175587874953635
+        }
+      }
+    ],
+    "native_replies_total": 5,
+    "paid_calls": 0,
+    "reported_provider_fee_usd": 0.0,
+    "real_graph_production_qualified": false
+  },
+  "real_model_trial_limits": {
+    "max_calls_per_trial": 6,
+    "max_reserved_tokens_per_trial": 8192,
+    "max_retries": 0,
+    "max_replans": 0,
+    "task_deadline_seconds": 120,
+    "outer_supervisor_seconds": 240,
+    "task_and_acceptance_common_to_all_trials": true,
+    "resident_budget_gib": {
+      "qwen3-4b": 6,
+      "qwen3-8b": 9
+    },
+    "residency_change": "Different installed artifact weight reservation; unchanged host availability/headroom enforcement"
+  },
+  "real_trial_interpretation": [
+    "Initial 4B generated the correct final text but erased the explicit execution graph; the independent diagnostic remained failed.",
+    "One generic explicit-execution instruction clarification did not qualify 4B; its unsupported citation was rejected by the original validator.",
+    "Pinned 8B with the same instruction added an evidence requirement and selected atomic RAG, stopping before worker generation on missing retrieved evidence.",
+    "No trial produced decompose/v1. These are planning/verification failures, not proof that no available local model or strategy can succeed.",
+    "Five matched native dispatch/return replies reported 3626 input and 1604 output tokens and zero provider fees. Peak/GPU memory, total operating cost and development cost remain unknown.",
+    "No runtime autonomous model switch or CEO graph revision was demonstrated. Backend selection here was an isolated developer comparison, not production routing admission."
+  ],
+  "retained_failures": {
+    "new_optional_field_constructor_compile_failure": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/red.json",
+    "new_fixture_capacity_and_legacy_objective_guard_red": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/red-validation.json",
+    "missing_graph_executor_validation_red": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/red-real-graph.json",
+    "new_test_locality_error_shape_corrected_without_changing_runtime_guard": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/green.json",
+    "probe_source_protection_red": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/red-protection.json",
+    "python_actual_rust_readiness_timeout": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/python-units/checks.json",
+    "native_original_180s_startup_timeout": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/final/checks.json",
+    "final_instruction_group_original_180s_startup_timeout": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/intent/checks.json",
+    "unchanged_cached_passes": [
+      "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/cached/checks.json",
+      "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/intent-cached/checks.json"
+    ],
+    "native_loader_sample": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/native-startup-sample.txt",
+    "minimal_independent_rust_startup": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/startup-diagnostic/report.json",
+    "startup_cause": "Unresolved. One sampled delayed native test was in _dyld_start; a minimal independent program started normally. No deadline, validator or OS security control was weakened."
+  },
+  "compatibility": {
+    "workspace_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "desktop_excluded": "src-tauri",
+    "frontend": "web",
+    "new_crates_dependencies_services_model_pools_grants": false,
+    "old_json_node_and_stage_packets": "optional objective omitted when absent; old representation retained",
+    "rust_source_update": "Direct PlanNode constructors add objective: None; exhaustive consumers handle Coordination::TaskGraph. All first-party constructors are updated; factory callers unchanged.",
+    "strict_json_consumers": "Recognize the new task_graph value before consuming new decomposition plans.",
+    "incumbent_upgraded": false,
+    "publication_or_repository_migration": false
+  },
+  "source_preservation": {
+    "before_normal_sources": 1433,
+    "expected_changed_existing_paths": 13,
+    "expected_added_paths": 4,
+    "expected_deleted_paths": [],
+    "source_guard": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/source-guard.json",
+    "review_patch": "data/loop-engine-checks/a20c4bda-ec89-4471-8c48-677a0c36160c/changes.patch"
+  },
+  "limitations": [
+    "All 22 specification sections and scenarios A-J remain active; this feature does not establish architectural completion.",
+    "Model-free tests establish graph execution; none of the three native trials qualified real graph production.",
+    "Actual CEO planning/owner approval is not replaced by this optional registered intake. No arbitrary-objective CEO strategy or autonomous graph revision is qualified.",
+    "Conditional/nested/recursive/event-driven loops, extended-duration policies, complete tool provisioning, real-model restart and broad model capability measurements remain open.",
+    "Initial intake/new-plan-before-first-frame reconciliation and actor-private native recovery retain their documented separate contracts.",
+    "The older incumbent and all unrelated dirty work are preserved. No model/dependency download, paid/cloud inference, external message, Git publication or history change occurred."
+  ],
+  "next_action": "Reuse actual CEO/architecture-review contracts to preserve and independently validate observable execution requirements, then deliver structured rejection to the existing planner/admission boundary under the original request, authority/source epochs and remaining budget. Add governed conditional/revision transitions and a bounded real CEO scenario; do not force a template from keywords or replace failed graph evidence with correct text."
+}

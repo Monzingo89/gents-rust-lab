@@ -1,0 +1,412 @@
+{
+  "date": "2026-11-24",
+  "scope": "Call-bound native ASR phase projection, existing event owner, read-only live office and terminal metadata. Not CEO/task/identity/speech qualification.",
+  "goal_complete": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "original_files": 1290,
+    "missing_original_files": [],
+    "changed_original_paths": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "config/vision.local.json",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/ceo_contracts.rs",
+      "crates/harness/src/ceo_planning.rs",
+      "crates/harness/src/ceo_team.rs",
+      "crates/harness/src/company_factory/guided.rs",
+      "crates/harness/src/company_factory/repositories.rs",
+      "crates/harness/src/inference_budget.rs",
+      "crates/harness/src/main.rs",
+      "crates/harness/src/observability.rs",
+      "crates/harness/src/owner_staging.rs",
+      "crates/harness/src/planning_catalog.rs",
+      "crates/harness/src/source_files.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "infra/Dockerfile",
+      "mcp/src/angular_check/browser_profile.mjs",
+      "mcp/src/authority.rs",
+      "mcp/src/client.rs",
+      "mcp/src/contracts.rs",
+      "mcp/src/functions/media_generate.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/media.rs",
+      "mcp/src/owner_inputs.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "mcp/src/workspace.rs",
+      "pyrightconfig.json",
+      "scripts/browser-public-http.mjs",
+      "scripts/ceo-source-files.test.mjs",
+      "scripts/check_python.py",
+      "scripts/company-events.mjs",
+      "scripts/company-events.test.mjs",
+      "scripts/company_tools.py",
+      "scripts/local_trial.py",
+      "scripts/task-activity.test.mjs",
+      "scripts/test_local_trial.py",
+      "scripts/test_vision_tools.py",
+      "scripts/vision_tools.py",
+      "web/app.js",
+      "web/assets/architecture-review.js",
+      "web/assets/ceo-source-files.js",
+      "web/assets/owner-authorization.js",
+      "web/assets/task-activity.js"
+    ],
+    "original_vision_tests": 3,
+    "original_vision_test_ast_unchanged": true,
+    "privacy_classifier_unchanged": true,
+    "requirements_unchanged": true,
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "new_commits_or_history_changes": false,
+    "user_work_preserved": true
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend": "existing root npm/web",
+    "new_crates": 0,
+    "new_dependencies": 0,
+    "new_executors_or_model_pools": 0,
+    "new_di_container": false,
+    "new_database_migration": false,
+    "nested_git_or_external_repository_moves": 0,
+    "command": "npm run company",
+    "incumbent_port_8788_restarted": false,
+    "incumbent_pid": 43478
+  },
+  "source_sha256": {
+    "mcp/src/client.rs": "836b493bfe3e35d30a0a950f009e9ce2237e381692a303576b406b6810911cee",
+    "mcp/src/transcription.rs": "2ca2188e82d64f5396030a4e73ad106a3b95acc539ef94347a497bc6a2fd469c",
+    "mcp/src/service/mod.rs": "1abb59f70fa8c0e3cf2661d08db47b7c931925fb34c7c3e0b1bc295622299e05",
+    "mcp/src/service/inference_progress.rs": "8481406ce91b856f82ff1b82efccd7ecb97d00caee2574aa6252e89ab469aaf4",
+    "mcp/src/safety.rs": "19649d3c8f44e4f6cc709b8962363fb884b45b6b219322b723444b7ac91354b7",
+    "crates/harness/src/native_inference.rs": "7812dbff0c6890c8a2ae4a50aa6d72fd05cd374306645a57422a3eddbe9455eb",
+    "crates/harness/src/native_inference_tests.rs": "61988233075640bfa97e2270149580e678ff53d88123f876055a82e683b32ceb",
+    "crates/harness/src/main.rs": "f3929f48f0cadf865406cc2a4afb8a8ac0c70bb7a989f71777a2e480b6d65eef",
+    "crates/harness/src/autonomy.rs": "5cdb0657027e364640bcf226394c148feb1a89db698a500c5d01accb03f5696f",
+    "crates/harness/src/observability.rs": "96f79ffa263d6448e6a9486049e5d092924247c3594f8744dc53c6fc156eeaa7",
+    "web/app.js": "20f2d3fcaacb0a7c04bb2ba26a8b77abd3f90abff951bd60ef52170f89eb5b98",
+    "web/assets/task-activity.js": "a129f5d38d4281809d60ab8b8646fbcc261dfb0e8593e2f2de5583a0fd3589b1",
+    "scripts/company-events.mjs": "25893252c40529726b4e6cdae6dcfe86c570f5d4c6afaa0ba47335ab80ea3f7e",
+    "scripts/company-events.test.mjs": "472f3ad8acacebc7356e46fbb7f2085c88c19c305aa6dd6f44747cfdd10f1d48",
+    "scripts/task-activity.test.mjs": "e99a355c5b5a3df516ea46db1ee81ae2dc544f536a528ed7024ec1bda3f51b78",
+    "scripts/native-progress-browser-smoke.mjs": "1ed3a1d31552cd47860d56e3cfe28c89ae60f037f4ee0fa7446a0b512be54ac3",
+    "docs/item-research/native-progress.md": "ea007ec116334db60747b5032d8914da595e9e12eafbfb63f17dd648f9b5296d",
+    "docs/item-research/requirements.md": "7aa38f264a8a944e9ed6dc17d17349689e7bbd24765787306f3f261e0fc3d7a3"
+  },
+  "validation": {
+    "checks": {
+      "path": "data/native-progress-checks/6d0116b3-6377-4f5b-b9e4-d641887f1be4/report.json",
+      "sha256": "cf53bcb4c3d4797567aa7f3d5c10cff1e44e82e2fe212d626d06c72dd7a4346a"
+    },
+    "harness": {
+      "passed": 449,
+      "failed": 0,
+      "ignored": 26
+    },
+    "mcp_library": {
+      "passed": 94,
+      "failed": 0,
+      "ignored": 4
+    },
+    "native_integrations": {
+      "passed": 39,
+      "failed": 0,
+      "ignored": 1
+    },
+    "node_tests": 25,
+    "rustfmt": true,
+    "strict_clippy_all_targets": true,
+    "frontend_build": true,
+    "clock_regression_before": {
+      "passed": false,
+      "expected_failure": true,
+      "log": {
+        "path": "data/native-progress-checks/6d0116b3-6377-4f5b-b9e4-d641887f1be4/timestamp-regression-before.log",
+        "sha256": "82b3734e1fe2c5478c6e6260155fd9456dd07ef16c32d653f527055e99c59127"
+      }
+    },
+    "clock_regression_after": {
+      "passed": true,
+      "reader_tests_passed": 5,
+      "log": {
+        "path": "data/native-progress-checks/6d0116b3-6377-4f5b-b9e4-d641887f1be4/timestamp-regression-after.log",
+        "sha256": "2afba2f0340630531bfcf79b559bb63635240c1ce69a8791eee4546fe66dff32"
+      }
+    },
+    "offline_baseline": {
+      "path": "data/local-evaluation/527472e2-eeff-4828-81d2-4f5863dd1d6d/report.json",
+      "sha256": "5b144c0285ad6157cbdc161a01787dde224c9122079704e2df9537e94bd5ccef"
+    },
+    "offline_baseline_checks": 11,
+    "baseline_generative_calls": 0,
+    "full_workspace_pass_claimed": false,
+    "python_changes_this_slice": 0,
+    "previous_python_static_checks": {
+      "path": "data/python-checks/992becfd-2fae-4884-a91c-00b7a4bf7530/report.json",
+      "sha256": "833fa280e7202356eacb8aa082e25fe9dd6f5d9baae2f62f2eca621fdce2d829"
+    }
+  },
+  "actual_probe": {
+    "directory": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6",
+    "passed": true,
+    "synthetic_control_plane": true,
+    "actual_native_asr": true,
+    "actual_live_ui": true,
+    "fake_api_responses": 0,
+    "injected_progress": 0,
+    "worker_elapsed_ms": 2051,
+    "decoded_audio_ms": 49983,
+    "segments": 5,
+    "peak_worker_resident_bytes": 625786880,
+    "model_calls": 1,
+    "reserved_attempts": 1,
+    "provider_fees_usd": 0,
+    "token_usage": null,
+    "gpu_memory": null,
+    "total_hardware_electricity_development_cost": null,
+    "speech_accuracy_qualified": false,
+    "item_identity_qualified": false,
+    "ceo_task_qualified": false,
+    "browser": {
+      "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/browser-report.json",
+      "sha256": "d9eb5e1452b93f83c467d30b656f073fceefa8ed1dbd1f0d02640bf978c36aef"
+    },
+    "working_screenshot": {
+      "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/native-working.png",
+      "sha256": "803c96119c1fa7c247764ad52ac49aeb90a4463cb904bc6153b14db194f45361"
+    },
+    "resting_screenshot": {
+      "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/native-stopped.png",
+      "sha256": "4ef73ae883f2dd564ae4da7f14559b57b6d7fb65cb42a15c93743bb5d7e5e456"
+    },
+    "transport": "stdio"
+  },
+  "all_trials": {
+    "trials": [
+      {
+        "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385",
+        "passed": false,
+        "native_result_ok": true,
+        "native_completed_calls": 1,
+        "reserved_attempts": 1,
+        "native_phase_count": 4,
+        "browser_passed": false,
+        "failure": "Observer did not finish within its post-operation bound",
+        "provider_fees_usd": 0,
+        "evidence": {
+          "criteria": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/criteria.json",
+            "sha256": "64f74b8cd4eb032aa6570c0600aa17e3aca0ab9f0ba1eda386551c8852e56819"
+          },
+          "report": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/report.json",
+            "sha256": "e3c3bae9afd8043f7c10ac9db330f92da159f90e976f55cfeef6ce6e86901bf2"
+          },
+          "result": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/result.json",
+            "sha256": "ffd7f3ac040a565099a28c45ac09b9f6daa2804908280e7cc7e0114add810f78"
+          },
+          "events": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/events.json",
+            "sha256": "39927a770afefdbdee6f8ad88356c654e9921af42268854615c0d7f4cbe5efc2"
+          },
+          "audit": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/audit.json",
+            "sha256": "9909447bca57560efb88d90e9e07f07a9975fa844ca12efe8370efb4185fea1b"
+          },
+          "browser-ready": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/browser-ready.json",
+            "sha256": "20580e6e037b189c65f99f37942c4fc67fb1e660f165ae6023f2219b39f01474"
+          },
+          "native_inference_tests.rs": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/native_inference_tests.rs",
+            "sha256": "61988233075640bfa97e2270149580e678ff53d88123f876055a82e683b32ceb"
+          },
+          "native-progress-browser-smoke.mjs": {
+            "path": "data/native-progress-trials/e4097d8a-e9f2-4e85-936f-710835290385/native-progress-browser-smoke.mjs",
+            "sha256": "cd34b5e257399ac557a2194804b698ddfb264d98cea815ed1255d884834dbb6b"
+          }
+        }
+      },
+      {
+        "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b",
+        "passed": false,
+        "native_result_ok": false,
+        "native_completed_calls": null,
+        "reserved_attempts": null,
+        "native_phase_count": 0,
+        "browser_passed": false,
+        "failure": "browser stopped before inference; inspect its report",
+        "provider_fees_usd": 0,
+        "evidence": {
+          "criteria": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/criteria.json",
+            "sha256": "001c12ae16e4ed568df7ac2a9e41989ae68914dd4eabc7c80c926a810d18198e"
+          },
+          "report": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/report.json",
+            "sha256": "51b224268f10c615529b4e396e4428d5557c87c26421a0e420a3c45d2b5c69b8"
+          },
+          "result": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/result.json",
+            "sha256": "00fadd64284f43e026b5a9edf9eea0560ed43f0184c499530d4932d276f66540"
+          },
+          "events": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/events.json",
+            "sha256": "ab06eb814fbf34730df60a2c8166555ecd16f7e7bfaf923ac49ebfcd6056faa2"
+          },
+          "audit": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/audit.json",
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "browser-report": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/browser-report.json",
+            "sha256": "95dd4ca1b560cf3c9941706330a6cc158703171acd0b51753a301cbaa46807fb"
+          },
+          "native_inference_tests.rs": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/native_inference_tests.rs",
+            "sha256": "61988233075640bfa97e2270149580e678ff53d88123f876055a82e683b32ceb"
+          },
+          "native-progress-browser-smoke.mjs": {
+            "path": "data/native-progress-trials/81e2c60d-a2f0-4215-b64c-ece51a6ee38b/native-progress-browser-smoke.mjs",
+            "sha256": "d5ab4f09b4b614b38089f948ccfa112440a1d103830460c1e139c70fbc5002fd"
+          }
+        }
+      },
+      {
+        "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580",
+        "passed": false,
+        "native_result_ok": false,
+        "native_completed_calls": null,
+        "reserved_attempts": 1,
+        "native_phase_count": 2,
+        "browser_passed": false,
+        "failure": "sensitive data gate: payment_card detected (payment_card_pan) before persistence; use tokenized or de-identified input. This harness does not claim HIPAA or PCI DSS certification",
+        "provider_fees_usd": 0,
+        "evidence": {
+          "criteria": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/criteria.json",
+            "sha256": "13e6005321913fb4a33b766f429f840a9b54f1e6fa06d43092993c74f4bf6a82"
+          },
+          "report": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/report.json",
+            "sha256": "36912a4b1bc3a323532773757257a2d8d4c55827de47cf3ddf4ec54bfe454c29"
+          },
+          "result": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/result.json",
+            "sha256": "3d408987f8f1b998ba1c32e10c59e210625bb13d6f2bd49f53296af1fcdbb42f"
+          },
+          "events": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/events.json",
+            "sha256": "c6a3a32b935d4a2fca5ba55f70e490cdb6b5f54dc9391616a8804c66126b4dc8"
+          },
+          "audit": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/audit.json",
+            "sha256": "29e11f58abc13cce7d5030da23e7add61fcba6ad35a9e2008e892b3c5cee5592"
+          },
+          "browser-report": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/browser-report.json",
+            "sha256": "268061e66bdbc2618c69909dfe37235b94f5f006ae7fd7daf1d333b76849fbde"
+          },
+          "browser-ready": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/browser-ready.json",
+            "sha256": "a17cdcaa448867edb5007c3303d5194a62203165f75c5b5db5083f6abadee329"
+          },
+          "native_inference_tests.rs": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/native_inference_tests.rs",
+            "sha256": "61988233075640bfa97e2270149580e678ff53d88123f876055a82e683b32ceb"
+          },
+          "native-progress-browser-smoke.mjs": {
+            "path": "data/native-progress-trials/cb555636-a61c-4cef-a68a-6f32ed5ab580/native-progress-browser-smoke.mjs",
+            "sha256": "1ed3a1d31552cd47860d56e3cfe28c89ae60f037f4ee0fa7446a0b512be54ac3"
+          }
+        }
+      },
+      {
+        "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6",
+        "passed": true,
+        "native_result_ok": true,
+        "native_completed_calls": 1,
+        "reserved_attempts": 1,
+        "native_phase_count": 4,
+        "browser_passed": true,
+        "failure": null,
+        "provider_fees_usd": 0,
+        "evidence": {
+          "criteria": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/criteria.json",
+            "sha256": "aae66c1a01a56f0d304203e89da93e12fc8c4c9be4f7077d93ee5864e96c5e6e"
+          },
+          "report": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/report.json",
+            "sha256": "f4ee85fc08465ae7d878b472a816ae748c6dc4f340314d67802b2d882a8ae4ab"
+          },
+          "result": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/result.json",
+            "sha256": "79112caaa19166648861742d88b5e9ee88a03658399a84ddd0d65a7faefb5164"
+          },
+          "events": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/events.json",
+            "sha256": "d5887971ac97dd342a5cff11d170f999d124eff842edc78df56b92034330f52c"
+          },
+          "audit": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/audit.json",
+            "sha256": "e7cf06e35356942b13e58f4d5dc760915917b8e73807882bf4dee90fc337f7ae"
+          },
+          "browser-report": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/browser-report.json",
+            "sha256": "d9eb5e1452b93f83c467d30b656f073fceefa8ed1dbd1f0d02640bf978c36aef"
+          },
+          "browser-ready": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/browser-ready.json",
+            "sha256": "860c24fc87e404f978a21c5c5a8bb953067084de32f96c2af8a50a1cf820dfbb"
+          },
+          "native_inference_tests.rs": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/native_inference_tests.rs",
+            "sha256": "61988233075640bfa97e2270149580e678ff53d88123f876055a82e683b32ceb"
+          },
+          "native-progress-browser-smoke.mjs": {
+            "path": "data/native-progress-trials/4a689e19-5373-43f2-a200-fb27d9c8e0d6/native-progress-browser-smoke.mjs",
+            "sha256": "1ed3a1d31552cd47860d56e3cfe28c89ae60f037f4ee0fa7446a0b512be54ac3"
+          }
+        }
+      }
+    ],
+    "unchanged_frozen_fields": {
+      "criteria": true,
+      "source_sha256": true,
+      "source_bytes": true,
+      "request": true,
+      "intake": true,
+      "profile": true,
+      "maximum_model_calls": true,
+      "maximum_retries": true,
+      "downloads": true,
+      "paid_calls": true
+    },
+    "completed_native_asr_calls": 2,
+    "known_reservations": 3,
+    "missing_reservation_table_case": "The second probe stopped before native dispatch; its report retains unknown count and the actual missing-table diagnostic.",
+    "interrupted_attempt_execution_usage": "Unknown beyond retained phases; third probe stopped during loading, no inference-start phase or result retained.",
+    "provider_fees_usd": 0,
+    "full_goal_qualified": false
+  },
+  "limitations": [
+    "Actual ASR over SSE, Linux and desktop were not exercised",
+    "Standalone MCP consumers retain their native journal; forwarding here is the existing harness autonomy ASR path",
+    "Phase metadata is not a language reply, token receipt, billing total or task acceptance",
+    "A broader workspace timeout from the previous slice remains unqualified",
+    "Full CEO inventory research, ASR lead lineage, independent visual/speech review, owner sessions/challenges/notifications and thousand-row budget/workload qualification remain open"
+  ]
+}

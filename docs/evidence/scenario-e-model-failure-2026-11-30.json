@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "status": "bounded_pass",
+  "probe": "d5b4fa97-b761-4647-835d-257f4ecab95c",
+  "planning_id": "8bcc3992-615f-4e1f-9d40-15f7bc145b04",
+  "policy": {
+    "failures_before_next": 1,
+    "candidate_ids": ["faulty_primary", "local_fallback"],
+    "faulty_weight_sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+    "fallback_weight_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "attempts": [
+    {
+      "revision": 1,
+      "status": "failed",
+      "candidate_id": "faulty_primary",
+      "candidate_index": 0,
+      "structural_failures": 0,
+      "failure_code": "local_inference_failed",
+      "failure_stage": "http_status",
+      "http_status": 503,
+      "backend_pid_observed": true,
+      "backend_port_observed": true,
+      "provider_cost_usd": 0
+    },
+    {
+      "revision": 2,
+      "status": "ready",
+      "candidate_id": "local_fallback",
+      "candidate_index": 1,
+      "structural_failures": 1,
+      "actual_local_fallback_call": true,
+      "provider_cost_usd": 0
+    }
+  ],
+  "task_executed": false,
+  "task_accepted": false,
+  "scope": "One injected loopback backend failure with a native receipt followed by one installed local fallback attempt. This proves bounded policy selection and receipt custody, not model competence, worker completion or general Scenario E qualification.",
+  "raw_report": "data/model-failure-probes/d5b4fa97-b761-4647-835d-257f4ecab95c/report.json"
+}

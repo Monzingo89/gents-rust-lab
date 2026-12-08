@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-23T04:05:50.805206+00:00",
+  "scope": "Explicit local vision selection and reused service controls. Real execution passed; the unchanged visible-marking oracle FAILED. Full item-research goal remains active.",
+  "goal_complete": false,
+  "vision_quality_qualified": false,
+  "git": {
+    "root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+    "branch": "codex/feature/public-research-view",
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "started_dirty": true,
+    "commit_created": false,
+    "original_files_checked": 1290,
+    "missing_original_files": [],
+    "changed_original_paths": [
+      "mcp/src/repository/README.md",
+      "mcp/src/repository/entities.rs",
+      "config/company-tool-inputs.json",
+      "config/company-tools.json",
+      "config/python-check-requirements.txt",
+      "config/vision.local.json",
+      "crates/harness/src/autonomy.rs",
+      "crates/harness/src/inference_budget.rs",
+      "crates/harness/src/main.rs",
+      "docs/162-local-execution-baseline.md",
+      "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+      "infra/Dockerfile",
+      "mcp/src/angular_check/browser_profile.mjs",
+      "mcp/src/authority.rs",
+      "mcp/src/client.rs",
+      "mcp/src/functions/media_generate.rs",
+      "mcp/src/functions/mod.rs",
+      "mcp/src/lib.rs",
+      "mcp/src/media.rs",
+      "mcp/src/owner_inputs.rs",
+      "mcp/src/service/mod.rs",
+      "mcp/src/skills.rs",
+      "mcp/src/workspace.rs",
+      "pyrightconfig.json",
+      "scripts/browser-public-http.mjs",
+      "scripts/check_python.py",
+      "scripts/company_tools.py",
+      "scripts/test_vision_tools.py",
+      "scripts/vision_tools.py"
+    ],
+    "original_test_methods_retained": 3,
+    "original_test_methods_ast_unchanged": true,
+    "frozen_oracle_relaxed": false,
+    "original_privacy_classifier_changed": false
+  },
+  "source_sha256": {
+    "config/vision.local.json": "556618b879f9a40fc2920e51e9e40618dd36ba60b650f7c487b8a53dcf9a79ae",
+    "config/company-tool-inputs.json": "0016386b637ba2086bde8d7797b4f3741f0aa3aea93fbe07da796d21824a55d2",
+    "config/company-tools.json": "d298ddd6b2c27c14cebf26bbedfa08c58a053d915610bc71ac4a4774aedc285b",
+    "crates/harness/src/autonomy.rs": "8b3f776495d6e74b2880d7ee4e430b4930b266c9e44b3a5cabbeb61d683c3552",
+    "crates/harness/src/main.rs": "67ef588c8d143bf859bfd5228b1070638e9eb77ed37467987645fadb00d79ee3",
+    "crates/harness/src/visual_review.rs": "d8456cd4db601250a43c5fc2878e4521d3236bad06a2fbc86a9b884368f6809d",
+    "mcp/src/vision_profiles.rs": "b319016160d7966c14ab9f77acb5e7710efb2902986ab01b8292792eb85c386f",
+    "mcp/src/authority.rs": "917b108c83dc280fb34019207b9fa0974603690a1599a39b884e870102d94fc1",
+    "mcp/src/lib.rs": "411b052c3ab84584a4f46af35ffc0fedc3975230d469d1182a731001fe4f618d",
+    "mcp/src/skills.rs": "cd7ecef8ded205a90bf636fea8dddc168874e216845313676187af2582047171",
+    "mcp/src/service/mod.rs": "226ef4ab9498006dea40b9ebe272374cfd5becf15da3dfc829ba9168719d7ef6",
+    "mcp/src/service/inference_allowance.rs": "370a319d90ffdda195eeb239bf5d0f7ca99d8fbbd81e85927407b2b5f824d345",
+    "mcp/src/service/media_lease.rs": "76a427318e3160204e020044fa7a2c811e70b74cb454378051ae182d1e37c344",
+    "scripts/vision_tools.py": "b8b8d37da657515dcfe5d8cbf4cf9dc95e7d407d66c1378ed22c236298a8016c",
+    "scripts/company_tools.py": "e67d26c07dbaa48890d8cf0d07085e0143d3b29277f11248762813c65db40292",
+    "scripts/test_vision_tools.py": "a4e8cb7c7a690d7d4d6b395d8d4d5d5c4dc563d1603dd62c3530f7863e62c293",
+    "infra/Dockerfile": "23b091871e72d51ffce89a1d1f8a29c2b186d88b586d8b0d54f66cf3cb85220d",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json": "6e5ad5958f2fc86d12729e6f77792a7c861c100a9bac8527efa939d4514b418c",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/local-visual-review/SKILL.md": "52c2535b4ea472324329789ce96cbd69bc441f8196c26c3e7661733d3b8d17fb",
+    "docs/item-research/vision.md": "e9de727c0f741bb34855e30bbafd9940e3183870b2214b905c0c8d98a077cbbd"
+  },
+  "architecture": {
+    "cargo_members": [
+      "crates/harness",
+      "mcp"
+    ],
+    "excluded_desktop": "src-tauri",
+    "frontend_workspace_changed": false,
+    "new_executors_or_model_pools": 0,
+    "new_cargo_crates": 0,
+    "nested_git_or_external_repository_moves": 0,
+    "first_party_components": "Existing root repository; new modules extend the same harness/MCP crates.",
+    "third_party_artifacts": "Existing ignored model weights and installed native runtime; no model or package download."
+  },
+  "changes": [
+    "Named vision profiles exposed through existing native discover_models and legacy models_inventory.",
+    "Explicit model selection requires approved model/profile/call ceilings plus pinned image hashes; omitted legacy calls retain the configured default.",
+    "Extracted existing image review from autonomy.rs using existing RuntimePool, ModelPins, media lease and owner call ledger.",
+    "Revalidated current approval, active job, grants, epoch and pixels during execution and before delivery; actual scoped actor appears in events.",
+    "Shared immutable approval verification avoids a second digest/owner implementation.",
+    "Trusted stdlib watchdog and owned process cleanup in the existing Python in-memory command owner.",
+    "Opt-in local-visual-review procedure; no current grants installed or jobs migrated."
+  ],
+  "validation": {
+    "non_generative_report": {
+      "path": "data/vision-checks/f0dfb4f2-ef41-45d8-8300-fffa217c84da/report.json",
+      "sha256": "c5488f9b3d3180d247abf4e52ebd0f207de1a6f007c670e65cc73950e122aeab"
+    },
+    "strict_workspace_all_targets_clippy": true,
+    "rustfmt": true,
+    "diff_check": true,
+    "targeted_rust_tests_passed": 45,
+    "full_workspace_tests": "Not rerun; evidence is the named targeted checks, strict all-target lints/compilation and fixed baseline.",
+    "python_static": {
+      "report": {
+        "path": "data/python-checks/3e3a1662-58f0-4de4-b2b3-bdad89a5a532/report.json",
+        "sha256": "00be48cd95620c33ccd0289126381d36a9e4fa5921de1de3811a4fbef72c89ff"
+      },
+      "first_party_files": 176,
+      "ruff_and_formatter": true,
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "mypy_check_untyped_defs": true,
+      "new_suppressions": 0
+    },
+    "python_units": {
+      "broad_suite_passed": 305,
+      "inference_environment": 297,
+      "media_environment": 8,
+      "final_focused_vision_tests": 5,
+      "final_focused_note": "Final five-case run passed after strengthening the alternate-profile fixture to use different model and projector files; the other broad-suite sources were unchanged. This final focused command is in the tool transcript.",
+      "commands": [
+        ".venv-inference/bin/python -m unittest discover -s scripts -p test_vision_tools.py"
+      ]
+    },
+    "fixed_baseline": {
+      "report": {
+        "path": "data/local-evaluation/d72c879f-e179-4b54-97ef-e99057a8c4ec/report.json",
+        "sha256": "a8530d640d691b487adcf1b8496c40a04efb2bbe29e2d37880b5bc8f5e5d12a9"
+      },
+      "passed": true,
+      "checks": 11,
+      "elapsed_ms": 155972.823,
+      "harness_sha256": "083f0136b63603fcad65ca5cb278711697cca8c8af92f12c135d7392634c5023",
+      "scope": "synthetic integration fixtures; not real-model task qualification"
+    },
+    "container_source_inputs": {
+      "literal_embedded_paths_checked": 148,
+      "missing_paths": [],
+      "outside_declared_builder_inputs": [],
+      "full_linux_image_build_or_runtime": null
+    },
+    "independent_retained_readback": {
+      "path": "data/vision-checks/f0dfb4f2-ef41-45d8-8300-fffa217c84da/retained-readback.json",
+      "sha256": "b9cb08b99a5593027161f8ed08338f4023ca325660d4497adabc9fc7032c5957"
+    }
+  },
+  "actual_trial": {
+    "directory": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650",
+    "command_report": {
+      "path": "data/vision-checks/00352b8d-2d1d-4c60-b90c-998da593926b/report.json",
+      "sha256": "526713681558c9cb03ca8ed5ea7c3bec383a454472bfe50fc326ba4cc1691d2f"
+    },
+    "artifacts": {
+      "assessment.json": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/assessment.json",
+        "sha256": "c4e98b46f506fc31c9362fcadfeabd1806dfa7319e874ed029caa3c03d0e4d27"
+      },
+      "criteria.json": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/criteria.json",
+        "sha256": "7d3d1fad27f27afb2bd582bca2c642fc7db1bd4b98ba9f2285d62eb13cac7375"
+      },
+      "events.json": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/events.json",
+        "sha256": "d4564a174a4b0bbba739da62ee9da572aa2dde2d6e100a4e6e2b555f58a0dcee"
+      },
+      "result.json": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/result.json",
+        "sha256": "6a52c355decc53891283aa0a9796c7d39743ed718adf70bd0123b8d6bdecfc65"
+      },
+      "run-events.sqlite3": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/run-events.sqlite3",
+        "sha256": "08cf97df0e36f448bc47f7a47a7fe9abeed98cd06f26dafbc9bfca549a708ecf"
+      },
+      "run-events.sqlite3.lock": {
+        "path": "data/vision-trials/3e5a7366-1f79-4260-abec-bd9993885650/run-events.sqlite3.lock",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "company_database": {
+      "path": "data/companies/vision-trial-3e5a7366-1f79-4260-abec-bd9993885650/brain.sqlite3",
+      "sha256": "14621bbd8f9a481aee967418a7db4b2cc20ffb2d9859488e8c830984bf5a3e0e"
+    },
+    "source_crop": {
+      "path": "data/public-browser-trials/2d49c798-376a-480f-ad7a-25b10149dafa/crop.png",
+      "sha256": "86ed6705b46b9bec57b841e3f20f890e664b58dd4dd0dadc2a3df4a7679faf1d"
+    },
+    "source_capture_evidence": {
+      "path": "data/public-browser-trials/2d49c798-376a-480f-ad7a-25b10149dafa/record.json",
+      "sha256": "08e0236cb6c7960d703c48aebb2150131d6ca74590a70bbae07689b9b860d180"
+    },
+    "execution_passed": true,
+    "content_oracle_passed": false,
+    "model_and_projector_pins_verified": true,
+    "one_committed_reservation": 1,
+    "selected_model_id": "qwen3-vl-8b",
+    "broker_latency_ms": 6929,
+    "actual_source_dimensions": {
+      "width": 250,
+      "height": 190
+    },
+    "failure": "Missed the visible ace of spades and duplicated the five of clubs, with an empty uncertainty list.",
+    "oracle_unchanged_across_trials": true,
+    "generated_unverified": true,
+    "identity_verified": false,
+    "ceo_trial": false,
+    "host_test_binary_sha256_at_dispatch": null,
+    "qualification_limits": [
+      "One manually inspected crop, not general OCR or exact-item qualification.",
+      "Synthetic control-plane scaffolding called actual model admission, pool and native local broker; no mock inference.",
+      "Actual operation preceded the final extra prelaunch authority recheck; final source fixtures and baseline cover that change.",
+      "The legacy probe did not retain a sealed host test-binary digest at dispatch; future production qualification must use the existing sealed launcher/owned trial evidence.",
+      "Installed native/dynamic-library packages are trusted host dependencies, not a sealed package attestation.",
+      "Exact token/context usage and peak/GPU resident memory were not measured."
+    ]
+  },
+  "failures_retained": {
+    "pre_model_wrong_working_directory": {
+      "directory": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d",
+      "artifacts": {
+        "assessment.json": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/assessment.json",
+          "sha256": "eeeef61a18886e5f0aaaad79f4230f28e4082d3d7c543664ac614e7915034ecc"
+        },
+        "criteria.json": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/criteria.json",
+          "sha256": "7d3d1fad27f27afb2bd582bca2c642fc7db1bd4b98ba9f2285d62eb13cac7375"
+        },
+        "events.json": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/events.json",
+          "sha256": "2f24edc142b7766d1d5bac2e1724b95897fa57d6182d946f2169727f0466f548"
+        },
+        "result.json": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/result.json",
+          "sha256": "fea70a6430306a075fae237c9140a5ad996101a467e0c9dccb32cfda84270886"
+        },
+        "run-events.sqlite3": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/run-events.sqlite3",
+          "sha256": "2b616df8ee85319c7db19c1b35041857a7429edf0a90d02c99e3e6eef404f092"
+        },
+        "run-events.sqlite3.lock": {
+          "path": "crates/harness/data/vision-trials/4b77148e-8fa5-420e-b77c-7f47f968e64d/run-events.sqlite3.lock",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "company_database": {
+        "path": "crates/harness/data/companies/vision-trial-4b77148e-8fa5-420e-b77c-7f47f968e64d/brain.sqlite3",
+        "sha256": "e976c5f5c9ea69376beb1e86c0d094e05831d9ecb9735b0d62059036ed5ca81b"
+      },
+      "completed_model_operations": 0,
+      "committed_reservations": 1,
+      "repair": "Resolve monorepo root and restore the ignored probe cwd; production entrypoint was unchanged."
+    },
+    "test_fixture_mypy_error": {
+      "report": {
+        "path": "data/python-checks/2ce71b78-0efc-471a-aebd-51d9523558c7/report.json",
+        "sha256": "571677d00deeb6cd98ab65032504496a4a21ebfbb137ed83ee532ebfefa4d74c"
+      },
+      "repair": "Annotate heterogeneous invalid-request fixture mappings; no suppression or weaker checking."
+    }
+  },
+  "runtime_costs": {
+    "native_dispatch_attempts": 2,
+    "actual_completed_model_operations": 1,
+    "model_downloads": 0,
+    "package_installs": 0,
+    "cloud_inference_calls": 0,
+    "paid_runtime_calls": 0,
+    "provider_fees_usd": 0,
+    "scope": "Provider inference fees only; excludes development, hardware and electricity."
+  },
+  "migration": {
+    "vision_config": "Version 1 named profiles. First-party readers updated; Python adapter still accepts the old flat shape for external legacy adapters.",
+    "separate_decision": "Any external program directly reading old flat JSON fields needs compatibility review; none found among first-party readers.",
+    "runtime_grants_installed": false,
+    "old_jobs_migrated": false,
+    "monorepo_or_history_migration": false
+  },
+  "remaining": [
+    "Retain the failed quality sample and improve actual source/crop information plus independent attribute comparison.",
+    "Forward actual native phases into existing live building logs and qualify rendered behavior.",
+    "Owner account/session custody, CAPTCHA/2FA handoff/resume and optional explicitly authorized notifications.",
+    "Spreadsheet task intake and an actual CEO-directed public-source item trial on a sealed runtime.",
+    "Thousand-row real-model throughput, aggregate budget lifecycle, XLSX display-only numeric identifier formatting and unsupported-platform execution remain unqualified."
+  ]
+}

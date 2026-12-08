@@ -108,8 +108,7 @@ pub fn inspect_pcm16(bytes: &[u8]) -> Result<Value> {
 }
 
 #[cfg(test)]
-#[path = "../tests/support/audio.rs"]
-mod fixture;
+use crate::test_support::audio as fixture;
 #[cfg(test)]
 mod tests {
     use super::*;

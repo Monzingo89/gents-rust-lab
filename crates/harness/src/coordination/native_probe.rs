@@ -45,6 +45,7 @@ async fn run_probe(version: u32) {
     let port = listener.local_addr().unwrap().port();
     drop(listener);
     let runtime = RuntimePool::serial_at_port(root.clone(), port).unwrap();
+    let pins = crate::model_pins::ModelPins::default();
     let probe = uuid::Uuid::new_v4();
     let company = format!("coordination-native-{}", probe.simple());
     let folder = root
@@ -128,6 +129,7 @@ async fn run_probe(version: u32) {
         let workers = native::NativeWorkers::new(
             &root,
             &runtime,
+            &pins,
             &contract,
             models,
             &format!("{company}:{run}"),

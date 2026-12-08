@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-23T01:22:45.334105+00:00",
+  "scope": "First-party Python cleanup and anonymous native source capture; full item-research goal remains active",
+  "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+  "git_root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+  "cargo_members": [
+    "crates/harness",
+    "mcp"
+  ],
+  "excluded_desktop": "src-tauri",
+  "original_files": 1290,
+  "missing_original_files": [],
+  "changed_original_paths": [
+    "mcp/src/repository/README.md",
+    "mcp/src/repository/entities.rs",
+    "config/company-tool-inputs.json",
+    "config/company-tools.json",
+    "config/python-check-requirements.txt",
+    "docs/162-local-execution-baseline.md",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json",
+    "infra/Dockerfile",
+    "mcp/src/angular_check/browser_profile.mjs",
+    "mcp/src/authority.rs",
+    "mcp/src/client.rs",
+    "mcp/src/functions/media_generate.rs",
+    "mcp/src/functions/mod.rs",
+    "mcp/src/lib.rs",
+    "mcp/src/service/mod.rs",
+    "mcp/src/skills.rs",
+    "pyrightconfig.json",
+    "scripts/browser-public-http.mjs",
+    "scripts/check_python.py"
+  ],
+  "original_evaluators_changed": false,
+  "source_sha256": {
+    "config/company-tool-inputs.json": "9c71a2374152f7206d96d567f55a8e8d7f3bf3ca9460484187104e0c5e61cbc3",
+    "config/company-tools.json": "33d18e82acd777816fe8a3ed819974604e9dabc8f7b4bbc42c9f78a95c9ba966",
+    "config/python-check-requirements.txt": "051884886b15a4923e15aeeee8f9d5e7bdebe7c14ce00158978dcb2e1a378f6a",
+    "docs/162-local-execution-baseline.md": "5bd724b35c00da84189b6a7d46828775efa490cd3b9edc5a8aa5a9afde6675e7",
+    "docs/companies/we-need-getns-llc/shared-skills/approved/public-item-capture/SKILL.md": "850884ec2f9e665d37caec2a1b68317481dd26690c551cb63d0154e041b08f35",
+    "docs/companies/we-need-getns-llc/shared-skills/catalog.json": "e271dbfd03ceec77305ff9ead2daa9a23646f999d83ebd166c6dd51d0421dc5d",
+    "docs/item-research/captures.md": "ad35e9299ac481c040ea3f51603a87cf20acd0794a3f54223bfc9d37879e391b",
+    "infra/Dockerfile": "4aec74506ed839bdaf8a5b43651f0643d32c7ca8a6a3d86d99fe46e1f8c811a3",
+    "mcp/src/angular_check/browser_profile.mjs": "27fbb0437f9f88d5f3e0e736bfe1317c6aafd09fdb9bc41b465112935cd9b164",
+    "mcp/src/authority.rs": "efcb4205da3b943acc059e41ef0d63342a5c6ea3fd9a347d33afdc079faa83fe",
+    "mcp/src/client.rs": "d81bcb64fd2a0e9211aa2336b5666655aa59fd96d704f364df42f7df8532d8b2",
+    "mcp/src/functions/image_asset.rs": "084b023f86f99770b3f1a0d79cd8844e9f1efa019d165b68580058529a35ff83",
+    "mcp/src/functions/item_batch.rs": "c081e23d955401be52e7a58e43bf0efdc1782553777dead342b08303b65890af",
+    "mcp/src/functions/media_generate.rs": "e9df2aba496ded50be37fffd6c8df46b6208fb5d4286c62efd1b7b5862cb9821",
+    "mcp/src/functions/mod.rs": "e03b54c8c2b2796d378464f856005ec5c14a06366e76defed1f5f7a4dd0efab3",
+    "mcp/src/functions/public_capture.rs": "9ee5b7d3c954c8097286edc047690f48d5aff7a4b5c13de49b21bb562a300436",
+    "mcp/src/functions/table_document.rs": "042df926206f5693d93ef63076d62e03784fe6f43257448cddae02a9272d6a07",
+    "mcp/src/item_research/mod.rs": "26aa92af1d7ccd4ef64af5ec4d9b94323c1a648808001f16003b8fb7b4aecf3c",
+    "mcp/src/lib.rs": "bb8d34ace3732ab4368563c9242465376264c94cfb7d3088eeb32880d01bc849",
+    "mcp/src/public_capture.rs": "ecc635700140779f7482c07767121b0aeb216f6db245bde7183b556b2fc28c59",
+    "mcp/src/registry_public_capture.rs": "f61e7526a717417b1047fbd90e39b11bfe6999faf1916761c561bebfa63f474f",
+    "mcp/src/repository/README.md": "51187642e7e277815969a54e6a0b7b554dd55455762e522553e8202deb68fc81",
+    "mcp/src/repository/entities.rs": "ed4c2c97946b9a10d90f0439f7c7c8d7d66c3b8bd27021980b935752594286f3",
+    "mcp/src/service/document_worker.rs": "6682c93d781992d2938789e32126355d4bc1d17eecfb4760ad583564c1536371",
+    "mcp/src/service/mod.rs": "cd6e6f7e418afc0a852b4b5665a5ff539fdae402716ce4977f780200f0edb6ad",
+    "mcp/src/skills.rs": "925f47f51ef1470685dca1ed1827444945acabf8ab53b8d80aec70e54404ccb5",
+    "mcp/tests/public_capture.rs": "263c3c695a6e60acaa5cc7fccd548ac70672a33e6fbf37aef669374802bbf3cd",
+    "pyrightconfig.json": "bf571f5ac9be5e5c7ee2ed390ffee05ef7522e0e295e2089a45376bbc5b29bf3",
+    "scripts/browser-public-http.mjs": "aa18e953d44e236075d6a03de5f3dda5383c6fd745085d0cd4ca554e6eac308d",
+    "scripts/check_python.py": "4dd7a4ff27ec101a6873caee10b3c01e5a271484e981f2d89b241e5b89bd5040",
+    "scripts/fixtures/research-browser-driver.mjs": "4833be48ce75b7e5dd3e2ac67cbb5a219a67cdb90b872b0be0ea4977667f114c",
+    "scripts/research-browser.mjs": "7eae1fd3f9caa6b368f7e33b62fbe9b0cfb758479e2507e0bea1b13b1ded98cc",
+    "scripts/research-browser.test.mjs": "cc7826faacb801aa4fea9c5e769ff576f48bde3d246e5ae5072f49c625d92eb5",
+    "scripts/research_browser_boundary.py": "8b7d268e3d5a9248600af974ea94660ec9368971afa2287cd6e31baa9ee3cbe4"
+  },
+  "python_static": {
+    "passed": true,
+    "files": 174,
+    "ruff": true,
+    "ruff_format": true,
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "mypy_unannotated_bodies": true,
+    "mypy_follow_untyped_imports": true,
+    "report": "data/python-checks/a9e9f48d-db17-49bd-a7ab-6e5c3c364cf1/report.json",
+    "report_sha256": "7d2408a769015e7a58560a75dbae143608b69951d8d113eb3d303f416917908c"
+  },
+  "python_tests": {
+    "passed": true,
+    "inference_document": 293,
+    "media": 8,
+    "total": 301,
+    "initial_combined_run": "Failed because torch is installed in the existing media environment. Re-ran all tests in their corresponding environments; no skips or suppressions."
+  },
+  "rust": {
+    "clippy_workspace_all_targets": true,
+    "rustfmt": true,
+    "focused_native_tests": 46,
+    "public_capture_tests_including_real_trial": 3,
+    "final_full_workspace_suite": "not completed; earlier broad run was superseded by final adapter changes and interrupted with exit 130, not reported as a full pass"
+  },
+  "node_tests": {
+    "passed": true,
+    "count": 12,
+    "decoded_video": "Synthetic red/blue video fixture exercised actual playback/seek/pause and exact decoded-pixel inspection; not public YouTube qualification"
+  },
+  "os_probes": {
+    "public_browser": {
+      "report": "data/public-browser-validation/os-boundary.json",
+      "checks": 6,
+      "source_matches": true
+    },
+    "existing_angular_browser": {
+      "report": "data/public-browser-validation/angular-unchanged-boundary.json",
+      "checks": 10
+    }
+  },
+  "fixed_baseline": {
+    "passed": true,
+    "checks": 11,
+    "elapsed_ms": 166406.182,
+    "harness_sha256": "31e57916c7bb73ecf9dcf317b0a4037209a6d713899487e02488efd948e0341b",
+    "report": "data/local-evaluation/1c1a5dce-e837-4620-9050-30945feb8f31/report.json",
+    "report_sha256": "b80f9dc937b2f00a4fd094aa55c878d7ccc8f05699fd5d007f94a57ab041852b",
+    "scope": "synthetic integration fixtures; not real-model task qualification"
+  },
+  "real_public_trial": {
+    "directory": "data/public-browser-trials/2d49c798-376a-480f-ad7a-25b10149dafa",
+    "criteria_sha256": "fbd0bf0fac0bc6c042c352df84b90e59c15578a36d1bf73ec722bb79b5007b5d",
+    "capture_receipt_sha256": "0b2983409c7c1ec5b58e5d35f479969fb52fc227b23628c4db5785f43f5b028a",
+    "page_sha256": "0035680739824a82819fd04bae41876154c72c773fabaf791ceddadabe5023b3",
+    "crop_sha256": "86ed6705b46b9bec57b841e3f20f890e664b58dd4dd0dadc2a3df4a7679faf1d",
+    "passed_checks": {
+      "forged_source_rejected": true,
+      "identity_verified": false,
+      "mutated_pixels_rejected": true,
+      "passed": true,
+      "scoped_read_sharing": true
+    },
+    "page_status": 200,
+    "images": {
+      "loaded": 10,
+      "total": 67
+    },
+    "statistics": {
+      "blocked_requests": 1,
+      "received_bytes": 3085628,
+      "requests": 42
+    },
+    "scope": "actual public native Registry/isolated browser/crop/inventory lineage; not CEO, model or exact-item qualification"
+  },
+  "earlier_trials": [
+    "data/public-browser-trials/1795394487",
+    "data/public-browser-trials/c6746904-bea5-4093-b292-8984043a2e4c"
+  ],
+  "container": {
+    "literal_include_paths_resolved": 126,
+    "full_linux_image_build": null,
+    "linux_capture_adapter": "not implemented; explicit failure, no unsandboxed fallback"
+  },
+  "retained_logs": {
+    "python-first-wrong-environment": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/python-first-wrong-environment.log",
+      "sha256": "e4ab8bc2709d541b26e419ff68be066b03aa1cb8f9589e8abea333075ec5ee1a"
+    },
+    "python-inference-293": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/python-inference-293.log",
+      "sha256": "21a7ae0e7b5b3b1e130f2e074cb3bbc2917fda15bc6e2322396b5ad73126ea9e"
+    },
+    "python-media-8": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/python-media-8.log",
+      "sha256": "0676367da72e38ab790c55ea2554b5af7aa7e8ccee16ac53210ae34cf6299cb4"
+    },
+    "clippy-current": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/clippy-current.log",
+      "sha256": "2b34696728dc82b03cbf6311d7e3a6a41658bbde097834c3010a78bc82842c1a"
+    },
+    "node-12": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/node-12.log",
+      "sha256": "64fd12e1849b102eea588f321b04bd8eedc99e02042872e2e4c5235b5003ff85"
+    },
+    "native-46": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/native-46.log",
+      "sha256": "35dacdd4efcc662b6cf6e4045cf8fa0296cc24d7286cf7a31317e9f8ca02552e"
+    },
+    "native-public-final-3": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/native-public-final-3.log",
+      "sha256": "ee3e4edad33a982fefc388c7c86ec7412496a94930a3f0fcd909e534aa41db9a"
+    },
+    "native-public-initial": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/native-public-initial.log",
+      "sha256": "e696c0821b336607e99da7b0bf4830132ed5fa9a2bc37556dc0bededc83ec94d"
+    },
+    "workspace-superseded-interrupted": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/workspace-superseded-interrupted.log",
+      "sha256": "984305ae52bc5546dbc66e9a755599017ff384e8b11845585573f5b8d78eebba"
+    },
+    "clippy-missing-field-resolved": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/clippy-missing-field-resolved.log",
+      "sha256": "59162605091b5b505050edf2d4d800f9da0a7f101b7cabef1c0cc3df55909c4a"
+    },
+    "fixture-moved-value-resolved": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/fixture-moved-value-resolved.log",
+      "sha256": "b402112f908b94239059713c8b69c6cdf6fa456e8f04183059876cc4281c306b"
+    },
+    "container-inputs-126": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/container-inputs-126.log",
+      "sha256": "a1c1afa97a7760534b39f1b283e1a485cff6b951e9b15c608ded90dea6d31040"
+    },
+    "os-public-boundary": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/os-public-boundary.log",
+      "sha256": "c1b00c53c57dce0b6692ded7cd7d89c14c8fefe26259e07cc411304cabfc3a40"
+    },
+    "os-angular-unchanged-boundary": {
+      "path": "data/public-capture-checks/0d2e61a4-4770-4165-a7ba-faf0b350b20c/os-angular-unchanged-boundary.log",
+      "sha256": "bc387bb9f218805923e87dcf3e74641262eac1926fb6e2e5d1dd0bca94a43404"
+    }
+  },
+  "remaining": [
+    "permitted video download/captions/local ASR",
+    "admitted independent local visual qualification",
+    "owner credential/session custody and human challenge resume",
+    "explicitly authorized notifications",
+    "spreadsheet task intake",
+    "actual CEO end-to-end trial"
+  ],
+  "model_calls": 0,
+  "provider_inference_cost_usd": 0,
+  "cost_scope": "No inference dispatched by these checks; hardware, electricity, development and the incumbent company are excluded",
+  "production_company_restarted": false,
+  "runtime_grants_automatically_added": false,
+  "new_source_staged_or_committed": false
+}

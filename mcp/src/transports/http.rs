@@ -96,14 +96,14 @@ async fn message(State(host): State<Arc<Host>>, headers: HeaderMap, body: Bytes)
     *lifecycle = (session.initialized, session.ready);
     match response {
         None => StatusCode::ACCEPTED.into_response(),
-        Some(mut response) => {
-            if response.to_string().len() > 65535 {
-                response = protocol::error(
-                    response["id"].clone(),
-                    -32603,
-                    "Tool output exceeds bounded frame",
-                );
-            }
+        Some(response) => {
+            let response = match crate::service::rpc::encode_response(
+                &response,
+                crate::service::rpc::MAX_FRAME_BYTES - 1,
+            ) {
+                Ok(bytes) => String::from_utf8(bytes).expect("JSON encoder returns UTF-8"),
+                Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+            };
             (
                 [
                     ("content-type", "text/event-stream"),
@@ -144,8 +144,14 @@ pub async fn serve(
     );
     scope.validate()?;
     let endpoint = listener.local_addr()?.to_string();
+    let persistence = crate::repository::Engine::default();
     let host = Arc::new(Host {
-        registry: Registry::new(),
+        registry: Registry::with_audit_and_repository(
+            Arc::new(crate::service::audit::SqliteAudit::with_repository(
+                persistence.clone(),
+            )),
+            persistence,
+        ),
         authority,
         scope,
         token,
@@ -155,7 +161,7 @@ pub async fn serve(
     });
     let router = Router::new()
         .route("/mcp", post(message).get(unsupported).delete(unsupported))
-        .layer(DefaultBodyLimit::max(65536))
+        .layer(DefaultBodyLimit::max(crate::service::rpc::MAX_FRAME_BYTES))
         .with_state(host);
     axum::serve(listener, router).await?;
     Ok(())

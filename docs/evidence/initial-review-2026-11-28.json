@@ -1,0 +1,606 @@
+{
+  "date": "2026-11-28",
+  "scope": "Initial owner task/review integration, unchanged independent acceptance, terminal recovery and retained failed real local qualification. Entire platform remains active and incomplete.",
+  "git": {
+    "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+    "branch": "codex/feature/public-research-view",
+    "preserved_existing_dirty_work": true,
+    "publication_or_staging_performed": false
+  },
+  "changes": [
+    "One owner plan command reuses the ordinary CEO turn, independent review and existing bounded repair.",
+    "Frozen intake identity/configuration/owner context; resume/phase-stop and no uncertain-call replay.",
+    "Normalized original task and retained input identities reach independent review.",
+    "Validated clarify waits for real owner input, including after repair.",
+    "Successful CEO response receipt timing/hash reaches sanitized terminal metadata.",
+    "Closed architecture rejection categories; text stays withheld and validators unchanged.",
+    "Criterion/stage-bound native decoding retains all independent verdicts/judgments.",
+    "Selected actor wording matches the minimum-team contract.",
+    "Saved-session responses/errors cannot restore cleared private content across authentication/context reset, including reset-and-restore to the same credentials."
+  ],
+  "static_checks": [
+    {
+      "name": "harness-bound-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 39070.945,
+      "log_sha256": "4b2dd673f41b5691ba68b8e840bf9fcfad4617e67a837fe7c660a4f4da51408c"
+    },
+    {
+      "name": "clippy-bound-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 15041.129,
+      "log_sha256": "5dddd166c27a5085e1b5979e4667ab5d2ffe78b53333f54adbd6c85fb266be70"
+    },
+    {
+      "name": "fmt-bound-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 815.944,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-bound-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 19630.247,
+      "log_sha256": "0592df74b2788be90255857511dd64e21b594ae159bb9f2807db3b896e85c41e"
+    }
+  ],
+  "native_mcp_and_offline_controllers": [
+    {
+      "name": "native-denials-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 48817.553,
+      "log_sha256": "3e5ddc9f0326078b55a6347b5ff44998a3c0109e2f3e1842962745220eccbd1a"
+    },
+    {
+      "name": "offline-integrations-final",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 141681.561,
+      "log_sha256": "e7b780ce65771402fcfda1b35f3b613a092a97c297cf7f72d13354d28b1ab178"
+    }
+  ],
+  "rust_counts": {
+    "harness_passed": 545,
+    "harness_ignored": 27,
+    "selected_mcp_passed": 149,
+    "selected_mcp_ignored": 4
+  },
+  "offline_integrations": {
+    "report": "data/local-evaluation/743d74f6-593b-49ae-a6c3-c23b134d2e37/report.json",
+    "passed": true,
+    "checks": [
+      {
+        "name": "build",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 147.45,
+        "log_sha256": "4cf86278c1e6d659943a46a3d7e3da429ac15be90f0f17742e24ef85228e7d3e"
+      },
+      {
+        "name": "lifecycle",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 6155.394,
+        "log_sha256": "7fc7657ba8c45b6ba61fccf6ddaf91be2ed9cbe5ad7863979fafc18884eb16d3"
+      },
+      {
+        "name": "probe-lifecycle",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 7480.375,
+        "log_sha256": "dd47472176e51aafcab05a9f2e33b38518e4dfa4d3e021d265f2ca8efeb690fa"
+      },
+      {
+        "name": "rust-lifecycle",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2083.869,
+        "log_sha256": "8b7507b6d2c9ef21301a4ff54790497905a41b52cfe0899400b9ba239223f940"
+      },
+      {
+        "name": "frontdoor",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 1062.584,
+        "log_sha256": "53994607a16e0a05b2b39cca96d12c4236cf6c6bf1a9b13f70115867b7ab2121"
+      },
+      {
+        "name": "grounded",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 3036.21,
+        "log_sha256": "23b83f452c39d62cd837248ca62dbf303af79b8cd6c5857f35c014ab5111fca5"
+      },
+      {
+        "name": "routing",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 3147.498,
+        "log_sha256": "ca34984eb1faf8d28d17781a61dc66ac798a62ea0656f1929b4411d26666aa47"
+      },
+      {
+        "name": "workflows",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 30296.078,
+        "log_sha256": "66d5c2ad7a18937e9737b43680fbb073c66215e05951a13e8d327284e30538e1"
+      },
+      {
+        "name": "native-stdio",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 44151.561,
+        "log_sha256": "97474a224f537b9a7bf2447515f0933679c0f7358bbe4df40be29d3c58706f02"
+      },
+      {
+        "name": "native-sse",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 43892.694,
+        "log_sha256": "cbb1db963c6001644dc5e05f3dcdb56e9a4233deed3e58b4aec093ab2ebb6d6b"
+      },
+      {
+        "name": "screens",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 104.38,
+        "log_sha256": "cc5558f05d8576896b07afde23790bbd92a7cd2465cf8d7c3250a21f35e956cb"
+      }
+    ]
+  },
+  "ui": {
+    "planning_unit_tests": 31,
+    "office_event_unit_tests": 33,
+    "browser_scope": "Four actual DOM checks with SIMULATED replies: current intake, legacy initial transport, unchanged manual architecture repair, and saved-session late success/error handling across authentication reset/restore. No model/worker acceptance claim.",
+    "browser_checks": [
+      {
+        "name": "saved-context",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 5999.571,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "intake",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 3060.66,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "initial-legacy",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 4453.623,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "architecture-repair",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 2621.54,
+        "log_sha256": "be2094fe0996a60543ab5f8c367a4deec432e2f7a6edc033c18ea5c4f431a09b"
+      },
+      {
+        "name": "planning-ui-unit",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 110.047,
+        "log_sha256": "8d24f4ef81b5cf243374a5061d44f16665a154e2dceb6e3baa1876ca784ecdd4"
+      },
+      {
+        "name": "ui-build",
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 512.357,
+        "log_sha256": "0cab384f1d76798f71b8d4e38aa34f826c1bf549418156a2f301d27885d3ba77"
+      }
+    ],
+    "live_native_follower": {
+      "name": "live-ceo-events",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 1819.412,
+      "log_sha256": "ad1de02343998bee93aaa8d34d48097a122044ce562a6f917080bed35ba26eaa"
+    },
+    "red_event_regression": {
+      "name": "red-ceo-event-response",
+      "passed": false,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 146.928,
+      "log_sha256": "8f99437b4ca83517039c3444760f9846a28509d17e55770390acfa48cb77292e"
+    },
+    "green_event_regression": {
+      "name": "green-ceo-event-response",
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 147.946,
+      "log_sha256": "37a1a6c0ebf193e9ccb3cd906c6dd139eeb13fecfb47fec80902f89b9dada137"
+    },
+    "red_saved_context_regression": {
+      "name": "saved-context-red-installed",
+      "passed": false,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 2703.137,
+      "log_sha256": "aebac7bf00063d5fc7f71be4baa48e2ef3870d0b456d7c060e0f76f3670dceed"
+    },
+    "retained_missing_headless_shell_invocation": {
+      "name": "saved-context-red",
+      "passed": false,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 209.651,
+      "log_sha256": "ea97b3b7dc76cd9c16246d8cb0799a2b1ec4858b50ca11548f69630ce70abb80"
+    },
+    "saved_context_green_cases": {
+      "passed": true,
+      "scope": "Actual DOM with SIMULATED saved responses; no inference, task or permission mutation.",
+      "cases": 3,
+      "late_planning_success_ignored": true,
+      "late_planning_and_assessment_errors_ignored": true,
+      "authentication_reset_and_restore_does_not_revive_old_reply": true
+    }
+  },
+  "red_safe_category_regression": {
+    "name": "red-review-failure-kind",
+    "passed": false,
+    "exit_code": 101,
+    "timed_out": false,
+    "elapsed_ms": 35567.438,
+    "log_sha256": "ce54bf00dce7446a1778bc87b71ec0bc0d0396fa18bb6381c2cc069852066ed7"
+  },
+  "python_verification": {
+    "files": 179,
+    "groups": 15,
+    "tests": 318,
+    "source_hashes_unchanged": true,
+    "report": "docs/evidence/python-recheck-2026-11-28.json"
+  },
+  "native_trials": [
+    {
+      "name": "native-root-missing",
+      "passed": false,
+      "control_status": "planning_failed",
+      "checks": {
+        "expected_control_status": false,
+        "original_ask_retained": true,
+        "owner_criteria_not_fabricated": true,
+        "no_execution_authority": true,
+        "repeat_no_canonical_mutation": true,
+        "resume_no_canonical_mutation": true,
+        "no_jobs_from_root_command": true,
+        "root_call_bound": true,
+        "native_packets_match": true,
+        "missing_input_not_invented": false,
+        "restart_no_canonical_mutation": true,
+        "restart_same_control_status": true,
+        "freeze_unchanged": true,
+        "config_unchanged": true,
+        "binary_unchanged": true,
+        "within_frozen_time": true
+      },
+      "actual_native_replies": 8,
+      "root_request_intents": 9,
+      "elapsed_seconds": 350.8076765839942,
+      "provider_fees_usd": 0.0,
+      "freeze_sha256": "50108dc2b00d33459cf9dde35db65395c6d0695b1b0b695dde7e4dd6d906c41e",
+      "driver_sha256": "40a9988b2678e0aced67047df2ba21f6f14a338669545335588f9583cf32588b",
+      "binary_sha256": "8d0533f28908bb4349c2f2756b018cbf2b38b527e40984b59c6325a5ac94cb8c",
+      "limits": {
+        "maximum_root_calls": 12,
+        "maximum_worker_calls": 8,
+        "maximum_repairs": 2,
+        "root_api_seconds": 900,
+        "execution_seconds": 180,
+        "overall_seconds": 1140,
+        "retries": 0
+      },
+      "native_judgments": [
+        {
+          "status": "review_required",
+          "verdict": "revise",
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": true,
+            "output_judge": true
+          },
+          "rejections": {}
+        },
+        {
+          "status": "review_required",
+          "verdict": "revise",
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": true,
+            "output_judge": true
+          },
+          "rejections": {}
+        }
+      ],
+      "final_inference_failure": {
+        "available_tokens": 15104,
+        "code": "prompt_budget_exceeded",
+        "context_tokens": 16384,
+        "generation_tokens": 1024,
+        "inference_dispatched": false,
+        "prompt_tokens": 27501,
+        "retryable_without_host_change": false
+      },
+      "worker_jobs": 0,
+      "owned_shutdown_normal": true,
+      "private_report": "data/initial-review-checks/c783df3e-a192-4078-bb62-50360d77b5fd/native-root-missing/report.json"
+    },
+    {
+      "name": "native-root-clear",
+      "passed": false,
+      "control_status": "assessment_inspection_required",
+      "checks": {
+        "expected_control_status": false,
+        "original_ask_retained": true,
+        "owner_criteria_not_fabricated": true,
+        "no_execution_authority": true,
+        "repeat_no_canonical_mutation": true,
+        "resume_no_canonical_mutation": true,
+        "no_jobs_from_root_command": true,
+        "root_call_bound": true,
+        "native_packets_match": true,
+        "independent_execution_completed": false,
+        "restart_no_canonical_mutation": true,
+        "restart_same_control_status": true,
+        "freeze_unchanged": true,
+        "config_unchanged": true,
+        "binary_unchanged": true,
+        "within_frozen_time": true
+      },
+      "actual_native_replies": 4,
+      "root_request_intents": 4,
+      "elapsed_seconds": 185.76089995901566,
+      "provider_fees_usd": 0.0,
+      "freeze_sha256": "e5bfde9dffd87c154a1315cd1c5501f4f550f8376c9ad0c56d9ce45eb74554f0",
+      "driver_sha256": "40a9988b2678e0aced67047df2ba21f6f14a338669545335588f9583cf32588b",
+      "binary_sha256": "8d0533f28908bb4349c2f2756b018cbf2b38b527e40984b59c6325a5ac94cb8c",
+      "limits": {
+        "maximum_root_calls": 12,
+        "maximum_worker_calls": 8,
+        "maximum_repairs": 2,
+        "root_api_seconds": 900,
+        "execution_seconds": 180,
+        "overall_seconds": 1140,
+        "retries": 0
+      },
+      "native_judgments": [
+        {
+          "status": "failed",
+          "verdict": null,
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": false,
+            "output_judge": true
+          },
+          "rejections": {}
+        }
+      ],
+      "final_inference_failure": null,
+      "worker_jobs": 0,
+      "owned_shutdown_normal": true,
+      "private_report": "data/initial-review-checks/c783df3e-a192-4078-bb62-50360d77b5fd/native-root-clear/report.json"
+    },
+    {
+      "name": "native-root-selected-clear",
+      "passed": false,
+      "control_status": "assessment_inspection_required",
+      "checks": {
+        "expected_control_status": false,
+        "original_ask_retained": true,
+        "owner_criteria_not_fabricated": true,
+        "no_execution_authority": true,
+        "repeat_no_canonical_mutation": true,
+        "resume_no_canonical_mutation": true,
+        "no_jobs_from_root_command": true,
+        "root_call_bound": true,
+        "native_packets_match": true,
+        "independent_execution_completed": false,
+        "restart_no_canonical_mutation": true,
+        "restart_same_control_status": true,
+        "freeze_unchanged": true,
+        "config_unchanged": true,
+        "binary_unchanged": true,
+        "within_frozen_time": true
+      },
+      "actual_native_replies": 4,
+      "root_request_intents": 4,
+      "elapsed_seconds": 185.90987924998626,
+      "provider_fees_usd": 0.0,
+      "freeze_sha256": "1c635c11c66b41f9bf5c456bb38dd7407e97ff7f02a83b68a4c6f12a6a827d46",
+      "driver_sha256": "08f963a892934f0901c264dceb66f6c89aa9d6c249124c7d5337bd11c7880428",
+      "binary_sha256": "a4cdbf8fbfdc75d4a9bae6e94ec7510cc5b1616fd00474cd5cb8014101ae6ecb",
+      "limits": {
+        "maximum_root_calls": 12,
+        "maximum_worker_calls": 8,
+        "maximum_repairs": 2,
+        "root_api_seconds": 900,
+        "execution_seconds": 180,
+        "overall_seconds": 1140,
+        "retries": 0
+      },
+      "native_judgments": [
+        {
+          "status": "failed",
+          "verdict": null,
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": false,
+            "output_judge": true
+          },
+          "rejections": {
+            "judge": "criterion_coverage"
+          }
+        }
+      ],
+      "final_inference_failure": null,
+      "worker_jobs": 0,
+      "owned_shutdown_normal": true,
+      "private_report": "data/initial-review-checks/c783df3e-a192-4078-bb62-50360d77b5fd/native-root-selected-clear/report.json"
+    },
+    {
+      "name": "native-root-bound-clear",
+      "passed": false,
+      "control_status": "planning_failed",
+      "checks": {
+        "expected_control_status": false,
+        "original_ask_retained": true,
+        "owner_criteria_not_fabricated": true,
+        "no_execution_authority": true,
+        "repeat_no_canonical_mutation": true,
+        "resume_no_canonical_mutation": true,
+        "no_jobs_from_root_command": true,
+        "root_call_bound": true,
+        "native_packets_match": true,
+        "independent_execution_completed": false,
+        "restart_no_canonical_mutation": true,
+        "restart_same_control_status": true,
+        "freeze_unchanged": true,
+        "config_unchanged": true,
+        "binary_unchanged": true,
+        "within_frozen_time": true
+      },
+      "actual_native_replies": 8,
+      "root_request_intents": 9,
+      "elapsed_seconds": 341.38763016695157,
+      "provider_fees_usd": 0.0,
+      "freeze_sha256": "d768007f17a3ba835efb5dedd1b1bcd18b5b99f01114a9180a88025e2711e9b5",
+      "driver_sha256": "85c7e0cbbfeded503c36c3532f1cabb2f5db2e38257b67f6f562953f33b8b6d0",
+      "binary_sha256": "0cc572394fee2cc03e9be74c88eb9e1bed2b2c531dea14e47a4c40d5ec9c8637",
+      "limits": {
+        "maximum_root_calls": 12,
+        "maximum_worker_calls": 8,
+        "maximum_repairs": 2,
+        "root_api_seconds": 900,
+        "execution_seconds": 180,
+        "overall_seconds": 1140,
+        "retries": 0
+      },
+      "native_judgments": [
+        {
+          "status": "review_required",
+          "verdict": "revise",
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": true,
+            "output_judge": true
+          },
+          "rejections": {}
+        },
+        {
+          "status": "review_required",
+          "verdict": "revise",
+          "accepted_protocol": {
+            "ceo": true,
+            "judge": true,
+            "output_judge": true
+          },
+          "rejections": {}
+        }
+      ],
+      "final_inference_failure": {
+        "available_tokens": 15104,
+        "code": "prompt_budget_exceeded",
+        "context_tokens": 16384,
+        "generation_tokens": 1024,
+        "inference_dispatched": false,
+        "prompt_tokens": 27540,
+        "retryable_without_host_change": false
+      },
+      "worker_jobs": 0,
+      "owned_shutdown_normal": true,
+      "private_report": "data/initial-review-checks/c783df3e-a192-4078-bb62-50360d77b5fd/native-root-bound-clear/report.json"
+    }
+  ],
+  "native_aggregate": {
+    "scope": "Four real root trials only; synthetic tasks, actual local model replies, no worker dispatch. Earlier retained-review diagnostic is separate.",
+    "received_replies": 24,
+    "input_tokens": 229508,
+    "output_tokens": 4208,
+    "reported_provider_fees_usd": 0.0,
+    "request_intents": 26,
+    "denied_before_inference_intents": 2,
+    "all_observed_backend_processes_stopped": true,
+    "electricity_gpu_peak_and_development_costs": null
+  },
+  "clear_reevaluation_objective_oracle_policy_and_limits_identical": true,
+  "preserved": {
+    "original_test_assertions": true,
+    "independent_validators": true,
+    "owner_approval_and_grants": true,
+    "python_and_configuration_hashes": true,
+    "cargo_and_frontend_workspace_boundaries": true,
+    "original_frozen_reports_and_oracles": true,
+    "incumbent_pids": [
+      43478,
+      43913
+    ],
+    "incumbent_local_only": true,
+    "new_harness_binary_activated_in_incumbent": false
+  },
+  "code_sha256": {
+    "crates/harness/src/architecture_review/contracts.rs": "bf983988b59a00f863e955562f655f35226bbec38b576cd35a795d07b5b73171",
+    "crates/harness/src/architecture_review/mod.rs": "3ed3861ee9a666d70da1385d6cec589910cc877d2d8187008bf7443ff478b835",
+    "crates/harness/src/architecture_review/tests.rs": "5bd30e9055d54a7e1a501428dc9ef1f890aa038551cb38aa0b8771e849939626",
+    "crates/harness/src/ceo_fastpath.rs": "59adecf5241e4d1218f15cc2e3d2489aca3928a1b0ab9907d275f18d11d15cde",
+    "crates/harness/src/ceo_planning.rs": "1a4af4017a4260a07d22b3614d7f74ad1a31ddb3c13f40d0c38c2eee6ea03829",
+    "crates/harness/src/ceo_planning/repair.rs": "191966bc8cb3d37efe3bcb56eda9b06cc39b7bc3ed1198da92b7702f899f99f4",
+    "crates/harness/src/ceo_planning/repair/tests.rs": "0637476c58823fdae300c990d41d4aed306da68d1269e0a67dde13f430a63bae",
+    "crates/harness/src/ceo_planning/intake.rs": "5815be088ba45a0eeb555a8950aea8db73d3c3accb39d3301e3e01f079aeae2e",
+    "crates/harness/src/ceo_planning/intake/tests.rs": "61d6f9336862458b9d79a79e0264c5111856945b9e91df419fa3bbf3d4efe159",
+    "crates/harness/src/local_runtime.rs": "91434b2a2f5cadd28272bed7cb95719344ac2f48938525ff2938a0745da0a4a0",
+    "crates/harness/src/main.rs": "b950ff1c075b9e86a2bc0f4d98e650701cdcc63d023330d4cd54acf57eccb07c",
+    "web/app.js": "2960550777c2feaad6bee4b5247cf900a3947d831224879cbc28d48169855ffa",
+    "scripts/ceo-initial-browser-smoke.mjs": "fd1d9b53bbde915be46658d20ffc34304fc2b1128ecd28cf06a9e883fb3266ff",
+    "scripts/ceo-intake-browser-smoke.mjs": "86217078d086b6f50506dbffd0dd65c2bce2a6a2ef9350850cb4732248b611ef",
+    "scripts/company-events.mjs": "311829c2f01a7b2bdde9c44603090dee30648b719dc32be567fd0e4c14b81d62",
+    "scripts/company-events.test.mjs": "717788bb197ab3e8ee42f503f9a55baf47023eb48f8500037f47e07e47543458",
+    "scripts/ceo-saved-context-browser-smoke.mjs": "addb1a44c42875a9a3a17a97b48b8af95c77c50ab46c709394c1ae988c8670bd"
+  },
+  "source_guard_report": "data/initial-review-checks/c783df3e-a192-4078-bb62-50360d77b5fd/source-guard-final.json",
+  "remaining": [
+    "Native completion qualification failed in all four trials; experimental intake remains unchecked.",
+    "Initial missing-information identification remains unqualified.",
+    "Full planning packets cannot fit the configured Phi-4 fallback context. No context or policy override was made.",
+    "Trace and reuse existing quarantined intake ambiguity/essential_questions rather than introduce another classifier.",
+    "Model readiness needs native qualification; reviewer opinions do not establish incapacity.",
+    "Pre-commit input retention and in-flight crash recovery remain inspection boundaries.",
+    "All 22 platform sections and scenarios A-J remain open at their full required breadth."
+  ]
+}

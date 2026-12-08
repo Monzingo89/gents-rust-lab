@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-30",
+  "scenario": "A-simple-task",
+  "status": "bounded_pass",
+  "command": "python3 scripts/task_frontdoor_smoke.py",
+  "scope": "Actual HTTP owner front door, source ingestion, deterministic extraction, exact-answer cache coalescence and CEO planning persistence. The fixture deliberately needs no generative model; it is not a model-competence or arbitrary-objective qualification.",
+  "checks": {
+    "real_http_harness": true,
+    "deterministic_lookup_before_model": true,
+    "exact_cache_hits_after_first_lookup": true,
+    "ceo_planning_endpoint_returns_cached_answer": true,
+    "no_generative_model_calls": true,
+    "no_worker_runs": true,
+    "tenant_separation_and_source_invalidation": true,
+    "paid_provider_calls": false,
+    "owned_process_cleanup": true
+  },
+  "measurements": {
+    "elapsed_ms": 276.937,
+    "startup_through_concurrent_cache_ms": 224.639,
+    "cache_requests": 8,
+    "cache_hits": 7,
+    "cache_misses": 1,
+    "cache_hit_ratio": 0.875,
+    "generative_model_calls": 0,
+    "model_context_tokens": 0,
+    "actual_provider_cost_usd": 0,
+    "resident_bytes": 39632896,
+    "resident_scope": "single harness RSS sample before shutdown; not peak or model memory"
+  },
+  "binary_sha256": "8a3592028f6875600ffdc08bdc0e0ca360e4135d7e6a670ae94340c8eb482748",
+  "driver_sha256": "1927ab687e94b1fa5e602b1a16c9aea436bcab54535d0c10e5337299bd9ed616",
+  "limits": [
+    "Synthetic source/cache fixture only.",
+    "No generative model or unseen objective was required.",
+    "This does not qualify the full Scenario A requirement or any Scenario B-J requirement."
+  ]
+}

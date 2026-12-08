@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "owner_component_acquisition",
+  "observed_at": "2026-11-30",
+  "endpoint": "POST /api/companies/mcp-workflow-check/components/acquire",
+  "report_directory": "data/mcp-workflow-check/0ae4ceb2-bfdb-4fa2-b9c8-d1053f3df937",
+  "component_id": "cf22acefdfa0751f04b3e6d24eca28bb9e46bb785369442d3dadbbcf8e01b4d1",
+  "status": "review_ready_fixture_only",
+  "source_sha256": "10790500612a7573eb0cc7718895b0c07b98d91eb0cba233b5b59d4a1e00ace8",
+  "tests_sha256": "4d0054c778ec4b08a483089e6e51ed1766089dd6dc733581d32c842d612ff9c3",
+  "execution_authorized": false,
+  "promotion_authorized": false,
+  "negative_checks": {
+    "non_object_or_missing_field_http_status": 400,
+    "unsafe_report_path_http_status": 400,
+    "cross_company_report_http_status": 400
+  },
+  "scope": "Current-source owner-authenticated acquisition through the existing local qualified-component exporter. This proves sealed review-package publication only; registration, run-scoped authorization, native invocation and completed missing-tool task remain separate gates."
+}

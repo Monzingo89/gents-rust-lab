@@ -1,0 +1,659 @@
+{
+  "scope": "Current source inventory baseline, not exhaustive external installation or runtime qualification",
+  "git_root": "/Users/rmonzingo/repo-applications/gents-rust-lab",
+  "head": "2059b1112c917db7461a64891309d6ae61eac94a",
+  "branch": "codex/feature/public-research-view",
+  "cargo_workspace": [
+    {
+      "name": "gents-harness",
+      "manifest": "crates/harness/Cargo.toml",
+      "features": {},
+      "targets": [
+        {
+          "name": "gents-harness",
+          "kind": [
+            "bin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gents-local-mcp",
+      "manifest": "mcp/Cargo.toml",
+      "features": {},
+      "targets": [
+        {
+          "name": "gents_local_mcp",
+          "kind": [
+            "lib"
+          ]
+        },
+        {
+          "name": "gents-local-mcp",
+          "kind": [
+            "bin"
+          ]
+        },
+        {
+          "name": "gents-rust-acceptance-check",
+          "kind": [
+            "bin"
+          ]
+        },
+        {
+          "name": "gents-rust-component",
+          "kind": [
+            "bin"
+          ]
+        },
+        {
+          "name": "gents-sqlite-bridge",
+          "kind": [
+            "bin"
+          ]
+        },
+        {
+          "name": "adaptive_tasks",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "angular_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "angular_native_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "artifact_bindings",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "audio_inspect",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "capture_image",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "contract_execution",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "cosmos_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "dotnet_api_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "dotnet_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "governed_tools",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "grounded_tasks",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "host_resources",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "http_transport",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "image_asset",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "intake_replans",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "item_research",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "media_generate",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "native_composition",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "native_task_queue",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "owned_component_edges",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "owned_rust_call",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "packet_budget",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "private_rust_acceptance",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "proposals",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "public_capture",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "python_check",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "repository_layer",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "runtime_bundle",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "rust_verification",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "service_injection",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "sqlite_runtime",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "table_aggregate",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "table_document",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "table_join",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "table_read_json",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "task_engine",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "task_mcp",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "task_progress",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "task_validators",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "tool_describe",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "transcript_lineage",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "transcription",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "workspace_files",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "workspace_rename",
+          "kind": [
+            "test"
+          ]
+        },
+        {
+          "name": "workspace_tasks",
+          "kind": [
+            "test"
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded_desktop_manifest": "src-tauri/Cargo.toml",
+  "frontend_manifest": "package.json",
+  "frontend_entry": "web/app.js",
+  "python_files": [
+    "docs/companies/we-need-getns-llc/owner-evaluation/evaluate.py",
+    "docs/evidence/focused-observer-test-patch-2026-11-15.py",
+    "docs/evidence/python-review-candidate-2026-11-15.py",
+    "docs/evidence/python-review-host-checks-2026-11-15.py",
+    "mcp/documents/image_worker.py",
+    "mcp/documents/worker.py",
+    "mcp/media/transcribe.py",
+    "mcp/media/worker.py",
+    "scripts/acquire_audio_training_checkpoint.py",
+    "scripts/architecture_native_probe.py",
+    "scripts/audio_checkpoint_conversion.py",
+    "scripts/audio_inspect_interop.py",
+    "scripts/audio_monotonic_alignment.py",
+    "scripts/audio_reconstruction_probe.py",
+    "scripts/audio_timing_experiment.py",
+    "scripts/audio_timing_gate.py",
+    "scripts/audio_timing_synthesis.py",
+    "scripts/audio_voice_parity_probe.py",
+    "scripts/audio_weight_interpolation.py",
+    "scripts/audit-desktop-dependencies.py",
+    "scripts/autonomy_live_smoke.py",
+    "scripts/autonomy_smoke.py",
+    "scripts/build-brand-icon.py",
+    "scripts/build-mcp-cookbook.py",
+    "scripts/build_guide.py",
+    "scripts/check_python.py",
+    "scripts/company_client.py",
+    "scripts/company_factory_smoke.py",
+    "scripts/company_inbox.py",
+    "scripts/company_research.py",
+    "scripts/company_schedule.py",
+    "scripts/company_smoke.py",
+    "scripts/company_tools.py",
+    "scripts/completed_memory_proof.py",
+    "scripts/convert_audio_checkpoint_sandboxed.py",
+    "scripts/coordination_smoke.py",
+    "scripts/document_renderer.py",
+    "scripts/enterprise_campaign.py",
+    "scripts/evaluate_image_weight_baseline.py",
+    "scripts/evaluate_image_weight_candidate.py",
+    "scripts/experiment_continuation.py",
+    "scripts/experiment_evaluation.py",
+    "scripts/experiment_evaluation_smoke.py",
+    "scripts/experiment_loop.py",
+    "scripts/experiment_loop_smoke.py",
+    "scripts/fixtures/public-research/acceptance.py",
+    "scripts/fixtures/showcase-observer/acceptance.py",
+    "scripts/fixtures/showcase-observer/company_quality.py",
+    "scripts/fixtures/showcase-observer/company_tests.py",
+    "scripts/frozen_artifact_gate_smoke.py",
+    "scripts/gents.py",
+    "scripts/image_count_evaluation.py",
+    "scripts/image_geometry_evaluation.py",
+    "scripts/inference_budget_smoke.py",
+    "scripts/intent_retention_smoke.py",
+    "scripts/interactive_owner_ui_fixture.py",
+    "scripts/local-showcase-task.py",
+    "scripts/local_evaluate.py",
+    "scripts/local_sqlite.py",
+    "scripts/local_trial.py",
+    "scripts/mcp-curriculum-journal.py",
+    "scripts/media-routing-native-probe.py",
+    "scripts/mlx_prompt_tokens.py",
+    "scripts/model_capability_report.py",
+    "scripts/model_improvement_inventory.py",
+    "scripts/model_inventory.py",
+    "scripts/model_provenance.py",
+    "scripts/model_security_inspection.py",
+    "scripts/model_security_scan.py",
+    "scripts/owned_discovery_smoke.py",
+    "scripts/paired_campaign.py",
+    "scripts/pdf_tools.py",
+    "scripts/planning_model_policy_smoke.py",
+    "scripts/prepare_audio_weight_dataset.py",
+    "scripts/prepare_image_count_experiment.py",
+    "scripts/prepare_image_weight_experiment.py",
+    "scripts/prepare_phi_weight_experiment.py",
+    "scripts/prepare_task_angular_sdk.py",
+    "scripts/prepare_weight_diverse_events.py",
+    "scripts/prepare_weight_experiment.py",
+    "scripts/prepare_weight_output_intent.py",
+    "scripts/prepare_weight_reconciliation.py",
+    "scripts/process_groups.py",
+    "scripts/public_network.py",
+    "scripts/public_research.py",
+    "scripts/python_snapshot_check.py",
+    "scripts/qa_recovery_smoke.py",
+    "scripts/quarter_report.py",
+    "scripts/reasoning-completion-trial.py",
+    "scripts/reliability_smoke.py",
+    "scripts/rename_reconciliation_smoke.py",
+    "scripts/research_agenda.py",
+    "scripts/research_browser_boundary.py",
+    "scripts/review_protocol_smoke.py",
+    "scripts/role_probe_campaign.py",
+    "scripts/run_audio_reconstruction.py",
+    "scripts/run_audio_timing_experiment.py",
+    "scripts/run_audio_timing_synthesis.py",
+    "scripts/run_audio_voice_parity.py",
+    "scripts/run_audio_weight_interpolation.py",
+    "scripts/run_image_weight_training.py",
+    "scripts/rust_candidate_live.py",
+    "scripts/rust_proposal_feedback_smoke.py",
+    "scripts/rust_submission_smoke.py",
+    "scripts/setup-local-media.py",
+    "scripts/showcase_observer.py",
+    "scripts/smoke.py",
+    "scripts/task_angular_boundary_smoke.py",
+    "scripts/task_angular_validation_smoke.py",
+    "scripts/task_cosmos_emulator_live.py",
+    "scripts/task_engine_live.py",
+    "scripts/task_evidence.py",
+    "scripts/task_evidence_smoke.py",
+    "scripts/task_frontdoor_smoke.py",
+    "scripts/task_intake_live.py",
+    "scripts/task_mlx_live.py",
+    "scripts/task_model_discovery.py",
+    "scripts/task_native_smoke.py",
+    "scripts/task_validation_smoke.py",
+    "scripts/task_workflows_smoke.py",
+    "scripts/task_workspace_live.py",
+    "scripts/test_audio_checkpoint_conversion.py",
+    "scripts/test_audio_monotonic_alignment.py",
+    "scripts/test_audio_timing_gate.py",
+    "scripts/test_audio_weight_dataset.py",
+    "scripts/test_check_python.py",
+    "scripts/test_company_client.py",
+    "scripts/test_company_research.py",
+    "scripts/test_company_schedule.py",
+    "scripts/test_company_tools.py",
+    "scripts/test_completed_memory_proof.py",
+    "scripts/test_desktop_backports.py",
+    "scripts/test_document_renderer.py",
+    "scripts/test_enterprise_campaign.py",
+    "scripts/test_experiment_evaluation.py",
+    "scripts/test_experiment_loop.py",
+    "scripts/test_gents.py",
+    "scripts/test_image_count_evaluation.py",
+    "scripts/test_image_geometry_evaluation.py",
+    "scripts/test_item_documents.py",
+    "scripts/test_local_evaluate.py",
+    "scripts/test_local_process_groups.py",
+    "scripts/test_local_sqlite.py",
+    "scripts/test_local_trial.py",
+    "scripts/test_mcp_curriculum.py",
+    "scripts/test_model_capability_report.py",
+    "scripts/test_model_inventory.py",
+    "scripts/test_model_provenance.py",
+    "scripts/test_model_security_scan.py",
+    "scripts/test_paired_campaign.py",
+    "scripts/test_pdf_tools.py",
+    "scripts/test_public_network.py",
+    "scripts/test_python_snapshot_check.py",
+    "scripts/test_research_agenda.py",
+    "scripts/test_role_probe_campaign.py",
+    "scripts/test_showcase_observer.py",
+    "scripts/test_task_evidence.py",
+    "scripts/test_task_model_discovery.py",
+    "scripts/test_training.py",
+    "scripts/test_transcription.py",
+    "scripts/test_verify_weight_experiment.py",
+    "scripts/test_vision_tools.py",
+    "scripts/test_weight_output_intent.py",
+    "scripts/test_weight_prompt_formats.py",
+    "scripts/test_weight_reconciliation.py",
+    "scripts/test_weight_task_evaluation.py",
+    "scripts/train_role.py",
+    "scripts/verify_architecture_assessment.py",
+    "scripts/verify_coordination_candidate.py",
+    "scripts/verify_introduction.py",
+    "scripts/verify_reasoning_completion.py",
+    "scripts/verify_task_angular_reports.py",
+    "scripts/verify_task_cosmos_report.py",
+    "scripts/verify_weight_experiment.py",
+    "scripts/vision_tools.py",
+    "scripts/weight_prompt_formats.py",
+    "scripts/weight_task_evaluation.py",
+    "scripts/weight_training_profiles.py"
+  ],
+  "python_file_count": 178,
+  "configured_models": [
+    {
+      "config": "config/company.local.json",
+      "provider": "local",
+      "model": "Qwen3-8B Admin Judge",
+      "configured_path_exists": true,
+      "qualification": "configuration reference only; no capability benchmark or runtime readiness inferred"
+    },
+    {
+      "config": "config/company.local.json",
+      "provider": "local",
+      "model": "Phi-4",
+      "configured_path_exists": true,
+      "qualification": "configuration reference only; no capability benchmark or runtime readiness inferred"
+    },
+    {
+      "config": "config/company.local.json",
+      "provider": "local",
+      "model": "Qwen3-8B",
+      "configured_path_exists": true,
+      "qualification": "configuration reference only; no capability benchmark or runtime readiness inferred"
+    },
+    {
+      "config": "config/company.local.json",
+      "provider": "local",
+      "model": "Qwen3-Coder-30B-A3B-Instruct",
+      "configured_path_exists": true,
+      "qualification": "configuration reference only; no capability benchmark or runtime readiness inferred"
+    }
+  ],
+  "tool_catalog_entries": [
+    "access_delegate",
+    "angular_check",
+    "ask_user",
+    "audio_generate",
+    "audio_inspect",
+    "audio_transcribe",
+    "browser",
+    "cancel_task",
+    "capture_read",
+    "destructure_task",
+    "discover_models",
+    "dotnet_api_check",
+    "dotnet_check",
+    "email_list",
+    "email_send",
+    "email_status",
+    "execute_task",
+    "files",
+    "finish",
+    "get_task_status",
+    "harness_restart",
+    "hf_dataset_download",
+    "hf_dataset_files",
+    "hf_dataset_inspect",
+    "hf_dataset_search",
+    "host_resources",
+    "image_asset",
+    "image_generate",
+    "image_review",
+    "ingest_sources",
+    "inspect_cache",
+    "integer_arithmetic",
+    "invalidate_cache",
+    "item_batch",
+    "item_export",
+    "journal_read",
+    "list_capabilities",
+    "memory_append",
+    "memory_search",
+    "model_download",
+    "model_quantize",
+    "model_select",
+    "models_inventory",
+    "models_search",
+    "owned_rust_call",
+    "pdf_inspect",
+    "pdf_render",
+    "process_stop",
+    "public_capture",
+    "public_media",
+    "python_check",
+    "resources",
+    "rust_verify",
+    "schedule",
+    "search_knowledge",
+    "shell",
+    "skill_compose",
+    "skill_list",
+    "skill_read",
+    "source_patch",
+    "source_read",
+    "table_aggregate",
+    "table_document",
+    "table_join",
+    "table_read_json",
+    "tool_describe",
+    "training_prepare",
+    "training_promote",
+    "training_run",
+    "training_status",
+    "transcript_match",
+    "transcription_models",
+    "web_read",
+    "web_search"
+  ],
+  "tool_catalog_sha256": "962d50cdb391084e3b4b4b7c1a1f1cade811cd4417080ce6330efc3f806dcc57",
+  "additional_boundaries": {
+    "runtime": [
+      "crates/harness/src/provider.rs",
+      "crates/harness/src/runtime_pool.rs",
+      "crates/harness/src/local_runtime.rs"
+    ],
+    "governance": [
+      "mcp/src/authority.rs",
+      "mcp/src/governance.rs"
+    ],
+    "durability": [
+      "crates/harness/src/store.rs",
+      "crates/harness/src/workflow.rs",
+      "mcp/src/task_engine/repository.rs",
+      "mcp/src/task_engine/native.rs"
+    ],
+    "memory": [
+      "crates/harness/src/memory_handoff.rs",
+      "crates/harness/src/context.rs",
+      "mcp/src/task_engine/semantic.rs"
+    ],
+    "tools": [
+      "mcp/src/lib.rs",
+      "mcp/src/functions/mod.rs",
+      "scripts/company_tools.py"
+    ]
+  },
+  "open_webui": "No established tracked integration in baseline; external deployment/ownership remains unverified",
+  "remaining_discovery": [
+    "External runtime/model installations beyond configured paths",
+    "Nested repository and ignored-source audit refresh",
+    "Architectural dependency rules and all dynamic provisioning/loop lifecycle paths",
+    "Full real-inference scenario A-J qualification"
+  ]
+}

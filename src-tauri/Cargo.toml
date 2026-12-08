@@ -20,8 +20,6 @@ base64 = "0.22"
 url = "2"
 tokio = { version = "1", features = ["net", "io-util", "time"] }
 
-# Reviewed GTK 3 security backports; see vendor/README.md.
+# Reviewed dependency patch; see vendor/README.md.
 [patch.crates-io]
-glib = { path = "vendor/glib-0.18.5" }
-glib-macros = { path = "vendor/glib-macros-0.18.5" }
-gtk3-macros = { path = "vendor/gtk3-macros-0.18.2" }
+serde_with = { path = "vendor/serde_with-3.25.0" }

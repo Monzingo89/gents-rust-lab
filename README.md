@@ -36,6 +36,10 @@ To run the **local company**, first follow the [setup and model requirements](do
 npm run company
 ```
 
+Enter your task at **http://127.0.0.1:8788/?autoconnect=1**, choose **Plan with the CEO**, then **Discuss with local CEO**. Follow the existing local judge and frozen execution review before approving a run. Watch live JSON event metadata in the launch terminal and detailed results in the building's work log. A compatible running office is reused; the terminal continues following its events. Ctrl+C stops only processes this launcher started.
+
+This interactive command defaults to task intake without email polling, scheduled work, efficiency research or automatic recovery of older interrupted jobs. Those records remain available for explicit resume. Existing operators can opt in with process settings `GENTS_EMAIL_AUTO_START=1`, `GENTS_DISABLE_SCHEDULER=0`, `GENTS_OFFICE_ACTIVITY=1` or `GENTS_AUTO_RESUME=1`. Local inference and offline model loading remain enforced. See [local launcher validation](docs/177-local-company-launcher.md).
+
 Run `npm run env:check` to audit private settings without revealing credential values. Local inference needs **no API key**. See [environment files and architecture review](docs/122-local-environment-and-architecture-review.md).
 
 Keep its terminal open. The launcher opens the local office and checks readiness. Describe one bounded outcome, answer the CEO's questions, and review the exact definition of done and permissions before starting. Missing models or unsupported tools are errors, not permission to substitute a simulation or paid provider. The ready-plan panel can now request a local CEO recommendation and a distinct local judge review, with fresh hardware checks and a proposed agent count. Use the ready-plan Prepare button for the guided factory path. Review data scope, the exact local reviewer, tools and memory ceilings before approving. Older/manual execution paths have separate contracts; tool-enabled hub/peer execution remains unavailable.
@@ -67,6 +71,7 @@ The implementation references the publisher's public [chapter 4 preview of *AI A
 
 ## Architecture and recipes
 
+- [Verified monorepo ownership, workspace boundaries and container source inputs](docs/174-monorepo-architecture.md)
 - [Metivolve first-task journey and hardware-check boundaries](docs/125-metivolve-onboarding.md)
 - [Instant setup answers and public-request limits](docs/126-fast-answers-and-abuse-limits.md)
 - [Local image generation, speech and automatic output routing](mcp/media/README.md)
@@ -75,9 +80,18 @@ The implementation references the publisher's public [chapter 4 preview of *AI A
 - [Website, support and deployment operations](docs/123-website-support-and-deployment.md)
 - [Factory contracts and initial release review](docs/113-factory-and-local-release-review.md)
 - [Independent local final review, real task and known limits](docs/128-independent-reasoning-acceptance.md)
+- [Bounded local Python repair-to-review submission and failed trials](docs/140-bounded-python-review-submission.md)
+- [Real observer repair, source-page preservation and read-only run observation](docs/141-observer-repair-and-python-followups.md)
+- [Durable budget stops and one-call source-authoring trials](docs/142-budget-stops-and-typed-test-authoring.md)
+- [Governed file renames, binary fingerprints and uncertainty handling](docs/143-governed-file-renames.md)
+- [Evidence-triggered experiment queue and rejected decomposition trial](docs/144-evidence-triggered-experiments.md)
+- [Independent Rust experiment results and zero-inference candidate checks](docs/145-independent-experiment-results.md)
+- [Conditional follow-up trials, verified feedback delivery and unchanged-source stops](docs/146-conditional-experiment-continuation.md)
+- [Focused source context, measured failures and reviewed Rust/Python repairs](docs/147-focused-author-context-and-reviewed-repairs.md)
+- [Active CEO/cache-first architecture refactor: implemented path and full remaining scope](docs/148-ceo-cache-first-architecture.md)
 - [CEO-to-factory handoff and current execution limits](docs/127-guided-factory-handoff.md)
 - [Read-only factory preview](docs/115-company-factory-preview.md) and [reasoning preparation](docs/118-factory-reasoning-preparation.md)
-- [All 15 owned native MCP recipes and exact schemas](docs/121-owned-mcp-cookbook.md)
+- [All 16 owned native MCP recipes and exact schemas](docs/121-owned-mcp-cookbook.md)
 - [Owned MCP transports, native tools and governance](mcp/README.md)
 - [MCP basement and local CEO workflow](docs/39-mcp-basement-and-local-ceo.md)
 - [Training evaluation, reviewed promotion and oversight](docs/16-training-room-and-ceo.md)
@@ -87,6 +101,8 @@ The implementation references the publisher's public [chapter 4 preview of *AI A
 The native cookbook covers the current registry; legacy broker tools are a separate path. The labeled real-task replay is available. The broader capability benchmark and release asset/dependency review remain in progress. Use exact tool descriptors and current grants; the building's rooms visualize permissions, while native policy enforces them.
 
 ## Check changes locally
+
+For the bounded offline execution baseline and architecture map, see [local execution checks and backlog](docs/162-local-execution-baseline.md). Run `python3 scripts/local_evaluate.py` to build current binaries and check caching, workflows, native MCP lifecycle and building screens with explicit mock workers. This writes private measurement/log evidence without loading models or using paid inference. Repository development skills are canonical in `.agents/skills`; run `node scripts/repo-skills.mjs` to check discovery links.
 
 With the documented dependencies already installed:
 

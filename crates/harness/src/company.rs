@@ -37,6 +37,31 @@ pub fn directory(root: &Path, company: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// Owner-authenticated observation without schema/archive/index maintenance.
+/// Existing writer connections remain responsible for normal initialization.
+pub(crate) fn connect_readonly(root: &Path, company: &str, owner: &str) -> Result<Connection> {
+    // The trusted workspace may itself use an OS alias (e.g. macOS /var).
+    // Match the existing read-only catalog boundary, then reject symlinks
+    // inside the company path and at the final SQLite open.
+    let file = directory(&root.canonicalize()?, company)?.join("brain.sqlite3");
+    let meta = std::fs::symlink_metadata(&file).context("company is not registered")?;
+    anyhow::ensure!(
+        meta.is_file() && !meta.is_symlink(),
+        "company database rejected"
+    );
+    let db = Connection::open_with_flags(
+        file,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY
+            | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX
+            | rusqlite::OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )?;
+    db.busy_timeout(std::time::Duration::from_secs(5))?;
+    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;")?;
+    let existing: String = db.query_row("SELECT owner FROM company LIMIT 1", [], |r| r.get(0))?;
+    anyhow::ensure!(existing == owner, "company is unavailable to this identity");
+    Ok(db)
+}
+
 pub(crate) fn connect(root: &Path, company: &str, owner: &str, create: bool) -> Result<Connection> {
     let path = directory(root, company)?;
     if !create && !path.join("brain.sqlite3").is_file() {
@@ -69,6 +94,7 @@ pub(crate) fn connect(root: &Path, company: &str, owner: &str, create: bool) -> 
         CREATE TABLE IF NOT EXISTS jobs(run_id TEXT PRIMARY KEY, intake TEXT NOT NULL, digest TEXT NOT NULL, approval TEXT, state TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, run_id TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS capabilities(id TEXT PRIMARY KEY, manifest TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'quarantined');
+        CREATE TABLE IF NOT EXISTS owned_component_registrations(component_id TEXT PRIMARY KEY, package_sha256 TEXT NOT NULL, source_sha256 TEXT NOT NULL, api_sha256 TEXT NOT NULL, tests_sha256 TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, registered INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS training(id TEXT PRIMARY KEY, manifest TEXT NOT NULL, state TEXT NOT NULL, review TEXT);
         CREATE TABLE IF NOT EXISTS milestones(id TEXT NOT NULL,run_id TEXT NOT NULL,title TEXT NOT NULL,agent TEXT NOT NULL,due_ms INTEGER,state TEXT NOT NULL,evidence TEXT NOT NULL,PRIMARY KEY(run_id,id));
         CREATE TABLE IF NOT EXISTS meetings(id TEXT PRIMARY KEY,run_id TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL);
@@ -100,7 +126,7 @@ pub(crate) fn connect(root: &Path, company: &str, owner: &str, create: bool) -> 
     Ok(db)
 }
 
-fn audit(db: &Connection, run: &str, kind: &str, body: Value) -> Result<()> {
+pub(crate) fn audit(db: &Connection, run: &str, kind: &str, body: Value) -> Result<()> {
     db.execute(
         "INSERT INTO audit(run_id,kind,body,created) VALUES (?1,?2,?3,?4)",
         params![run, kind, body.to_string(), crate::now_ms() as i64],
@@ -222,8 +248,34 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                 );
                 frozen_intake["ceo_planning_revision"] = planning["revision"].clone();
                 frozen_intake["ceo_planning_mode"] = planning["planning_mode"].clone();
+                if !planning["task_request"].is_null() {
+                    let request: gents_local_mcp::task_engine::contracts::TaskRequest =
+                        serde_json::from_value(planning["task_request"].clone())?;
+                    request.validate()?;
+                    let request = serde_json::to_value(request)?;
+                    let hash = gents_local_mcp::digest(&serde_json::to_vec(&request)?);
+                    anyhow::ensure!(
+                        frozen_intake["ceo_task_request"].is_null()
+                            || frozen_intake["ceo_task_request"] == request,
+                        "supplied task request differs from the retained owner request"
+                    );
+                    anyhow::ensure!(
+                        frozen_intake["ceo_task_request_sha256"].is_null()
+                            || frozen_intake["ceo_task_request_sha256"] == hash,
+                        "supplied task request digest differs from retained owner request"
+                    );
+                    frozen_intake["ceo_task_request"] = request;
+                    frozen_intake["ceo_task_request_sha256"] = json!(hash);
+                } else {
+                    anyhow::ensure!(
+                        frozen_intake["ceo_task_request"].is_null()
+                            && frozen_intake["ceo_task_request_sha256"].is_null(),
+                        "legacy conversation has no typed owner request to freeze"
+                    );
+                }
                 let proposal = &planning["proposal"];
                 let stages = crate::ceo_team::parse(proposal)?;
+                crate::ceo_team::validate_tool_ceiling(&stages, &planning["planning_constraints"])?;
                 let proposed_bindings =
                     crate::ceo_contracts::compile_for_session(proposal, &planning)?;
                 if frozen_intake["artifact_bindings"].is_null() {
@@ -239,6 +291,18 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                     &mut frozen_intake,
                 )?;
                 for stage in &stages {
+                    if stage.tools.iter().any(|tool| tool == "dotnet_api_check") {
+                        anyhow::ensure!(frozen_intake["dotnet_check_contracts"].as_array().is_some_and(|contracts|contracts.iter().any(|contract|contract["actor"]==stage.actor && contract["api"].is_object())),"CEO-selected API execution requires an owner-frozen API contract for its assigned actor");
+                    }
+                    if stage.tools.iter().any(|tool| tool == "angular_check") {
+                        anyhow::ensure!(frozen_intake["angular_check_contracts"].as_array().is_some_and(|contracts|contracts.iter().any(|c|c["actor"]==stage.actor)),"CEO-selected Angular execution requires owner-frozen Angular contract for its assigned actor");
+                    }
+                    if stage.tools.iter().any(|tool| tool == "dotnet_check") {
+                        anyhow::ensure!(frozen_intake["dotnet_check_contracts"].as_array().is_some_and(|checks|checks.iter().any(|check|check["actor"]==stage.actor)),"CEO-selected dotnet_check requires owner-frozen build contracts for its assigned actor before intake");
+                    }
+                    if stage.tools.iter().any(|tool| tool == "python_check") {
+                        anyhow::ensure!(frozen_intake["python_check_contracts"].as_array().is_some_and(|checks|checks.iter().any(|check|check["actor"]==stage.actor)),"CEO-selected python_check requires owner-frozen diagnostic contracts for its assigned actor before intake");
+                    }
                     if stage.tools.iter().any(|tool| tool == "rust_verify") {
                         anyhow::ensure!(frozen_intake["required_rust_checks"].as_array().is_some_and(|checks|checks.iter().any(|check|check["actor"]==stage.actor)),"CEO-selected rust_verify requires owner-frozen required_rust_checks for its assigned actor before intake");
                     }
@@ -303,6 +367,11 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                         && frozen_intake["ceo_owned_invocations"].is_null(),
                     "CEO plan or source attachments require a retained planning session"
                 );
+                anyhow::ensure!(
+                    frozen_intake["ceo_task_request"].is_null()
+                        && frozen_intake["ceo_task_request_sha256"].is_null(),
+                    "typed CEO task provenance requires a retained planning session"
+                );
             }
             crate::company_factory::preparation::validate_frozen(&frozen_intake)?;
             crate::company_factory::guided::validate_frozen(&frozen_intake)?;
@@ -314,6 +383,8 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
             }
             let intake = &frozen_intake;
             gents_local_mcp::completion::validate(intake)?;
+            crate::inference_budget::validate(intake)?;
+            crate::python_review_submission::validate(intake)?;
             let bindings = gents_local_mcp::artifact_bindings::parse(intake)?;
             if !bindings.is_empty()
                 || intake["ceo_plan"]["planning_constraints"]["separate_source_writers"] == true
@@ -668,7 +739,10 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
             let expected = input["expected_revision"]
                 .as_u64()
                 .context("expected_revision required")?;
-            let tx = db.transaction()?;
+            // Acquire the writer before reading the source epoch/intake. A
+            // deferred WAL read snapshot cannot safely upgrade after a native
+            // queue/checkpoint commits on another connection.
+            let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
             let encoded: Option<String> = tx
                 .query_row("SELECT intake FROM jobs WHERE run_id=?1", [run], |r| {
                     r.get(0)
@@ -979,7 +1053,7 @@ pub fn resume(
         owner,
         run,
         task,
-        &["cancelled", "failed", "interrupted"],
+        &["cancelled", "failed", "interrupted", "suspended"],
     )
 }
 
@@ -1363,7 +1437,6 @@ fn capture_snapshot(
     policy: u64,
     now: u64,
 ) -> Result<Value> {
-    use crate::memory::SnapshotRepository;
     let SnapshotScope {
         company,
         run,
@@ -1397,7 +1470,6 @@ pub fn memory_context(
     agent: &str,
     query: &str,
 ) -> Result<Value> {
-    use crate::memory::SnapshotRepository;
     let mut db = connect(root, company, owner, false)?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let policy = crate::governance::load(&tx, &run.to_string())?
@@ -1443,7 +1515,6 @@ pub fn flush_memory(
     runs: &[Uuid],
     now: u64,
 ) -> Result<MemoryFlush> {
-    use crate::memory::SnapshotRepository;
     let mut db = connect(root, company, owner, false)?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let clock = crate::memory::clock(&tx)?;
@@ -1842,6 +1913,20 @@ mod tests {
         (root, run)
     }
     #[test]
+    fn suspended_job_requires_explicit_owner_resume_of_the_original_contract() {
+        let (root, run) = archived_fixture("suspended");
+        let task = "Synthetic archive fixture";
+        assert!(resume_interrupted(&root, "one", "alice", run, task).is_err());
+        assert!(resume(&root, "one", "bob", run, task).is_err());
+        assert!(resume(&root, "one", "alice", run, "Changed objective").is_err());
+        assert_eq!(
+            resume(&root, "one", "alice", run, task).unwrap(),
+            vec!["Retain governed context"]
+        );
+        assert!(resume(&root, "one", "alice", run, task).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
     fn unqualified_submission_is_passive_and_cannot_be_finished_as_accepted_memory() {
         let (root, run) = archived_fixture("candidate_submitted");
         let db = connect(&root, "one", "alice", false).unwrap();
@@ -1967,7 +2052,6 @@ mod tests {
     }
     #[test]
     fn snapshot_cache_revocation_is_immediate_and_raw_records_are_retained() {
-        use crate::memory::SnapshotRepository;
         let root = std::env::temp_dir().join(format!("gents-memory-{}", Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let run = Uuid::new_v4();
@@ -2053,7 +2137,6 @@ mod tests {
 
     #[test]
     fn snapshot_debounce_flush_is_durable_and_does_not_delete_original_context() {
-        use crate::memory::SnapshotRepository;
         let root = std::env::temp_dir().join(format!("gents-debounce-{}", Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let run = Uuid::new_v4();

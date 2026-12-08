@@ -31,12 +31,8 @@ struct Manifest {
     id: String,
     executables: BTreeMap<String, Executable>,
 }
-fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use crate::service::integrity::is_sha256 as hash;
+
 #[cfg(unix)]
 fn owned(meta: &Metadata, directory: bool, sealed: bool) -> Result<()> {
     use std::os::unix::fs::MetadataExt;

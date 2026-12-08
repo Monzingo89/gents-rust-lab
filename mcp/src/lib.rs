@@ -1,4 +1,7 @@
 //! Local-only, process-bound MCP tools. Transport does not create authority.
+#[cfg(test)]
+extern crate self as gents_local_mcp;
+pub mod angular_check;
 pub mod artifact_bindings;
 pub mod audio;
 pub mod authority;
@@ -8,35 +11,55 @@ pub mod completion;
 pub mod component_api;
 pub mod contract_execution;
 pub mod contracts;
+pub mod cosmos_check;
 pub mod functions;
 pub mod governance;
 pub mod host_memory;
+pub mod item_research;
 pub mod media;
 pub mod owned_components;
 pub mod owned_recipes;
 mod owner_inputs;
+#[cfg(test)]
+#[path = "../tests/support/mod.rs"]
+mod test_support;
 
 /// Exact declaration match for host context views. This pure metadata query
 /// does not inspect aliases, grant access or replace the native write guard.
 pub fn frozen_input_path(intake: &serde_json::Value, path: &str) -> bool {
     owner_inputs::protected(intake, path)
 }
+pub mod dotnet_check;
 pub mod packet_budget;
+pub mod proposal_feedback;
 pub mod proposals;
 pub mod protocol;
+pub mod public_capture;
+pub mod python_check;
+mod python_custody;
+mod registry_angular;
+mod registry_dotnet;
+mod registry_public_capture;
+pub mod repository;
 mod runtime_bundle;
 pub mod rust_verification;
 pub mod safety;
+pub mod service;
 pub mod skills;
+mod strict_json;
+pub mod task_engine;
+mod transcript;
+pub mod transcription;
 pub mod transports;
+pub mod vision_profiles;
 pub mod workspace;
 pub mod workspace_path;
 
 use anyhow::{bail, Context, Result};
-use rusqlite::{params, Connection, TransactionBehavior};
+use rusqlite::{Connection, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
+pub use service::integrity::digest;
 use std::{collections::BTreeMap, path::PathBuf};
 use uuid::Uuid;
 
@@ -46,7 +69,8 @@ pub enum Phase {
     Planner,
     Worker,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Scope {
     pub company: String,
     pub owner: String,
@@ -75,9 +99,6 @@ impl Scope {
         Ok(())
     }
 }
-pub fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
 pub fn now_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -89,12 +110,26 @@ pub fn now_ms() -> u64 {
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct RuntimeRequirements {
     pub installed_rustc: bool,
+    pub installed_python: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub installed_dotnet: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub installed_angular: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub installed_public_browser: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub exclusive_local_model: bool,
     pub call_timeout_seconds: u64,
 }
 impl Default for RuntimeRequirements {
     fn default() -> Self {
         Self {
             installed_rustc: false,
+            installed_python: false,
+            installed_dotnet: false,
+            installed_angular: false,
+            installed_public_browser: false,
+            exclusive_local_model: false,
             call_timeout_seconds: 10,
         }
     }
@@ -103,9 +138,17 @@ impl RuntimeRequirements {
     pub const fn isolated_rust() -> Self {
         Self {
             installed_rustc: true,
+            installed_python: false,
+            installed_dotnet: false,
+            installed_angular: false,
+            installed_public_browser: false,
+            exclusive_local_model: false,
             call_timeout_seconds: 110,
         }
     }
+}
+fn is_false(value: &bool) -> bool {
+    !value
 }
 /// Implementations receive neither network credentials nor an arbitrary shell.
 pub trait Tool: Send + Sync {
@@ -174,6 +217,8 @@ pub struct ToolContext<'a> {
 }
 pub struct Registry {
     tools: BTreeMap<&'static str, Box<dyn Tool>>,
+    audit: std::sync::Arc<dyn service::audit::AuditSink>,
+    persistence: repository::Engine,
 }
 impl Default for Registry {
     fn default() -> Self {
@@ -253,11 +298,9 @@ impl Registry {
         }
         context.policy.authorize(&context.scope.actor, name, args)?;
         let pinned_file = !self.file_inputs(name, args).is_empty()
-            && args["expected_sha256"].as_str().is_some_and(|s| {
-                s.len() == 64
-                    && s.bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            });
+            && args["expected_sha256"]
+                .as_str()
+                .is_some_and(crate::service::integrity::is_sha256);
         if tool.deterministic() || pinned_file {
             return Ok(true);
         }
@@ -336,11 +379,30 @@ impl Registry {
             .runtime_requirements())
     }
     pub fn new() -> Self {
+        let persistence = repository::Engine::default();
+        Self::with_audit_and_repository(
+            std::sync::Arc::new(service::audit::SqliteAudit::with_repository(
+                persistence.clone(),
+            )),
+            persistence,
+        )
+    }
+    pub fn with_audit(audit: std::sync::Arc<dyn service::audit::AuditSink>) -> Self {
+        Self::with_audit_and_repository(audit, repository::Engine::default())
+    }
+    pub fn with_audit_and_repository(
+        audit: std::sync::Arc<dyn service::audit::AuditSink>,
+        persistence: repository::Engine,
+    ) -> Self {
         let mut tools: BTreeMap<&'static str, Box<dyn Tool>> = BTreeMap::new();
-        for tool in functions::builtins() {
+        for tool in functions::builtins_with_repository(&persistence) {
             assert!(tools.insert(tool.name(), tool).is_none());
         }
-        Self { tools }
+        Self {
+            tools,
+            audit,
+            persistence,
+        }
     }
     pub fn list(&self, authority: &dyn authority::Authority, scope: &Scope) -> Result<Value> {
         let mut db = authority.open(scope)?;
@@ -374,7 +436,14 @@ impl Registry {
                         continue;
                     }
                 }
-                list.push(json!({"name":tool.name(),"description":tool.description(),"inputSchema":schema,"annotations":{"readOnlyHint":tool.read_only(),"openWorldHint":false,"destructiveHint":!tool.read_only()}}));
+                let mut definition = json!({"name":tool.name(),"description":tool.description(),"inputSchema":schema,"annotations":{"readOnlyHint":tool.read_only(),"openWorldHint":false,"destructiveHint":!tool.read_only()}});
+                if let Some(output) = tool
+                    .result_schema(None)
+                    .filter(|_| functions::is_task_capability(tool.name()))
+                {
+                    definition["outputSchema"] = json!({"type":"object","additionalProperties":false,"required":["value","receipt"],"properties":{"value":output,"receipt":{"type":"object","required":["actor","phase","tool","arguments_sha256","result_sha256","policy_revision","provider_cost_usd","status"],"properties":{"actor":{"type":"string"},"phase":{"type":"string"},"tool":{"type":"string"},"arguments_sha256":{"type":"string"},"result_sha256":{"type":"string"},"policy_revision":{"type":"integer"},"provider_cost_usd":{"const":0},"status":{"const":"completed"}}}}});
+                }
+                list.push(definition);
             }
         }
         tx.commit()?;
@@ -387,6 +456,28 @@ impl Registry {
         name: &str,
         arguments: Value,
     ) -> Result<Value> {
+        if name == "image_asset" && arguments["op"] == "crop" {
+            return self.call_image_crop(authority, scope, arguments);
+        }
+        if matches!(name, "public_capture" | "public_media") {
+            return self.call_public_capture(authority, scope, name, arguments);
+        }
+        if name == "audio_transcribe" {
+            return self.call_transcription(authority, scope, arguments);
+        }
+        if name == "angular_check" {
+            return self.call_angular(authority, scope, name, arguments);
+        }
+        if matches!(name, "dotnet_check" | "dotnet_api_check") {
+            return self.call_dotnet(authority, scope, name, arguments);
+        }
+        let sdk_authority = matches!(name, "get_task_status" | "cancel_task")
+            .then(|| crate::angular_check::ReceiptAuthority::for_scope(authority, scope));
+        let authority: &dyn authority::Authority = if let Some(adapter) = &sdk_authority {
+            adapter
+        } else {
+            authority
+        };
         let mut db = authority.open(scope)?;
         // Immediate transaction fences policy changes and native memory writes
         // across processes. A revoked tool cannot commit against an old epoch.
@@ -420,7 +511,7 @@ impl Registry {
                     bail!("mutating tools require an approved active job");
                 }
             }
-            if name == "files" && arguments["op"] == "write" {
+            if name == "files" && matches!(arguments["op"].as_str(), Some("write" | "rename")) {
                 let encoded: String = tx.query_row(
                     "SELECT intake FROM jobs WHERE run_id=?1",
                     [scope.run.to_string()],
@@ -432,11 +523,28 @@ impl Registry {
                     !owner_inputs::write_protected(&authority.workspace(scope)?, &intake, path)?,
                     "frozen owner input files cannot be overwritten by agents"
                 );
+                if arguments["op"] == "rename" {
+                    let destination = arguments["destination"]
+                        .as_str()
+                        .context("rename destination required")?;
+                    anyhow::ensure!(
+                        !owner_inputs::write_protected(
+                            &authority.workspace(scope)?,
+                            &intake,
+                            destination
+                        )?,
+                        "frozen owner input files cannot be rename destinations"
+                    );
+                }
                 if arguments.get("expected_sha256").is_some() {
                     policy.authorize(&scope.actor, "files", &json!({"op":"read","path":path}))?;
                 }
             }
-            for field in tool.file_output_fields() {
+            for field in tool
+                .file_output_fields()
+                .iter()
+                .filter(|_| !tool.read_only_call(&arguments))
+            {
                 let path = arguments[*field].as_str().context("output path required")?;
                 let encoded: String = tx.query_row(
                     "SELECT intake FROM jobs WHERE run_id=?1",
@@ -462,8 +570,26 @@ impl Registry {
             if let Some(schema) = tool.result_schema(Some(&arguments)) {
                 contracts::validate_value(&schema, &result, "native_result")?;
             }
-            artifact_bindings::capture(&tx, scope, name, &arguments, &result, policy.revision)?;
-            rust_verification::capture_readback(
+            artifact_bindings::capture_with_repository(
+                &self.persistence,
+                &tx,
+                scope,
+                name,
+                &arguments,
+                &result,
+                policy.revision,
+            )?;
+            rust_verification::capture_readback_with_repository(
+                &self.persistence,
+                &tx,
+                scope,
+                name,
+                &arguments,
+                &result,
+                policy.revision,
+            )?;
+            python_custody::capture(
+                &self.persistence,
                 &tx,
                 scope,
                 name,
@@ -475,12 +601,17 @@ impl Registry {
         })();
         match outcome {
             Ok((result, revision)) => {
-                let mut receipt = json!({"actor":scope.actor,"phase":scope.phase,"tool":name,"arguments_sha256":arguments_sha,"result_sha256":digest(&serde_json::to_vec(&result)?),"policy_revision":revision,"provider_cost_usd":0,"status":"completed"});
-                if contract_enforced {
-                    receipt["contract_enforced"] = json!(true);
-                }
+                let receipt = service::rpc::native_receipt(
+                    scope,
+                    name,
+                    &arguments_sha,
+                    &result,
+                    revision,
+                    contract_enforced,
+                )?;
                 let recorded = (|| -> Result<()> {
-                    tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'mcp_tool_call',?2,?3)",params![scope.run.to_string(),receipt.to_string(),now_ms() as i64])?;
+                    self.audit
+                        .record(&tx, scope.run, "mcp_tool_call", &receipt)?;
                     tx.commit()?;
                     Ok(())
                 })();
@@ -489,8 +620,12 @@ impl Registry {
                         // The filesystem cannot be rolled back with SQLite.
                         // This separate uncertainty record is best-effort if
                         // the database itself is unavailable; never claim success.
-                        let _=db.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'mcp_tool_effect_uncertain',?2,?3)",params![scope.run.to_string(),json!({"actor":scope.actor,"phase":scope.phase,"tool":name,"arguments_sha256":arguments_sha,"status":"effect_uncertain","reason":"audit_commit_failed","payload_logged":false}).to_string(),now_ms() as i64]);
-                        return Err(error.context("External write completed but its audit receipt failed; inspect the workspace path and hash before retrying"));
+                        let _=self.audit.record(&db, scope.run, "mcp_tool_effect_uncertain", &json!({"actor":scope.actor,"phase":scope.phase,"tool":name,"arguments_sha256":arguments_sha,"status":"effect_uncertain","reason":"audit_commit_failed","payload_logged":false}));
+                        return Err(service::failure::external_write(
+                            error,
+                            name == "files" && arguments["op"] == "rename",
+                            true,
+                        ));
                     }
                     return Err(error);
                 }
@@ -498,14 +633,16 @@ impl Registry {
             }
             Err(error) => {
                 tx.rollback()?;
-                let status = if external_effect_started {
-                    "effect_uncertain"
-                } else {
-                    "rejected"
-                };
-                db.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,?2,?3,?4)",params![scope.run.to_string(),if external_effect_started{"mcp_tool_effect_uncertain"}else{"mcp_tool_rejected"},json!({"actor":scope.actor,"phase":scope.phase,"tool":if self.contains(name){name}else{"unregistered"},"tool_name_sha256":digest(name.as_bytes()),"arguments_sha256":arguments_sha,"status":status,"payload_logged":false}).to_string(),now_ms() as i64])?;
+                let failure =
+                    service::failure::CallFailure::after_dispatch(external_effect_started);
+                let status = failure.status();
+                self.audit.record(&db, scope.run, failure.audit_kind(), &json!({"actor":scope.actor,"phase":scope.phase,"tool":if self.contains(name){name}else{"unregistered"},"tool_name_sha256":digest(name.as_bytes()),"arguments_sha256":arguments_sha,"status":status,"payload_logged":false}))?;
                 if external_effect_started {
-                    Err(error.context("External write was not proven absent; inspect the workspace path and hash before retrying"))
+                    Err(service::failure::external_write(
+                        error,
+                        name == "files" && arguments["op"] == "rename",
+                        false,
+                    ))
                 } else {
                     Err(error)
                 }
