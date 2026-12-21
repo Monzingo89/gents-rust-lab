@@ -115,6 +115,7 @@ $('page-mcp').querySelector('.systems-grid').after(mcpFloor);
 async function loadMcpCatalog(){
  try{
   const catalog=await api('/api/mcp/catalog');
+  $('mcp-transport').textContent=Array.isArray(catalog.transports)?catalog.transports.map(String).join(' · '):'Unavailable';
   $('mcp-state').textContent=`${catalog.server} · ${catalog.protocol_version} · ${catalog.tools.length} functions · transports: ${catalog.transports.join(' / ')} · harness: ${catalog.harness_transport} · local tools have zero provider charges`;
   $('mcp-functions').replaceChildren(...catalog.tools.map(tool=>{
    const details=document.createElement('details'),summary=document.createElement('summary'),description=document.createElement('p'),boundary=document.createElement('p'),schema=document.createElement('pre');
@@ -268,7 +269,7 @@ $('connect').onclick=async()=>{
   $('company-name').textContent=(companyState?.name||config.company_name||'The Gents Office Co.').toUpperCase();$('status').textContent=`Connected · ${config.auth} · ${config.organization?.roles?.length||config.agents.length} role types`;
   if($('providers'))$('providers').textContent=[...new Set(config.agents.flatMap(a=>[a.planner_provider,a.worker_provider]).concat(config.judges?[config.judges.router_provider,config.judges.completion_provider]:[]).concat(config.catalog_providers||[]))].join(', ');
   if(config.poc){$('task').value=config.poc.task;$('task').readOnly=true;$('dod').value=config.poc.criteria.join('\n');$('dod').readOnly=true;$('required').disabled=true;$('forbidden').disabled=true;$('consent').checked=true;$('consent').disabled=true;$('consent-text').textContent='All inference stays on this Mac; no cloud provider is used.';}
-  sprites=config.agents.flatMap((a,i)=>['planner','worker'].map((role,j)=>({id:a.id,role,color:colors[i%colors.length],x:5.25+i*1.2,y:5.35+j*.85,tx:5.25+i*1.2,ty:5.35+j*.85,waiting:false,index:i,hit:null})));
+  sprites=config.agents.flatMap((a,i)=>(a.id.toLowerCase()==='cto'?['router']:['planner','worker']).map((role,j)=>({id:a.id,role,color:colors[i%colors.length],x:5.25+i*1.2,y:5.35+j*.85,tx:5.25+i*1.2,ty:5.35+j*.85,waiting:false,index:i,hit:null})));
   const homes=[[1.5,3.8],[3.7,3.7],[1.9,10.8],[4.2,10.5],[3,7.8],[9,10.7]];
   for(const sprite of sprites){const home=homes[sprite.index%homes.length];sprite.x=sprite.tx=home[0]+(sprite.role==='worker'?.6:0);sprite.y=sprite.ty=home[1]+(sprite.role==='worker'?.45:0);}
   if(config.company_mode&&config.company_tools&&!config.judges&&!config.poc)sprites.push({id:'Independent Reviewer',role:'judge',color:'#a9b8ff',x:6,y:6.7,tx:10,ty:9,waiting:false,index:0,hit:null});
@@ -286,7 +287,7 @@ $('login').onclick=async()=>{try{if(working||ceoBusy)throw new Error('Finish the
 function showTaskSummary(title,text,{answer='',building=false}={}){
  $('task-summary').hidden=false;$('task-route').textContent=title;
  if($('task-summary-text').textContent!==text)$('task-summary-text').textContent=text;
- const rendered=safeAnswer(answer);$('direct-answer').textContent=rendered;$('direct-answer').hidden=!rendered;
+ const rendered=safeAnswer(answer);if($('direct-answer').textContent!==rendered)$('direct-answer').textContent=rendered;$('direct-answer').hidden=!rendered;
  $('go-building').hidden=!building;
 }
 function offerPlan(prompt,criteria,reason='Review a local team plan before any work is authorized.'){
@@ -528,6 +529,7 @@ function updateSpriteActivity(){
   sprite.busy=backendOnline&&working&&!attention&&!!latest&&(['loading','tool_started','context_retrieved'].includes(latest.kind)||latest.kind==='call_started'&&!resolved.has(latest.call_id));
   sprite.activity=latest?.kind==='loading'?'Loading local model':latest?.kind==='context_retrieved'?'Reading handoff context':latest?.kind==='call_started'?(sprite.role==='admin'?'Reviewing the next action':sprite.role==='planner'?'Planning the next step':'Working on the mission'):latest?.kind==='tool_started'?(()=>{try{return JSON.parse(latest.message).action.replaceAll('_',' ');}catch{return 'Running a tool';}})():'';
   if(sprite.busy&&latest){const home=rooms[latest.room]||rooms.operations;sprite.tx=home[0]+(sprite.role==='planner'?-.35:.25);sprite.ty=home[1]+(sprite.index%3)*.32;}
+  if(sprite.id==='Research Gent'&&backendOnline){sprite.busy=officeTelemetry.available&&['running','researching'].includes(officeTelemetry.research?.phase);sprite.activity=sprite.busy?'Reviewing local evidence':'';}
   if(sprite.id==='Training Gent'&&backendOnline){sprite.busy=(companyState?.training||[]).some(j=>j.state==='running');sprite.activity=sprite.busy?'Training local adapter':'';}
  }
 }
@@ -610,7 +612,7 @@ function customDashboard(screen){
    const stage=taskMilestone({events,working,status:runStatus,research:officeTelemetry.research});
    const recorded=[...events].reverse().find(e=>e.kind==='completion_review');let score=null;try{score=JSON.parse(recorded?.message);}catch{}
    const threshold=Number.isFinite(score?.criteria_score_percent)?`<p>Judge checklist: ${esc(score.criteria_score_percent)}%${Number.isFinite(score.minimum_score_percent)?` · target ${esc(score.minimum_score_percent)}%`:''}. Not a measure of general accuracy.</p>`:'';
-   return `${intro}<strong>${esc(stage.label)}</strong>${stage.value==null?'':`<progress value="${stage.value}" max="100" aria-label="Estimated stage progress"></progress><p>${stage.value}% · stage estimate</p>`}<p>${esc(stage.detail)}</p>${threshold}<h4>Recent observable actions</h4>${events.length?`<ul>${activityRows().slice(0,8).map(e=>`<li>${esc(gentName(e.agent))} · ${esc(friendlyKind(e.kind))}</li>`).join('')}</ul>`:'<p>No task actions recorded.</p>'}`;
+   return `${intro}<strong>${esc(stage.label)}</strong>${stage.value==null?'':`<progress value="${stage.value}" max="100" aria-label="Estimated stage progress"></progress><p>${stage.value}% · stage estimate</p>`}<p>${esc(stage.detail)}</p>${threshold}${stage.label==='Idle research'&&officeTelemetry.research?.latest_note?.recommendation?`<h4>Latest research note</h4><p>${esc(safeAnswer(officeTelemetry.research.latest_note.recommendation).slice(0,500))}</p>`:''}<h4>Recent observable actions</h4>${events.length?`<ul>${activityRows().slice(0,8).map(e=>`<li>${esc(gentName(e.agent))} · ${esc(friendlyKind(e.kind))}</li>`).join('')}</ul>`:'<p>No task actions recorded.</p>'}`;
   }
   case 'team':{
    const roles=config?.organization?.roles;
@@ -643,7 +645,7 @@ function renderDashboard(){
 async function refreshOfficeTelemetry(){
  if(!config||officePollBusy||document.hidden)return;
  officePollBusy=true;
- try{const [office,extra]=await Promise.allSettled([api('/api/office/activity'),api('/api/local/observatory')]);officeTelemetry=office.status==='fulfilled'?office.value:{available:false};observatory=extra.status==='fulfilled'?extra.value:null;canvas.dataset.telemetryAt=String(officeTelemetry.sampled_at_ms||0);if(selectedDashboard&&!['team','calendar','benchmarks','docs'].includes(selectedDashboard.kind))renderDashboard();if(tourMode)updateSignal();}
+ try{const [office,extra]=await Promise.allSettled([api('/api/office/activity'),api('/api/local/observatory')]);officeTelemetry=office.status==='fulfilled'?office.value:{available:false};observatory=extra.status==='fulfilled'?extra.value:null;updateSpriteActivity();canvas.dataset.telemetryAt=String(officeTelemetry.sampled_at_ms||0);if(selectedDashboard&&!['team','calendar','benchmarks','docs'].includes(selectedDashboard.kind))renderDashboard();if(tourMode)updateSignal();}
  catch{officeTelemetry={...officeTelemetry,available:false};if(selectedDashboard)renderDashboard();}
  finally{officePollBusy=false;}
 }

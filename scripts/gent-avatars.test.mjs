@@ -34,22 +34,22 @@ test('sprite selection follows visible alpha, not the transparent rectangular co
  assert.equal(spriteContains(hit,50,35),false);
  assert.equal(spriteContains(hit,9,35),false);
 });
-test('renderer separates the eleven-level cutaway, purpose floors and combined recharge gallery',()=>{
+test('renderer keeps busy and idle Gents visible in their default rooms',()=>{
  const crew=[{id:'Engineer Gent',role:'worker',busy:true,activity:'Working on mission'},{id:'CEO',role:'oversight',busy:false}],calls=[];
  const ctx=new Proxy({canvas:{width:1600,height:1480},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),fillText:value=>calls.push(value),drawImage:(...args)=>calls.push(args)}, {get:(t,p)=>p in t?t[p]:()=>{}});
  const frames=new Map(characters.map(c=>[c.id,{image:c.id,x:0,y:0,w:100,h:180}]));
  const stats=renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:frames});
  assert.deepEqual(stats,{active:1,resting:1,unassigned:0});
- assert.equal(ctx.canvas.floorHits.length,12);assert.equal(ctx.canvas.gentLayout.length,0);assert.equal(ctx.canvas.height,facadeTop+facadeHeight+105);
+ assert.equal(ctx.canvas.floorHits.length,13);assert.equal(ctx.canvas.gentLayout.length,2);assert.equal(ctx.canvas.height,facadeTop+facadeHeight+105);
  assert.equal(ctx.canvas.facadeMode,'open-cutaway');
  assert.ok(calls.includes('OPEN CUTAWAY  /  LIVE FLOOR ACTIVITY'));
  calls.length=0;renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:frames,filter:'6',time:2000});
  assert.equal(ctx.canvas.gentLayout.length,1);assert.equal(ctx.canvas.height,1000);assert.equal(ctx.canvas.gentLayout[0].resting,false);
- assert.ok(calls.findIndex(c=>typeof c==='string'&&c.startsWith('CODE · Working'))>calls.findIndex(c=>c==='DARK CODE ATELIER'));
+ assert.ok(calls.findIndex(c=>typeof c==='string'&&c.startsWith('Working'))>calls.findIndex(c=>c==='DARK CODE ATELIER'));
  assert.equal(calls.filter(Array.isArray).length,3,'Walking rig draws both legs and the untouched upper body');
- crew[0].busy=false;calls.length=0;renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:frames,filter:'4'});
- assert.equal(ctx.canvas.gentLayout.length,1);assert.equal(ctx.canvas.gentLayout[0].resting,true);
- assert.equal(calls.filter(Array.isArray)[0][4],Math.floor(180*.57));
+ crew[0].busy=false;calls.length=0;renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:frames,filter:'6'});
+ assert.equal(ctx.canvas.gentLayout.length,1);assert.equal(ctx.canvas.gentLayout[0].resting,false);
+ assert.equal(ctx.canvas.gentLayout[0].state,'seated');
 });
 test('model aliases share the same character across roles, display names and quantizations',()=>{
  for(const alias of ['Qwen3-8B','local / Qwen3-8B Admin Judge','models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf']){
@@ -117,7 +117,7 @@ test('reserved stations, pods and room headers cannot overlap for idle, mixed or
  const runtime=JSON.parse(readFileSync(new URL('../config/company.local.json',import.meta.url),'utf8'));
  const crew=runtime.agents.flatMap(a=>['planner','worker'].map(role=>({id:a.id,role}))).concat(['CEO','Admin Judge','Operations Gent','Training Gent'].map(id=>({id,role:'special'})));
  const seats=reserveTowerSeats(crew);
- assert.equal(towerFloors.length,12);assert.equal(seats.size,crew.length);
+ assert.equal(towerFloors.length,13);assert.equal(seats.size,crew.length);
  for(const mode of ['idle','mixed','working']){
   const rects=crew.map((s,i)=>{const seat=seats.get(crewKey(s)),busy=mode==='working'||mode==='mixed'&&i%2===0;return{...busy?detailStationRect(seat):detailPodRect(seat.pod),floor:busy?seat.floor:seat.podFloor};});
   for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(rects[i].floor===rects[j].floor)assert.equal(rectsOverlap(rects[i],rects[j]),false,`${mode}: ${i} and ${j}`);
@@ -139,12 +139,14 @@ test('walking preview never changes actual model activity counts or busy state',
  const stats=renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:new Map(),filter:'6',preview:true,time:1000});
  assert.deepEqual(stats,{active:0,resting:1,unassigned:0});assert.equal(crew[0].busy,false);assert.equal(ctx.canvas.gentLayout[0].preview,true);
 });
-test('the CEO is a single moving roster agent, never a stationary desk mannequin',()=>{
+test('the CEO walks when active and stays visible in its default room when idle',()=>{
  const labels=[],crew=[{id:'CEO',role:'special',busy:false}],ctx=new Proxy({canvas:{},fillText:value=>labels.push(value),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,p)=>p in t?t[p]:()=>{}});
  renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:new Map(),filter:'10',time:1000});
  assert.equal(ctx.canvas.gentLayout.length,1);assert.equal(crew[0].sleeping,false);
  const before=crew[0].hit.x;
  renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:new Map(),filter:'10',time:2000});
+ assert.equal(crew[0].hit.x,before);
+ crew[0].busy=true;renderTower(ctx,{crew,characterFor:avatarForPosition,spriteFrames:new Map(),filter:'10',time:2100});
  assert.notEqual(crew[0].hit.x,before);
  assert.ok(!labels.some(value=>String(value).includes('CEO · ENTERPRISE ASSURANCE')));
  const code=readFileSync(new URL('../web/assets/tower-scene.js',import.meta.url),'utf8');
@@ -153,7 +155,7 @@ test('the CEO is a single moving roster agent, never a stationary desk mannequin
 test('all twelve realistic room assets have local prompts and full-resolution images',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../web/assets/rooms/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.rooms.length,12);
- for(const floor of towerFloors){
+ for(const floor of towerFloors.filter(floor=>floor.id!==12)){
   const entry=manifest.rooms.find(room=>Number(room.id)===floor.id);assert.ok(entry);assert.ok(entry.prompt.includes('NO people'));
   const png=readFileSync(new URL(`../web/assets/rooms/${entry.asset}`,import.meta.url));assert.equal(png.subarray(1,4).toString(),'PNG');const w=png.readUInt32BE(16),h=png.readUInt32BE(20);assert.ok(w*h>=1_500_000);assert.ok(w/h>1.5&&w/h<1.7);
  }
@@ -164,10 +166,10 @@ test('photo-space CEO walkways stay in front of the desk and do not overlap',()=
  assert.equal(rectsOverlap(...reservations),false);
  for(const [index,r]of reservations.entries())for(let time=0;time<10000;time+=100){const p=floorWalkPose(r,time,index);assert.ok(p.y>=870&&p.y<=880);assert.ok(p.x>=150&&p.x<=560);}
 });
-test('all eleven floors have distinct architecture and a shared deep oblique camera',()=>{
- assert.equal(new Set(Object.values(roomDesigns).map(d=>d.id)).size,12);
- assert.equal(new Set(Object.values(roomDesigns).map(d=>d.material)).size,12);
- assert.deepEqual(towerFloors.map(f=>f.name),['LOCAL EXECUTIVE','CEO','CFO','INTELLIGENCE / ARCHIVE','INTELLIGENCE / READING','ENGINEERING','OPERATIONS','RECHARGE','CONFERENCE','TESTING','LOBBY','MCP / SERVER BASEMENT']);
+test('all thirteen floors have distinct architecture and a shared deep oblique camera',()=>{
+ assert.equal(new Set(Object.values(roomDesigns).map(d=>d.id)).size,13);
+ assert.equal(new Set(Object.values(roomDesigns).map(d=>d.material)).size,13);
+ assert.deepEqual(towerFloors.map(f=>f.name),['LOCAL EXECUTIVE','CEO','CTO','CFO','INTELLIGENCE / ARCHIVE','INTELLIGENCE / READING','ENGINEERING','OPERATIONS','RECHARGE','CONFERENCE','TESTING','LOBBY','MCP / SERVER BASEMENT']);
  const a=interiorPoint(126,170),b=interiorPoint(1446,170),front=interiorPoint(126,880);
  assert.ok(b.x>a.x&&b.y<a.y&&front.x>a.x&&front.y>a.y,'Ground plane must visibly recede in both axes');
  assert.equal(interiorPoint(126,170,100).y,a.y-100,'Vertical walls and upright actors share the ground plane');

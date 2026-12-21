@@ -33,8 +33,8 @@ export function traverse(points,progress){
  return points.at(-1);
 }
 export function roomActivity(floor,seat,time,{occupants=1,reducedMotion=false}={}){
- const stations=roomStations[floor];if(!stations?.length)return null;
- const config=stations[seat%stations.length],count=Math.max(1,occupants),clock=Math.max(0,time)/1000,owner=Math.floor(clock/40)%count,phase=clock%40;
+ const stations=roomStations[floor];if(!stations?.length||seat>=stations.length)return null;
+ const config=stations[seat],count=Math.max(1,occupants),clock=Math.max(0,time)/1000,owner=Math.floor(clock/40)%count,phase=clock%40;
  const resting=reducedMotion||owner!==seat||phase>=25;
  if(resting)return {...config.chair,state:'seated',object:'chair',activity:'Seated at assigned workstation',stride:0};
  // Chair anchors are seated hips, not standing feet. Preserve head/face scale

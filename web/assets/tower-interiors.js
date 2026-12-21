@@ -194,7 +194,7 @@ function paintInterior(ctx,f){
  label(ctx,`${f.id===0?'B1':String(f.id).padStart(2,'0')} / ${f.name}`,{x:92,y:92},25,'#edf2f3');
  label(ctx,f.rooms[0].toUpperCase(),{x:92,y:118},11,style.accent,'left',700);
  label(ctx,'OPEN-FRONT / DEEP FLOOR PLATE',{x:1490,y:86},11,'#90a7b3','right');
- ({mcp:mcpBasement,codex:codexSuite,ceo:ceoOffice,cfo:cfoOffice,archive:(c,s)=>library(c,s,true),library,engineering,operations,conference,testing,lobby}[style.id]||(()=>{}))(ctx,style);
+ ({mcp:mcpBasement,codex:codexSuite,ceo:ceoOffice,cfo:cfoOffice,archive:(c,s)=>library(c,s,true),library,engineering,cto:engineering,operations,conference,testing,lobby}[style.id]||(()=>{}))(ctx,style);
  if(style.id==='recharge')label(ctx,'VISIBLE POD STATUS / SLEEPING GENTS REMAIN IDENTIFIABLE',point(785,170,179),11,style.accent,'center',700);
  // Transparent perimeter retains depth while keeping every room observable.
  polygon(ctx,[point(126,170,0),point(126,880,0),point(126,880,190),point(126,170,190)],'#bde8f006','#8ab4c244');

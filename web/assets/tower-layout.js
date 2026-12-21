@@ -91,7 +91,7 @@ export function interiorPodRect(index){
 
 export const roomDesigns={
  '0':{id:'mcp',material:'LOCAL RUST / GOVERNED FUNCTIONS / LOOPBACK',floor:'#172c30',tile:'#355054',wall:'#0a1e27',accent:'#75d5b5',desk:'#334c54',edge:'#5b8d88'},
- '12':{id:'engineering',material:'LOCAL DIAGNOSTICS / ROUTING / EVALUATION',floor:'#293744',tile:'#45586c',wall:'#15263c',accent:'#8cbaef',desk:'#344d69',edge:'#6f95bd'},
+ '12':{id:'cto',material:'LOCAL DIAGNOSTICS / ROUTING / EVALUATION',floor:'#293744',tile:'#45586c',wall:'#15263c',accent:'#8cbaef',desk:'#344d69',edge:'#6f95bd'},
  '11':{id:'codex',material:'GOLD / OBSIDIAN / QUANTUM GLASS',floor:'#604617',tile:'#98742b',wall:'#2b1d0d',accent:'#ffd868',desk:'#d7a936',edge:'#8d6820'},
  '10':{id:'ceo',material:'WALNUT / CALACATTA / LIVE ASSURANCE',floor:'#493c33',tile:'#6b5948',wall:'#182b31',accent:'#87ddca',desk:'#d8cfb9',edge:'#9b7d52'},
  '9':{id:'cfo',material:'SMOKED OAK / BRASS / TOKEN LEDGER',floor:'#403a35',tile:'#5d5248',wall:'#27292b',accent:'#d1ae73',desk:'#9e8565',edge:'#806443'},

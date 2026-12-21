@@ -55,6 +55,8 @@ try{
  await page.getByLabel('Pairing code').fill(code);await page.getByRole('button',{name:'Connect to my laptop'}).click();
  await page.getByText(/Running on SIMULATED laptop/).waitFor();
  await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Connected'));
+ assert.equal((await page.request.get(origin+'/workbench.css')).status(),200,'paired gateway serves the redesigned styles');
+ assert.ok(await page.locator('#workspace-nav').evaluate(nav=>nav.getBoundingClientRect().bottom>=innerHeight-3));
  assert.equal(await page.locator('#base').inputValue(),origin,'Phone API base must be its HTTPS origin, not localhost');
  const cookie=(await context.cookies()).find(c=>c.name==='__Host-gents_mobile');assert.ok(cookie.secure&&cookie.httpOnly);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
