@@ -26,7 +26,10 @@ def cost_total(reply):
     rows = p["rows"]
     if len(rows) != 1 or len(rows[0]) != len(cols):
         raise ValueError("no single-currency cost aggregate")
-    amount = rows[0][cols.index("Cost")]
+    amount_columns = [i for i, col in enumerate(cols) if col in {"Cost", "PreTaxCost"}]
+    if len(amount_columns) != 1:
+        raise ValueError("ambiguous cost column")
+    amount = rows[0][amount_columns[0]]
     currency = rows[0][cols.index("Currency")]
     if type(amount) not in (int, float) or not math.isfinite(amount) or not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
         raise ValueError("invalid cost aggregate")
