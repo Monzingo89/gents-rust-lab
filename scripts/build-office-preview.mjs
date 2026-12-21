@@ -10,6 +10,9 @@ const call = (bin, args, env = process.env) => {
   if(result.error || result.status !== 0) throw Error(`${bin} failed: ${result.stderr || result.error}`);
   return result.stdout.trim();
 };
+if(process.argv.includes('--vercel') && process.env.VERCEL_ENV!=='preview'){
+  throw Error('Office workbench artifact supports only Vercel Preview. Use the independently reviewed introduction packaging for production.');
+}
 await rm(out, {recursive:true, force:true});
 console.log(call('npm', ['run', 'build', '--', '--base=./', '--outDir', '../site/office-preview-dist'], {...process.env,VITE_GENTS_PUBLIC_PREVIEW:'1'}));
 const digest = call('git', ['rev-parse','HEAD']);
