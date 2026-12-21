@@ -1,5 +1,14 @@
 // Screen placement is image-space, independent of telemetry transport.
 const definitions={
+ progress:{title:'TASK PROGRESS',kind:'progress',detail:'Estimated from recorded milestones, not a time remaining forecast.'},
+ team:{title:'EMPLOYEES',kind:'team',detail:'Assigned roles and the work they contribute.'},
+ calendar:{title:'TECH CALENDAR',kind:'calendar',detail:'Selected first-party announcements since 2023. This seed is not a complete archive or a synced daily briefing.'},
+ finance:{title:'AZURE & SUBSCRIPTIONS',kind:'finance',detail:'Configured Azure spending and subscription ledger; unconfigured sources are never shown as zero.'},
+ exception:{title:'EXCEPTION LOGS',kind:'exceptions',detail:'Current event classifications and configured local exception counts. No raw model traces.'},
+ capacity:{title:'RESOURCE USAGE',kind:'resources',detail:'Local capacity and configured scoped Azure resource counts.'},
+ benchmark:{title:'LOCAL MODEL BENCHMARKS',kind:'benchmarks',detail:'Only evaluated results should rank your installed weights; external leaderboards use different tasks and scoring.'},
+ insights:{title:'APPLICATION INSIGHTS',kind:'app_insights',detail:'Availability depends on the operator’s configured scoped Azure monitor data.'},
+ docs:{title:'SYSTEM DIAGRAM',kind:'docs',detail:'Lifecycle from the request to independent review.'},
  status:{title:'COMPANY STATUS',key:'running_tasks',unit:' active tasks',path:['running_tasks'],series:'calls',detail:'Active approved tasks in this local harness journal. Room activity is presentation choreography, not proof of inference.'},
  calls:{title:'LOCAL CALLS',path:['totals','calls'],series:'calls',unit:' replies',detail:'Completed journal replies plus successful efficiency-research replies. No synthetic call counts.'},
  errors:{title:'ERRORS / FAILURES',path:['totals','errors'],series:'errors',unit:' events',detail:'Recorded call, workflow-stage and run failures. Different lifecycle events can refer to the same incident.'},
@@ -16,12 +25,14 @@ const definitions={
 };
 export function screenDefinitions(floor){
  if(floor===5)return [...['calls','errors','budget','gpu','handoffs','latency'].map((id,i)=>({id,...definitions[id],x:453+(i%3)*231,y:122+Math.floor(i/3)*91,w:223,h:84})),...['tokens','memory','inflight','research','status'].map((id,i)=>({id,...definitions[id],x:[232,465,1110,1260,718][i],y:[611,668,638,608,490][i],w:133,h:70}))];
- if(floor===9)return [{id:'budget',...definitions.budget,x:709,y:164,w:429,h:204}];
- if(floor===10)return ['overview','status','research','errors','gpu','notebook'].map((id,i)=>({id,...definitions[id],x:699+(i%3)*188,y:158+Math.floor(i/3)*115,w:178,h:103}));
+ if(floor===9)return [{id:'finance',...definitions.finance,x:709,y:164,w:429,h:204}];
+ if(floor===10)return ['progress','team','calendar'].map((id,i)=>({id,...definitions[id],x:699+i*188,y:158,w:178,h:103}));
+ if(floor===12)return ['exception','capacity','benchmark','insights','docs'].map((id,i)=>({id,...definitions[id],x:422+(i%3)*224,y:155+Math.floor(i/3)*115,w:208,h:103}));
  const ids=floor===11?['overview','gpu','budget']:floor===6?['research','tokens']:floor===2?['errors','handoffs']:floor===4?['gpu','memory']:['research'];
  return ids.map((id,i)=>({id,...definitions[id],x:1075,y:166+i*113,w:270,h:101}));
 }
 export function screenValue(screen,snapshot){
+ if(screen.kind)return 'OPEN DASHBOARD';
  const value=screen.path.reduce((node,key)=>node?.[key],snapshot);
  if(value===null||value===undefined||!snapshot?.available)return 'UNAVAILABLE';
  if(screen.id==='budget')return `$${Number(value).toFixed(4)}`;
@@ -44,7 +55,7 @@ export function paintScreens(ctx,floor,snapshot={},transform=null){
   ctx.textAlign='left';ctx.font='600 10px ui-sans-serif,system-ui';ctx.fillStyle='#87afa9';ctx.fillText(screen.title,screen.x+10,screen.y+16);
   const value=screenValue(screen,snapshot);ctx.fillStyle=screen.id==='errors'&&snapshot.totals?.errors?'#efaf83':'#e3f3ed';ctx.font=`500 ${screen.w>300?23:screen.id==='research'?11:15}px ui-sans-serif,system-ui`;ctx.fillText(value.slice(0,screen.w>300?40:29),screen.x+10,screen.y+39);
   if(screen.series)lineChart(ctx,(snapshot.history||[]).map(p=>p[screen.series]),{x:screen.x+10,y:screen.y+screen.h*.57,w:screen.w-20,h:screen.h*.25},'#7ad1ba');
-  ctx.font='8px ui-sans-serif,system-ui';ctx.fillStyle='#668b98';ctx.fillText('MEASURED LOCAL DATA · HOVER TO EXPAND',screen.x+10,screen.y+screen.h-6);ctx.restore();
+  ctx.font='8px ui-sans-serif,system-ui';ctx.fillStyle='#668b98';ctx.fillText('OPEN FOR DETAILS',screen.x+10,screen.y+screen.h-6);ctx.restore();
   hits.push({...screen,...r,floor});
  }
  return hits;

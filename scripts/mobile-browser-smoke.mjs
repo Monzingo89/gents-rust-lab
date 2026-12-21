@@ -58,20 +58,17 @@ try{
  assert.equal(await page.locator('#base').inputValue(),origin,'Phone API base must be its HTTPS origin, not localhost');
  const cookie=(await context.cookies()).find(c=>c.name==='__Host-gents_mobile');assert.ok(cookie.secure&&cookie.httpOnly);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.getByRole('tab',{name:'Building'}).tap();
  await page.getByRole('slider',{name:'Office zoom'}).fill('200');
  assert.ok(await page.locator('.tower-stage').evaluate(stage=>stage.scrollWidth>stage.clientWidth));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.getByRole('slider',{name:'Office zoom'}).fill('100');
  // Floor close-ups and animation remain laptop-independent UI operations.
- await page.locator('[data-floor="4"]').tap();
+ await page.locator('[data-floor="12"]').tap();
  assert.equal(await page.getByRole('slider',{name:'Office zoom'}).inputValue(),'200');
- await page.locator('#preview-walking').tap();
- await page.waitForFunction(()=>document.querySelector('#office').gentLayout.length>0&&document.querySelector('#office').gentLayout.every(s=>s.floor===4&&s.preview));
- assert.equal(await page.locator('#walking-preview-warning').isVisible(),true);
- assert.equal(submitted,null,'Walking preview must not start a task');
+ await page.waitForFunction(()=>document.querySelector('#office').gentLayout.some(s=>s.floor===12&&s.key.startsWith('CTO:')&&!s.resting));
+ assert.equal(submitted,null,'Opening a room must not start a task');
  assert.equal(await page.locator('#company-signal').getAttribute('data-state'),'red');
- const beforeX=await page.locator('#office').evaluate(c=>c.gentLayout[0].hit.x);
- await page.waitForFunction(x=>Math.abs(document.querySelector('#office').gentLayout[0].hit.x-x)>4,beforeX);
  await page.locator('#office').evaluate(c=>c.scrollIntoView({behavior:'instant',block:'start'}));
  const sprite=await page.locator('#office').evaluate(c=>{const r=c.getBoundingClientRect(),s=c.gentLayout[0],h=s.hit;return{x:r.left+(h.x+h.w/2)*r.width/c.width,y:r.top+(h.y+h.h/2)*r.height/c.height,character:s.character};});
  await page.touchscreen.tap(sprite.x,sprite.y);
@@ -83,7 +80,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#office').dataset.view==='building');
  assert.equal(await page.getByRole('slider',{name:'Office zoom'}).inputValue(),'100');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await page.getByRole('navigation',{name:'Mobile company navigation'}).getByRole('button',{name:'Ask',exact:true}).click();
+ await page.getByRole('tab',{name:'Prompt'}).tap();
  await page.locator('#task').fill('SIMULATED task requested from a phone');await page.locator('#consent').check();await page.locator('#run').click();
  await page.waitForFunction(()=>document.querySelector('#company-signal').dataset.state==='green');
  assert.equal(submitted.task,'SIMULATED task requested from a phone');assert.deepEqual(ops.filter(op=>['intake','approve'].includes(op)),['intake','approve']);

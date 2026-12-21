@@ -10,7 +10,7 @@ export function officeAssignment(gent,index=0){
  if(id.includes('pm'))return {floor:planner?7:3,state:'seated',activity:planner?'Studying efficiency notes in the reading hall':'Preparing the next company review in Conference'};
  if(id.includes('compliance')||gent.role==='judge')return {floor:2,state:planner?'seated':'working',activity:'Reviewing local test and safety evidence'};
  if(id.includes('operations')||id.includes('admin'))return {floor:5,state:'working',activity:'Inspecting measured runtime health and failure counters'};
- if(id==='cto')return {floor:5,state:'seated',activity:'Reviewing local capacity and task routing'};
+ if(id==='cto')return {floor:12,state:'seated',activity:'Reviewing local capacity and task routing'};
  return {floor:6,state:planner?'seated':'working',activity:'Researching lower-cost local workflows · proposals require validation'};
 }
 

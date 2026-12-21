@@ -1,3 +1,4 @@
+import {workspaceNavigation,taskMilestone,milestones,safeAnswer} from './assets/workbench.js';
 import {mountBasicAnswers} from './assets/basic-answers.js';
 import {localComputerPanel} from './assets/local-computer-check.js';
 import {architectureReviewPanel} from './assets/architecture-review.js';
@@ -13,9 +14,17 @@ import {towerFloors} from './assets/tower-layout.js';
 import {officeAssignment} from './assets/office-activity.js';
 import {dashboardDetail,screenDefinitions} from './assets/office-dashboards.js';
 const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const publicPreview=import.meta.env?.VITE_GENTS_PUBLIC_PREVIEW==='1'||params.get('preview')==='1';
+let nextBuildingFloor=null,localTaskId=null,localTaskPoll=null,localTaskBusy=false,runStatus='',observatory=null;
+const navigation=workspaceNavigation({nav:$('workspace-nav'),workspace:$('workspace'),onChange:()=>{clearHover();closeDashboard();}});
+
 let avatarChoices={};
 try{const saved=JSON.parse(localStorage.getItem('gents:unique-crew:v2')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))avatarChoices=saved;}catch{}
 const spriteFrames=new Map();
+let spriteLoading=false;
+function ensureSprites(){
+if(spriteLoading)return;spriteLoading=true;
 for(const [sheetIndex,src] of spriteSheets.entries()){
  const image=new Image();image.onload=()=>{
   const scratch=document.createElement('canvas');scratch.width=image.naturalWidth;scratch.height=image.naturalHeight;
@@ -23,6 +32,7 @@ for(const [sheetIndex,src] of spriteSheets.entries()){
   const {data}=context.getImageData(0,0,scratch.width,scratch.height);
   for(let cell=0;cell<4;cell++){const index=sheetIndex*4+cell; spriteFrames.set(characters[index].id,{image,data,width:scratch.width,...opaqueBounds(data,scratch.width,spriteCell(index,scratch.width,scratch.height))});}
  };image.src=src;
+}
 }
 let crewLooks=new Map();
 const characterFor=(id,phase=null)=>{
@@ -44,8 +54,6 @@ let towerFilter='all',hoverFloor=null,walkingPreview=false,tourMode=new URLSearc
 let officeTelemetry={available:false},officePollBusy=false,selectedDashboard=null,dashboardPinned=false;
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 document.documentElement.classList.add('tower-theme');
-document.querySelector('.floor-kicker').textContent='THE GENTS / VERTICAL CAMPUS';
-document.querySelector('.office-title h2').textContent='A higher standard of work.';
 document.querySelector('.floor-chip').hidden=true;
 document.querySelector('.rotate-hint').textContent='SELECT A WINDOW BAND TO ENTER A FLOOR';
 canvas.setAttribute('aria-label','Open-front Gents tower with an MCP server basement below the lobby, laboratory, conference, recharge, operations, engineering, libraries, CFO, CEO, and Local Executive rooms.');
@@ -67,10 +75,8 @@ function selectTowerFloor(value){
  $('office-zoom').value=String(zoom);$('office-zoom-value').textContent=`${zoom}%`;canvas.style.width=`${zoom}%`;
  canvas.parentElement.scrollLeft=0;document.querySelector('.rotate-hint').textContent=value==='all'?'SELECT A WINDOW BAND TO ENTER A FLOOR':'SELECT A GENT / POD TO INSPECT';
  if(value!=='all')canvas.parentElement.scrollIntoView({behavior:motionPreference.matches?'instant':'smooth',block:'start'});
- observabilityFloor.hidden=value!=='10';
- mcpFloor.hidden=value!=='0';
- if(value==='0'){loadMcpCatalog();componentDiscovery.load();}
- ceoPlanningPanel.hidden=value!=='10';
+ observabilityFloor.hidden=value!=='12';
+ ceoPlanningPanel.hidden=value!=='10'||!config?.company_mode;
  if(value==='10'&&config?.company_mode)loadCeoSessions();
  updateDashboardControls();
 }
@@ -92,7 +98,7 @@ function updateCrewManifest(){
  crewManifest.querySelector('div').replaceChildren(...sprites.map((s,i)=>{
   const look=characterFor(s.id,s.role),button=document.createElement('button');button.type='button';button.dataset.crewKey=`${s.id}:${s.role}`;button.dataset.character=look.id;
   const img=document.createElement('img');img.src=look.src;img.alt='';img.loading='lazy';img.decoding='async';
-  const info=document.createElement('span'),name=document.createElement('strong'),state=document.createElement('small');name.textContent=`${s.id.replace(' Gent','')} · ${s.role}`;const assignment=officeAssignment(s,i);state.textContent=`${look.name} / ${tourMode?`${assignment.state} · floor ${assignment.floor}`:s.busy?'At work':`Recharge pod ${String(i+1).padStart(2,'0')}`}`;
+  const info=document.createElement('span'),name=document.createElement('strong'),state=document.createElement('small');name.textContent=`${s.id.replace(' Gent','')} · ${s.role}`;const assignment=officeAssignment(s,i);state.textContent=`${look.name} / ${tourMode?`${assignment.state} · floor ${assignment.floor}`:s.busy?'At work':'At assigned workstation'}`;
   info.append(name,state);button.append(img,info);button.onclick=()=>showGent(s.id,true,s.role);return button;
  }));
 }
@@ -101,11 +107,11 @@ zoomControl.innerHTML='Scene scale <input id="office-zoom" type="range" min="100
 canvas.parentElement.before(zoomControl);
 const mobileMission=document.createElement('details');mobileMission.className='mobile-mission';mobileMission.innerHTML='<summary>Current mission</summary><p id="mobile-task-text">No active job</p>';
 zoomControl.before(mobileMission);
-const observabilityFloor=document.createElement('section');observabilityFloor.className='observability-floor';observabilityFloor.hidden=true;observabilityFloor.innerHTML='<div class="observability-heading"><div><small>FLOOR 10 / CEO ENTERPRISE ASSURANCE</small><h3>Observability, failures, compliance, bias & drift</h3></div><span id="assurance-state">Controls enforced · certification not asserted</span></div><div id="trace-summary" class="trace-summary"></div><div class="trace-columns"><section><h4>Model calls</h4><div id="trace-calls"></div></section><section><h4>Context handoffs</h4><div id="trace-handoffs"></div></section><section><h4>Issues → feedback</h4><div id="trace-issues"></div></section></div>';
+const observabilityFloor=document.createElement('section');observabilityFloor.className='observability-floor';observabilityFloor.hidden=true;observabilityFloor.innerHTML='<div class="observability-heading"><div><small>FLOOR 12 / CTO OPERATIONS</small><h3>Run telemetry</h3></div><span id="assurance-state">Connected harness only</span></div><div id="trace-summary" class="trace-summary"></div><div class="trace-columns"><section><h4>Model calls</h4><div id="trace-calls"></div></section><section><h4>Context handoffs</h4><div id="trace-handoffs"></div></section><section><h4>Issues → feedback</h4><div id="trace-issues"></div></section></div>';
 canvas.parentElement.after(observabilityFloor);
 const mcpFloor=document.createElement('section');mcpFloor.className='mcp-floor';mcpFloor.hidden=true;
 mcpFloor.innerHTML='<small>B1 / LOCAL MCP SERVER</small><h3>Functions & execution boundaries</h3><p id="mcp-state">Loading the Rust implementation catalog…</p><p>Catalog entries describe implemented functions. An agent can call only the subset granted by its current run policy and phase. Transport changes do not change authority.</p><div id="mcp-functions"></div><h3>Owned component library</h3><p>Stored source interfaces and historical fixture snapshots. Open a component to inspect its function schemas and source/API identities. Invocation still needs owner-prepared source bindings and current run approval.</p><button type="button" id="owned-discovery-refresh">Refresh owned interfaces</button><p id="owned-discovery-status" role="status"></p><div id="owned-discovery-catalog"></div>';
-canvas.parentElement.after(mcpFloor);
+$('page-mcp').querySelector('.systems-grid').after(mcpFloor);
 async function loadMcpCatalog(){
  try{
   const catalog=await api('/api/mcp/catalog');
@@ -125,7 +131,7 @@ async function loadMcpCatalog(){
 const ceoPlanningPanel=document.createElement('section');ceoPlanningPanel.className='mcp-floor';ceoPlanningPanel.hidden=true;
 ceoPlanningPanel.innerHTML='<small>CEO / LOCAL PLANNING</small><h3>Plan with the CEO</h3><p>Clarify the task, then review proposed agents, tools and the definition of done. Planning creates a draft; execution uses the approved company workflow.</p><label>Saved CEO conversations<select id="ceo-plan-sessions"><option value="">Select a saved conversation</option></select></label><button type="button" id="ceo-plan-abandon" hidden>Abandon pending turn</button><form id="ceo-plan-form"><label class="consent"><input type="checkbox" id="ceo-reasoning-only">Text-only planning · no files or tools (fixed for this conversation)</label><label>Your requirements<textarea id="ceo-plan-message" maxlength="4000" required></textarea></label><label class="consent"><input type="checkbox" id="ceo-separate-duties">For native data-to-file work, keep analysis and file writing with different agents.</label><p>This requirement is fixed once selected for a conversation.</p><label>Attach local JSON tables<input id="ceo-source-files" type="file" accept=".json,application/json" multiple></label><p>Up to eight files, 8192 bytes each and 32768 bytes total. Flat scalar records only. Files stay on this computer; exact bytes are copied into the run after approval. Start a new conversation to change attached files.</p><pre id="ceo-source-file-manifest"></pre><details><summary>Exact source inputs (optional)</summary><p>Attach exact read-only tool inputs once. The CEO selects agents and output checks while the host preserves these values. Input IDs are immutable within this conversation. For a dependent input, explicitly declare derived_fields with empty placeholders; the CEO must reference verified native sources for those fields.</p><label>Source input declarations<textarea id="ceo-inputs" spellcheck="false">[]</textarea></label></details><details><summary>Owned interfaces for this conversation (optional)</summary><p>Select up to four previously reviewed local components before starting. The CEO receives function schemas and identities only. Selection stays fixed in this conversation; it does not grant execution. Add exact invocation data below; the host retains source bytes separately and stages them only after approval.</p><button type="button" id="ceo-discovery-refresh">Refresh available interfaces</button><p id="ceo-discovery-status" role="status">Refresh to inspect available local interfaces.</p><div id="ceo-discovery-choices"></div><label>Owned invocation inputs (JSON array)<textarea id="ceo-owned-invocations" spellcheck="false">[]</textarea></label><p>Each entry has id, component_id, function and a positional arguments array. Use the schemas above and replace the empty arguments before sending. Integer values use decimal strings. Add inputs during clarification; retained input IDs cannot change. Source bytes and assigned actors are resolved by the host.</p></details><button id="ceo-plan-send" type="submit">Discuss with local CEO</button><button id="ceo-plan-new" type="button">New conversation</button></form><p id="ceo-plan-status" role="status">No planning session started.</p><div id="ceo-plan-transcript"></div><details id="ceo-plan-attempts" hidden><summary>Local planning attempts and validation</summary><pre id="ceo-plan-attempt-log"></pre></details><section id="ceo-execution" hidden><h4>Review execution</h4><p>Agents receive only their assigned tools and permitted handoffs. Execution stays local. Tool-enabled flow uses independent local review. New guided reasoning plans include a separately pinned local reviewer. Every frozen criterion must pass; peer agreement alone cannot complete the task. For an exact source-to-file guarantee, add a native artifact binding; a model review alone cannot establish byte-for-byte correctness.</p><details><summary>CEO-proposed artifact checks (review or edit)</summary><label>Source arguments, output projection and destination for your review<textarea id="ceo-bindings" spellcheck="false">[]</textarea></label></details><label>Tool authorization<select id="ceo-authorization"><option value="model_review">Review each proposed operation</option><option value="approved_workflow" disabled>Execute exact approved native steps</option></select></label><p id="ceo-authorization-description"></p><button type="button" id="ceo-prepare">Prepare frozen execution review</button><div id="ceo-execution-summary"></div><details id="ceo-execution-details" hidden><summary>Exact frozen scope and permissions</summary><pre id="ceo-execution-review"></pre></details><label id="ceo-execution-consent-label" class="consent" hidden><input type="checkbox" id="ceo-execution-consent">I approve this exact frozen scope, agent tools, authorization mode and definition of done.</label><button type="button" id="ceo-execute" hidden disabled>Approve and start locally</button></section>';
 const factoryData=document.createElement('label');factoryData.innerHTML='Data used for this task<select id="ceo-data-classification"><option value="">Choose the data scope</option><option value="synthetic">Made-up test data</option><option value="public">Public information</option><option value="confidential">Private information · control review required</option><option value="regulated">Regulated information · control review required</option></select>';ceoPlanningPanel.querySelector('#ceo-prepare').before(factoryData);
-const basicQuestions=document.createElement('section');basicQuestions.id='local-basic-answers';ceoPlanningPanel.prepend(basicQuestions);mountBasicAnswers(basicQuestions);
+mountBasicAnswers($('local-basic-answers'));
 canvas.parentElement.after(ceoPlanningPanel);
 const architecturePanel=architectureReviewPanel({request:(path,options)=>api(path,options),context:()=>({company:companyId,session:ceoSession,revision:ceoRevision,visible:!ceoPlanningPanel.hidden}),invalidate:()=>clearCeoReview()});
 ceoPlanningPanel.querySelector('#ceo-execution').before(architecturePanel.element);
@@ -138,7 +144,7 @@ $('ceo-owned-data').oninput=()=>{ownedInvocationEdited();$('ceo-owned-selection-
 $('ceo-owned-selection-use').onclick=()=>{try{if(ceoBusy)throw Error('Wait for the current planning turn');$('ceo-owned-invocations').value=JSON.stringify(selectionInvocations(ceoState,$('ceo-owned-data').value),null,2);ownedInvocationEdited();$('ceo-owned-selection-use').disabled=true;$('ceo-plan-status').textContent='Calls copied for your review. Send your next message to prepare them and continue planning.';}catch(e){$('ceo-plan-status').textContent=e.message;}};
 
 const componentDiscovery=ownedDiscovery({catalog:$('owned-discovery-catalog'),choices:$('ceo-discovery-choices'),status:$('owned-discovery-status'),planningStatus:$('ceo-discovery-status'),fetchCatalog:()=>api(`/api/companies/${encodeURIComponent(companyId)}/components`),locked:()=>ceoRevision>0||ceoBusy,addInvocation:(entry,fn)=>{if(ceoBusy)throw Error('Wait for the current planning turn');$('ceo-owned-invocations').value=JSON.stringify(appendInvocation($('ceo-owned-invocations').value,entry,fn),null,2);ownedInvocationEdited();}});
-$('owned-discovery-refresh').onclick=()=>componentDiscovery.load();
+$('owned-discovery-refresh').onclick=()=>{if(config)componentDiscovery.load();};
 $('ceo-discovery-refresh').onclick=()=>componentDiscovery.load();
 function resetOwnedSelection(){$('ceo-owned-data').value='{}';$('ceo-owned-data').disabled=false;$('ceo-owned-selection-review').hidden=true;$('ceo-owned-selection-detail').textContent='';$('ceo-owned-selection-use').disabled=false;}
 function ownedInvocationEdited(){clearCeoReview();$('ceo-execution').hidden=true;}
@@ -190,7 +196,7 @@ $('ceo-execute').onclick=async()=>{
   if(!review.approved){await api(path,{method:'POST',body:JSON.stringify({op:'approve',run_id:review.run,digest:review.digest})});review.approved=true;}
   if(!review.installed){await api(path,{method:'POST',body:JSON.stringify({op:'governance_install',run_id:review.run,expected_revision:0,policy:review.policy})});review.installed=true;}
   const admitted=await api('/api/runs',{method:'POST',headers:{'Idempotency-Key':review.key},body:JSON.stringify({company_id:review.companyId,run_id:review.run,task:review.task,definition_of_done:review.criteria,consent:false})});
-  events=[];seen=0;runStarted=Date.now();runId=admitted.id;localStorage.setItem(runKey(),runId);$('task').value=review.task;$('judgement').textContent='';$('status').textContent='Reviewed CEO plan admitted';$('cancel').disabled=false;render();poll=setTimeout(tick,100);clearCeoReview();refreshHistory().catch(error);
+  events=[];seen=0;runStarted=Date.now();runStatus='running';runId=admitted.id;localStorage.setItem(runKey(),runId);$('task').value=review.task;$('judgement').textContent='';$('status').textContent='Reviewed CEO plan admitted';$('cancel').disabled=false;render();poll=setTimeout(tick,100);clearCeoReview();refreshHistory().catch(error);
  }catch(e){$('ceo-plan-status').textContent=`Execution unavailable: ${e.message}`;finish();}finally{ceoBusy=false;$('ceo-execute').disabled=!$('ceo-execution-consent').checked;}
 };
 $('ceo-plan-new').onclick=()=>{if(ceoBusy)return;$('ceo-data-classification').value='';ceoState=null;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-authorization').value='model_review';updateCeoAuthorization();$('ceo-plan-attempts').hidden=true;$('ceo-plan-attempt-log').textContent='';$('ceo-inputs').value='[]';$('ceo-source-files').value='';$('ceo-source-files').disabled=false;$('ceo-source-file-manifest').textContent='';$('ceo-reasoning-only').checked=false;$('ceo-reasoning-only').disabled=false;$('ceo-separate-duties').checked=false;$('ceo-separate-duties').disabled=false;$('ceo-bindings').value='[]';clearCeoReview();$('ceo-execution').hidden=true;ceoSession=null;ceoRevision=0;architecturePanel.update(null);$('ceo-plan-abandon').hidden=true;$('ceo-plan-transcript').replaceChildren();$('ceo-plan-status').textContent='New conversation. Tell the CEO your goal.';$('ceo-plan-send').disabled=false;};
@@ -217,7 +223,6 @@ $('ceo-plan-form').onsubmit=async event=>{
   $('ceo-plan-message').value='';button.disabled=state.status==='generating';
  }catch(e){$('ceo-plan-status').textContent=`Planning unavailable: ${e.message}. The company must be connected and registered.`;button.disabled=false;}finally{ceoBusy=false;}
 };
-const codexPhone=document.createElement('button');codexPhone.type='button';codexPhone.className='codex-phone';codexPhone.setAttribute('aria-label','Open the local executive escalation office');codexPhone.innerHTML='<span aria-hidden="true">☎</span><strong>LOCAL EXECUTIVE</strong><small>Local models</small>';codexPhone.onclick=()=>{selectTowerFloor('11');if(attention)$('attention-panel').scrollIntoView({behavior:motionPreference.matches?'instant':'smooth',block:'start'});};canvas.parentElement.append(codexPhone);
 function renderObservability(){
  const trace=observability;if(!trace){$('trace-summary').textContent='Select an active or saved run to inspect its harness trace.';for(const id of ['trace-calls','trace-handoffs','trace-issues'])$(id).textContent='No trace loaded.';return;}
  const calls=trace.calls||[],handoffs=trace.context_handoffs||[],issues=trace.issues||[],feedback=trace.feedback_loops||[],classification=trace.assurance?.data_classification?.level||'standard';
@@ -232,6 +237,7 @@ ctx.imageSmoothingEnabled=true;
 function error(e){if(e?.name==='AbortError')return;$('error').textContent=e.message||String(e);}
 const pendingRequests=new Set();
 async function api(path,options={}){
+ if(publicPreview)throw Error('The public preview cannot reach a live harness.');
  const controller=new AbortController();pendingRequests.add(controller);
  try{
   const headers={'Content-Type':'application/json',...options.headers};if(token)headers.Authorization=`Bearer ${token}`;
@@ -250,14 +256,14 @@ function renderOrganization(){
 }
 $('connect').onclick=async()=>{
  try{
-  if(working||ceoBusy)throw new Error('Finish the active operation before changing connections');clearCeoReview();ceoState=null;ceoSession=null;ceoRevision=0;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-execution').hidden=true;
+  if(working||ceoBusy||localTaskBusy)throw new Error('Finish the active operation before changing connections');clearCeoReview();ceoState=null;ceoSession=null;ceoRevision=0;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-execution').hidden=true;
   const u=new URL($('base').value);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw new Error('Use HTTPS for a remote harness.');
-  base=u.origin;token=$('token').value.trim();config=await api('/api/config');ownedSelectionPanel.hidden=config.owned_selection_drafts!==true;backendOnline=true;renderOrganization();decorateRoster();codexPhone.querySelector('small').textContent=config.local_only?'Local only · paid inference disabled':'Cloud inference enabled by operator';
+  base=u.origin;token=$('token').value.trim();config=await api('/api/config');ownedSelectionPanel.hidden=config.owned_selection_drafts!==true;backendOnline=true;renderOrganization();decorateRoster();$('mcp-connection').textContent='Connected to the configured harness. Its catalog does not grant execution.';
   $('company-controls').hidden=!config.company_mode;
   if(config.company_mode){
-   companyId=$('company-id').value.trim();await refreshCompany();if(new URLSearchParams(location.search).has('onboarding')){selectTowerFloor('10');ceoPlanningPanel.hidden=false;await localComputer.check();localComputer.element.scrollIntoView({block:'center'});}$('run').disabled=false;$('run').textContent=config.company_tools&&config.local_only?'Plan with the CEO':'Ask For a Task';$('task').readOnly=false;$('acceptance-checks').hidden=true;
+   companyId=$('company-id').value.trim();await refreshCompany();if(params.has('onboarding')){navigation.show('building');selectTowerFloor('10');ceoPlanningPanel.hidden=false;await localComputer.check();localComputer.element.scrollIntoView({block:'center'});}$('run').disabled=false;$('run').textContent=config.local_task_router?'Run locally':config.company_tools&&config.local_only?'Plan with the CEO':'Start task';$('task').readOnly=false;$('acceptance-checks').hidden=true;
    if(!$('task').dataset.companyInput){$('task').value='';$('task').placeholder='Describe the goal, relevant details, and what a great result looks like...';$('task').dataset.companyInput='true';}
-   $('consent').checked=false;$('consent').disabled=false;$('consent-text').textContent=config.company_tools&&config.local_only?'Discuss requirements with the local CEO; review and approve execution after planning.':'Start the company on this request. The admin judge reviews its web, email, code, model and training actions.';
+   $('consent').checked=false;$('consent').disabled=false;$('consent-label').hidden=!!config.local_task_router;$('consent-text').textContent=config.company_tools&&config.local_only?'Discuss requirements with the local CEO; review and approve execution after planning.':'Start the company on this request. The admin judge reviews its web, email, code, model and training actions.';
   }else{$('run').textContent='Start task';$('acceptance-checks').hidden=false;}
   $('company-name').textContent=(companyState?.name||config.company_name||'The Gents Office Co.').toUpperCase();$('status').textContent=`Connected · ${config.auth} · ${config.organization?.roles?.length||config.agents.length} role types`;
   if($('providers'))$('providers').textContent=[...new Set(config.agents.flatMap(a=>[a.planner_provider,a.worker_provider]).concat(config.judges?[config.judges.router_provider,config.judges.completion_provider]:[]).concat(config.catalog_providers||[]))].join(', ');
@@ -266,21 +272,56 @@ $('connect').onclick=async()=>{
   const homes=[[1.5,3.8],[3.7,3.7],[1.9,10.8],[4.2,10.5],[3,7.8],[9,10.7]];
   for(const sprite of sprites){const home=homes[sprite.index%homes.length];sprite.x=sprite.tx=home[0]+(sprite.role==='worker'?.6:0);sprite.y=sprite.ty=home[1]+(sprite.role==='worker'?.45:0);}
   if(config.company_mode&&config.company_tools&&!config.judges&&!config.poc)sprites.push({id:'Independent Reviewer',role:'judge',color:'#a9b8ff',x:6,y:6.7,tx:10,ty:9,waiting:false,index:0,hit:null});
-  if(config.judges||config.poc)sprites.push(...[{id:'CTO',role:'router',color:'#ffdf87',x:6,y:5.3,tx:5,ty:2,waiting:false,index:0,hit:null},{id:'Compliance Security & QA Engineer',role:'judge',color:'#a9b8ff',x:6,y:6.7,tx:10,ty:9,waiting:false,index:0,hit:null}]);
-  if(config.company_mode)for(const [id,role,x,y,color,index] of [['Admin Judge','admin',9,9,'#b59bd8',6],['Operations Gent','tool',6,6,'#74a49c',7],['Training Gent','training',10.6,3.6,'#bd95c6',8],['CEO','oversight',2,2,'#d5a85e',9],['CFO','finance',2,2,'#d4b577',10]])sprites.push({id,role,x,y,tx:x,ty:y,color,index,waiting:false});
-  assignCrewLooks();refreshOfficeTelemetry();updateDashboardControls();
+  if(config.company_mode||config.judges||config.poc){if(!sprites.some(s=>s.id.toLowerCase()==='cto'))sprites.push({id:'CTO',role:'router',color:'#8cbaef',x:6,y:5.3,tx:5,ty:2,waiting:false,index:0,hit:null});}
+  if(config.judges||config.poc)sprites.push({id:'Compliance Security & QA Engineer',role:'judge',color:'#a9b8ff',x:6,y:6.7,tx:10,ty:9,waiting:false,index:0,hit:null});
+  if(config.company_mode)for(const [id,role,x,y,color,index] of [['Admin Judge','admin',9,9,'#b59bd8',6],['Operations Gent','tool',6,6,'#74a49c',7],['Training Gent','training',10.6,3.6,'#bd95c6',8],['CEO','oversight',2,2,'#d5a85e',9],['CFO','finance',2,2,'#d4b577',10],['Research Gent','research',2,2,'#92bd9c',11]])sprites.push({id,role,x,y,tx:x,ty:y,color,index,waiting:false});
+  assignCrewLooks();refreshOfficeTelemetry();updateDashboardControls();$('run').disabled=false;
   $('agents').replaceChildren(...[...config.agents.map((a,i)=>[a.id,colors[i%colors.length]]),...(config.judges||config.poc?[["CTO",'#ffdf87'],["Compliance Security & QA Engineer",'#a9b8ff']]:[])].map(([id,color])=>{const d=document.createElement('button');d.type='button';d.className='badge';d.dataset.agent=id;d.style.borderColor=color;d.textContent=`${gentName(id)} · open dossier`;d.onclick=()=>showGent(id,true);return d;}));
   $('error').textContent='';if(!tourMode){await refreshHistory();updateJobBoard();const previous=localStorage.getItem(runKey());if(previous&&!working){try{const saved=await api(`/api/runs/${previous}`);await openRun(previous,saved);}catch(e){if(e.status===404)localStorage.removeItem(runKey());else throw e;}}await followLatestRun();await refreshAttention();}updateSignal();
- }catch(e){if(e?.name==='AbortError')return;error(e);}
+ }catch(e){if(e?.name==='AbortError')return;error(e);updateSignal();}
 };
 $('token').onchange=()=>{clearCeoReview();ceoState=null;ceoSession=null;ceoRevision=0;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-inputs').value='[]';$('ceo-bindings').value='[]';$('ceo-plan-transcript').replaceChildren();$('ceo-execution').hidden=true;token=$('token').value.trim();};
 $('logout').onclick=()=>{if(ceoBusy)return;clearCeoReview();ceoState=null;ceoSession=null;ceoRevision=0;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-execution').hidden=true;for(const request of pendingRequests)request.abort();finish();token='';$('token').value='';localStorage.removeItem(runKey());events=[];seen=0;runId=null;pending=null;$('history').replaceChildren();$('judgement').textContent='';for(const id of ['task','dod','required','forbidden'])$(id).value='';render();$('status').textContent='Signed out';};
 $('login').onclick=async()=>{try{if(working||ceoBusy)throw new Error('Finish the active operation before switching sign-in');if(!window.__TAURI__)throw new Error('Use the macOS Tauri app for native sign-in; see the auth chapter.');token=await window.__TAURI__.core.invoke('login',{tenant:$('tenant').value.trim(),clientId:$('client').value.trim(),apiId:$('api').value.trim()});$('token').value='';$('status').textContent='Signed in · access token kept in memory';}catch(e){if(e?.name==='AbortError')return;error(e);}};
+function showTaskSummary(title,text,{answer='',building=false}={}){
+ $('task-summary').hidden=false;$('task-route').textContent=title;
+ if($('task-summary-text').textContent!==text)$('task-summary-text').textContent=text;
+ const rendered=safeAnswer(answer);$('direct-answer').textContent=rendered;$('direct-answer').hidden=!rendered;
+ $('go-building').hidden=!building;
+}
+function offerPlan(prompt,criteria,reason='Review a local team plan before any work is authorized.'){
+ if(!$('task').value.trim())throw Error('Describe the task for the CEO');
+ $('ceo-plan-new').click();$('ceo-plan-message').value=[prompt,criteria.length?'Definition of done:\n'+criteria.join('\n'):''].filter(Boolean).join('\n\n').slice(0,4000);
+ nextBuildingFloor='10';showTaskSummary('Local team · plan required',reason,{building:true});
+}
+$('go-building').onclick=()=>{
+ navigation.show('building');if(nextBuildingFloor){selectTowerFloor(nextBuildingFloor);if(!ceoPlanningPanel.hidden){ceoPlanningPanel.scrollIntoView({block:'start'});$('ceo-plan-message').focus({preventScroll:true});}nextBuildingFloor=null;}
+};
+function finishLocalTask(){localTaskBusy=false;localTaskId=null;clearTimeout(localTaskPoll);$('run').disabled=false;$('cancel').disabled=true;updateSignal();}
+function applyLocalTask(data,prompt,criteria){
+ if(data.status==='requires_plan'){finishLocalTask();offerPlan(prompt,criteria,data.reason);return;}
+ if(data.status==='running'||data.status==='stopping'){
+  localTaskId=data.id||localTaskId;if(!localTaskId)throw Error('The harness did not return a task ID');
+  $('cancel').disabled=data.status==='stopping';
+  showTaskSummary('Direct · local',data.summary||'Waiting for the local model.');
+  clearTimeout(localTaskPoll);localTaskPoll=setTimeout(async()=>{try{if(localTaskId)applyLocalTask(await api(`/api/local/tasks/${encodeURIComponent(localTaskId)}`),prompt,criteria);}catch(e){finishLocalTask();error(e);}},850);return;
+ }
+ finishLocalTask();const done=data.status==='done';
+ showTaskSummary(done?(data.cached?'Direct · cached answer':'Direct · local answer'):'Direct · '+String(data.status||'unavailable'),data.summary||data.reason||(done?'Finished locally.':'The local model did not return an answer.'),{answer:done?data.answer:''});
+}
 $('run').onclick=async()=>{
- if(working||ceoBusy)return;
+ if(working||ceoBusy||localTaskBusy||publicPreview)return;
  try{
-  if(!config)throw new Error('Connect first');
-  if(config.company_mode&&config.company_tools&&config.local_only){if(!$('task').value.trim())throw Error('Describe the task for the CEO');$('ceo-plan-new').click();$('ceo-plan-message').value=$('task').value.trim();selectTowerFloor('10');ceoPlanningPanel.scrollIntoView({block:'start'});$('ceo-plan-message').focus();return;}
+  if(!config)throw new Error('Connect to your Mac before submitting a prompt.');
+  const requested=$('task').value.trim(),requestedCriteria=lines('dod');
+  if(config.local_task_router){
+   if(!requested)throw Error('Enter a prompt');
+   localTaskBusy=true;nextBuildingFloor=null;$('run').disabled=true;$('cancel').disabled=true;$('error').textContent='';
+   showTaskSummary('Local routing','Checking model capacity and the task requirements.');updateSignal();
+   try{applyLocalTask(await api('/api/local/tasks',{method:'POST',body:JSON.stringify({prompt:requested,definition_of_done:requestedCriteria})}),requested,requestedCriteria);}catch(e){finishLocalTask();error(e);}
+   return;
+  }
+  if(config.company_mode&&config.company_tools&&config.local_only){offerPlan(requested,requestedCriteria);return;}
   working=true;$('run').disabled=true;$('cancel').disabled=true;$('error').textContent='';
   let criteria=lines('dod');
   const task=$('task').value.trim();
@@ -305,7 +346,7 @@ $('run').onclick=async()=>{
   }
   const body=pending.body;
   const r=await api('/api/runs',{method:'POST',headers:{'Idempotency-Key':pending.key},body});
-  pending=null;events=[];seen=0;runStarted=Date.now();$('judgement').textContent='';render();runId=r.id;
+  pending=null;events=[];seen=0;runStarted=Date.now();runStatus='running';$('judgement').textContent='';render();runId=r.id;
   localStorage.setItem(runKey(),runId);$('cancel').disabled=false;
   $('status').textContent='Run admitted';$('run-info').textContent=`Run ${runId} · starting`;updateSignal();poll=setTimeout(tick,100);refreshHistory().catch(error);
  }catch(e){if(e?.name==='AbortError')return;if([400,409,413].includes(e.status))pending=null;error(e);finish();}
@@ -319,7 +360,7 @@ async function refreshHistory(){
 }
 async function openRun(id,saved=null){
  if(working)throw new Error('Cancel or finish the active view before opening another run');
- const r=saved||await api(`/api/runs/${id}`);if(config?.company_mode&&r.company_id!==companyId)throw new Error('Switch to the matching company before opening this run');runId=id;events=r.events;seen=0;applyEvents();render();localStorage.setItem(runKey(),id);
+ const r=saved||await api(`/api/runs/${id}`);if(config?.company_mode&&r.company_id!==companyId)throw new Error('Switch to the matching company before opening this run');runId=id;runStatus=r.status;events=r.events;seen=0;applyEvents();render();localStorage.setItem(runKey(),id);
  $('status').textContent=`Run ${r.status}`;
  runStarted=r.events[0]?.timestamp_ms||Date.now();$('run-info').textContent=`Run ${runId} · ${r.status}`;if(r.status==='running'){working=true;$('run').disabled=true;$('cancel').disabled=false;poll=setTimeout(tick,100);}
 }
@@ -361,12 +402,12 @@ function hideGent(){if(drawerPinned)return;activeGent=null;$('gent-drawer').hidd
 function updateGentPanel(){
  assignCrewLooks();
  if(config)decorateRoster();
- if(!activeGent||!config)return;const p=gentProfile(activeGent),history=runHistory.slice(0,20),assigned=p.route?(p.route.deployments||p.route.assignments||[]):[];
+ if(!activeGent)return;const p=gentProfile(activeGent),history=runHistory.slice(0,20),assigned=p.route?(p.route.deployments||p.route.assignments||[]):[];
  const wardrobeOpen=$('gent-profile').querySelector('.gent-wardrobe')?.open,scrollTop=$('gent-drawer').scrollTop;
  const assignmentList=p.isRouter&&assigned.length?`<div class="dossier-section"><h4>First task assignments</h4><ul>${assigned.map(a=>`<li><strong>${esc(gentName(a.agent_id||a.agent))}</strong> — ${esc(a.responsibility||a.assignment||'Assigned')}</li>`).join('')}</ul></div>`:'';
- const rationale=p.publicEvents.length?p.publicEvents.map(e=>`<li><strong>${esc(friendlyKind(e.kind))}</strong> — ${esc(e.message).slice(0,500)}</li>`).join(''):'<li>No public decisions recorded yet.</li>';
+ const rationale=p.publicEvents.length?p.publicEvents.map(e=>`<li><strong>${esc(friendlyKind(e.kind))}</strong></li>`).join(''):'<li>No public decisions recorded yet.</li>';
  const jobs=history.length?history.map(r=>`<li>${esc(new Date(r.created_at_ms).toLocaleString())} · <strong>${esc(r.status)}</strong><br>${esc(r.task||'Legacy saved job')}</li>`).join(''):'<li>No previous jobs yet.</li>';
- $('gent-profile').innerHTML=`<span class="dossier-kicker">GENT DOSSIER / LIVE</span><h3>${esc(p.name)}</h3><p class="gent-specialty">${esc(p.specialty)}</p><span class="gent-state">${esc(friendlyKind(p.latest?.kind))}</span><div class="stat-grid"><div class="stat-card"><small>TOKENS</small><strong>${p.usage.total.toLocaleString()}${p.usage.estimated?' est.':''}</strong></div><div class="stat-card"><small>MODEL CALLS</small><strong>${p.usage.calls}</strong></div></div><div class="dossier-section"><h4>Current assignment</h4><p>${esc(p.assignment)}</p></div><div class="dossier-section"><h4>Planner / worker activity</h4><div class="role-meter"><div><span>Planner · ${p.plannerPct}%</span><span>${esc(p.plannerModel)}</span></div><span class="meter-track"><span class="meter-fill" style="width:${p.plannerPct}%"></span></span></div><div class="role-meter"><div><span>Worker · ${p.workerPct}%</span><span>${esc(p.workerModel)}</span></div><span class="meter-track"><span class="meter-fill" style="width:${p.workerPct}%"></span></span></div></div>${assignmentList}<div class="dossier-section"><h4>Public decisions & evidence</h4><ul>${rationale}</ul><p class="privacy-note">Observable rationale, plans, actions, and evidence are shown. Private chain-of-thought is not recorded or exposed.</p></div><div class="dossier-section"><h4>Current & previous jobs</h4><ul>${jobs}</ul></div>`;
+ $('gent-profile').innerHTML=`<span class="dossier-kicker">GENT DOSSIER / LIVE</span><h3>${esc(p.name)}</h3><p class="gent-specialty">${esc(p.specialty)}</p><span class="gent-state">${esc(friendlyKind(p.latest?.kind))}</span><div class="stat-grid"><div class="stat-card"><small>TOKENS</small><strong>${Number(p.usage.total||0).toLocaleString()}${p.usage.estimated?' est.':''}</strong></div><div class="stat-card"><small>MODEL CALLS</small><strong>${p.usage.calls}</strong></div></div><div class="dossier-section"><h4>Current assignment</h4><p>${esc(p.assignment)}</p></div><div class="dossier-section"><h4>Planner / worker activity</h4><div class="role-meter"><div><span>Planner · ${p.plannerPct}%</span><span>${esc(p.plannerModel)}</span></div><span class="meter-track"><span class="meter-fill" style="width:${p.plannerPct}%"></span></span></div><div class="role-meter"><div><span>Worker · ${p.workerPct}%</span><span>${esc(p.workerModel)}</span></div><span class="meter-track"><span class="meter-fill" style="width:${p.workerPct}%"></span></span></div></div>${assignmentList}<div class="dossier-section"><h4>Public decisions & evidence</h4><ul>${rationale}</ul><p class="privacy-note">Observable rationale, plans, actions, and evidence are shown. Private chain-of-thought is not recorded or exposed.</p></div><div class="dossier-section"><h4>Current & previous jobs</h4><ul>${jobs}</ul></div>`;
  const model=modelForGent(activeGent,activeGentPhase),character=characterFor(activeGent,activeGentPhase),key=character.appearanceKey;
  $('gent-profile').insertAdjacentHTML('afterbegin',`<figure class="gent-portrait" data-position="${esc(key)}" data-model="${esc(modelKey(model))}" data-character="${character.id}" style="--gent-accent:${character.accent}"><img src="${character.src}" alt="${esc(character.name)} in a suit — ${esc(gentName(activeGent))}"><figcaption><strong>${esc(character.name)}</strong><span>${esc(activeGentPhase||'Position')} · ${esc(model)}</span></figcaption></figure>`);
  const wardrobe=document.createElement('details');wardrobe.className='gent-wardrobe';
@@ -394,17 +435,23 @@ function decorateRoster(){
  }
 }
 $('close-gent').onclick=()=>{drawerPinned=false;activeGent=null;activeGentPhase=null;clearHover();$('gent-drawer').hidden=true;};
-function applyEvents(){for(const e of events.slice(seen)){if(e.kind==='round_started')$('judgement').textContent=e.message;if(e.kind==='completion_review'){const v=JSON.parse(e.message);$('judgement').textContent=`Compliance Security & QA: ${v.verdict} · ${v.summary}`;}if(e.kind==='workspace_ready'){try{$('artifact').textContent=`Artifact: ${JSON.parse(e.message).artifact}`;}catch{}}if(e.kind==='route_accepted'){const route=JSON.parse(e.message);const assigned=route.deployments||route.assignments||[];document.querySelectorAll('.badge').forEach(b=>{const d=assigned.find(x=>sameAgent(x.agent_id||x.agent,b.dataset.agent));b.textContent=d?`${gentName(d.agent_id||d.agent)} · assigned`:`${gentName(b.dataset.agent)} · open dossier`;b.style.opacity=d?'1':'.68';});for(const d of assigned){for(const sprite of sprites.filter(s=>sameAgent(s.id,d.agent_id||d.agent))){sprite.tx=3+sprite.index*.45+(sprite.role==='worker'?.25:-.25);sprite.ty=3+(sprite.role==='worker'?.38:-.3);}}}const phase=activityRole(e.role),together=['planner','onboarding'].includes(phase),targets=phase==='dreamer'||together?sprites.filter(s=>sameAgent(s.id,e.agent)):sprites.filter(s=>sameAgent(s.id,e.agent)&&s.role===phase);for(const sprite of targets){const [x,y]=rooms[e.room]||rooms.done;sprite.tx=x+sprite.index*.38+(sprite.role==='worker'?.25:-.25);sprite.ty=y+(sprite.role==='worker'?.42:-.32);sprite.waiting=['call_started','loading','sleep_started'].includes(e.kind);}}seen=events.length;updateJobBoard();updateGentPanel();}
-async function tick(){try{const [r,trace]=await Promise.all([api(`/api/runs/${runId}`),api(`/api/runs/${runId}/observability`).catch(()=>observability)]);backendOnline=true;$('error').textContent='';events=r.events;observability=trace;applyEvents();render();renderObservability();await refreshAttention();const elapsed=Math.max(0,Math.round((Date.now()-runStarted)/1000)),latest=events.at(-1);$('status').textContent=`Run ${r.status}${latest?` · ${latest.kind}`:''}`;$('run-info').textContent=`Run ${runId} · ${r.status} · ${elapsed}s${latest?.model?` · ${latest.agent}/${latest.role} · ${latest.model}`:''}`;if(r.status==='running')poll=setTimeout(tick,1500);else{finish();await refreshHistory();}updateSignal();}catch(e){if(e?.name==='AbortError')return;backendOnline=false;error(e);updateSignal();poll=setTimeout(tick,3000);}}
+function applyEvents(){for(const e of events.slice(seen)){if(e.kind==='round_started')$('judgement').textContent=e.message;if(e.kind==='completion_review'){try{const v=JSON.parse(e.message);$('judgement').textContent=`Review: ${v.verdict}${Number.isFinite(v.criteria_score_percent)?` · ${v.criteria_score_percent}% on submitted criteria`:''}`;}catch{}}if(e.kind==='workspace_ready'){try{$('artifact').textContent=`Artifact: ${JSON.parse(e.message).artifact}`;}catch{}}if(e.kind==='route_accepted'){const route=JSON.parse(e.message);const assigned=route.deployments||route.assignments||[];document.querySelectorAll('.badge').forEach(b=>{const d=assigned.find(x=>sameAgent(x.agent_id||x.agent,b.dataset.agent));b.textContent=d?`${gentName(d.agent_id||d.agent)} · assigned`:`${gentName(b.dataset.agent)} · open dossier`;b.style.opacity=d?'1':'.68';});for(const d of assigned){for(const sprite of sprites.filter(s=>sameAgent(s.id,d.agent_id||d.agent))){sprite.tx=3+sprite.index*.45+(sprite.role==='worker'?.25:-.25);sprite.ty=3+(sprite.role==='worker'?.38:-.3);}}}const phase=activityRole(e.role),together=['planner','onboarding'].includes(phase),targets=phase==='dreamer'||together?sprites.filter(s=>sameAgent(s.id,e.agent)):sprites.filter(s=>sameAgent(s.id,e.agent)&&s.role===phase);for(const sprite of targets){const [x,y]=rooms[e.room]||rooms.done;sprite.tx=x+sprite.index*.38+(sprite.role==='worker'?.25:-.25);sprite.ty=y+(sprite.role==='worker'?.42:-.32);sprite.waiting=['call_started','loading','sleep_started'].includes(e.kind);}}seen=events.length;updateJobBoard();updateGentPanel();}
+async function tick(){try{const [r,trace]=await Promise.all([api(`/api/runs/${runId}`),api(`/api/runs/${runId}/observability`).catch(()=>observability)]);backendOnline=true;$('error').textContent='';runStatus=r.status;events=r.events;observability=trace;applyEvents();render();renderObservability();await refreshAttention();const elapsed=Math.max(0,Math.round((Date.now()-runStarted)/1000)),latest=events.at(-1);$('status').textContent=`Run ${r.status}${latest?` · ${latest.kind}`:''}`;$('run-info').textContent=`Run ${runId} · ${r.status} · ${elapsed}s${latest?.model?` · ${latest.agent}/${latest.role} · ${latest.model}`:''}`;if(r.status==='running')poll=setTimeout(tick,1500);else{finish();await refreshHistory();}updateSignal();}catch(e){if(e?.name==='AbortError')return;backendOnline=false;error(e);updateSignal();poll=setTimeout(tick,3000);}}
 function finish(){working=false;clearTimeout(poll);$('run').disabled=false;$('cancel').disabled=true;}
-$('cancel').onclick=async()=>{try{await api(`/api/runs/${runId}/cancel`,{method:'POST'});$('status').textContent=config?.poc?'Cancel requested · owned local work will stop':'Cancel requested · active call may finish and be billed';}catch(e){if(e?.name==='AbortError')return;error(e);}};
+$('cancel').onclick=async()=>{try{if(localTaskId){await api(`/api/local/tasks/${encodeURIComponent(localTaskId)}/cancel`,{method:'POST'});$('cancel').disabled=true;showTaskSummary('Direct · local','Stop requested.');return;}await api(`/api/runs/${runId}/cancel`,{method:'POST'});$('status').textContent=config?.poc?'Cancel requested · owned local work will stop':'Cancel requested · active call may finish and be billed';}catch(e){if(e?.name==='AbortError')return;error(e);}};
 const n=x=>x===null||x===undefined?'unknown':x;
+const activityRows=()=>events.slice(-80).reverse().map(e=>({seq:e.seq,timestamp_ms:e.timestamp_ms,agent:e.agent,role:e.role,kind:e.kind,model:e.model??null}));
 function render(){
  updateSignal();updateSpriteActivity();
- $('break-room-log').textContent=events.slice(-100).map(e=>`${new Date(e.timestamp_ms).toLocaleTimeString()}  ${e.agent} / ${e.role}\n${e.model||''}\n${e.message}${e.reply?'\n'+e.reply.text:''}`).join('\n\n');
- const calls=events.filter(e=>e.reply);const completed=new Set(calls.map(e=>e.call_id).filter(Boolean));const unresolved=events.filter(e=>e.kind==='call_started'&&e.call_id&&!completed.has(e.call_id)).length;const sum=k=>{const known=calls.filter(e=>e.reply.usage[k]!=null);return `${known.reduce((s,e)=>s+e.reply.usage[k],0).toLocaleString(undefined,{maximumFractionDigits:k==='cost_usd'?8:0})}${known.length<calls.length?' + unknown':''}`;};
- $('totals').textContent=`${calls.length} completed calls · input: ${sum('input')} · output: ${sum('output')} · provider-reported USD: ${sum('cost_usd')} · ${unresolved} failed/unfinished calls may have unknown charges`;
- $('events').replaceChildren(...events.slice(-80).reverse().map(e=>{const d=document.createElement('details');d.className='event';const title=document.createElement('summary');title.textContent=`#${e.seq} ${new Date(e.timestamp_ms).toLocaleTimeString()} ${e.agent} / ${e.role} · ${e.kind}`;d.append(title);const p=document.createElement('pre');p.textContent=(e.call_id?`Call ${e.call_id}\n`:'')+(e.model?e.model+'\n':'')+e.message+(e.reply?'\n\n'+e.reply.text:'');d.append(p);if(e.reply){const m=document.createElement('div');m.className='metrics';const u=e.reply.usage;m.textContent=`Input ${n(u.input)} · output ${n(u.output)} · cached subset ${n(u.cached_input)} · reasoning subset ${n(u.reasoning)} · USD ${n(u.cost_usd)} · ${e.reply.latency_ms} ms · ${u.source}`;d.append(m);}return d;}));
+ const rows=activityRows();
+ const summary=e=>`${new Date(e.timestamp_ms).toLocaleTimeString()} · ${gentName(e.agent)} · ${friendlyKind(e.kind)}`;
+ $('break-room-log').textContent=rows.map(summary).join('\n')||'No recorded activity.';
+ const replies=events.filter(e=>e.reply),completed=new Set(replies.map(e=>e.call_id).filter(Boolean)),unresolved=events.filter(e=>e.kind==='call_started'&&e.call_id&&!completed.has(e.call_id)).length;
+ $('totals').textContent=`${replies.length} completed model calls · ${unresolved} unfinished`;
+ $('events').replaceChildren(...rows.map(e=>{const d=document.createElement('p');d.className='event';d.textContent=summary(e);return d;}));
+ if(runStatus&&!localTaskBusy){const stage=taskMilestone({events,working,status:runStatus,research:officeTelemetry.research});const final=runStatus==='completed'&&events.findLast(e=>e.kind==='completed')?.message||'';
+  showTaskSummary(`Task · ${stage.label}`,stage.detail,{answer:final,building:working||runStatus==='running'});
+ }
 }
 async function refreshCompany(){
  companyState=await api(`/api/companies/${encodeURIComponent(companyId)}`,{method:'POST',body:JSON.stringify({op:'status'})});
@@ -440,13 +487,14 @@ setInterval(syncCompanyView,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncCompanyView();if(working){clearTimeout(poll);tick();}}});
 window.addEventListener('online',()=>{syncCompanyView();if(working){clearTimeout(poll);tick();}});
 $('watch-company').onclick=async()=>{try{if(working||ceoBusy)throw new Error('Finish the active operation before changing company');clearCeoReview();ceoState=null;ceoSession=null;ceoRevision=0;componentDiscovery.reset();resetOwnedSelection();$('ceo-owned-invocations').value='[]';$('ceo-execution').hidden=true;followCompany=true;conferenceUntil=0;companyId=$('company-id').value.trim();events=[];seen=0;runId=null;activeGent=null;$('gent-drawer').hidden=true;render();await refreshCompany();await refreshHistory();await followLatestRun();}catch(e){error(e);}};
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({runId,events},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='gents-events.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('focus-request').onclick=()=>{$('request-desk').scrollIntoView({behavior:'smooth',block:'start'});$('task').focus();};
-document.querySelectorAll('[data-mobile-target]').forEach(button=>button.onclick=()=>$(button.dataset.mobileTarget).scrollIntoView({behavior:'smooth',block:'start'}));
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({runId,activity:activityRows()},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='gents-events.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('focus-request').onclick=()=>{navigation.show('prompt');$('task').focus();};
+$('jump-connection').onclick=()=>{navigation.show('prompt');$('request-desk').querySelector('.connection-settings').open=true;$('base').focus();};
+$('inspect-mcp').onclick=()=>{mcpFloor.hidden=!mcpFloor.hidden;if(!mcpFloor.hidden){if(config){loadMcpCatalog();componentDiscovery.load();}else $('mcp-state').textContent='Catalog unavailable without a connected local harness.';mcpFloor.scrollIntoView({block:'start'});}};
 $('office-zoom').oninput=()=>{clearHover();canvas.style.width=`${$('office-zoom').value}%`;$('office-zoom-value').textContent=`${$('office-zoom').value}%`;};
 $('mobile-disconnect').onclick=async()=>{try{const response=await fetch('/mobile/session',{method:'DELETE'});if(response.ok)location.reload();else throw new Error('Could not disconnect this phone');}catch(e){error(e);}};
 async function mobileStatus(){
- if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))return;
+ if(publicPreview||['localhost','127.0.0.1','[::1]'].includes(location.hostname))return;
  try{const response=await fetch('/mobile/status');if(!response.ok)return;const status=await response.json();if(status.execution==='laptop'){mobileAccessMode=true;$('mobile-access').hidden=false;$('base').readOnly=true;$('mobile-computer').textContent=`Running on ${status.computer}. This phone is a control panel; closing it does not stop work.`;}}catch{}
 }
 $('restart-company').onclick=async()=>{try{await api('/api/company/restart',{method:'POST',body:'{}'});backendOnline=false;updateSignal();}catch(e){$('attention-error').textContent=e.message;}};
@@ -465,20 +513,12 @@ $('attention-form').onsubmit=async e=>{
  catch(e){$('attention-error').textContent=e.message;}finally{button.disabled=false;}
 };
 function updateSignal(){
- if(tourMode){
-  $('company-signal').dataset.state='green';$('signal-title').textContent='OFFICE OPEN';$('signal-detail').textContent=`${sprites.length} Gents in the building`;
-  $('status').textContent=officeTelemetry.research?.enabled?'Local efficiency watch':'Headquarters';$('current-job').textContent='Company efficiency research';$('current-process').textContent=officeTelemetry.research?.phase||'Waiting for local measurements';codexPhone.dataset.ringing='false';
-  $('job-cards').replaceChildren();return;
- }
- const active=(companyState?.jobs||[]).some(j=>j.state==='running')||working;
+ const active=(companyState?.jobs||[]).some(j=>j.state==='running')||working||localTaskBusy;
  const training=(companyState?.training||[]).some(j=>['running','queued'].includes(j.state));
- const state=attention||config&&!backendOnline?'phone':active||training?'green':'red';
+ const state=attention?'yellow':active||training?'green':'red';
  $('company-signal').dataset.state=state;
- $('signal-title').textContent=state==='phone'?'EXECUTIVE HOTLINE':state==='green'?'COMPANY AT WORK':'OFF DUTY';
- $('signal-detail').textContent=attention?'Red phone ringing · advisory escalation':config&&!backendOnline?'Reconnecting to the office…':state==='green'?'The Gents are on the case':'Ready for the next mission';
- codexPhone.dataset.ringing=String(!!attention||events.slice(-12).some(e=>['local_executive_ringing','codex_phone_ringing'].includes(e.kind)&&!events.slice(-12).some(done=>done.seq>e.seq&&['question_resolved_locally','question_resolved_by_openai','codex_phone_unanswered','cloud_escalation_failed'].includes(done.kind))));
- const cards=[['THE MISSION',attention?'Your answer unlocks the next step':active?'Work in progress':'Your next big idea goes here',active?'active':'rest'],['ADMIN DESK',config?.admin_judge||'Local judgment',attention?'waiting':'rest'],['TRAINING & OPERATIONS',training?'Local training in progress':'One model · one shared GPU',training?'active':'rest']];
- $('job-cards').replaceChildren(...cards.map(([title,text,state])=>{const card=document.createElement('article');card.className='job-card';card.dataset.state=state;const label=document.createElement('small');label.textContent=title;const content=document.createElement('strong');content.textContent=text;const rail=document.createElement('span');rail.className='job-rail';card.append(label,content,rail);return card;}));
+ $('signal-title').textContent=publicPreview?'DEMO':attention?'QUESTION':active||training?'WORKING':config&&backendOnline?'CONNECTED':'OFFLINE';
+ $('signal-detail').textContent=publicPreview?'Preview only':attention?'Operator input needed':config&&!backendOnline?'Reconnecting to the Mac…':active||training?'Work in progress':'Ready for the next task';
 }
 function updateSpriteActivity(){
  const resolved=new Set(events.filter(e=>e.reply).map(e=>e.call_id));
@@ -502,7 +542,7 @@ function positionHover(){
 }
 function showHover(s){
  if(drawerPinned)return;const model=modelForGent(s.id,s.role),look=characterFor(s.id,s.role);hoverSprite=s;hoverPreview.dataset.position=look.appearanceKey;hoverPreview.dataset.character=look.id;hoverPreview.style.setProperty('--gent-accent',look.accent);
- const activity=tourMode?`${s.officeActivity||officeAssignment(s).activity} · staged room activity; actual research is shown on the screens`:s.busy?s.activity||'Working':'Resting · ZZZZ';
+ const activity=tourMode?`${s.officeActivity||officeAssignment(s).activity} · staged room activity; actual research is shown on the screens`:s.busy?s.activity||'Working':'At assigned workstation';
  hoverPreview.innerHTML=`<img src="${look.src}" alt="${esc(look.name)} original portrait"><div><strong>${esc(gentName(s.id))}</strong><span>${esc(look.name)} · ${esc(s.role)}</span><span>${esc(model)}</span><p>${esc(activity)}</p><small>Click for dossier & character choices</small></div>`;
  hoverPreview.hidden=false;positionHover();
 }
@@ -524,38 +564,86 @@ canvas.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);clearTimeou
 canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('pointerup',e=>{if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>8)return;pointerDown=null;const screen=screenAt(e);if(screen){showDashboard(screen,true);return;}const gent=gentAt(e);if(gent){showGent(gent.id,true,gent.role);return;}const floor=floorAt(e);if(floor)selectTowerFloor(String(floor.id));});
 canvas.addEventListener('pointercancel',()=>{pointerDown=null;clearHover();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('close-gent').click();closeDashboard();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('close-gent').click();closeDashboard(true);}});
 window.addEventListener('resize',clearHover);window.addEventListener('scroll',clearHover,{passive:true});
 const dashboardPane=document.createElement('aside');dashboardPane.className='office-dashboard';dashboardPane.hidden=true;dashboardPane.setAttribute('aria-label','Live room dashboard');document.body.append(dashboardPane);
 const dashboardControls=document.createElement('nav');dashboardControls.className='screen-controls';dashboardControls.setAttribute('aria-label','Room screen dashboards');walkingControls.after(dashboardControls);
-function updateDashboardControls(){
- if(!config)return;
- const floor=towerFilter==='all'?5:Number(towerFilter);
- dashboardControls.replaceChildren(...screenDefinitions(floor).map(screen=>{
-  const button=document.createElement('button');button.type='button';button.textContent=screen.title;button.dataset.dashboard=screen.id;button.onclick=()=>showDashboard({...screen,floor},true);return button;
+const selectedRooms=[['CEO',10],['CFO',9],['CTO',12],['Operations',5]];
+function dashboardButton(screen,floor){
+ const button=document.createElement('button');button.type='button';button.textContent=screen.title;button.dataset.dashboard=screen.id;button.onclick=()=>showDashboard({...screen,floor},true,button);return button;
+}
+function populateDashboardDirectory(){
+ $('dashboard-directory').replaceChildren(...selectedRooms.map(([title,floor])=>{
+  const group=document.createElement('details');group.className='dashboard-group';const summary=document.createElement('summary');summary.textContent=title;group.append(summary,...screenDefinitions(floor).map(item=>dashboardButton(item,floor)));return group;
  }));
+}
+function updateDashboardControls(){
+ const floor=towerFilter==='all'?10:Number(towerFilter);
+ dashboardControls.replaceChildren(...screenDefinitions(floor).map(screen=>dashboardButton(screen,floor)));
+ if(floor===0){const button=document.createElement('button');button.type='button';button.textContent='Open MCP & data';button.onclick=()=>{navigation.show('mcp');if(mcpFloor.hidden)$('inspect-mcp').click();};dashboardControls.append(button);}
 }
 function screenAt(e){
  if(gentAt(e))return null; // Foreground occupants occlude screens behind them.
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
  return canvas.dashboardHits?.find(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h);
 }
-function closeDashboard(){selectedDashboard=null;dashboardPinned=false;dashboardPane.hidden=true;}
-function showDashboard(screen,pinned=false){
+let dashboardOpener=null;
+function closeDashboard(returnFocus=false){const opener=dashboardOpener;selectedDashboard=null;dashboardPinned=false;dashboardOpener=null;dashboardPane.hidden=true;if(returnFocus&&opener instanceof HTMLElement&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});}
+function showDashboard(screen,pinned=false,opener=null){
  if(dashboardPinned&&!pinned)return;
- selectedDashboard=screen;dashboardPinned=pinned;dashboardPane.dataset.dashboard=screen.id;renderDashboard();
+ const already=selectedDashboard?.id===screen.id&&selectedDashboard.floor===screen.floor&&dashboardPinned===pinned;
+ selectedDashboard=screen;dashboardPinned=pinned;dashboardPane.dataset.dashboard=screen.id;
+ if(pinned)dashboardOpener=opener||canvas;
+ if(!already){renderDashboard();if(pinned)dashboardPane.querySelector('.close-dashboard')?.focus({preventScroll:true});}
+}
+function metric(key,label){
+ const reading=observatory?.metrics?.[key],value=reading?.value,status=String(reading?.status||'Not connected').replaceAll('_',' ');
+ const observed=Number.isFinite(reading?.observed_at)&&reading.observed_at>0?new Date(reading.observed_at).toLocaleString():typeof reading?.observed_at==='string'?reading.observed_at:'';
+ const plain=value==null?'':Number.isFinite(value?.amount)&&/^[A-Z]{3}$/.test(value?.currency)?`${value.amount.toLocaleString(undefined,{maximumFractionDigits:2})} ${value.currency}`:typeof value==='object'?JSON.stringify(value,null,2).slice(0,4000):String(value).slice(0,2000);
+ return `<section class="dashboard-metric"><h4>${esc(label)}</h4><p>${esc(status)}${reading?.source?' · '+esc(reading.source):''}</p>${plain?`<pre>${esc(plain)}</pre>`:''}${observed?`<small>Observed ${esc(observed)}</small>`:''}</section>`;
+}
+const gib=value=>Number.isFinite(value)?`${(value/2**30).toFixed(1)} GiB`:'Unavailable';
+function customDashboard(screen){
+ const intro=`<p>${esc(screen.detail)}</p>`;
+ switch(screen.kind){
+  case 'progress':{
+   const stage=taskMilestone({events,working,status:runStatus,research:officeTelemetry.research});
+   const recorded=[...events].reverse().find(e=>e.kind==='completion_review');let score=null;try{score=JSON.parse(recorded?.message);}catch{}
+   const threshold=Number.isFinite(score?.criteria_score_percent)?`<p>Judge checklist: ${esc(score.criteria_score_percent)}%${Number.isFinite(score.minimum_score_percent)?` · target ${esc(score.minimum_score_percent)}%`:''}. Not a measure of general accuracy.</p>`:'';
+   return `${intro}<strong>${esc(stage.label)}</strong>${stage.value==null?'':`<progress value="${stage.value}" max="100" aria-label="Estimated stage progress"></progress><p>${stage.value}% · stage estimate</p>`}<p>${esc(stage.detail)}</p>${threshold}<h4>Recent observable actions</h4>${events.length?`<ul>${activityRows().slice(0,8).map(e=>`<li>${esc(gentName(e.agent))} · ${esc(friendlyKind(e.kind))}</li>`).join('')}</ul>`:'<p>No task actions recorded.</p>'}`;
+  }
+  case 'team':{
+   const roles=config?.organization?.roles;
+   const crew=roles?.length?roles.map(r=>[r.title,r.responsibility]):sprites.map(s=>[s.id,{oversight:'Tracks scope and milestones.',finance:'Tracks usage and reported costs.',router:'Routes work and reviews capacity.',planner:'Reads background and plans the work.',worker:'Implements assigned changes.',judge:'Checks acceptance evidence.',tool:'Coordinates operations.',training:'Runs approved local evaluations.'}[s.role]||'Handles an assigned company role.']);
+   return `${intro}${!config?'<p>Illustrative roster. Connect to load the configured company.</p>':''}<ul>${crew.map(([name,responsibility])=>`<li><strong>${esc(name)}</strong><br>${esc(responsibility)}</li>`).join('')}</ul>`;
+  }
+  case 'calendar':return `${intro}<ul class="integration-timeline">${milestones.map(([date,title,url])=>`<li><time datetime="${date}">${date}</time> · <a href="${url}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('')}</ul>`;
+  case 'finance':return intro+metric('azure_cost','Azure spending')+metric('subscriptions','Subscriptions used by the project');
+  case 'exceptions':return intro+metric('exceptions','Configured exception source')+`<p>Local journal failures: ${esc(officeTelemetry.available?officeTelemetry.totals?.errors??'Unavailable':'Unavailable')}</p>`;
+  case 'resources':return intro+`<ul><li>Host memory: ${gib(observatory?.host?.memory_total_bytes)}</li><li>Available storage: ${gib(observatory?.host?.storage_available_bytes)}</li><li>Local GPU: ${officeTelemetry.available&&Number.isFinite(officeTelemetry.hardware?.gpu_percent)?`${esc(officeTelemetry.hardware.gpu_percent)}%`:'Unavailable'}</li></ul>`+metric('azure_resources','Azure resources');
+  case 'benchmarks':return `${intro}<p>No combined ranking is asserted. Use source scores as reference, then run identical tasks on the installed models.</p><ul><li><a href="https://arena.ai/leaderboard" target="_blank" rel="noopener noreferrer">Arena · human preferences</a></li><li><a href="https://www.swebench.com/" target="_blank" rel="noopener noreferrer">SWE-bench · issue resolution</a></li><li><a href="https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard" target="_blank" rel="noopener noreferrer">Hugging Face · open models</a></li></ul>`;
+  case 'app_insights':return intro+metric('app_insights','Application Insights');
+  case 'docs':return `${intro}<ol><li><strong>Prompt &amp; definition of done.</strong> Capture the requested output and checks.</li><li><strong>Route by capacity and scope.</strong> Direct local response, reviewed team, or research team proposal when supported by the harness.</li><li><strong>Approve the frozen work.</strong> Tool permissions, artifacts and checks are explicit. A model cannot approve itself.</li><li><strong>Execute and review.</strong> Track stage events, then check the result against the acceptance criteria and native tests.</li></ol><p>MCP calls follow the current role and run policy. Optional cloud services do not bypass those rules.</p>`;
+  default:return intro;
+ }
 }
 function renderDashboard(){
  if(!selectedDashboard)return;
- const screen=selectedDashboard,detail=dashboardDetail(screen,officeTelemetry),points=(officeTelemetry.history||[]).map(p=>p[screen.series]).filter(v=>typeof v==='number'&&Number.isFinite(v));
- const max=Math.max(1,...points),coordinates=points.map((v,i)=>`${8+i*384/Math.max(1,points.length-1)},${84-v/max*68}`).join(' ');
- dashboardPane.innerHTML=`<button type="button" class="close-dashboard" aria-label="Close dashboard">×</button><small>FLOOR ${screen.floor} · MEASURED TELEMETRY</small><h3>${esc(detail.title)}</h3><strong>${esc(detail.value)}</strong>${points.length?`<svg viewBox="0 0 400 96" role="img" aria-label="Recent measured ${esc(detail.title.toLowerCase())}"><path d="M8 84H392" stroke="#36515b"/><polyline points="${coordinates}" fill="none" stroke="#8cddc4" stroke-width="2"/></svg>`:''}<p>${esc(detail.detail)}</p><ul>${detail.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="research-note">${esc(detail.note)}</p><small>${detail.age!==null&&detail.age>20?'STALE · ':''}Updated ${esc(detail.updated)}${detail.age===null?'':` · ${detail.age}s ago`} · ${dashboardPinned?'Pinned':'Click screen to pin'}</small>`;
- dashboardPane.querySelector('button').onclick=closeDashboard;dashboardPane.hidden=false;
+ const screen=selectedDashboard,active=dashboardPane.contains(document.activeElement),scroll=dashboardPane.scrollTop;
+ if(screen.kind){
+  dashboardPane.innerHTML=`<button type="button" class="close-dashboard" aria-label="Close dashboard">×</button><small>FLOOR ${screen.floor} / ${publicPreview?'PUBLIC PREVIEW':'DASHBOARD'}</small><h3>${esc(screen.title)}</h3>${customDashboard(screen)}`;
+ }else{
+  const detail=dashboardDetail(screen,officeTelemetry),points=(officeTelemetry.history||[]).map(p=>p[screen.series]).filter(v=>typeof v==='number'&&Number.isFinite(v));
+  const max=Math.max(1,...points),coordinates=points.map((v,i)=>`${8+i*384/Math.max(1,points.length-1)},${84-v/max*68}`).join(' ');
+  dashboardPane.innerHTML=`<button type="button" class="close-dashboard" aria-label="Close dashboard">×</button><small>FLOOR ${screen.floor} / ${officeTelemetry.available?'MEASURED LOCAL DATA':'DISCONNECTED'}</small><h3>${esc(detail.title)}</h3><strong>${esc(detail.value)}</strong>${points.length&&officeTelemetry.available?`<svg viewBox="0 0 400 96" role="img" aria-label="Recent measured ${esc(detail.title.toLowerCase())}"><path d="M8 84H392" stroke="#36515b"/><polyline points="${coordinates}" fill="none" stroke="#8cddc4" stroke-width="2"/></svg>`:''}<p>${esc(detail.detail)}</p>${officeTelemetry.available?`<ul>${detail.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="research-note">${esc(safeAnswer(detail.note))}</p>`:'<p>Connect to a local harness to see this measurement.</p>'}<small>${detail.age!==null&&detail.age>20?'STALE · ':''}Updated ${esc(detail.updated)}${detail.age===null?'':` · ${detail.age}s ago`} · ${dashboardPinned?'Pinned':'Click screen to pin'}</small>`;
+ }
+ dashboardPane.querySelector('button').onclick=()=>closeDashboard(true);dashboardPane.hidden=false;dashboardPane.scrollTop=scroll;
+ if(active)dashboardPane.querySelector('button').focus({preventScroll:true});
 }
 async function refreshOfficeTelemetry(){
  if(!config||officePollBusy||document.hidden)return;
  officePollBusy=true;
- try{officeTelemetry=await api('/api/office/activity');canvas.dataset.telemetryAt=String(officeTelemetry.sampled_at_ms||0);if(selectedDashboard)renderDashboard();if(tourMode)updateSignal();}
+ try{const [office,extra]=await Promise.allSettled([api('/api/office/activity'),api('/api/local/observatory')]);officeTelemetry=office.status==='fulfilled'?office.value:{available:false};observatory=extra.status==='fulfilled'?extra.value:null;canvas.dataset.telemetryAt=String(officeTelemetry.sampled_at_ms||0);if(selectedDashboard&&!['team','calendar','benchmarks','docs'].includes(selectedDashboard.kind))renderDashboard();if(tourMode)updateSignal();}
  catch{officeTelemetry={...officeTelemetry,available:false};if(selectedDashboard)renderDashboard();}
  finally{officePollBusy=false;}
 }
@@ -563,11 +651,11 @@ setInterval(refreshOfficeTelemetry,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOfficeTelemetry();});
 let lastTowerFrame=0;
 function frame(now=performance.now()){
- if(document.hidden||now-lastTowerFrame<(towerFilter==='all'?100:66)){requestAnimationFrame(frame);return;}lastTowerFrame=now;
- const phoneActive=codexPhone.dataset.ringing==='true',conferenceActive=Date.now()<conferenceUntil;
- const stats=renderTower(ctx,{crew:sprites,characterFor:(id,phase)=>crewLooks.get(appearanceKey(id,phase)),spriteFrames,filter:towerFilter,hoverGent,hoverFloor,time:now,preview:walkingPreview,tour:tourMode,reducedMotion:motionPreference.matches,conferenceActive:!tourMode&&conferenceActive,phoneActive:!tourMode&&phoneActive,telemetry:officeTelemetry});
+ if(document.hidden||navigation.current()!=='building'||now-lastTowerFrame<(towerFilter==='all'?100:66)){requestAnimationFrame(frame);return;}lastTowerFrame=now;ensureSprites();
+ const conferenceActive=Date.now()<conferenceUntil;
+ const stats=renderTower(ctx,{crew:sprites,characterFor:(id,phase)=>crewLooks.get(appearanceKey(id,phase)),spriteFrames,filter:towerFilter,hoverGent,hoverFloor,time:now,preview:walkingPreview,tour:tourMode,reducedMotion:motionPreference.matches,conferenceActive:!tourMode&&conferenceActive,telemetry:officeTelemetry});
  const visualStates=sprites.map((s,i)=>s.visualState||officeAssignment(s,i).state),sleepers=visualStates.filter(s=>s==='sleeping').length,seated=visualStates.filter(s=>s==='seated').length,walking=visualStates.filter(s=>s==='walking').length,interacting=visualStates.filter(s=>s==='interacting').length;
- const summary=tourMode?`${sprites.length-stats.unassigned} Gents · ${walking} walking · ${interacting} interacting · ${seated} seated · ${sleepers} recharging · live screens`:`${stats.active} working · ${stats.resting} in recharge · ${sprites.length-stats.unassigned} unique Gents${stats.unassigned?' · More character art required':''}`;
+ const summary=tourMode?`${sprites.length-stats.unassigned} Gents · ${walking} walking · ${interacting} interacting · ${seated} seated · ${sleepers} recharging · live screens`:`${stats.active} working · ${stats.resting} at their stations · ${sprites.length-stats.unassigned} unique Gents${stats.unassigned?' · More character art required':''}`;
  if(towerSummary.textContent!==summary)towerSummary.textContent=summary;
  canvas.dataset.active=String(stats.active);canvas.dataset.resting=String(stats.resting);
  updateCrewManifest();
@@ -575,6 +663,15 @@ function frame(now=performance.now()){
  requestAnimationFrame(frame);
 }
 setOfficeTour(tourMode);
-frame();
+if(publicPreview){
+ for(const id of ['base','connect','tenant','client','api','login','token','logout','run','cancel','restart-company','watch-company'])$(id).disabled=true;
+ $('consent-label').hidden=true;$('owned-discovery-refresh').disabled=true;
+ showTaskSummary('Public preview','Explore the building and dashboards. No task, model or live connection is started.');
+ const previewRoles=[['CEO','oversight'],['CFO','finance'],['CTO','router'],['Research Gent','planner'],['Engineer Gent','worker'],['Compliance Security & QA Engineer','judge'],['Operations Gent','tool'],['Training Gent','training']];
+ sprites=previewRoles.map(([id,role],index)=>({id,role,index,color:colors[index%colors.length],busy:false,hit:null}));assignCrewLooks();
+}
+populateDashboardDirectory();updateDashboardControls();updateSignal();
+if(tourMode)navigation.show('building');
+requestAnimationFrame(frame);
 mobileStatus();
-if(new URLSearchParams(location.search).get('autoconnect')==='1'||!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&location.protocol==='https:')$('connect').click();
+if(!publicPreview&&(params.get('autoconnect')==='1'||!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&location.protocol==='https:'))$('connect').click();

@@ -4,6 +4,7 @@ import {officeAssignment} from './office-activity.js';
 export const towerFloors=[
  {id:11,name:'LOCAL EXECUTIVE',rooms:['Gold command suite'],height:184,theme:'#dfb64f'},
  {id:10,name:'CEO',rooms:['Enterprise oversight office'],height:138,theme:'#78cfc0'},
+ {id:12,name:'CTO',rooms:['Engineering observatory'],height:138,theme:'#90baf2'},
  {id:9,name:'CFO',rooms:['Token finance office'],height:124,theme:'#c9a66c'},
  {id:8,name:'INTELLIGENCE / ARCHIVE',rooms:['Grand stacks & archives'],height:132,theme:'#aab98a'},
  {id:7,name:'INTELLIGENCE / READING',rooms:['Library reading hall'],height:132,theme:'#bdad7d'},
@@ -23,6 +24,7 @@ export const crewKey=s=>`${s.id}:${s.role}`;
 export function preferredRoom(s){
  const id=s.id.toLowerCase();
  if(id==='ceo')return [10,0];
+ if(id==='cto')return [12,0];
  if(id==='cfo'||id.includes('accountant'))return [9,0];
  if(id.includes('compliance')||id.includes('qa')||s.role==='judge'||id.includes('training'))return [2,0];
  if(id.includes('law')||id.includes('research')||id.includes('hr'))return [8,0];
@@ -31,7 +33,7 @@ export function preferredRoom(s){
  return [6,0];
 }
 
-export function reserveTowerSeats(crew,{conferenceActive=false,tour=false}={}){
+export function reserveTowerSeats(crew,{conferenceActive=false,tour=false,researchActive=false}={}){
  const occupied=new Map(),result=new Map();
  if(tour){
   for(const [index,s]of crew.entries()){
@@ -42,13 +44,13 @@ export function reserveTowerSeats(crew,{conferenceActive=false,tour=false}={}){
  }
  const workingFloors=[8,7,6,5,2];
  for(const [index,s]of crew.entries()){
-  const pinned=s.id.toLowerCase()==='ceo';
-  const resting=!pinned&&!s.busy&&!conferenceActive;
-  const requested=conferenceActive?[3,0]:preferredRoom(s);
+  const leader=['ceo','cfo','cto'].includes(s.id.toLowerCase());
+  const isResearch=s.id.toLowerCase().includes('research');
+  const requested=conferenceActive&&s.busy&&!leader?[3,0]:researchActive&&isResearch?[7,0]:preferredRoom(s);
   const choices=[requested,...workingFloors.filter(f=>f!==requested[0]).map(f=>[f,0])];
   const selected=choices.find(([floor])=>(occupied.get(floor)||0)<12)||requested;
   const seat=occupied.get(selected[0])||0;occupied.set(selected[0],seat+1);
-  result.set(crewKey(s),{floor:selected[0],room:0,seat,pod:index,podFloor:4});
+  result.set(crewKey(s),{floor:selected[0],room:0,seat,pod:index,podFloor:4,state:s.busy||researchActive&&isResearch?'working':'seated'});
  }
  return result;
 }
@@ -89,6 +91,7 @@ export function interiorPodRect(index){
 
 export const roomDesigns={
  '0':{id:'mcp',material:'LOCAL RUST / GOVERNED FUNCTIONS / LOOPBACK',floor:'#172c30',tile:'#355054',wall:'#0a1e27',accent:'#75d5b5',desk:'#334c54',edge:'#5b8d88'},
+ '12':{id:'engineering',material:'LOCAL DIAGNOSTICS / ROUTING / EVALUATION',floor:'#293744',tile:'#45586c',wall:'#15263c',accent:'#8cbaef',desk:'#344d69',edge:'#6f95bd'},
  '11':{id:'codex',material:'GOLD / OBSIDIAN / QUANTUM GLASS',floor:'#604617',tile:'#98742b',wall:'#2b1d0d',accent:'#ffd868',desk:'#d7a936',edge:'#8d6820'},
  '10':{id:'ceo',material:'WALNUT / CALACATTA / LIVE ASSURANCE',floor:'#493c33',tile:'#6b5948',wall:'#182b31',accent:'#87ddca',desk:'#d8cfb9',edge:'#9b7d52'},
  '9':{id:'cfo',material:'SMOKED OAK / BRASS / TOKEN LEDGER',floor:'#403a35',tile:'#5d5248',wall:'#27292b',accent:'#d1ae73',desk:'#9e8565',edge:'#806443'},

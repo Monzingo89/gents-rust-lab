@@ -2,14 +2,15 @@ import {interiorPoint as point,roomDesigns} from './tower-layout.js';
 import {surfaceCanvas,finish,shaded,material,floorMaterial} from './tower-materials.js';
 
 const interiors=new Map();
-const equipment=typeof Image==='undefined'?null:new Image();
-if(equipment)equipment.src=new URL('./gents/equipment-realistic.png',import.meta.url).href;
+let equipment=null;
 const equipmentReady=()=>!!equipment?.complete&&equipment.naturalWidth>0;
 const roomPhotos=new Map();
-if(typeof Image!=='undefined')for(let id=0;id<=11;id++){
- const image=new Image();image.src=new URL(`./rooms/floor-${id}.png`,import.meta.url).href;roomPhotos.set(id,image);
+function photoFor(f,load=false){
+ if(typeof Image==='undefined')return null;
+ if(load&&!equipment){equipment=new Image();equipment.src=new URL('./gents/equipment-realistic.png',import.meta.url).href;}
+ if(load&&!roomPhotos.has(f.id)&&f.id<=11){const image=new Image();image.src=new URL(`./rooms/floor-${f.id}.png`,import.meta.url).href;roomPhotos.set(f.id,image);}
+ const image=roomPhotos.get(f.id);return image?.complete&&image.naturalWidth>0?image:null;
 }
-const photoFor=f=>{const image=roomPhotos.get(f.id);return image?.complete&&image.naturalWidth>0?image:null;};
 
 const polygon=(ctx,points,fill,stroke)=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}};
 const plane=(ctx,x,y,w,d,z,fill,stroke)=>polygon(ctx,[point(x,y,z),point(x+w,y,z),point(x+w,y+d,z),point(x,y+d,z)],fill,stroke);
@@ -201,8 +202,8 @@ function paintInterior(ctx,f){
  line(ctx,point(126,880,4),point(1446,880,4),'#d1ba8877',2);
 }
 
-function cachedInterior(f){
- const photo=photoFor(f),key=`${f.id}:${equipmentReady()}:${!!photo}`;
+function cachedInterior(f,load=false){
+ const photo=photoFor(f,load),key=`${f.id}:${equipmentReady()}:${!!photo}`;
  if(interiors.get(f.id)?.key!==key){
   const canvas=surfaceCanvas();if(!canvas)return null;
   const pen=canvas.getContext('2d');
@@ -217,7 +218,7 @@ function cachedInterior(f){
  return interiors.get(f.id).canvas;
 }
 export function renderInterior(ctx,f){
- const image=cachedInterior(f);if(image)ctx.drawImage(image,0,0);else paintInterior(ctx,f);
+ const image=cachedInterior(f,true);if(image)ctx.drawImage(image,0,0);else paintInterior(ctx,f);
  const style=roomDesigns[String(f.id)];
  ctx.canvas.interiorDesign={camera:'oblique-expanded',floor:f.id,rooms:[{id:style.id,material:style.material}],purpose:f.rooms[0],rendering:photoFor(f)?'photoreal-architectural':'textured-architectural',equipmentPhoto:equipmentReady()};
 }

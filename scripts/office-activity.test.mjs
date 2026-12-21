@@ -20,6 +20,13 @@ test('activity gives every distinct Gent a stable room, two sleepers and both ex
  assert.equal(new Set([...uniqueCrewLooks(people)].map(([,look])=>look.id)).size,people.length);
  assert.ok(people.every(p=>p.busy===false),'choreography must not mark real inference busy');
 });
+test('idle local actors stay in their home offices instead of leaving for recharge',()=>{
+ const people=[...crew(),{id:'Research Gent',role:'research',busy:false}];const before=reserveTowerSeats(people),research=reserveTowerSeats(people,{researchActive:true});
+ const get=(name,role='special')=>people.find(p=>p.id===name&&p.role===role);
+ assert.equal(before.get(crewKey(get('CEO'))).floor,10);assert.equal(before.get(crewKey(get('CFO'))).floor,9);assert.equal(before.get(crewKey(get('CTO','worker'))).floor,12);
+ const researcher=get('Research Gent','research');assert.equal(before.get(crewKey(researcher)).floor,8);assert.equal(research.get(crewKey(researcher)).floor,7);
+ assert.ok([...before.values()].every(s=>s.floor!==4&&s.state==='seated'));
+});
 test('mixed occupancy is rendered and hoverable in both exterior and every room',()=>{
  const people=crew(),looks=uniqueCrewLooks(people),ctx=context(),characterFor=(id,role)=>looks.get(appearanceKey(id,role));
  renderTower(ctx,{crew:people,characterFor,spriteFrames:new Map(),tour:true,time:1000});
@@ -33,14 +40,14 @@ test('mixed occupancy is rendered and hoverable in both exterior and every room'
 });
 test('exterior room proportions are no longer flattened and elevator traverses floors',()=>{
  assert.ok(towerFloors.every(f=>900/f.height<2.1));assert.ok(facadeHeight>5000);
- const stops=new Set(Array.from({length:11},(_,i)=>elevatorPose(i*6500,towerFloors).floor));assert.equal(stops.size,11);
+ const stops=new Set(Array.from({length:towerFloors.length},(_,i)=>elevatorPose(i*6500,towerFloors).floor));assert.equal(stops.size,towerFloors.length);
  assert.notEqual(elevatorPose(0,towerFloors).y,elevatorPose(30000,towerFloors).y);
  assert.deepEqual(elevatorPose(0,towerFloors,true),elevatorPose(30000,towerFloors,true));
 });
 test('role-specific screens use real values, preserve unknown sensors and expose provenance',()=>{
- assert.deepEqual(screenDefinitions(9).map(s=>s.id),['budget']);assert.equal(screenDefinitions(5).length,11);assert.equal(screenDefinitions(10).length,6);
+ assert.deepEqual(screenDefinitions(9).map(s=>s.id),['finance']);assert.equal(screenDefinitions(5).length,11);assert.equal(screenDefinitions(10).length,3);assert.equal(screenDefinitions(12).length,5);
  for(const f of towerFloors)assert.ok(screenDefinitions(f.id).length);
- const gpu=screenDefinitions(5).find(s=>s.id==='gpu'),budget=screenDefinitions(9)[0];
+ const gpu=screenDefinitions(5).find(s=>s.id==='gpu'),budget=screenDefinitions(5).find(s=>s.id==='budget');
  assert.equal(screenValue(gpu,{available:true,hardware:{gpu_percent:null}}),'UNAVAILABLE');
  assert.equal(screenValue(gpu,{available:true,hardware:{gpu_percent:13}}),'13%');
  assert.equal(screenValue(budget,{available:true,totals:{provider_cost_usd:0}}),'$0.0000');

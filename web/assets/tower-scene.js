@@ -10,7 +10,8 @@ function roomClock(floor,time,paused){
 }
 
 const specialImages=new Map();
-if(typeof Image!=='undefined')for(const [id,src]of [['codex',new URL('./gents/codex-executive.png',import.meta.url).href],['receptionist',new URL('./gents/peacock-receptionist.png',import.meta.url).href]]){const image=new Image();image.src=src;specialImages.set(id,image);}
+const specialSources={codex:new URL('./gents/codex-executive.png',import.meta.url).href,receptionist:new URL('./gents/peacock-receptionist.png',import.meta.url).href};
+function specialImage(id){if(typeof Image!=='undefined'&&!specialImages.has(id)&&specialSources[id]){const image=new Image();image.src=specialSources[id];specialImages.set(id,image);}return specialImages.get(id);}
 
 function round(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
 function text(ctx,value,x,y,size=12,color='#9db4c2',align='left',weight=500){ctx.font=`${weight} ${size}px ui-sans-serif, system-ui, sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';}
@@ -52,7 +53,7 @@ function windowInterior(ctx,px,py,col,activeCrew,time){
  }
  return working;
 }
-function exterior(ctx,crew,seats,hoverFloor,time,phoneActive,tour=false){
+function exterior(ctx,crew,seats,hoverFloor,time,tour=false){
  const g={width:1600,height:facadeTop+facadeHeight+105};background(ctx,g);
  const x=260,y=facadeTop,w=900,h=facadeHeight,depth=240,rise=92;
  // Open-front architectural cutaway: retain the frame and side elevation, but
@@ -63,7 +64,7 @@ function exterior(ctx,crew,seats,hoverFloor,time,phoneActive,tour=false){
  for(let i=0;i<towerFloors.length;i++){
   const f=towerFloors[i],r=facadeFloorRect(i),selected=Number(hoverFloor)===f.id;
   const activeCrew=crew.filter(s=>(tour||s.busy)&&seats.get(crewKey(s))?.floor===f.id),active=activeCrew.length;
-  const residents=crew.filter(s=>{const a=seats.get(crewKey(s));return a&&(s.busy?a.floor:a.podFloor)===f.id;}).length;
+  const residents=crew.filter(s=>seats.get(crewKey(s))?.floor===f.id).length;
   round(ctx,x+3,r.y+4,w-6,r.h-10,0,active?`${f.theme}3d`:'#0919235c',active?f.theme:'#355767');
   const furnished=renderInteriorPreview(ctx,f,r);
   for(let col=0;!furnished&&col<9;col++){
@@ -90,8 +91,8 @@ function exterior(ctx,crew,seats,hoverFloor,time,phoneActive,tour=false){
   text(ctx,f.name,x-35,r.y+79,10,'#85a4b4','right');
   const lx=1420;line(ctx,x+w+depth+10,r.y+47-rise,lx-10,r.y+47-rise,selected?'#a0edda':'#476c7c');
   text(ctx,f.name,lx,r.y+47-rise,12,selected?'#ccfff1':'#c5dce3');
-  text(ctx,active?`${active} ${tour?'Gents':'active'} · select floor`:f.id===4?`${residents} resting · select floor`:'Standby · select floor',lx,r.y+66-rise,10,active?'#a2dfc2':'#7e9eae');
-  if(f.id===11){const glow=phoneActive ? .92 : .42;round(ctx,x+28,r.y+25,48,36,7,`rgba(196,35,31,${glow})`,'#ff796c');text(ctx,'☎',52+x,r.y+51,22,'#fff4e9','center',750);}
+  text(ctx,active?`${active} ${tour?'Gents':'active'} · select floor`:`${residents} at station · select floor`,lx,r.y+66-rise,10,active?'#a2dfc2':'#7e9eae');
+
  }
  // Columns make the missing front wall read as an intentional dollhouse cutaway.
  for(let px=x;px<=x+w;px+=300)line(ctx,px,y,px,y+h,'#9fc6ce52',2);
@@ -107,16 +108,13 @@ function exterior(ctx,crew,seats,hoverFloor,time,phoneActive,tour=false){
 }
 
 function specialActor(ctx,id,x,y,w,h,labelText,screenSpace=false){
- const image=specialImages.get(id),p=screenSpace?{x,y}:interiorPoint(x,y),left=p.x-w/2,top=p.y-h;
+ const image=specialImage(id),p=screenSpace?{x,y}:interiorPoint(x,y),left=p.x-w/2,top=p.y-h;
  if(image?.complete&&image.naturalWidth)ctx.drawImage(image,left,top,w,h);
  else{round(ctx,left+w*.2,top,w*.6,h,24,id==='codex'?'#c89c35':'#126f83',id==='codex'?'#ffe19a':'#56d6ce');}
  round(ctx,left-8,p.y+7,w+16,22,5,'#07141dcc','#67828f66');text(ctx,labelText,p.x,p.y+22,10,'#e7f0ef','center',650);
 }
-function floorSpecials(ctx,f,time,phoneActive,conferenceActive){
- if(f.id===11){const photographic=ctx.canvas.interiorDesign?.rendering==='photoreal-architectural';if(photographic)specialActor(ctx,'codex',1460,700,110,210,'LOCAL EXECUTIVE · 30B',true);else specialActor(ctx,'codex',1180,780,150,280,'LOCAL EXECUTIVE · 30B');const pulse=phoneActive ? .65+Math.sin(time/220)*.25 : .2;
-  if(ctx.canvas.interiorDesign?.rendering==='photoreal-architectural'){round(ctx,85,688,116,89,12,`rgba(190,35,30,${pulse*.2})`,phoneActive?'#ff6a5e':'#ff6a5e40');}
-  else{round(ctx,1035,636,58,38,7,`rgba(190,35,30,${pulse})`,'#ff6a5e');text(ctx,'☎',1064,664,24,'#fff4e6','center',750);}
- }
+function floorSpecials(ctx,f){
+ if(f.id===11){const photographic=ctx.canvas.interiorDesign?.rendering==='photoreal-architectural';if(photographic)specialActor(ctx,'codex',1460,700,110,210,'LOCAL EXECUTIVE',true);else specialActor(ctx,'codex',1180,780,150,280,'LOCAL EXECUTIVE');}
  if(f.id===1){
   if(ctx.canvas.interiorDesign?.rendering==='photoreal-architectural'){
    ctx.save();ctx.beginPath();ctx.rect(690,240,220,192);ctx.clip();specialActor(ctx,'receptionist',800,520,165,245,'RECEPTION · NPC',true);ctx.restore();
@@ -238,20 +236,20 @@ function photographicSleeper(ctx,s,look,frame,pod){
  round(ctx,cx-85,cy+81,170,33,5,'#10252de8','#8aadb477');text(ctx,`${actorName(s,look).slice(0,22)} · ZZZ`,cx,cy+102,9,'#c9e5de','center',600);
  s.hit={x:cx-72,y:cy-90,w:144,h:205};s.screen={x:cx,y:cy+115,top:cy-90};
 }
-export function renderTower(ctx,{crew,characterFor,spriteFrames,filter='all',hoverGent=null,hoverFloor=null,time=0,preview=false,tour=false,reducedMotion=false,conferenceActive=false,phoneActive=false,telemetry={}}){
+export function renderTower(ctx,{crew,characterFor,spriteFrames,filter='all',hoverGent=null,hoverFloor=null,time=0,preview=false,tour=false,reducedMotion=false,conferenceActive=false,telemetry={}}){
  const building=filter==='all',height=building?facadeTop+facadeHeight+105:1000;
  if(ctx.canvas.width!==1600||ctx.canvas.height!==height){ctx.canvas.width=1600;ctx.canvas.height=height;}
- const seats=reserveTowerSeats(crew,{conferenceActive,tour}),stats={active:0,resting:0,unassigned:0},thoughts=[];
+ const seats=reserveTowerSeats(crew,{conferenceActive,tour,researchActive:telemetry.available&&['running','researching'].includes(telemetry.research?.phase)}),stats={active:0,resting:0,unassigned:0},thoughts=[];
  ctx.canvas.dataset&&(ctx.canvas.dataset.view=building?'building':'floor');
  ctx.canvas.floorHits=[];ctx.canvas.gentLayout=[];ctx.canvas.dashboardHits=[];
  for(const s of crew){s.hit=null;s.sleeping=!s.busy;const a=seats.get(crewKey(s));if(!a||!characterFor(s.id,s.role))stats.unassigned++;else if(s.busy)stats.active++;else stats.resting++;}
- if(building){ctx.canvas.interiorDesign=null;exterior(ctx,crew,seats,hoverFloor,time,phoneActive,tour);
+ if(building){ctx.canvas.interiorDesign=null;exterior(ctx,crew,seats,hoverFloor,time,tour);
   for(const [i,f]of towerFloors.entries()){const r=facadeFloorRect(i),scale=(r.w-6)/1470,sourceHeight=(r.h-10)/scale,top=Math.max(110,500-sourceHeight/2);ctx.canvas.dashboardHits.push(...paintScreens(ctx,f.id,telemetry,s=>({x:r.x+3+(s.x-45)*scale,y:r.y+4+(s.y-top)*scale,w:s.w*scale,h:s.h*scale})));}
-  elevator(ctx,time,true,reducedMotion);if(tour)facadeWalkers(ctx,crew,seats,characterFor,spriteFrames,time,hoverGent,reducedMotion);return stats;}
+  elevator(ctx,time,true,reducedMotion);facadeWalkers(ctx,crew,seats,characterFor,spriteFrames,time,hoverGent,reducedMotion||!tour);return stats;}
  const f=towerFloors.find(f=>String(f.id)===String(filter));if(!f)return stats;
  background(ctx,{width:1600,height});
  renderInterior(ctx,f);
- floorSpecials(ctx,f,time,phoneActive,conferenceActive);
+ floorSpecials(ctx,f);
  ctx.canvas.dashboardHits=paintScreens(ctx,f.id,telemetry);elevator(ctx,time,false,reducedMotion,f.id);
  const floorCrew=crew.filter(s=>seats.get(crewKey(s))?.floor===f.id),clock=roomClock(f.id,time,reducedMotion||floorCrew.some(s=>hoverGent===crewKey(s)));
  const renderCrew=[...crew.entries()];let paintSequence=0;
@@ -261,30 +259,30 @@ export function renderTower(ctx,{crew,characterFor,spriteFrames,filter='all',hov
  for(const [index,s]of renderCrew){
   const look=characterFor(s.id,s.role),a=seats.get(crewKey(s));if(!look||!a)continue;
   const showPreview=preview&&f.id>=3&&a.floor===f.id&&s.id.toLowerCase()!=='ceo';
-  const resting=tour?a.state==='sleeping':!s.busy&&!conferenceActive&&s.id.toLowerCase()!=='ceo'&&!showPreview;
+  const resting=tour&&a.state==='sleeping';
   if((resting?a.podFloor:a.floor)!==f.id)continue;
   const r=resting?interiorPodRect(a.pod):ctx.canvas.interiorDesign?.rendering==='photoreal-architectural'?photographicStationRect(a):detailStationRect(a),frame=spriteFrames.get(look.id);
   s.paintOrder=paintSequence++;s.towerFloor=f.id;s.reservedRect=r;s.characterId=look.id;s.sleeping=resting;s.preview=showPreview&&!s.busy;s.touring=tour;
-  s.visualState=tour?a.state:null;s.officeActivity=tour?a.activity:null;
+  s.visualState=a.state;s.officeActivity=tour?a.activity:null;
   if(resting){if(tour&&ctx.canvas.interiorDesign?.rendering==='photoreal-architectural')photographicSleeper(ctx,s,look,frame,a.pod);else detailPod(ctx,s,look,frame,r);}
-  else if(tour&&ctx.canvas.interiorDesign?.rendering==='photoreal-architectural'){
-   const pose=roomActivity(f.id,a.seat,clock,{occupants:floorCrew.length,reducedMotion});
-   if(pose){roomActor(ctx,s,look,frame,pose,f.id,clock);s.visualState=pose.state;s.officeActivity=pose.activity;s.roomObject=pose.object;}
+  else if((tour||!s.busy&&!showPreview)&&ctx.canvas.interiorDesign?.rendering==='photoreal-architectural'){
+   const pose=roomActivity(f.id,a.seat,clock,{occupants:floorCrew.length,reducedMotion:reducedMotion||!tour});
+   if(pose){roomActor(ctx,s,look,frame,pose,f.id,clock);s.visualState=pose.state;s.officeActivity=pose.activity;s.roomObject=pose.object;}else walkingActor(ctx,s,look,frame,r,floorWalkPose(r,0,index,true));
   }
   else{
    const delta=Math.min(100,Math.max(0,time-(s.lastVisualTime??time)));s.lastVisualTime=time;
-   const paused=hoverGent===crewKey(s)||reducedMotion;
+   const paused=hoverGent===crewKey(s)||reducedMotion||!s.busy&&!showPreview;
    s.walkClock=(s.walkClock??index*510)+(paused?0:delta);
-   const pose=floorWalkPose(r,s.walkClock,index,reducedMotion||tour);if(f.id===6&&!reducedMotion)pose.y-=22+Math.sin(time/370+index)*18;walkingActor(ctx,s,look,frame,r,pose);
+   const pose=floorWalkPose(r,s.walkClock,index,paused||tour);if(f.id===6&&!paused)pose.y-=22+Math.sin(time/370+index)*18;walkingActor(ctx,s,look,frame,r,pose);
    const anchor=r.screenSpace?{x:r.x+r.w/2,y:r.y+r.h-20}:interiorPoint(r.x+r.w/2,r.y+208);
-   thoughts.push([tour?{...s,activity:a.activity}:f.id===6?{...s,activity:`CODE · ${s.activity||'local model dreaming'}`} : s,{x:anchor.x-80,y:anchor.y-158,w:160},s.preview]);
+   if(s.busy||s.preview||tour)thoughts.push([tour?{...s,activity:a.activity}:s.busy?s:{...s,activity:''},{x:anchor.x-80,y:anchor.y-158,w:160},s.preview]);
   }
  }
  // Reserve the strip above each walking lane for a foreground public update.
  for(const [s,r,isPreview]of thoughts)thought(ctx,isPreview?{...s,activity:'Visual preview only'}:s,r);
  ctx.canvas.gentLayout=crew.filter(s=>s.hit).map(s=>({key:crewKey(s),character:s.characterId,floor:s.towerFloor,state:s.visualState,object:s.roomObject,resting:s.sleeping,touring:tour,preview:!!s.preview,hit:{...s.hit},reservation:s.reservedRect}));
  if(ctx.canvas.interiorDesign?.rendering!=='photoreal-architectural'){
-  text(ctx,tour?`${crew.length} GENTS / HEADQUARTERS`:preview?'VISUAL PREVIEW ONLY / NO MODEL OR TASK EXECUTION':`${stats.active} ACTIVE / ${stats.resting} IN RECHARGE`,128,925,14,preview?'#e2c583':'#8bb0b3');
+  text(ctx,tour?`${crew.length} GENTS / HEADQUARTERS`:preview?'VISUAL PREVIEW ONLY / NO MODEL OR TASK EXECUTION':`${stats.active} ACTIVE / ${stats.resting} AT STATIONS`,128,925,14,preview?'#e2c583':'#8bb0b3');
   text(ctx,'WALKING LANES NEVER CROSS / SELECT A GENT FOR ITS DOSSIER',1474,958,11,'#648594','right');
  }
  return stats;
