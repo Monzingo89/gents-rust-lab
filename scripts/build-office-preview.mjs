@@ -1,7 +1,7 @@
 // Build a disconnected Vercel preview, not a deployment of the local company.
 import { spawnSync } from 'node:child_process';
-import { copyFile, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { resolve, relative, dirname } from 'node:path';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { resolve, relative } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, 'site/office-preview-dist');
@@ -13,16 +13,7 @@ const call = (bin, args, env = process.env) => {
 await rm(out, {recursive:true, force:true});
 console.log(call('npm', ['run', 'build', '--', '--base=./', '--outDir', '../site/office-preview-dist'], {...process.env,VITE_GENTS_PUBLIC_PREVIEW:'1'}));
 const digest = call('git', ['rev-parse','HEAD']);
-const files = call('git', ['ls-files','-z','web/assets']).split('\0').filter(Boolean);
-for(const repoPath of files){
-  // Vite cannot discover dynamic art URLs. Only ship tracked visual art, never
-  // room prompts, manifests, documentation, environment files or source maps.
-  if(!/^web\/assets\/(?:gents|rooms)\/[a-z0-9-]+\.(?:png|webp|jpg|jpeg|svg)$/i.test(repoPath)) continue;
-  const from=resolve(root,repoPath),to=resolve(out,repoPath.slice(4));
-  if(!(await lstat(from)).isFile()) throw Error('Unexpected visual asset.');
-  await mkdir(dirname(to),{recursive:true});await copyFile(from,to);
-}
-const outputAllow=/^(?:index\.html|favicon\.(?:png|ico)|assets\/(?:[a-zA-Z0-9_.-]+\.(?:js|css|png|ico|webp|jpg|jpeg|svg|woff2)|(?:gents|rooms)\/[a-zA-Z0-9-]+\.(?:png|webp|jpg|jpeg|svg)))$/;
+const outputAllow=/^(?:index\.html|favicon\.(?:png|ico)|assets\/(?:[a-zA-Z0-9_.-]+\.(?:js|css|png|ico|webp|jpg|jpeg|svg|woff2)))$/;
 const check=async(dir)=>{
   for(const item of await readdir(dir,{withFileTypes:true})){
     const child=resolve(dir,item.name);
@@ -31,6 +22,10 @@ const check=async(dir)=>{
   }
 };
 await check(out);
+const names=await readdir(resolve(out,'assets'));
+for(const prefix of ['floor-0-','floor-11-','fullbody-1-v1-']){
+  if(!names.some(name=>name.startsWith(prefix)))throw Error('Expected bundled office artwork missing.');
+}
 let index=await readFile(resolve(out,'index.html'),'utf8');
 if(!index.includes('name="robots"'))index=index.replace('<head>','<head><meta name="robots" content="noindex,nofollow"><meta name="gents-mode" content="disconnected-preview">');
 await writeFile(resolve(out,'index.html'),index);
