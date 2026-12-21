@@ -25,11 +25,12 @@
     "site:build:production": "node scripts/build-introduction.mjs --production",
     "site:env:check": "node scripts/sync-vercel-website-env.mjs",
     "site:env:sync": "node scripts/sync-vercel-website-env.mjs --apply",
-    "release:audit": "node scripts/audit-release-source.mjs"
+    "release:audit": "node scripts/audit-release-source.mjs",
+    "office:preview:build": "node scripts/build-office-preview.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@tauri-apps/cli": "^2",
-    "vite": "^7"
+    "vite": "^7.3.8"
   }
 }
