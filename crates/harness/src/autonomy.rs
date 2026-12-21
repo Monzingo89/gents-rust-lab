@@ -3539,7 +3539,7 @@ async fn execute(
             } else {
                 json!("QA response format remained invalid after bounded reviewer retries; no implementation failure or acceptance inferred.")
             };
-            emit(app,id,"Compliance Security & QA Engineer","review","completion_review",&json!({"verdict":if accepted{"accepted"}else{"revise"},"summary":summary,"protocol":assessment.feedback(),"artifact_gate":artifact_gate})).await?;
+            emit(app,id,"Compliance Security & QA Engineer","review","completion_review",&json!({"verdict":if accepted{"accepted"}else{"revise"},"summary":summary,"criteria_score_percent":assessment.criteria_score_percent,"minimum_score_percent":crate::completion_review::MINIMUM_SCORE_PERCENT,"protocol":assessment.feedback(),"artifact_gate":artifact_gate})).await?;
             if accepted && team.len() > 1 {
                 let policy = company::governance(&root, &company, &owner, id)?
                     .context("CEO policy missing after review")?;

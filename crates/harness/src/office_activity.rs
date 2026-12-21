@@ -13,6 +13,13 @@ use std::{
 use tokio::sync::Mutex;
 
 const INTERVAL_MS: u64 = 3 * 60 * 60 * 1000;
+const BACKGROUND_MEMORY_FLOOR: u64 = 5 * (1 << 30);
+const TOPICS: &[&str] = &[
+    "routing and context reuse",
+    "reliability and cancellation",
+    "model loading and hardware use",
+    "quality review and verification",
+];
 const SESSION: &str = "office-efficiency:research";
 const MODEL_PATH: &str = "models/qwen3.5-4b-router/Qwen3.5-4B-Q4_K_M.gguf";
 
@@ -39,6 +46,7 @@ pub struct Service {
     pub cancel: AtomicBool,
     busy: AtomicBool,
     enabled: bool,
+    rotating_research: bool,
     storage_error: bool,
     path: PathBuf,
     notebook: Mutex<Notebook>,
@@ -68,7 +76,10 @@ impl Service {
         Ok(Self {
             cancel: AtomicBool::new(false),
             busy: AtomicBool::new(false),
-            enabled: !storage_error && std::env::var("GENTS_OFFICE_ACTIVITY").as_deref() == Ok("1"),
+            enabled: !storage_error
+                && (std::env::var("GENTS_OFFICE_ACTIVITY").as_deref() == Ok("1")
+                    || std::env::var("GENTS_IDLE_RESEARCH").as_deref() == Ok("1")),
+            rotating_research: std::env::var("GENTS_IDLE_RESEARCH").as_deref() == Ok("1"),
             storage_error,
             path,
             notebook: Mutex::new(notebook),
@@ -214,7 +225,8 @@ pub async fn monitor(app: Shared) {
             .await
             .values()
             .any(|flag| !flag.load(Ordering::Relaxed));
-        if running > 0 || training {
+        let quick_task = app.local_tasks.busy().await;
+        if running > 0 || training || quick_task {
             app.office.cancel.store(true, Ordering::Relaxed);
         }
         let sensors = hardware().await;
@@ -241,31 +253,48 @@ pub async fn monitor(app: Shared) {
         while history.len() > 120 {
             history.pop_front();
         }
-        let evidence =
-            json!({"run_counters":stats,"running_tasks":running,"completed_tasks":finished});
+        let topic = if app.office.rotating_research {
+            TOPICS[((note.cycles + note.failures) % TOPICS.len() as u64) as usize]
+        } else {
+            "general office efficiency"
+        };
+        let evidence = json!({"run_counters":stats,"running_tasks":running,
+            "completed_tasks":finished,"research_topic":topic});
         let fingerprint = format!(
             "{:x}",
             Sha256::digest(serde_json::to_vec(&evidence).unwrap_or_default())
         );
+        let budget_due = if app.office.rotating_research {
+            note.last_attempt_ms == 0 || now.saturating_sub(note.last_attempt_ms) >= INTERVAL_MS
+        } else {
+            due(&note, now, &fingerprint)
+        };
         let eligible = app.office.enabled
+            && !quick_task
             && running == 0
             && !training
-            && due(&note, now, &fingerprint)
-            && !app.office.busy.load(Ordering::Relaxed);
+            && budget_due
+            && !app.office.busy.load(Ordering::Relaxed)
+            && gents_local_mcp::host_memory::Snapshot::capture(
+                &gents_local_mcp::host_memory::NativeMemoryProbe,
+            )
+            .ok()
+            .and_then(|value| value.effective_available_bytes)
+            .is_some_and(|bytes| bytes >= BACKGROUND_MEMORY_FLOOR);
         let phase = if app.office.storage_error {
             "notebook unavailable · research safely disabled"
         } else if app.office.busy.load(Ordering::Relaxed) {
             "researching"
         } else if !app.office.enabled {
             "disabled"
-        } else if running > 0 || training {
+        } else if running > 0 || training || quick_task {
             "yielding to company work"
-        } else if note.fingerprint == fingerprint {
+        } else if !app.office.rotating_research && note.fingerprint == fingerprint {
             "watching · evidence unchanged"
         } else {
             "waiting for local research window"
         };
-        *app.office.snapshot.lock().await = json!({"available":true,"sampled_at_ms":now,"source":"local harness journal + OS sensors","totals":totals,"hardware":sensors,"running_tasks":running,"completed_tasks":finished,"history":history,"research":{"enabled":app.office.enabled,"phase":phase,"model":"Qwen3.5-4B","cycles":note.cycles,"last_attempt_ms":note.last_attempt_ms,"next_eligible_ms":note.last_attempt_ms.saturating_add(INTERVAL_MS),"interval_seconds":INTERVAL_MS/1000,"max_output_tokens":192,"latest_note":note.notes.last(),"notes_retained":note.notes.len(),"purpose":"Research company efficiency from aggregate local evidence; no tools, paid APIs or code mutation","learning":"Durable advisory notebook, not weight training"}});
+        *app.office.snapshot.lock().await = json!({"available":true,"sampled_at_ms":now,"source":"local harness journal + OS sensors","totals":totals,"hardware":sensors,"running_tasks":running,"completed_tasks":finished,"history":history,"research":{"enabled":app.office.enabled,"phase":phase,"model":"Qwen3.5-4B","topic":topic,"rotating_research":app.office.rotating_research,"cycles":note.cycles,"last_attempt_ms":note.last_attempt_ms,"next_eligible_ms":note.last_attempt_ms.saturating_add(INTERVAL_MS),"interval_seconds":INTERVAL_MS/1000,"max_output_tokens":192,"latest_note":note.notes.last(),"notes_retained":note.notes.len(),"purpose":"Research company efficiency from aggregate local evidence; no tools, paid APIs or code mutation","learning":"Durable advisory notebook, not weight training"}});
         if eligible {
             // Persist the attempt before inference: restarts cannot reset the
             // three-hour budget or cause a rapid failure/retry loop.
@@ -308,13 +337,16 @@ async fn research(app: Shared, evidence: Value, prior: Value, fingerprint: Strin
     app.gateway.local.stop_session(SESSION).await;
     let mut note = app.office.notebook.lock().await;
     match result {
-        Ok(Ok(reply)) if reply.local_execution.is_some() && !reply.text.trim().is_empty() => {
+        Ok(Ok(reply))
+            if reply.local_execution.is_some()
+                && crate::local_task_router::answer_content(&reply.text).is_some() =>
+        {
             note.cycles += 1;
             note.latency_ms += reply.latency_ms;
             note.input_tokens += reply.usage.input.unwrap_or(0);
             note.output_tokens += reply.usage.output.unwrap_or(0);
             note.fingerprint = fingerprint;
-            note.notes.push(json!({"at_ms":now_ms(),"status":"advisory","model":model.model,"evidence":evidence,"recommendation":reply.text.chars().take(1400).collect::<String>(),"receipt":reply}));
+            note.notes.push(json!({"at_ms":now_ms(),"status":"advisory","model":model.model,"evidence":evidence,"recommendation":reply.text.chars().take(1400).collect::<String>(),"receipt":{"latency_ms":reply.latency_ms,"usage":reply.usage,"local":true}}));
         }
         _ => {
             note.failures += 1;

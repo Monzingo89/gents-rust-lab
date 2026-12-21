@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, fmt};
 
 pub const MAX_CRITERIA: usize = 64;
 pub const MAX_ATTEMPTS: usize = 3;
+pub const MINIMUM_SCORE_PERCENT: usize = 93;
 pub const FORMAT:&str="Return {verdict:accepted|revise|uncertain,summary:string,checks:{\"0\":{passed:boolean,evidence:string},...}}. checks must use exactly the zero-based keys in criteria, every key once. Do not renumber, omit or duplicate keys. Each passed value and the verdict remain your independent judgment; formatting never establishes acceptance.";
 
 pub fn criteria(values: &[String]) -> Result<Value> {
@@ -109,6 +110,7 @@ struct Review {
 pub struct Assessment {
     pub review: Value,
     pub accepted: bool,
+    pub criteria_score_percent: Option<usize>,
     pub errors: Vec<String>,
     pub error_count: usize,
 }
@@ -124,6 +126,7 @@ pub fn assess(text: &str, n: usize) -> Assessment {
     let invalid = |error: String| Assessment {
         review: Value::Null,
         accepted: false,
+        criteria_score_percent: None,
         errors: vec![error],
         error_count: 1,
     };
@@ -158,12 +161,28 @@ pub fn assess(text: &str, n: usize) -> Assessment {
     }
     let error_count = errors.len();
     errors.truncate(8);
+    let passed = review
+        .checks
+        .0
+        .values()
+        .filter(|check| check.passed)
+        .count();
+    let criteria_score_percent = (error_count == 0)
+        .then(|| {
+            // Do not round a subthreshold result up to the required floor.
+            // Empty optional reviewer packets are unscored.
+            (passed * 100).checked_div(n)
+        })
+        .flatten();
     let accepted = error_count == 0
         && matches!(review.verdict, Verdict::Accepted)
-        && review.checks.0.values().all(|check| check.passed);
+        && criteria_score_percent.is_none_or(|score| score >= MINIMUM_SCORE_PERCENT)
+        // The score never relaxes previously mandatory frozen criteria.
+        && passed == n;
     Assessment {
         review: serde_json::to_value(review).expect("typed review serialization"),
         accepted,
+        criteria_score_percent,
         errors,
         error_count,
     }
@@ -172,6 +191,24 @@ pub fn assess(text: &str, n: usize) -> Assessment {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn partial_or_malformed_review_cannot_use_the_display_score_to_accept() {
+        let review = assess(
+            r#"{"verdict":"accepted","summary":"evidence","checks":{"0":{"passed":true,"evidence":"receipt 1"},"1":{"passed":false,"evidence":"receipt missing"}}}"#,
+            2,
+        );
+        assert!(review.protocol_valid());
+        assert!(!review.accepted);
+        assert_eq!(review.criteria_score_percent, Some(50));
+
+        let review = assess(
+            r#"{"verdict":"accepted","summary":"evidence","checks":{"0":{"passed":true,"evidence":"receipt 1"}}}"#,
+            2,
+        );
+        assert_eq!(review.criteria_score_percent, None);
+        assert!(!review.accepted);
+    }
+
     #[test]
     fn keys_cover_exact_frozen_criteria_without_fixing_judgments() {
         let wire = schema(2).unwrap();

@@ -217,6 +217,10 @@ impl LocalRuntime {
         });
         if model.provider == "local" {
             body["chat_template_kwargs"] = generation.template_kwargs();
+            if session.starts_with("quick-answer:") && system.starts_with("LOCAL_QUICK_ANSWER:") {
+                // The backend is torn down by the session boundary above.
+                body["cache_prompt"] = json!(true);
+            }
             if generation.enabled() {
                 body["reasoning_format"] = json!("deepseek");
             }

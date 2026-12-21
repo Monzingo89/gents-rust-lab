@@ -99,6 +99,10 @@ impl RuntimePool {
         })
     }
 
+    pub(crate) fn resolve_owned_weights(&self, configured: &str) -> Result<PathBuf> {
+        self.serial.resolve_model(configured, "local")
+    }
+
     pub async fn complete(
         &self,
         model: &Model,

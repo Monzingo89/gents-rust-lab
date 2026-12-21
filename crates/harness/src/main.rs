@@ -34,6 +34,7 @@ mod lease_clock;
 mod local_generation;
 mod local_ingress;
 mod local_runtime;
+mod local_task_router;
 mod memory;
 mod memory_archive;
 mod memory_consumption;
@@ -310,6 +311,7 @@ struct App {
     recent_starts: Mutex<HashMap<String, Vec<std::time::Instant>>>,
     training_cancels: Mutex<HashMap<String, Arc<AtomicBool>>>,
     office: office_activity::Service,
+    local_tasks: local_task_router::Service,
 }
 type Shared = Arc<App>;
 type ApiError = (StatusCode, String);
@@ -1637,6 +1639,7 @@ async fn main() -> Result<()> {
         recent_starts: Mutex::new(HashMap::new()),
         training_cancels: Mutex::new(HashMap::new()),
         office: office_activity::Service::new(std::env::current_dir()?)?,
+        local_tasks: local_task_router::Service::default(),
         gateway: Gateway {
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(600))
@@ -1744,6 +1747,9 @@ async fn main() -> Result<()> {
         )
         .route("/api/office/activity", get(office_snapshot))
         .route("/api/local/observatory", get(local_observatory))
+        .route("/api/local/tasks", post(local_task_router::submit))
+        .route("/api/local/tasks/{id}", get(local_task_router::read))
+        .route("/api/local/tasks/{id}/cancel", post(local_task_router::cancel))
         .route("/api/runs", get(history).post(start))
         .route("/api/runs/{id}", get(snapshot).delete(forget))
         .route("/api/runs/{id}/observability", get(observability_snapshot))
@@ -1821,6 +1827,7 @@ async fn main() -> Result<()> {
             }
             s.shutting_down.store(true,Ordering::Relaxed);
             s.office.cancel.store(true,Ordering::Relaxed);
+            s.local_tasks.stop_all().await;
             {
                 let runs = s.runs.lock().await;
                 for run in runs.values() {
@@ -1848,7 +1855,7 @@ async fn main() -> Result<()> {
 
 async fn public_config(State(s): State<Shared>) -> Json<Value> {
     Json(
-        json!({"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.",
+        json!({"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"local_task_router":local_task_router::enabled(&s),"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.",
         "agents":s.config.agents.iter().map(|a|json!({"id":a.id,"specialty":a.assignment,"planner_provider":a.planner.provider,"planner_model":a.planner.model,"worker_provider":a.worker.provider,"worker_model":a.worker.model})).collect::<Vec<_>>(),
         "catalog_providers":s.config.judges.as_ref().map(|j|j.models.values().map(|c|c.model.provider.clone()).collect::<std::collections::BTreeSet<_>>()).unwrap_or_default(),
         "judges":s.config.judges.as_ref().map(|j|json!({"router_provider":j.router.provider,"router_model":j.router.model,"completion_provider":j.completion.provider,"completion_model":j.completion.model,"max_rounds":j.max_rounds,"max_calls":j.max_calls})),
