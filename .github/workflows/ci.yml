@@ -41,6 +41,7 @@ jobs:
           npm ci
           node --check web/app.js
           npm run build
+          npm run office:preview:build
           npm run test:site
           npm run site:build:production
           python3 scripts/verify_introduction.py

@@ -30,13 +30,25 @@ def verify_backports(root=ROOT):
 
 def main():
     verify_backports()
-    result=subprocess.run(['cargo','audit','--deny','warnings','--ignore','RUSTSEC-2024-0429','--file',str(ROOT/'src-tauri/Cargo.lock'),'--json'],capture_output=True,text=True)
+    # Chrono appears only as an inactive serde_with optional feature.
+    # Fail closed if it enters any native target's resolved dependency graph.
+    resolved=subprocess.run(
+        ['cargo','tree','--manifest-path',str(ROOT/'src-tauri/Cargo.toml'),
+         '--locked','--target','all','--prefix','none','--edges','normal,build,dev'],
+        capture_output=True,text=True,check=True,timeout=180,
+    )
+    chrono_active=any(line.startswith('chrono v') for line in resolved.stdout.splitlines())
+    ignores=['--ignore','RUSTSEC-2024-0429']
+    if not chrono_active:
+        ignores+=['--ignore','RUSTSEC-2026-0543']
+    result=subprocess.run(['cargo','audit','--deny','warnings',*ignores,'--file',str(ROOT/'src-tauri/Cargo.lock'),'--json'],capture_output=True,text=True)
     if result.returncode:
         print('Desktop dependency audit failed; inspect cargo audit output locally.',file=sys.stderr)
         return result.returncode
     audit=json.loads(result.stdout)
     print(json.dumps({'status':'PASS','vulnerabilities':audit['vulnerabilities']['count'],'backport_source_verified':True,
         'version_advisory_exception':'RUSTSEC-2024-0429: exact upstream two-line fix is retained and hash verified; original package version preserved',
+        'inactive_chrono_maintenance_flag_excluded':not chrono_active,
         'other_advisories_ignored':False}))
     return 0
 
