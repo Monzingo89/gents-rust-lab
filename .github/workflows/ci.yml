@@ -47,4 +47,12 @@ jobs:
           python3 scripts/verify_introduction.py
           node --test scripts/sync-vercel-website-env.test.mjs
           python3 -m unittest discover -s scripts -p test_weight_prompt_formats.py
+          python3 -m unittest discover -s scripts -p test_office_observatory.py
           npm audit --audit-level=high
+      - name: Verify phone-sized workbench, local fixture and paired boundary
+        run: |
+          npm run test:mobile
+          npm run test:activity
+          npm run build -- --base=./
+          npm exec -- playwright install --with-deps chromium
+          node scripts/workbench-browser-smoke.mjs
