@@ -86,7 +86,7 @@ export function createLanHandler({origin,upstream='http://127.0.0.1:8788',code,c
    }
    if(path.pathname==='/mobile/status')return send(200,JSON.stringify({mode:'wifi',execution:'laptop',computer}),'application/json');
    if(!['GET','HEAD','POST','DELETE'].includes(req.method))return send(405,'Method not allowed');
-   const allowed=path.pathname==='/health'||path.pathname.startsWith('/api/')||path.pathname.startsWith('/assets/')||['/','/index.html','/app.js','/gent-avatars.js','/characters.css','/style.css','/favicon.png'].includes(path.pathname);
+   const allowed=path.pathname==='/health'||path.pathname.startsWith('/api/')||path.pathname.startsWith('/assets/')||['/','/index.html','/app.js','/gent-avatars.js','/characters.css','/style.css','/workbench.css','/favicon.png'].includes(path.pathname);
    if(!allowed)return send(404,'Not found');
    const data=safe?undefined:await body(req);
    const headers={};for(const key of ['accept','content-type','idempotency-key'])if(req.headers[key])headers[key]=req.headers[key];

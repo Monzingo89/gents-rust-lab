@@ -1781,6 +1781,7 @@ async fn main() -> Result<()> {
         .route_service("/characters.css", ServeFile::new("web/characters.css"))
         .nest_service("/assets", ServeDir::new("web/assets"))
         .route_service("/style.css", ServeFile::new("web/style.css"))
+        .route_service("/workbench.css", ServeFile::new("web/workbench.css"))
         .layer(DefaultBodyLimit::max(16384))
         .layer(cors)
         .layer(axum::middleware::from_fn_with_state(
