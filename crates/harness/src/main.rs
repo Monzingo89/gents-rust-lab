@@ -45,6 +45,7 @@ mod native_fixture;
 mod native_submission;
 mod observability;
 mod office_activity;
+mod office_observatory;
 mod operator_answers;
 mod output_routing;
 mod oversight;
@@ -846,6 +847,16 @@ async fn observability_snapshot(
         &serde_json::to_value(&run.data_classification).unwrap_or(Value::Null),
         &events,
     )))
+}
+async fn local_observatory(
+    State(s): State<Shared>,
+    h: HeaderMap,
+) -> std::result::Result<Json<Value>, ApiError> {
+    owner(&s, &h).await?;
+    if !s.auth.local {
+        return Err((StatusCode::FORBIDDEN, "Observatory is local only".into()));
+    }
+    Ok(Json(office_observatory::capture().await))
 }
 async fn office_snapshot(
     State(s): State<Shared>,
@@ -1732,6 +1743,7 @@ async fn main() -> Result<()> {
             }),
         )
         .route("/api/office/activity", get(office_snapshot))
+        .route("/api/local/observatory", get(local_observatory))
         .route("/api/runs", get(history).post(start))
         .route("/api/runs/{id}", get(snapshot).delete(forget))
         .route("/api/runs/{id}/observability", get(observability_snapshot))

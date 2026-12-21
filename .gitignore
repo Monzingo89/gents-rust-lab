@@ -36,3 +36,6 @@ __pycache__/
 *.key
 # Per-machine editor executable paths
 /.vscode/settings.json
+
+# Disconnected office preview build (release whitelist only).
+/site/office-preview-dist/
