@@ -21,3 +21,12 @@
 52b69a8d15b639cc7dfd111854cff556e7fd1ac2:docs/evidence/model-services-2026-11-24.json:generic-api-key:103
 52b69a8d15b639cc7dfd111854cff556e7fd1ac2:docs/evidence/model-services-2026-11-24.json:generic-api-key:99
 9cd9dbf046f98847d20d86a9700a9ec686e927c5:docs/evidence/services-and-python-checks-2026-11-21.json:generic-api-key:268
+# Exact additional vendor file checksums verified against retained source blobs.
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:238
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:277
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:303
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:307
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:328
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:332
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:353
+b5f9d5de9a14fb4e2b45bbda6ccdc12b8e47e6a8:src-tauri/vendor/provenance.json:generic-api-key:357
