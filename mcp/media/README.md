@@ -10,7 +10,7 @@ On the currently supported Apple Silicon/macOS host:
 
 ```sh
 uv venv --python 3.12 .venv-media
-uv pip install --python .venv-media/bin/python -r mcp/media/requirements.lock
+uv pip install --python .venv-media/bin/python -r mcp/media/requirements.txt
 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 .venv-media/bin/python scripts/setup-local-media.py
 cargo build --workspace --locked
 ```

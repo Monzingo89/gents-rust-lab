@@ -50,7 +50,9 @@ updates:
           - "patch"
           - "minor"
   - package-ecosystem: "pip"
-    directory: "/config"
+    directories:
+      - "/config"
+      - "/mcp/media"
     schedule:
       interval: "weekly"
       day: "wednesday"

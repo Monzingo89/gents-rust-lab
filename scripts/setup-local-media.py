@@ -1,6 +1,6 @@
 """Explicit setup only: fetch pinned public model files, then verify every hash.
 
-Run after installing mcp/media/requirements.lock in .venv-media. Never invoked by
+Run after installing mcp/media/requirements.txt in .venv-media. Never invoked by
 an agent tool or an HTTP handler. Uses no HF token or paid service.
 """
 import hashlib,json

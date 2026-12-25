@@ -74,4 +74,4 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/python-audit"
           "$RUNNER_TEMP/python-audit/bin/pip" install pip-audit==2.10.1
-          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.lock -r config/document-requirements.txt -r config/inference-requirements.txt
+          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.txt -r config/document-requirements.txt -r config/inference-requirements.txt
