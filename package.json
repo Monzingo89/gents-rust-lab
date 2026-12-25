@@ -28,7 +28,7 @@
     "release:audit": "node scripts/audit-release-source.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.1",
     "@tauri-apps/cli": "^2",
     "vite": "^7"
   }
