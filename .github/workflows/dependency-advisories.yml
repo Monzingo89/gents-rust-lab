@@ -77,6 +77,6 @@ jobs:
           # Separate runtime environments can legitimately pin different versions.
           # Audit both completely and fail if either is vulnerable.
           result=0
-          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.lock || result=1
+          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.txt || result=1
           "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r config/document-requirements.txt -r config/inference-requirements.txt || result=1
           exit "$result"

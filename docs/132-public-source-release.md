@@ -16,7 +16,7 @@ python3 scripts/verify_introduction.py
 python3 scripts/audit-desktop-dependencies.py
 npm audit --audit-level=low
 cargo audit --deny warnings
-uv tool run --python 3.12 pip-audit --disable-pip --no-deps -r mcp/media/requirements.lock
+uv tool run --python 3.12 pip-audit --disable-pip --no-deps -r mcp/media/requirements.txt
 uv tool run --python 3.12 pip-audit --disable-pip --no-deps -r config/document-requirements.txt -r config/inference-requirements.txt
 ```
 
