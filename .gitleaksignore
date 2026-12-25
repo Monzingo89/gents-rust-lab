@@ -1,0 +1,23 @@
+# Verified false positives only: exact historical Git fingerprints.
+# 16 SHA-256 digests recomputed from public source blobs; 3 canonical interface
+# SHA-256 digests reproduced by the local describe-only parser from exact sources.
+# No path-wide exemption or provider rule suppression. New findings still fail.
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:104
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:108
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:129
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:133
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:154
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:158
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:39
+060eec3c7ea958b6790daa5f90a021b1e3b38f3e:src-tauri/vendor/provenance.json:generic-api-key:78
+18506328b494088f09911ea26b4e977621c0c065:docs/evidence/component-authorization-2026-11-30.json:generic-api-key:52
+18506328b494088f09911ea26b4e977621c0c065:docs/evidence/scenario-d-capability-fork-completion-2026-11-30.json:generic-api-key:14
+18506328b494088f09911ea26b4e977621c0c065:docs/evidence/scenario-d-registration-2026-11-30.json:generic-api-key:9
+28a8da823231b792030eff5b6172dba29768442f:docs/evidence/153-mlx-task-ui-2026-11-19.json:generic-api-key:16
+28a8da823231b792030eff5b6172dba29768442f:docs/evidence/158-dotnet-api-checks-2026-11-19.json:generic-api-key:17
+28a8da823231b792030eff5b6172dba29768442f:docs/evidence/158-dotnet-api-checks-2026-11-19.json:generic-api-key:34
+28a8da823231b792030eff5b6172dba29768442f:docs/evidence/158-dotnet-api-checks-2026-11-19.json:generic-api-key:42
+52b69a8d15b639cc7dfd111854cff556e7fd1ac2:docs/evidence/model-services-2026-11-24.json:generic-api-key:102
+52b69a8d15b639cc7dfd111854cff556e7fd1ac2:docs/evidence/model-services-2026-11-24.json:generic-api-key:103
+52b69a8d15b639cc7dfd111854cff556e7fd1ac2:docs/evidence/model-services-2026-11-24.json:generic-api-key:99
+9cd9dbf046f98847d20d86a9700a9ec686e927c5:docs/evidence/services-and-python-checks-2026-11-21.json:generic-api-key:268
