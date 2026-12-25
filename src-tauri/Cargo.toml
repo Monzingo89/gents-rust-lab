@@ -25,3 +25,6 @@ tokio = { version = "1", features = ["net", "io-util", "time"] }
 glib = { path = "vendor/glib-0.18.5" }
 glib-macros = { path = "vendor/glib-macros-0.18.5" }
 gtk3-macros = { path = "vendor/gtk3-macros-0.18.2" }
+
+# The repository already reviewed this optional-only chrono removal.
+serde_with = { path = "vendor/serde_with-3.25.0" }

@@ -33,3 +33,14 @@ Pointer-slice truncation also moves each removed item out and clears its slot
 before dropping the item. Its optimized weak-reference regression test and
 reviewed provenance hash are retained. See [GitHub triage](../../docs/134-github-security-triage.md)
 for the individually reviewed CodeQL FFI/generic-conversion false positives.
+
+## Optional chrono adapter
+
+The desktop lockfile now uses the already-reviewed serde_with 3.25.0
+source patch from the repository's dependency-security-refresh branch.
+Its published crate archive and each original source hash were verified.
+The unused chrono adapter is removed from resolution and explicit activation
+fails at compile time; default adapters and the maintained jiff/time
+integrations remain. All retained files are verified by
+`scripts/audit-desktop-dependencies.py`. Both upstream licenses remain.
+No new RustSec advisory is ignored.
