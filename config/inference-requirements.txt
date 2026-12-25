@@ -1,2 +1,4 @@
 # Version tested on this Mac. No remote inference service or API key.
 mlx-lm==0.32.2
+# Resolve the independent inference environment to a patched Transformers version.
+transformers==5.25.0

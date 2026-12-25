@@ -74,4 +74,9 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/python-audit"
           "$RUNNER_TEMP/python-audit/bin/pip" install pip-audit==2.10.1
-          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.lock -r config/document-requirements.txt -r config/inference-requirements.txt
+          # Separate runtime environments can legitimately pin different versions.
+          # Audit both completely and fail if either is vulnerable.
+          result=0
+          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r mcp/media/requirements.lock || result=1
+          "$RUNNER_TEMP/python-audit/bin/pip-audit" --disable-pip --no-deps -r config/document-requirements.txt -r config/inference-requirements.txt || result=1
+          exit "$result"
