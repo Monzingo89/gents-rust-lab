@@ -7,7 +7,9 @@ import unittest
 import uuid
 from pathlib import Path
 
-import task_evidence as task
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import task_evidence as task
 
 REPO = Path(__file__).resolve().parents[1]
 

@@ -3,9 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from train_role import digest
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
 from verify_weight_experiment import verify
-from weight_task_evaluation import compare, evaluate_tasks
+
+from extensions.role_training import digest
+from extensions.weight_task_evaluation import compare, evaluate_tasks
 
 
 class EvidenceTests(unittest.TestCase):

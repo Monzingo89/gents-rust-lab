@@ -9,10 +9,12 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
-import experiment_continuation as continuation
-import experiment_evaluation as e
-import local_sqlite as sql
-from experiment_loop import bounded_file, canonical
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from repository import local_sqlite as sql
+from service import experiment_continuation as continuation
+from service import experiment_evaluation as e
+from service.experiment_loop import bounded_file, canonical
 
 
 class EvaluationTests(unittest.TestCase):

@@ -2,10 +2,10 @@
 """Run a validation-only weight-space search in the CPU experiment sandbox."""
 
 import json
-import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from service.audio_trials import environment, run_program
 
 
 def main():
@@ -15,43 +15,27 @@ def main():
     output = work / "timing-interpolation-v1"
     if output.exists():
         raise ValueError("existing experiment; do not overwrite")
-    program = (
-        (ROOT / "scripts/audio_timing_gate.py").read_text()
-        + "\n"
-        + (ROOT / "scripts/audio_weight_interpolation.py").read_text()
+    imports = "from extensions.audio_weight_interpolation import interpolate\n"
+    program = f"interpolate(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}))\n"
+    env = environment(work, cache_home=False)
+    exit_code = run_program(
+        ROOT,
+        work,
+        modules=[
+            "helpers.integrity",
+            "extensions.audio_timing_gate",
+            "extensions.audio_weight_interpolation",
+        ],
+        code=program,
+        imports=imports,
+        program_name="timing-interpolation-v1.py",
+        log_name="timing-interpolation-v1.log",
+        profile=(work / "timing-experiment-v1.sb").read_text(),
+        cpu_seconds=120,
+        timeout=180,
+        environment=env,
     )
-    program += "\nimport resource\nresource.setrlimit(resource.RLIMIT_CPU,(120,120))\n"
-    program += f"interpolate(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}))\n"
-    (work / "timing-interpolation-v1.py").write_text(program)
-    env = {
-        "HOME": str(work),
-        "TMPDIR": str(work),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "OMP_NUM_THREADS": "2",
-        "LC_ALL": "C",
-    }
-    with (work / "timing-interpolation-v1.log").open("xb") as log:
-        result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                (work / "timing-experiment-v1.sb").read_text(),
-                str(ROOT / ".venv-media/bin/python"),
-                "-I",
-                "-u",
-                "-c",
-                program,
-            ],
-            cwd=work,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            timeout=180,
-            check=False,
-        )
-    print(json.dumps({"exit_code": result.returncode}))
+    print(json.dumps({"exit_code": exit_code}))
 
 
 if __name__ == "__main__":

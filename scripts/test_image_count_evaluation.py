@@ -3,9 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from image_count_evaluation import measure
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
 from PIL import Image, ImageDraw
-from prepare_image_count_experiment import prepare
+
+from extensions.image_count_evaluation import measure
+from extensions.image_count_fixtures import prepare
 
 
 class CountingTests(unittest.TestCase):

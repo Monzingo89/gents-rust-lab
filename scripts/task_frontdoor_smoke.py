@@ -2,7 +2,6 @@
 
 import json
 import os
-import socket
 import subprocess
 import sys
 import tempfile
@@ -13,7 +12,9 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from helpers.fixture_http import free_port
 
 
 def main():
@@ -43,9 +44,7 @@ def main():
             "max_run_seconds": 30,
         }
         (folder / "config.json").write_text(json.dumps(config))
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         origin = f"http://127.0.0.1:{port}"
 
         def request(path, body=None):

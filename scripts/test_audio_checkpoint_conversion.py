@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audio_checkpoint_conversion import convert
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.audio_checkpoint_conversion import convert
 
 
 class Unsupported:

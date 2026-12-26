@@ -1,13 +1,9 @@
 //! Content-bound inputs for independent document review. This module never
 //! authors domain content, supplies scores, or grants tool authority.
 use anyhow::{bail, Context, Result};
+pub use gents_local_mcp::helpers::integrity::digest as sha256;
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
-
-pub fn sha256(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
 
 /// A claimed percentage is insufficient: validate arithmetic and bind the
 /// rubric to the artifacts being reviewed. The independent judge still has

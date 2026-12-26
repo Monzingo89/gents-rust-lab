@@ -1,7 +1,9 @@
 import unittest
 from typing import Any
 
-from weight_task_evaluation import compare, evaluate_tasks, score
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.weight_task_evaluation import compare, evaluate_tasks, score
 
 
 class TaskEvaluationTests(unittest.TestCase):

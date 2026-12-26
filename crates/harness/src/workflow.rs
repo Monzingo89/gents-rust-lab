@@ -1,10 +1,10 @@
 //! Durable, permission-checked DAG checkpoints for read-only local computation.
 //! A completed node is advisory output, not independent task acceptance.
 use anyhow::{bail, Context, Result};
+use gents_local_mcp::helpers::integrity::{digest, is_sha256 as hash};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeSet,
     path::{Path, PathBuf},
@@ -31,15 +31,6 @@ pub struct Graph {
     /// Only this effect class can be retried automatically after a crash.
     pub execution: String,
     pub nodes: Vec<Node>,
-}
-fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
-fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 impl Graph {
     fn validate(&self) -> Result<()> {

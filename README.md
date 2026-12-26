@@ -6,7 +6,7 @@ A free local company of AI agents. Discuss an outcome with the CEO, review the w
 
 **Status: local development preview · 0.1.0.** The guided conversation-to-factory path and separate local final review are implemented for bounded reasoning tasks. Bounded local tasks have actual verification evidence; arbitrary-task completion, industry compliance and production readiness are not established.
 
-![Replay of a verified local CEO-planned writing task](assets/demos/local-ceo-task-replay.gif)
+![Replay of a verified local CEO-planned writing task](web/assets/project/demos/local-ceo-task-replay.gif)
 
 *Labeled replay of a real completed local writing task: 231 seconds, 3,326 local tokens, $0 provider fees. Earlier native CEO planning was retained; no new model runs occur during replay. [Transcript, independent verification and failed trials](docs/128-independent-reasoning-acceptance.md).*
 
@@ -117,6 +117,10 @@ npm run test:site
 ```
 
 For its browser smoke, keep `npm run site:preview` running in another terminal, then run `npm run test:site:browser` with the already-installed Playwright Chromium. No browser/model download is performed by that smoke.
+
+## Repository layout
+
+Shared Python code lives in `helpers/`, `repository/`, `service/` and `extensions/`; `scripts/` retains commands and checks. Shared Rust primitives live in `helpers/` and compile through the existing MCP crate. Deployment inputs are under `config/deployment/`, and project media is under `web/assets/project/`. See [source ownership and verification](docs/183-shared-source-layout.md) before moving a runtime or isolated worker.
 
 ## Release boundaries
 

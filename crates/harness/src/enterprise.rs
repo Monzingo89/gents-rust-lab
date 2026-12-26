@@ -7,9 +7,9 @@ use crate::{
     App, Config,
 };
 use anyhow::{Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest as sha;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeSet,
     path::Path,
@@ -84,9 +84,6 @@ pub fn validate_config(config: &Config) -> Result<()> {
         }
     }
     Ok(())
-}
-fn sha(value: &Value) -> Result<String> {
-    Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
 }
 async fn attest(app: &App, id: Uuid, root: &Path) -> Result<Value> {
     let roster: Value =
@@ -850,7 +847,7 @@ pub async fn execute(
     }
     use std::io::Write;
     options.open(&artifact)?.write_all(&body)?;
-    let artifact_sha = format!("{:x}", Sha256::digest(&body));
+    let artifact_sha = gents_local_mcp::digest(&body);
     crate::emit(app,id,("harness","judge"),("review","banking_acceptance"),&json!({"passed":true,"cases":task.cases.len(),"models":10,"artifact_sha256":artifact_sha,"production_authorized":false}).to_string(),None,None).await?;
     Ok(crate::judges::Outcome{status:"completed",output:json!({"artifact":artifact,"sha256":artifact_sha,"case_count":task.cases.len(),"distinct_models":10,"production_authorized":false}).to_string()})
 }

@@ -14,3 +14,5 @@ Keep file access inside the existing descriptor-relative confinement boundary. P
 Revoked execution still needs host-owned terminal bookkeeping. Use exact frozen checkpoint/subscriber identities and redact output; never manufacture a current source-access scope to finish a job. Verify cancellation after an observed pending dispatch, persisted terminal state and no revival after regrant. Reopen saved handoff bindings and resolve originals through current policy rather than trusting cached record copies.
 
 Run affected denial tests, including `cargo test -p gents-local-mcp --test governed_tools --test native_task_queue --test workspace_files --offline --locked` and `cargo test -p gents-harness memory_handoff --offline --locked`. Add a regression only for a material boundary change; test revocation, forged provenance and another actor/run as relevant.
+
+Model-file identity is a read-only observation, not an actor grant. Reusing a verified shard requires current root/parent/file security metadata; changed companion bytes, writable parents or aliases invalidate admission. Keep that cache independent of tenant corpus access, model selection and approval epochs.

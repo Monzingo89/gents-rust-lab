@@ -3,12 +3,11 @@
 
 import hashlib
 import json
-from pathlib import Path
 
-from image_geometry_evaluation import measure
+from _bootstrap import ROOT
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+from extensions.image_geometry_evaluation import measure
 
 
 def evaluate(folder):
@@ -34,11 +33,10 @@ def evaluate(folder):
         if counting
         else "scripts/image_geometry_evaluation.py"
     )
-    scorer = ROOT / scorer_name
-    if (
-        hashlib.sha256(scorer.read_bytes()).hexdigest()
-        != preflight["source_sha256"][scorer_name]
-    ):
+    scorer = ROOT / scorer_name.replace("scripts/", "extensions/", 1)
+    if hashlib.sha256(scorer.read_bytes()).hexdigest() != preflight[
+        "source_sha256"
+    ].get(str(scorer.relative_to(ROOT)), preflight["source_sha256"].get(scorer_name)):
         raise ValueError("scorer changed since preflight")
     results = []
     for index, (case, receipt) in enumerate(
@@ -58,7 +56,7 @@ def evaluate(folder):
             raise ValueError("image differs from native receipt")
         with Image.open(path) as image:
             if counting:
-                from image_count_evaluation import measure as count_measure
+                from extensions.image_count_evaluation import measure as count_measure
 
                 result = count_measure(image, case, manifest["criteria"])
             else:

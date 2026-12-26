@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import role_probe_campaign as campaign
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions import role_probe_campaign as campaign
 
 
 class ReadinessIndexTests(unittest.TestCase):

@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-source = ROOT / "assets/brand/gents-icon-transparent.png"
+source = ROOT / "web/assets/project/brand/gents-icon-transparent.png"
 output = source.with_suffix(".ico")
 with Image.open(source) as image:
     image.convert("RGBA").save(

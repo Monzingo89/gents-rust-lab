@@ -14,6 +14,8 @@ pub mod contracts;
 pub mod cosmos_check;
 pub mod functions;
 pub mod governance;
+#[path = "../../helpers/mod.rs"]
+pub mod helpers;
 pub mod host_memory;
 pub mod item_research;
 pub mod media;
@@ -99,12 +101,7 @@ impl Scope {
         Ok(())
     }
 }
-pub fn now_ms() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as u64
-}
+pub use helpers::now_ms;
 
 /// Trusted implementation requirements, never accepted from model arguments.
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -135,6 +132,13 @@ impl Default for RuntimeRequirements {
     }
 }
 impl RuntimeRequirements {
+    pub fn document_worker() -> Self {
+        Self {
+            call_timeout_seconds: 30,
+            ..Self::default()
+        }
+    }
+
     pub const fn isolated_rust() -> Self {
         Self {
             installed_rustc: true,

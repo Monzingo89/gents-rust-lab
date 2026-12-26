@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1] / "site/dist"
+ROOT = Path(__file__).resolve().parents[1] / "web/site/dist"
 
 
 class Page(HTMLParser):

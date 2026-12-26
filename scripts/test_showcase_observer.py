@@ -3,12 +3,17 @@
 import importlib.util
 import sys
 import unittest
-from pathlib import Path
 
-FIXTURES = Path(__file__).parent / "fixtures" / "showcase-observer"
+from _bootstrap import ROOT
+
+from service import showcase_observer
+
+FIXTURES = ROOT / "scripts/fixtures/showcase-observer"
 
 
 def load_tests(loader, tests, pattern):
+    # Retain frozen fixture bytes and their historical import identity.
+    sys.modules["showcase_observer"] = showcase_observer
     for filename, name in [
         ("acceptance.py", "showcase_observer_acceptance"),
         ("company_tests.py", "showcase_observer_company_tests"),

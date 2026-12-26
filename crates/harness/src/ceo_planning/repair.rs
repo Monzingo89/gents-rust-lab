@@ -40,9 +40,7 @@ enum Command {
     Stop { assessment_id: Uuid },
 }
 
-fn digest(value: &Value) -> Result<String> {
-    crate::company_factory::digest(value)
-}
+use crate::company_factory::digest;
 fn requirements(session: &Value) -> Value {
     json!(requirement_messages(session)
         .map(|m| json!({"role":"user","message":m["message"]}))

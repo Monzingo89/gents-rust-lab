@@ -1,5 +1,7 @@
 {
   "reviewed_on": "2026-11-21",
+  "last_rechecked_on": "2026-12-12",
+  "last_recheck_evidence": "data/autonomy-refresh/d53ebdde-13f3-4ee2-8a36-d4914f6b208f/public-source-recheck.json",
   "decision": "Author five repository-specific skills. No public skill code or text is vendored; no collection installed.",
   "sources": [
     {

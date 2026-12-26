@@ -8,6 +8,7 @@
 //! authority.
 use crate::{ceo_planning::CapabilityRequest, company, provider::Model, security};
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::host_memory::{NativeMemoryProbe, Snapshot};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -154,7 +155,7 @@ fn request_from_body(body: &Value) -> Result<CapabilityRequest> {
 }
 
 fn request_digest(request: &CapabilityRequest) -> Result<String> {
-    Ok(gents_local_mcp::digest(&serde_json::to_vec(request)?))
+    json_digest(request)
 }
 
 fn relative_directory(company: &str, provision_id: Uuid) -> String {

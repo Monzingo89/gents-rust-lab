@@ -2,6 +2,7 @@
 //! conversion, downloads or execution of package-supplied code.
 use crate::model_artifact::metadata_identity;
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -238,9 +239,7 @@ pub fn inspect(root: &Path, relative: &str, kind: Kind) -> Result<Manifest> {
     );
     // This is a versioned inference-input digest. Documentation/download cache
     // is excluded explicitly, not silently presented as an all-directory hash.
-    let sha256 = gents_local_mcp::digest(&serde_json::to_vec(
-        &json!({"schema_version":1,"kind":kind,"files":files}),
-    )?);
+    let sha256 = json_digest(&json!({"schema_version":1,"kind":kind,"files":files}))?;
     Ok(Manifest {
         schema_version: 1,
         kind,

@@ -1,4 +1,5 @@
 //! Fixed evidence fixtures. Historical answers are data here, never router code.
+mod support;
 use gents_local_mcp::task_engine::{contracts::*, KnowledgeSource, LookupBinding, Repository};
 use rusqlite::Connection;
 use serde_json::json;
@@ -55,11 +56,7 @@ fn source() -> KnowledgeSource {
         }],
     }
 }
-fn db() -> Connection {
-    let db = Connection::open_in_memory().unwrap();
-    db.execute_batch("BEGIN IMMEDIATE").unwrap();
-    db
-}
+use support::immediate_database as db;
 fn execute(
     repo: &Repository<'_>,
     input: TaskInput,

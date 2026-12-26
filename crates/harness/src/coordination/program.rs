@@ -28,12 +28,7 @@ pub struct Contract {
 fn text(value: &str, maximum: usize) -> bool {
     !value.trim().is_empty() && value.len() <= maximum && !value.chars().any(char::is_control)
 }
-pub fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-}
+pub use gents_local_mcp::helpers::integrity::is_sha256 as hash;
 impl Contract {
     pub fn validate(&self) -> Result<()> {
         ensure!(

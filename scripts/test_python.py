@@ -22,7 +22,7 @@ def python_for(environment: str) -> Path:
 
 def run(python: Path, arguments: list[str]) -> int:
     environment = os.environ.copy()
-    paths = [str(ROOT / "scripts"), str(ROOT / "mcp")]
+    paths = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "mcp")]
     if environment.get("PYTHONPATH"):
         paths.append(environment["PYTHONPATH"])
     environment["PYTHONPATH"] = os.pathsep.join(paths)

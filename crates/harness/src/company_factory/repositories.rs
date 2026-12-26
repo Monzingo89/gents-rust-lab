@@ -166,6 +166,7 @@ impl ToolRepository for InstalledRepositories<'_> {
                         source.starts_with("mcp/src/functions/")
                             || source == "crates/harness/src/visual_review.rs"
                             || source == "scripts/company_tools.py"
+                            || source == "service/company_tools.py"
                             || source == "crates/harness/src/autonomy.rs"
                     }) {
                         Custody::ProjectOwned
@@ -176,7 +177,10 @@ impl ToolRepository for InstalledRepositories<'_> {
                         &json!({"descriptor":descriptor,"operation":operation}),
                     )?,
                     platform_supported,
-                    nontransactional_effects: descriptor["external_effects"] == true,
+                    // Public GET/search calls cannot be rolled back with local state,
+                    // even though their catalog contract is read-only.
+                    nontransactional_effects: descriptor["external_effects"] == true
+                        || matches!(name, "web_search" | "web_read"),
                     local_only,
                     provider_cost_usd: 0,
                 })

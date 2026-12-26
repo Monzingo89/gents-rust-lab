@@ -2,10 +2,10 @@
 """Run the reviewed checkpoint converter with no network or private-file access."""
 
 import json
-import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from service.audio_trials import environment, run_program
 
 
 def main():
@@ -34,45 +34,28 @@ def main():
         + q(executable)
         + "))"
     )
-    program = (ROOT / "scripts/audio_checkpoint_conversion.py").read_text()
-    program += "\nimport torch,resource\ntorch.set_num_threads(2)\nresource.setrlimit(resource.RLIMIT_CPU,(120,120))\n"
-    program += f"result=convert(Path({str(checkpoint)!r}),Path({str(work / 'converted')!r}),{config['checkpoint']['sha256']!r})\n"
+    imports = "import torch\ntorch.set_num_threads(2)\nfrom extensions.audio_checkpoint_conversion import convert\n"
+    program = f"result=convert(Path({str(checkpoint)!r}),Path({str(work / 'converted')!r}),{config['checkpoint']['sha256']!r})\n"
     program += "print(json.dumps({k:v for k,v in result.items() if k!='tensor_inventory'}),flush=True)\n"
-    (work / "converter.py").write_text(program)
     (work / "sandbox.sb").write_text(profile)
-    env = {
-        "HOME": str(work),
-        "TMPDIR": str(work),
-        "HF_HOME": str(work),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "OMP_NUM_THREADS": "2",
-        "LC_ALL": "C",
-    }
-    with (work / "conversion.log").open("xb") as log:
-        result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                profile,
-                str(python),
-                "-I",
-                "-u",
-                "-c",
-                program,
-            ],
-            cwd=work,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            timeout=180,
-            check=False,
-        )
+    env = environment(work, cache_home=True)
+    exit_code = run_program(
+        ROOT,
+        work,
+        modules=["extensions.audio_checkpoint_conversion"],
+        code=program,
+        imports=imports,
+        program_name="converter.py",
+        log_name="conversion.log",
+        profile=profile,
+        cpu_seconds=120,
+        timeout=180,
+        environment=env,
+    )
     print(
         json.dumps(
             {
-                "exit_code": result.returncode,
+                "exit_code": exit_code,
                 "log": str(work / "conversion.log"),
                 "admitted": False,
             }

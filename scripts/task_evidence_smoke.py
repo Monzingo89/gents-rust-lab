@@ -6,21 +6,21 @@ No business SOW, user media approval or real model inference is performed here.
 import io
 import json
 import os
-import socket
 import subprocess
 import time
 import urllib.error
 import urllib.request
 import uuid
 from contextlib import redirect_stdout
-from pathlib import Path
 from unittest.mock import patch
 
 import gents
-import task_evidence as task
+from _bootstrap import ROOT
 from test_task_evidence import EvidenceBoundaries
 
-ROOT = Path(__file__).resolve().parents[1]
+from helpers.fixture_http import free_port, json_client
+from service import task_evidence as task
+
 fixture = EvidenceBoundaries()
 fixture.setUp()
 process = None
@@ -43,9 +43,7 @@ try:
         "max_run_seconds": 30,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     process = subprocess.Popen(
         [str(ROOT / "target/debug/gents-harness")],
@@ -61,14 +59,7 @@ try:
         stderr=subprocess.DEVNULL,
     )
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     def op(kind, **data):
         return request("/api/companies/" + company, {"op": kind, **data})

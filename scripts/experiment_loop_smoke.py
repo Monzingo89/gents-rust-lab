@@ -2,14 +2,16 @@
 
 import json
 import os
-import socket
 import sqlite3
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 
-from experiment_loop import Controller, LoopbackAPI
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from helpers.fixture_http import free_port
+from service.experiment_loop import Controller, LoopbackAPI
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -38,9 +40,7 @@ def main():
             "max_run_seconds": 120,
         }
         (root / "config.json").write_text(json.dumps(config))
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         api = LoopbackAPI(f"http://127.0.0.1:{port}")
         calls = []
         lose_next_dispatch = False

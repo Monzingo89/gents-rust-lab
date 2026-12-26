@@ -73,11 +73,12 @@ export function verifyBundleBinding(catalog,bundle){
  if(binding?.supported!==true||binding.mode!=='sealed_bundle'||binding.bundle_verified!==true||binding.manifest_sha256!==bundle.manifest_sha256||binding.mcp_executable!==expected)throw Error('Harness did not verify the selected native runtime bundle; rebuild the Rust workspace before model work');
  return binding;
 }
-export function probeBundle(root,bundle){
+export function probeBundle(root,bundle,{timeoutMs=5000}={}){
+ if(!Number.isInteger(timeoutMs)||timeoutMs<1000||timeoutMs>180000)throw Error('Runtime probe timeout must be 1000..180000 ms');
  const env=Object.fromEntries(['PATH','LANG','LC_ALL','SYSTEMROOT','WINDIR'].filter(k=>k in process.env).map(k=>[k,process.env[k]]));
  // Older harnesses ignore CLI arguments. An impossible CONFIG path makes
  // those known versions exit before configuration/recovery/model startup.
- const result=spawnSync(bundleExecutable(root,bundle,'gents-harness'),['--native-runtime-probe'],{cwd:root,env:{...env,...bundleEnvironment(bundle),CONFIG:fileURLToPath(new URL(bundle.manifest,root))+'/not-a-config.json'},encoding:'utf8',timeout:5000,maxBuffer:16384,windowsHide:true});
+ const result=spawnSync(bundleExecutable(root,bundle,'gents-harness'),['--native-runtime-probe'],{cwd:root,env:{...env,...bundleEnvironment(bundle),CONFIG:fileURLToPath(new URL(bundle.manifest,root))+'/not-a-config.json'},encoding:'utf8',timeout:timeoutMs,maxBuffer:16384,windowsHide:true});
  if(result.error||result.signal||result.status!==0)throw Error('Bundled harness lacks valid runtime-probe support; rebuild the Rust workspace before starting models');
  let fact;try{fact=JSON.parse(result.stdout);}catch{throw Error('Bundled harness returned no valid runtime-probe response');}
  return verifyBundleBinding({runtime_binding:fact},bundle);

@@ -5,7 +5,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import pdf_tools
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions import pdf_tools
 
 
 class Permission(enum.IntFlag):

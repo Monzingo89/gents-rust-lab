@@ -4,8 +4,6 @@
 import hashlib
 import json
 import os
-import shutil
-import socket
 import subprocess
 import tempfile
 import time
@@ -14,27 +12,16 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite as sqlite3
+from _bootstrap import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+from helpers.fixture_harness import stage_company_broker
+from helpers.fixture_http import free_port, json_client
+from repository import local_sqlite as sqlite3
 
 with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
     root = Path(temporary)
     (root / "scripts").mkdir()
-    shutil.copyfile(
-        ROOT / "scripts/company_tools.py", root / "scripts/company_tools.py"
-    )
-    shutil.copyfile(
-        ROOT / "scripts/public_network.py", root / "scripts/public_network.py"
-    )
-    shutil.copyfile(
-        ROOT / "scripts/public_research.py", root / "scripts/public_research.py"
-    )
-    (root / "config").mkdir()
-    shutil.copyfile(
-        ROOT / "config/public-network-policy.json",
-        root / "config/public-network-policy.json",
-    )
+    stage_company_broker(ROOT, root)
     model = {"provider": "mock", "model": "autonomy-fixture"}
     config = {
         "company_mode": True,
@@ -53,9 +40,7 @@ with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
         "max_run_seconds": 120,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = dict(
         os.environ,
@@ -69,14 +54,7 @@ with tempfile.TemporaryDirectory(prefix="gents-autonomy-smoke-") as temporary:
     env.pop("RUST_OPENAI_API_KEY", None)  # This smoke must never incur a cloud call.
     process = None
 
-    def request(path, data=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if data is None else json.dumps(data).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     def op(kind, **data):
         return request("/api/companies/one", {"op": kind, **data})

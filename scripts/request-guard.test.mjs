@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequestGuard,createDeliveryGuard,supportPreflight,readLimitedBody} from '../site/server/request-guard.mjs';
-import {createSupportHandler} from '../site/server/support-handler.mjs';
-import {createSupportService} from '../site/server/support-service.mjs';
+import {createRequestGuard,createDeliveryGuard,supportPreflight,readLimitedBody} from '../web/site/server/request-guard.mjs';
+import {createSupportHandler} from '../web/site/server/support-handler.mjs';
+import {createSupportService} from '../web/site/server/support-service.mjs';
 const env={VERCEL:'1',VERCEL_URL:'test.vercel.app',SUPPORT_ENABLED:'1',RESEND_API_KEY:'TEST',SUPPORT_SIGNING_SECRET:'s'.repeat(40),SUPPORT_TO:'owner@example.com',SUPPORT_FROM:'test@example.com'};
 const headers={'x-vercel-forwarded-for':'192.0.2.4',origin:'https://test.vercel.app','content-type':'application/json'};
 test('warm admission caps bursts, total work, concurrent work and client memory without evicting existing quotas',()=>{

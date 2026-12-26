@@ -1,6 +1,7 @@
 //! Tenant boundary and durable context. Models never receive a database/file capability.
 use crate::memory_archive::{move_to_cold, recall_from_cold, ContextLifecycle};
 use anyhow::{bail, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -187,7 +188,7 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
             if source.contains("owner-evaluation") {
                 bail!("owner evaluation is excluded");
             }
-            let id = format!("{:x}", Sha256::digest(format!("{company}:{source}:{body}")));
+            let id = gents_local_mcp::digest(format!("{company}:{source}:{body}").as_bytes());
             db.execute(
                 "INSERT OR IGNORE INTO context VALUES (?1,'onboarding','company','PSTC',?2,?3,?4)",
                 params![id, body, source, crate::now_ms() as i64],
@@ -216,9 +217,8 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
             if source.contains("owner-evaluation") {
                 bail!("owner evaluation is excluded");
             }
-            let id = format!(
-                "{:x}",
-                Sha256::digest(format!("{company}:{run}:{digest}:{source}:{body}"))
+            let id = gents_local_mcp::digest(
+                format!("{company}:{run}:{digest}:{source}:{body}").as_bytes(),
             );
             db.execute(
                 "INSERT OR IGNORE INTO context VALUES (?1,?2,'operator-tool','EVIDENCE',?3,?4,?5)",
@@ -253,7 +253,7 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                         serde_json::from_value(planning["task_request"].clone())?;
                     request.validate()?;
                     let request = serde_json::to_value(request)?;
-                    let hash = gents_local_mcp::digest(&serde_json::to_vec(&request)?);
+                    let hash = json_digest(&request)?;
                     anyhow::ensure!(
                         frozen_intake["ceo_task_request"].is_null()
                             || frozen_intake["ceo_task_request"] == request,
@@ -421,7 +421,7 @@ pub fn operation(root: &Path, company: &str, owner: &str, input: &Value) -> Resu
                 bail!("cash budget must be zero");
             }
             let encoded = serde_json::to_string(intake)?;
-            let digest = format!("{:x}", Sha256::digest(encoded.as_bytes()));
+            let digest = gents_local_mcp::digest(encoded.as_bytes());
             db.execute(
                 "INSERT INTO jobs VALUES (?1,?2,?3,NULL,'draft')",
                 params![run, encoded, digest],
@@ -1121,7 +1121,7 @@ fn resume_from(
     let frozen: Value = serde_json::from_str(&intake)?;
     let approval: Value = serde_json::from_str(&approval.context("original approval missing")?)?;
     if frozen["idea"] != task
-        || format!("{:x}", Sha256::digest(intake.as_bytes())) != digest
+        || gents_local_mcp::digest(intake.as_bytes()) != digest
         || approval["sha256"] != digest
         || approval["owner"] != owner
     {
@@ -1170,7 +1170,7 @@ fn audit_artifacts(root: &Path, company: &str, run: Uuid, binding: &Value) -> Re
         Ok(std::fs::read(path)?)
     };
     let manifest_bytes = read(&evidence_dir, "manifest.json")?;
-    if format!("{:x}", Sha256::digest(&manifest_bytes)) != text(binding, "sha256", 64)? {
+    if gents_local_mcp::digest(&manifest_bytes) != text(binding, "sha256", 64)? {
         bail!("task evidence changed after SOW approval");
     }
     let manifest: Value = serde_json::from_slice(&manifest_bytes)?;
@@ -1184,17 +1184,17 @@ fn audit_artifacts(root: &Path, company: &str, run: Uuid, binding: &Value) -> Re
         .as_object()
         .context("evidence file hashes required")?
     {
-        if format!("{:x}", Sha256::digest(read(&evidence_dir, name)?))
+        if gents_local_mcp::digest(&read(&evidence_dir, name)?)
             != digest.as_str().unwrap_or_default()
         {
             bail!("evidence source changed: {name}");
         }
     }
     if manifest["media_review_sha256"].as_str()
-        != Some(&format!(
-            "{:x}",
-            Sha256::digest(read(&evidence_dir, "media-review.json")?)
-        ))
+        != Some(&gents_local_mcp::digest(&read(
+            &evidence_dir,
+            "media-review.json",
+        )?))
     {
         bail!("media review changed");
     }
@@ -1228,7 +1228,7 @@ fn audit_artifacts(root: &Path, company: &str, run: Uuid, binding: &Value) -> Re
         "report.html",
     ] {
         if summary["artifact_sha256"][name].as_str()
-            != Some(&format!("{:x}", Sha256::digest(read(&audit_dir, name)?)))
+            != Some(&gents_local_mcp::digest(&read(&audit_dir, name)?))
         {
             bail!("audit artifact changed: {name}");
         }
@@ -1353,7 +1353,7 @@ pub(crate) fn snapshot_contract(db: &Connection, run: Uuid) -> Result<Value> {
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .context("memory snapshot requires frozen job intake")?;
-    if format!("{:x}", Sha256::digest(body.as_bytes())) != digest {
+    if gents_local_mcp::digest(body.as_bytes()) != digest {
         bail!("frozen memory contract integrity check failed");
     }
     let intake: Value = serde_json::from_str(&body)?;
@@ -1387,7 +1387,7 @@ pub(crate) fn semantic_source(
         let contract = snapshot_contract(db, run)?;
         let text=json!({"definition_of_done":contract["acceptance"],"exclusions":contract["exclusions"],"authority":"approved requirements, NOT completed-work evidence"}).to_string();
         return Ok(Some(
-            json!({"id":id,"sender":"operator","source":"frozen_task_requirement","tier":"CONTRACT","sha256":format!("{:x}",Sha256::digest(contract.to_string().as_bytes())),"text":text}),
+            json!({"id":id,"sender":"operator","source":"frozen_task_requirement","tier":"CONTRACT","sha256":gents_local_mcp::digest(contract.to_string().as_bytes()),"text":text}),
         ));
     }
     let row:Option<(String,String,String,String)>=db.query_row(
@@ -1409,7 +1409,7 @@ pub(crate) fn semantic_source(
         body.clone()
     };
     Ok(Some(
-        json!({"id":id,"sender":sender,"source":source,"tier":tier,"sha256":format!("{:x}",Sha256::digest(body.as_bytes())),"text":content}),
+        json!({"id":id,"sender":sender,"source":source,"tier":tier,"sha256":gents_local_mcp::digest(body.as_bytes()),"text":content}),
     ))
 }
 

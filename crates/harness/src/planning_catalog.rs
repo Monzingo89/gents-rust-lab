@@ -85,7 +85,7 @@ pub fn catalog() -> Value {
             "read_only":read_only,"deterministic":false,
             "external_effects":!read_only,
             "data_input_fields":[],"file_input_fields":file_input_fields,"phases":["worker"],
-            "source":if controller {"crates/harness/src/autonomy.rs"} else {"scripts/company_tools.py"},
+            "source":if controller {"crates/harness/src/autonomy.rs"} else {"service/company_tools.py"},
             "runtime_requirements":{"harness_owned_service":true},"provider_cost_usd":0,
             "execution_boundary":if controller {
                 "Existing durable run attention controller. Current actor grant and review required. Questions/answers are not credential custody, site authorization or an authenticated browser-session resume. Never request raw secrets."

@@ -22,6 +22,7 @@ __pycache__/
 .env.company
 
 /site/deploy/
+/web/site/deploy/
 !.env.website.local.example
 
 # Standalone validation locks for retained source backports

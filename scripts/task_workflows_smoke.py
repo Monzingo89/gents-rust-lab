@@ -5,7 +5,6 @@ import argparse
 import concurrent.futures
 import json
 import os
-import socket
 import subprocess
 import tempfile
 import time
@@ -15,9 +14,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-import local_sqlite
+from _bootstrap import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+from helpers.fixture_harness import wait_foreground
+from helpers.fixture_http import free_port
+from repository import local_sqlite
 
 
 def main():
@@ -181,9 +182,7 @@ def main():
                 "max_pending_jobs": 4,
             }
         (folder / "config.json").write_text(json.dumps(config))
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         origin = f"http://127.0.0.1:{port}"
 
         def req(path, body=None):
@@ -673,17 +672,6 @@ def main():
                             raise AssertionError("workflow deadline")
                         time.sleep(0.05)
 
-                def wait_foreground(expected):
-                    deadline = time.monotonic() + 5
-                    while True:
-                        value = req("/api/office/activity")["foreground"][
-                            "async_task_jobs"
-                        ]
-                        if value == expected:
-                            return
-                        assert time.monotonic() < deadline, (value, expected)
-                        time.sleep(0.01)
-
                 if args.routing:
                     import sqlite3
 
@@ -839,7 +827,7 @@ def main():
                             )
                         ]
                     assert len(jobs) == 2 and jobs[0] == jobs[1], jobs
-                    wait_foreground(1)
+                    wait_foreground(req, 1)
                     assert (
                         req(route, {"op": "cancel_task", "task_id": first})["result"][
                             "status"
@@ -854,7 +842,7 @@ def main():
                     ), result
                     assert result["measurements"]["generative_model_calls"] == 0, result
                     assert status(first)["status"] == "cancelled"
-                    wait_foreground(0)
+                    wait_foreground(req, 0)
                     usage = req(route, {"op": "usage"})
                     assert (
                         usage["sampled_jobs"] == 1
@@ -869,7 +857,7 @@ def main():
                         "Describe chronology evidence before source correction in grounded executor"
                     )
                     changed = req(route, operation)
-                    wait_foreground(1)
+                    wait_foreground(req, 1)
                     source["revision"] = "v2"
                     source["text"] = "Corrected reference chronology evidence."
                     req(route, {"op": "ingest", "source": source})
@@ -878,7 +866,7 @@ def main():
                         invalid["status"] == "evidence_invalidated"
                         and invalid["answer"] is None
                     ), invalid
-                    wait_foreground(0)
+                    wait_foreground(req, 0)
                     print(
                         json.dumps(
                             {
@@ -1107,7 +1095,7 @@ def main():
                     requests = list(pool.map(lambda _: req(route, duplicate), range(2)))
                 assert requests[0]["job_id"] == requests[1]["job_id"]
                 first, second = [r["request"]["task_id"] for r in requests]
-                wait_foreground(1)
+                wait_foreground(req, 1)
                 assert (
                     req(route, {"op": "cancel_task", "task_id": first})["status"]
                     == "cancelled"
@@ -1125,7 +1113,7 @@ def main():
                     status(second)["progress"]["job_id"]
                     == status(first)["progress"]["job_id"]
                 )
-                wait_foreground(0)
+                wait_foreground(req, 0)
                 changed = req(
                     route,
                     {

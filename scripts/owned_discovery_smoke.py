@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import subprocess
 import tempfile
 import time
@@ -13,16 +12,10 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
-
-
-def free_port():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
-
+from helpers.fixture_http import free_port
+from repository import local_sqlite
 
 with tempfile.TemporaryDirectory(prefix="gents-owned-discovery-") as temporary:
     root = Path(temporary).resolve()

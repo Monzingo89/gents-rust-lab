@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createSupportService,resendDelivery} from '../site/server/support-service.mjs';
+import {createSupportService,resendDelivery} from '../web/site/server/support-service.mjs';
 const env={SUPPORT_ENABLED:'1',VERCEL:'1',RESEND_API_KEY:'TEST-PRIVATE',SUPPORT_SIGNING_SECRET:'s'.repeat(40),SUPPORT_FROM:'Gents <test@example.com>',SUPPORT_TO:'owner@example.com',VERCEL_URL:'test.vercel.app'};
 const headers={'x-vercel-forwarded-for':'192.0.2.4',origin:'https://test.vercel.app','content-type':'application/json'};
 async function fixture(){let time=1000000,calls=[];const service=createSupportService({env,now:()=>time,nonce:()=> 'testnonce',deliver:async(...args)=>{calls.push(args);return 200;}});const call=(body,h=headers)=>service({method:'POST',headers:h,body});const c=await call({action:'challenge'});time+=4000;const body={action:'send',token:c.body.token,name:'Example',email:'reader@example.com',topic:'setup',message:'A synthetic support request with no private data.',website:'',consent:true};return {call,body,calls,advance:ms=>time+=ms};}

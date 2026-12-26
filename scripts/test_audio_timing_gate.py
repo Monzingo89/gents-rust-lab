@@ -1,6 +1,8 @@
 import unittest
 
-from audio_timing_gate import compare_timing
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.audio_timing_gate import compare_timing
 
 
 def case(key, seconds):

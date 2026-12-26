@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
 
 
 def run():
@@ -99,14 +99,17 @@ for index,case in enumerate(manifest['heldout']):
                 timeout=600,
                 check=True,
             )
-        from image_count_evaluation import measure
         from PIL import Image
 
+        from extensions.image_count_evaluation import measure
+
         preflight = json.loads((work / "preflight.json").read_text())
-        scorer = ROOT / "scripts/image_count_evaluation.py"
-        if (
-            hashlib.sha256(scorer.read_bytes()).hexdigest()
-            != preflight["source_sha256"]["scripts/image_count_evaluation.py"]
+        scorer = ROOT / "extensions/image_count_evaluation.py"
+        if hashlib.sha256(scorer.read_bytes()).hexdigest() != preflight[
+            "source_sha256"
+        ].get(
+            "extensions/image_count_evaluation.py",
+            preflight["source_sha256"].get("scripts/image_count_evaluation.py"),
         ):
             raise ValueError("scorer changed")
         before = json.loads((work / "baseline-evaluation.json").read_text())

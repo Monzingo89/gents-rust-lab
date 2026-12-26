@@ -1286,7 +1286,11 @@ async fn turn_with_understanding(
         body["messages"].as_array_mut().context("invalid transcript")?.push(json!({"role":"ceo","message":proposal,"at_ms":crate::now_ms(),"generative_model_calls":0}));
         return commit_turn(root, company, owner, id, body, 0);
     }
-    let reply_limit = reply_limit(&body);
+    let reply_limit = if app.config.ceo_direct_answers {
+        1024
+    } else {
+        reply_limit(&body)
+    };
     body["reply_token_limit"] = json!(reply_limit);
     let repairing = body["messages"]
         .as_array()
@@ -1608,6 +1612,15 @@ previous_validation_error and prior_contract_shape are unverified diagnostics, n
     }
     // Larger composed graphs need room for their literal metadata, not data
     // rows. First-turn clarification remains deliberately small.
+    let compact_ceo = app.config.ceo_direct_answers
+        && body["source_inputs"].as_array().is_none_or(Vec::is_empty)
+        && body["owned_component_catalog"].is_null()
+        && body["planning_constraints"]["separate_source_writers"] != true
+        && body["planning_mode"].is_null();
+    if compact_ceo {
+        instruction = crate::ceo_chat::INSTRUCTION.to_owned();
+        packet = crate::ceo_chat::packet(&packet);
+    }
     let scope = crate::planning_models::cache_scope(
         &inference_scope(company, owner, id),
         selection.as_ref(),
@@ -1655,6 +1668,20 @@ previous_validation_error and prior_contract_shape are unverified diagnostics, n
             body["local_execution"] = json!(reply.local_execution);
             body["latency_ms"] = json!(reply.latency_ms);
             body["model"] = json!(model.model);
+            if compact_ceo {
+                let direct = serde_json::from_str::<Value>(&reply.text)
+                    .map_err(anyhow::Error::from)
+                    .and_then(|raw| crate::ceo_chat::answer(&raw, &body));
+                if let Ok(Some(text)) = direct {
+                    crate::coordination::validate_receipt(&reply)?;
+                    body["status"] = json!("answered");
+                    body["answer_origin"] = json!("local_ceo_generated");
+                    body["verification_state"] = json!("generated_unverified");
+                    body["usage"] = json!(reply.usage);
+                    body["messages"].as_array_mut().context("invalid transcript")?.push(json!({"role":"ceo","message":text,"model":model.model,"usage":reply.usage,"local_execution":reply.local_execution,"at_ms":crate::now_ms()}));
+                    return commit_turn(root, company, owner, id, body, reply_limit);
+                }
+            }
             let parsed = serde_json::from_str::<Value>(&reply.text).and_then(|raw| {
                 security::require_persistable(&raw.to_string())
                     .map_err(serde::de::Error::custom)?;

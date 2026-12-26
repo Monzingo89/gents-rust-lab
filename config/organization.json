@@ -59,6 +59,17 @@
       "quantization": "Q4_K_M",
       "purpose": "Screenshot, visual regression, accessibility, and product analytics interpretation",
       "review_status": "candidate_requires_hr_law_and_owner_approval"
+    },
+    {
+      "key": "qwen4-35b-a3b",
+      "display": "Qwen4-35B-A3B",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "base_repository": "Qwen/Qwen4-35B-A3B",
+      "license": "Apache-2.0",
+      "quantization": "UD-Q4_K_XL",
+      "path": "models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "purpose": "Optional local CEO: direct text answers and bounded staffing proposals; SSD-backed Engram, 4096-token context, one request at a time",
+      "review_status": "optional_local_profile_not_general_task_qualification"
     }
   ],
   "roles": [

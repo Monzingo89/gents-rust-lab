@@ -6,8 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import company_schedule as schedule
-import company_tools
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import company_schedule as schedule
+from service import company_tools
 
 
 class ScheduleTests(unittest.TestCase):

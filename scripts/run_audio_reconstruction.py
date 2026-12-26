@@ -2,10 +2,10 @@
 """Run the fixed reconstruction probe inside the established CPU-only sandbox."""
 
 import json
-import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from service.audio_trials import environment, run_program
 
 
 def main():
@@ -16,45 +16,27 @@ def main():
     if output.exists():
         raise ValueError("inspect existing reconstruction; no overwrite")
     profile = (work / "sandbox.sb").read_text()
-    program = (
-        (ROOT / "scripts/audio_checkpoint_conversion.py").read_text()
-        + "\n"
-        + (ROOT / "scripts/audio_reconstruction_probe.py").read_text()
-    )
-    program += "\nimport resource\nresource.setrlimit(resource.RLIMIT_CPU,(120,120))\n"
-    program += f"result=reconstruct(Path({str(source)!r}),Path({str(output)!r}),{config['checkpoint']['sha256']!r},load_restricted)\n"
+    imports = "from extensions.audio_checkpoint_conversion import load_restricted\nfrom extensions.audio_reconstruction_probe import reconstruct\n"
+    program = f"result=reconstruct(Path({str(source)!r}),Path({str(output)!r}),{config['checkpoint']['sha256']!r},load_restricted)\n"
     program += "print(json.dumps({k:v for k,v in result.items() if k!='architecture'}),flush=True)\n"
-    (work / "reconstruction-probe.py").write_text(program)
-    env = {
-        "HOME": str(work),
-        "TMPDIR": str(work),
-        "HF_HOME": str(work),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "OMP_NUM_THREADS": "2",
-        "LC_ALL": "C",
-    }
-    with (work / "reconstruction.log").open("xb") as log:
-        result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                profile,
-                str(ROOT / ".venv-media/bin/python"),
-                "-I",
-                "-u",
-                "-c",
-                program,
-            ],
-            cwd=work,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            timeout=180,
-            check=False,
-        )
-    print(json.dumps({"exit_code": result.returncode, "admitted": False}))
+    env = environment(work, cache_home=True)
+    exit_code = run_program(
+        ROOT,
+        work,
+        modules=[
+            "extensions.audio_checkpoint_conversion",
+            "extensions.audio_reconstruction_probe",
+        ],
+        code=program,
+        imports=imports,
+        program_name="reconstruction-probe.py",
+        log_name="reconstruction.log",
+        profile=profile,
+        cpu_seconds=120,
+        timeout=180,
+        environment=env,
+    )
+    print(json.dumps({"exit_code": exit_code, "admitted": False}))
 
 
 if __name__ == "__main__":

@@ -1,17 +1,17 @@
 // Deploy only the whitelisted introduction and one independent support function.
 import {readFile,writeFile,mkdir,rm,copyFile,readdir,lstat} from 'node:fs/promises';
 import {resolve,relative} from 'node:path';import {createHash} from 'node:crypto';import {parseEnv} from 'node:util';
-import {pages} from '../site/content.mjs';
-const root=resolve(import.meta.dirname,'..'),out=resolve(root,'site/deploy'),publicRoot=resolve(root,'site/dist');
+import {pages} from '../web/site/content.mjs';
+const root=resolve(import.meta.dirname,'..'),out=resolve(root,'web/site/deploy'),publicRoot=resolve(root,'web/site/dist');
 const info=JSON.parse(await readFile(resolve(publicRoot,'build-info.json'),'utf8'));
 if(!['production','vercel-evaluation-preview'].includes(info.mode))throw Error('Build the hosted evaluation preview first: node scripts/build-introduction.mjs --vercel-preview');
 if(info.mode==='production'&&info.source_dirty)throw Error('Production packaging requires a clean committed source tree.');
 const publicFiles=[...info.pages,'styles.css','app.mjs','calculator.mjs','support.mjs','onboarding.mjs','computer-readiness.js','basic-answers.js','favicon.ico','icon.svg','assets/office.png','assets/office.webp','assets/local-owl.png','LICENSE.txt','robots.txt','sitemap.xml','.well-known/security.txt','build-info.json'];
 await rm(out,{recursive:true,force:true});await mkdir(resolve(out,'api'),{recursive:true});await mkdir(resolve(out,'assets'),{recursive:true});
 for(const file of publicFiles){const source=resolve(publicRoot,file);if(!(await lstat(source)).isFile())throw Error('A public source is not a regular file.');await mkdir(resolve(out,file,'..'),{recursive:true});await copyFile(source,resolve(out,file));}
-const policy=await readFile(resolve(root,'site/server/support-service.mjs'),'utf8');
-const guard=await readFile(resolve(root,'site/server/request-guard.mjs'),'utf8');
-const handler=(await readFile(resolve(root,'site/server/support-handler.mjs'),'utf8')).replace(/^import .* from '\.\/[^']+';\n/gm,'');
+const policy=await readFile(resolve(root,'web/site/server/support-service.mjs'),'utf8');
+const guard=await readFile(resolve(root,'web/site/server/request-guard.mjs'),'utf8');
+const handler=(await readFile(resolve(root,'web/site/server/support-handler.mjs'),'utf8')).replace(/^import .* from '\.\/[^']+';\n/gm,'');
 // Bundle isolated modules; keep Node import bindings distinct.
 await writeFile(resolve(out,'api/support.js'),policy+'\n'+guard.replace("import {isIP} from 'node:net';\n",'')+'\n'+handler);
 await writeFile(resolve(out,'package.json'),JSON.stringify({name:'gents-office-introduction',version:info.version,private:true,type:'module'},null,2)+'\n');

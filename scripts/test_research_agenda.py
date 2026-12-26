@@ -8,8 +8,10 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import research_agenda as m
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
 from test_experiment_loop import API
+
+from service import research_agenda as m
 
 PROPOSAL = {
     "hypothesis": "Handle empty remainder before retreating a boundary.",
@@ -138,7 +140,7 @@ class AgendaTests(unittest.TestCase):
                 ),
             ),
         ]:
-            context = patch("research_agenda." + name, replacement)
+            context = patch("service.research_agenda." + name, replacement)
             context.start()
             self.addCleanup(context.stop)
         self.agenda.freeze(self.plan)

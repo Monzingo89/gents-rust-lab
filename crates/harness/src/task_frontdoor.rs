@@ -1,6 +1,7 @@
 //! Authenticated owner adapter to shared task services. No worker grants change.
 use crate::{company, now_ms};
 use anyhow::{Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::task_engine::{contracts::*, KnowledgeSource, Repository};
 use rusqlite::TransactionBehavior;
 use serde::Deserialize;
@@ -99,7 +100,7 @@ pub async fn dispatch(
     subject: String,
     input: Operation,
 ) -> Result<Value> {
-    let runtime = gents_local_mcp::digest(&serde_json::to_vec(&app.config)?);
+    let runtime = json_digest(&app.config)?;
     if let Operation::ResumeTask { task_id } = input {
         return app
             .task_workflows

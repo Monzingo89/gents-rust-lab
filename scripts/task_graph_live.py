@@ -9,8 +9,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from local_trial import local_trial
-from task_engine_live import MODELS, ROOT, file_sha
+from _bootstrap import ROOT
+
+from extensions.native_trial_models import MODELS
+from helpers.integrity import file_sha256 as file_sha
+from service.local_trial import local_trial
 
 
 def main():

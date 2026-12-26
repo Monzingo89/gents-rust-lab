@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import model_inventory as inventory
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from repository import model_inventory as inventory
 
 
 class InventoryTests(unittest.TestCase):

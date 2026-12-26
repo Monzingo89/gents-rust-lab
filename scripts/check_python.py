@@ -6,43 +6,41 @@ import subprocess
 import uuid
 from pathlib import Path
 
-from local_evaluate import run_check
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from helpers.check_runner import run_check
 
 ROOT = Path(__file__).resolve().parents[1]
 # These scripts use the installed audio/media backend rather than MLX-LM's
 # interpreter. Other root scripts use inference/document dependencies.
 MEDIA = {
-    "mcp/media/worker.py",
+    "extensions/audio_checkpoint_conversion.py",
+    "extensions/audio_monotonic_alignment.py",
+    "extensions/audio_reconstruction_probe.py",
+    "extensions/audio_timing_experiment.py",
+    "extensions/audio_timing_gate.py",
+    "extensions/audio_timing_synthesis.py",
+    "extensions/audio_voice_parity_probe.py",
+    "extensions/audio_weight_interpolation.py",
     "mcp/media/transcribe.py",
-    *(
-        "scripts/" + name + ".py"
-        for name in (
-            "acquire_audio_training_checkpoint",
-            "audio_checkpoint_conversion",
-            "audio_inspect_interop",
-            "audio_monotonic_alignment",
-            "audio_reconstruction_probe",
-            "audio_timing_experiment",
-            "audio_timing_gate",
-            "audio_timing_synthesis",
-            "audio_voice_parity_probe",
-            "audio_weight_interpolation",
-            "convert_audio_checkpoint_sandboxed",
-            "prepare_audio_weight_dataset",
-            "run_audio_reconstruction",
-            "run_audio_timing_experiment",
-            "run_audio_timing_synthesis",
-            "run_audio_voice_parity",
-            "run_audio_weight_interpolation",
-            "test_audio_checkpoint_conversion",
-            "test_audio_monotonic_alignment",
-            "test_audio_timing_gate",
-            "test_audio_weight_dataset",
-        )
-    ),
+    "mcp/media/worker.py",
+    "scripts/acquire_audio_training_checkpoint.py",
+    "scripts/audio_inspect_interop.py",
+    "scripts/convert_audio_checkpoint_sandboxed.py",
+    "extensions/audio_dataset.py",
+    "scripts/run_audio_reconstruction.py",
+    "scripts/run_audio_timing_experiment.py",
+    "scripts/run_audio_timing_synthesis.py",
+    "scripts/run_audio_voice_parity.py",
+    "scripts/run_audio_weight_interpolation.py",
+    "scripts/test_audio_checkpoint_conversion.py",
+    "scripts/test_audio_monotonic_alignment.py",
+    "scripts/test_audio_timing_gate.py",
+    "scripts/test_audio_weight_dataset.py",
 }
 ALIASES = {
     "candidate.py": "docs/evidence/python-review-candidate-2026-11-15.py",
+    "showcase_observer.py": "service/showcase_observer.py",
     "showcase_observer_company_tests.py": "scripts/fixtures/showcase-observer/company_tests.py",
 }
 
@@ -87,7 +85,9 @@ def python_files(root):
         {
             name
             for name in names
-            if name.endswith(".py") and not name.startswith("src-tauri/vendor/")
+            if name.endswith(".py")
+            and not name.startswith("src-tauri/vendor/")
+            and (root / name).is_file()
         }
     )
 
@@ -97,7 +97,15 @@ def mypy_groups(files):
     main = [
         name
         for name in files
-        if Path(name).parent == Path("scripts") and name not in MEDIA
+        if Path(name).parent
+        in {
+            Path("scripts"),
+            Path("helpers"),
+            Path("repository"),
+            Path("service"),
+            Path("extensions"),
+        }
+        and name not in MEDIA
     ]
     standalone = [name for name in files if name not in media and name not in main]
     return [("inference", ".venv-inference", main), ("media", ".venv-media", media)] + [
@@ -163,7 +171,7 @@ def main():
         if key in {"PATH", "HOME", "USER", "TMPDIR", "LANG"}
     }
     env["MYPYPATH"] = os.pathsep.join(
-        (str(ROOT / "scripts"), str(ROOT / ".python-analysis"))
+        (str(ROOT), str(ROOT / "scripts"), str(ROOT / ".python-analysis"))
     )
     results = []
     for name, command in checks:

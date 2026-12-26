@@ -1,30 +1,11 @@
 #![cfg(target_os = "macos")]
 mod support;
-use gents_local_mcp::{governance, Registry};
+use gents_local_mcp::Registry;
 use serde_json::{json, Value};
 fn grant(f: &support::Fixture, tools: &[&str]) {
-    let db = f.db();
-    let mut policy = governance::load(&db, &f.scope.run.to_string())
-        .unwrap()
-        .unwrap();
-    let previous = policy.revision;
-    policy.revision += 1;
-    for grants in [&mut policy.ceilings, &mut policy.grants] {
-        grants
-            .get_mut("Worker")
-            .unwrap()
-            .tools
-            .extend(tools.iter().map(|s| s.to_string()));
-    }
-    governance::save(&db, &f.scope.run.to_string(), &policy, previous).unwrap();
+    f.extend_tools(&["Worker"], tools);
 }
-fn file(f: &support::Fixture, path: &str) -> std::path::PathBuf {
-    f.root
-        .join("data/companies/fixture/runs")
-        .join(f.scope.run.to_string())
-        .join("workspace")
-        .join(path)
-}
+use support::workspace_file as file;
 #[test]
 fn actual_worker_reads_thousand_rows_with_stable_pagination_and_provenance() {
     let f = support::Fixture::new();

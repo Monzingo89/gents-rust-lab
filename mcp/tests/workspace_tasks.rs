@@ -1,8 +1,8 @@
 //! Real confined filesystem observations; no model or build success is simulated.
+mod support;
 use gents_local_mcp::task_engine::{
     contracts::*, read_tools, routing, workflows::ToolRequest, Repository,
 };
-use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::{collections::BTreeSet, path::PathBuf};
 fn root() -> PathBuf {
@@ -41,11 +41,7 @@ fn policy(root: &std::path::Path, now: u64) -> ExecutionPolicy {
     p.workspace_roots = vec![root.to_str().unwrap().to_owned()];
     p
 }
-fn db() -> Connection {
-    let db = Connection::open_in_memory().unwrap();
-    db.execute_batch("BEGIN IMMEDIATE").unwrap();
-    db
-}
+use support::immediate_database as db;
 fn read(path: &str, offset: usize, limit: usize) -> ToolRequest {
     ToolRequest {
         name: "workspace_read".into(),

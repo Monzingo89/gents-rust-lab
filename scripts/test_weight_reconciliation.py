@@ -1,6 +1,8 @@
 import unittest
 
-from prepare_weight_reconciliation import fixture, oracle
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions.event_folding_fixtures import fixture, oracle
 
 
 class OracleTests(unittest.TestCase):
@@ -46,7 +48,7 @@ class OracleTests(unittest.TestCase):
     def test_diverse_fixture_uses_independent_last_occurrence_oracle(self):
         import json
 
-        from prepare_weight_diverse_events import fixture as diverse
+        from extensions.diverse_event_fixtures import fixture as diverse
 
         seen: set[str] = set()
         for rows in diverse().values():

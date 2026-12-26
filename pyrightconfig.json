@@ -4,13 +4,18 @@
     "mcp/media",
     "docs/evidence",
     "docs/companies/we-need-getns-llc/owner-evaluation",
-    "mcp/documents"
+    "mcp/documents",
+    "helpers",
+    "repository",
+    "service",
+    "extensions"
   ],
   "pythonVersion": "3.12",
   "typeCheckingMode": "standard",
   "venvPath": ".",
   "venv": ".venv",
   "extraPaths": [
+    ".",
     "scripts",
     ".python-analysis",
     ".venv-inference/lib/python3.12/site-packages",

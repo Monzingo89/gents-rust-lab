@@ -11,7 +11,8 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
 with tempfile.TemporaryDirectory(prefix="gents-company-smoke-") as temporary:
     root = Path(temporary)
     model = {"provider": "mock", "model": "mock"}

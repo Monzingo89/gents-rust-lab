@@ -16,16 +16,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
-
-
-def port():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
-
+from helpers.fixture_http import free_port as port
+from helpers.fixture_http import json_client
+from repository import local_sqlite
 
 with tempfile.TemporaryDirectory(prefix="gents-coordination-http-") as temporary:
     root = Path(temporary).resolve()
@@ -72,14 +67,7 @@ with tempfile.TemporaryDirectory(prefix="gents-coordination-http-") as temporary
     )
     base = f"http://127.0.0.1:{http_port}"
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=15) as response:
-            return json.load(response)
+    request = json_client(base, timeout=15)
 
     def rejected(path, body):
         try:

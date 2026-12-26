@@ -11,9 +11,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from unittest.mock import patch
 
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
 import gents
-from company_client import CompanyClient
-from experiment_loop import LoopbackAPI, canonical
+
+from service.company_client import CompanyClient
+from service.experiment_loop import LoopbackAPI, canonical
 
 
 class CompanyClientTests(unittest.TestCase):

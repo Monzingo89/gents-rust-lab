@@ -11,7 +11,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vision_tools import LlamaCppVisionBackend, observation, profiles
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions.vision_tools import LlamaCppVisionBackend, observation, profiles
 
 
 class VisionTools(unittest.TestCase):
@@ -47,7 +49,8 @@ class VisionTools(unittest.TestCase):
             + b"\xff\xd9"
         )
         self.binary = patch(
-            "vision_tools.shutil.which", return_value="/trusted/llama-mtmd-cli"
+            "extensions.vision_tools.shutil.which",
+            return_value="/trusted/llama-mtmd-cli",
         )
         self.binary.start()
 
@@ -181,7 +184,7 @@ class VisionTools(unittest.TestCase):
     def test_broker_parent_death_stops_only_its_owned_vision_process_group(self):
         pidfile = self.work / "controlled-child.pid"
         child = "import os,sys,time;open(sys.argv[1],'w').write(str(os.getpid()));time.sleep(30)"
-        broker = "import sys;sys.path.insert(0,sys.argv[1]);from company_tools import memory_command;memory_command([sys.executable,'-I','-S','-c',sys.argv[3],sys.argv[2]],sys.argv[4],{'PATH':'/usr/bin:/bin'},timeout=20)"
+        broker = "import sys;sys.path.insert(0,sys.argv[1]);from service.company_tools import memory_command;memory_command([sys.executable,'-I','-S','-c',sys.argv[3],sys.argv[2]],sys.argv[4],{'PATH':'/usr/bin:/bin'},timeout=20)"
         process = subprocess.Popen(
             [
                 sys.executable,
@@ -189,7 +192,7 @@ class VisionTools(unittest.TestCase):
                 "-S",
                 "-c",
                 broker,
-                str(Path(__file__).resolve().parent),
+                str(Path(__file__).resolve().parents[1]),
                 str(pidfile),
                 child,
                 str(self.work),

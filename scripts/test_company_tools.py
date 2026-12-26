@@ -9,7 +9,9 @@ import uuid
 from pathlib import Path
 from unittest.mock import patch
 
-import company_tools as tools
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import company_tools as tools
 
 
 class CompanyTools(unittest.TestCase):
@@ -114,6 +116,14 @@ class CompanyTools(unittest.TestCase):
     def test_research_policy_and_public_view_helpers_require_owner_review(self):
         for path in (
             "scripts/company_research.py",
+            "web/site/server/support-service.mjs",
+            "helpers/integrity.py",
+            "helpers/python_sources.py",
+            "repository/local_sqlite.py",
+            "service/company_client.py",
+            "service/showcase_observer.py",
+            "service/audio_trials.py",
+            "extensions/audio_checkpoint_conversion.py",
             "crates/harness/src/task_frontdoor.rs",
             "crates/harness/src/ceo_fastpath.rs",
             "crates/harness/src/ceo_planning.rs",

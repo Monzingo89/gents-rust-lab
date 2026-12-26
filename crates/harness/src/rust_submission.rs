@@ -5,12 +5,7 @@ use crate::{governance::Policy, native_submission::Submission};
 use gents_local_mcp::{Phase, Scope};
 use serde_json::{json, Value};
 
-fn hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
+use gents_local_mcp::helpers::integrity::is_sha256 as hash;
 
 pub fn compile(
     intake: &Value,

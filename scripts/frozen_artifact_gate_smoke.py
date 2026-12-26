@@ -17,9 +17,10 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
+from repository import local_sqlite
+
 assert all(option == "--approved-workflow" for option in sys.argv[1:]), (
     "Unknown private fixture option"
 )

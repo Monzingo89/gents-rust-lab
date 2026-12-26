@@ -1,27 +1,13 @@
 mod support;
 use gents_local_mcp::{
     contracts::{EmbeddedContracts, ToolContracts},
-    governance, Registry,
+    Registry,
 };
 use serde_json::{json, Value};
 use support::Fixture;
 fn fixture() -> Fixture {
     let f = Fixture::new();
-    let db = f.db();
-    let mut policy = governance::load(&db, &f.scope.run.to_string())
-        .unwrap()
-        .unwrap();
-    let prior = policy.revision;
-    policy.revision += 1;
-    for grants in [&mut policy.grants, &mut policy.ceilings] {
-        grants
-            .get_mut("Worker")
-            .unwrap()
-            .tools
-            .insert("table_aggregate".into());
-    }
-    governance::save(&db, &f.scope.run.to_string(), &policy, prior).unwrap();
-    drop(db);
+    f.extend_tools(&["Worker"], &["table_aggregate"]);
     f
 }
 fn args(rows: Value) -> Value {

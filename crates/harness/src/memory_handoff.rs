@@ -4,11 +4,10 @@ use anyhow::{Context, Result};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 pub fn record_hash(record: &Value) -> Result<String> {
-    Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(record)?)))
+    gents_local_mcp::helpers::integrity::json_digest(record)
 }
 
 pub struct Query<'a> {

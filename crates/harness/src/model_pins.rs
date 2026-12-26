@@ -106,6 +106,22 @@ impl ModelPins {
             return Ok(());
         }
         let relative = model.path.as_deref().context("native model path absent")?;
+        self.verify_file(
+            root,
+            relative,
+            model_sha256.context("native model pin missing")?,
+        )
+        .await
+    }
+
+    /// File identity only: reusable for every pinned split-GGUF shard. Current
+    /// capacity, call budgets and actor/tool authority remain caller checks.
+    pub(crate) async fn verify_file(
+        &self,
+        root: &Path,
+        relative: &str,
+        sha256: &str,
+    ) -> Result<()> {
         ensure!(
             crate::model_artifact::relative_path(relative),
             "local model requires a confined models/ GGUF path"
@@ -114,18 +130,14 @@ impl ModelPins {
         let key = (
             root.to_path_buf(),
             format!("gguf/{relative}"),
-            model_sha256.context("native model pin missing")?.to_owned(),
+            sha256.to_owned(),
         );
         let mut pins = self.pins.lock().await;
         let observed = fingerprint()?;
         if pins.get(&key) == Some(&observed) {
             return Ok(());
         }
-        let (root, path, hash) = (
-            root.to_path_buf(),
-            relative.to_owned(),
-            model_sha256.context("native model pin missing")?.to_owned(),
-        );
+        let (root, path, hash) = (root.to_path_buf(), relative.to_owned(), sha256.to_owned());
         tokio::task::spawn_blocking(move || {
             crate::model_artifact::verify(&root, &path, &hash).map_err(anyhow::Error::msg)
         })

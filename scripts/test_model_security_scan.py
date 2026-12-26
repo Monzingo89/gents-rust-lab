@@ -8,8 +8,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import model_security_inspection as inspection
-import model_security_scan as scan
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import model_security_inspection as inspection
+from service import model_security_scan as scan
 
 
 class ModelSecurityTests(unittest.TestCase):

@@ -3,7 +3,6 @@ use crate::{emit, judges::Outcome, model_call, now_ms, provider::Model, App, Con
 use anyhow::{bail, Context, Result};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
     path::{Component, Path, PathBuf},
@@ -271,10 +270,7 @@ fn knowledge_chunks(poc: &PocConfig) -> Result<Vec<KnowledgeChunk>> {
             .enumerate()
         {
             let text: String = paragraph.chars().take(1800).collect();
-            let digest = format!(
-                "{:x}",
-                Sha256::digest(format!("{source}:{index}:{text}").as_bytes())
-            );
+            let digest = gents_local_mcp::digest(format!("{source}:{index}:{text}").as_bytes());
             chunks.push(KnowledgeChunk {
                 id: format!("{}-{}", &digest[..12], index + 1),
                 source: source.clone(),

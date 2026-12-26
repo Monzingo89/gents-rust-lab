@@ -40,10 +40,7 @@ impl Tool for ImageAsset {
         true
     }
     fn runtime_requirements(&self) -> crate::RuntimeRequirements {
-        crate::RuntimeRequirements {
-            call_timeout_seconds: 30,
-            ..Default::default()
-        }
+        crate::RuntimeRequirements::document_worker()
     }
     fn file_input_fields(&self) -> &'static [&'static str] {
         &["path"]

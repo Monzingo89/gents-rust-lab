@@ -73,13 +73,7 @@ fn explicit_partition<'de, D: serde::Deserializer<'de>>(
     // supply either an explicit value array or an explicit JSON null.
     Option::<Vec<Value>>::deserialize(decoder)
 }
-fn component(s: &str) -> bool {
-    !s.is_empty()
-        && s.len() <= 80
-        && !s.starts_with('.')
-        && s.bytes()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
-}
+use crate::helpers::identifiers::ascii_component as component;
 impl Contract {
     pub fn validate(&self) -> Result<()> {
         ensure!(

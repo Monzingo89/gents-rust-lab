@@ -1,6 +1,12 @@
 import unittest
 
-from weight_prompt_formats import CompletionDataset, inference_prompt, validate_format
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.weight_prompt_formats import (
+    CompletionDataset,
+    inference_prompt,
+    validate_format,
+)
 
 
 class Tokenizer:

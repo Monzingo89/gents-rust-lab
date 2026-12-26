@@ -1,5 +1,6 @@
 //! Owner-filtered component information. Never an execution or policy adapter.
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -94,7 +95,7 @@ fn snapshot(components: Vec<Value>) -> Result<Value> {
         serde_json::to_vec(&body)?.len() <= 196608,
         "owner component view exceeds bound"
     );
-    body["catalog_sha256"] = json!(gents_local_mcp::digest(&serde_json::to_vec(&body)?));
+    body["catalog_sha256"] = json!(json_digest(&body)?);
     Ok(body)
 }
 pub async fn list(root: &Path, company: &str, owner: &str) -> Result<Value> {

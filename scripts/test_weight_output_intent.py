@@ -1,7 +1,9 @@
 import json
 import unittest
 
-from prepare_weight_output_intent import ORDER, fixture
+import _bootstrap  # noqa: F401 - resolve first-party packages
+
+from extensions.output_intent_fixtures import ORDER, fixture
 
 
 class OutputIntentFixtureTests(unittest.TestCase):

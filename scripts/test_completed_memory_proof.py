@@ -1,8 +1,10 @@
 import json
 import unittest
 
-import local_sqlite
-from completed_memory_proof import completed_archive
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from repository import local_sqlite
+from service.completed_memory_proof import completed_archive
 
 RUN = "00000000-0000-0000-0000-000000000001"
 

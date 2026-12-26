@@ -8,10 +8,12 @@ import os
 import sqlite3
 import subprocess
 import time
-import urllib.request
 import uuid
 
-from task_engine_live import ROOT, port
+from _bootstrap import ROOT
+
+from helpers.fixture_http import json_client
+from service.local_trial import port
 
 
 def main():
@@ -109,14 +111,7 @@ def main():
     origin = f"http://127.0.0.1:{port()}"
     modelport = port()
 
-    def req(path, body=None):
-        request = urllib.request.Request(
-            origin + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=20) as response:
-            return json.load(response)
+    req = json_client(origin, timeout=20)
 
     env = {
         k: v
@@ -181,7 +176,7 @@ def main():
                 },
             }
             if args.native:
-                from task_native_smoke import Mcp
+                from helpers.mcp_fixture_client import Mcp
 
                 parent = str(uuid.uuid4())
                 company_route = "/api/companies/" + company

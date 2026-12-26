@@ -80,10 +80,7 @@ fn finish(context: &ToolContext<'_>, name: &str, args: &Value, mut value: Value)
 }
 impl Tool for ItemBatch {
     fn runtime_requirements(&self) -> crate::RuntimeRequirements {
-        crate::RuntimeRequirements {
-            call_timeout_seconds: 30,
-            ..Default::default()
-        }
+        crate::RuntimeRequirements::document_worker()
     }
     fn source(&self) -> &'static str {
         file!()
@@ -114,10 +111,7 @@ impl Tool for ItemBatch {
 }
 impl Tool for ItemExport {
     fn runtime_requirements(&self) -> crate::RuntimeRequirements {
-        crate::RuntimeRequirements {
-            call_timeout_seconds: 30,
-            ..Default::default()
-        }
+        crate::RuntimeRequirements::document_worker()
     }
     fn source(&self) -> &'static str {
         file!()

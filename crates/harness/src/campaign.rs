@@ -285,13 +285,12 @@ async fn pair_work(
                 .context("case arithmetic receipt missing")?;
             let mut worker_input = json!({"contract_version":1,"task":{"contract":CONTRACT,"cases":[case]},"planner_checklist":plan_value["steps"]});
             if matches!(variant, Variant::CompiledPolicy) {
-                use sha2::{Digest, Sha256};
                 // Cross-case planner prose is not evidence about this case.
                 worker_input
                     .as_object_mut()
                     .unwrap()
                     .remove("planner_checklist");
-                worker_input["planner_handoff"] = json!({"version":1,"planner_output_sha256":format!("{:x}",Sha256::digest(calls[0].text.as_bytes())),"authority":"implementation reference, not source facts"});
+                worker_input["planner_handoff"] = json!({"version":1,"planner_output_sha256":gents_local_mcp::digest(calls[0].text.as_bytes()),"authority":"implementation reference, not source facts"});
                 let mut accepted = false;
                 for attempt in 0..3 {
                     let work = crate::model_call(

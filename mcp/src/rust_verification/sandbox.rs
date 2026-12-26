@@ -15,6 +15,7 @@ pub fn invoke(_: &str, _: &str) -> Result<Value> {
 }
 #[cfg(target_os = "macos")]
 mod mac {
+    use crate::service::process_group::Process;
     use anyhow::{ensure, Context, Result};
     use serde_json::{json, Value};
     use std::{
@@ -29,15 +30,6 @@ mod mac {
         time::{Duration, Instant},
     };
     const OUTPUT: u64 = 16384;
-    struct Process(std::process::Child);
-    impl Drop for Process {
-        fn drop(&mut self) {
-            unsafe {
-                libc::kill(-(self.0.id() as i32), libc::SIGKILL);
-            }
-            let _ = self.0.wait();
-        }
-    }
     struct Scratch(PathBuf);
     impl Scratch {
         fn new() -> Result<Self> {

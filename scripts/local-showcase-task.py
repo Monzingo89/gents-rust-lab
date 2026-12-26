@@ -12,8 +12,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from company_research import fresh_access
-from showcase_observer import EvidenceStore, observe_run
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from helpers.fixture_http import json_client
+from service.company_research import fresh_access
+from service.showcase_observer import EvidenceStore, observe_run
 
 p = argparse.ArgumentParser(description=__doc__)
 mode = p.add_mutually_exclusive_group(required=True)
@@ -46,14 +49,7 @@ def save(name, data):
     EvidenceStore(folder).write_if_changed(name, data)
 
 
-def api(path, body=None, headers=None):
-    req = urllib.request.Request(
-        base + path,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", **(headers or {})},
-    )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+api = json_client(base, timeout=30)
 
 
 def observe():

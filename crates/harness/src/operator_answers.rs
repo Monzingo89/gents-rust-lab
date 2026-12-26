@@ -1,9 +1,9 @@
 //! Authenticated operator input is canonical, not part of a worker's mutable
 //! checkpoint. Only runtime-authenticated callers may publish these receipts.
 use anyhow::{Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
@@ -37,13 +37,10 @@ impl FileAnswers<'_> {
             !id.is_empty() && id.len() <= 200 && !text.is_empty() && text.len() <= 100_000,
             "question binding must be bounded"
         );
-        let hash = format!("{:x}", Sha256::digest(text.as_bytes()));
-        let name = format!(
-            "{:x}",
-            Sha256::digest(serde_json::to_vec(
-                &json!({"company":self.company,"run":self.run,"id":id,"question_sha256":hash})
-            )?)
-        );
+        let hash = gents_local_mcp::digest(text.as_bytes());
+        let name = json_digest(
+            &json!({"company":self.company,"run":self.run,"id":id,"question_sha256":hash}),
+        )?;
         let directory = crate::company::scoped(
             self.root,
             self.company,

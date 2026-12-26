@@ -23,7 +23,7 @@ Use an available region and a short lowercase alphanumeric prefix (3..12 charact
 
 ```bash
 az deployment group create --resource-group "$GENTS_RG" \
-  --name gents-foundation --template-file infra/main.bicep \
+  --name gents-foundation --template-file config/deployment/main.bicep \
   --parameters prefix="$GENTS_PREFIX"
 export GENTS_ACR=$(az deployment group show -g "$GENTS_RG" -n gents-foundation --query properties.outputs.registryName.value -o tsv)
 export GENTS_KV=$(az deployment group show -g "$GENTS_RG" -n gents-foundation --query properties.outputs.vaultName.value -o tsv)
@@ -41,7 +41,7 @@ The container build runs remotely, so your Mac's ARM architecture is not a block
 
 ```bash
 az acr build --registry "$GENTS_ACR" --image gents-harness:0.1.0 \
-  --file infra/Dockerfile .
+  --file config/deployment/Dockerfile .
 export GENTS_ACR_ID=$(az acr show -n "$GENTS_ACR" --query id -o tsv)
 export GENTS_LOGIN_SERVER=$(az acr show -n "$GENTS_ACR" --query loginServer -o tsv)
 export GENTS_PRINCIPAL=$(az identity show --ids "$GENTS_IDENTITY" --query principalId -o tsv)

@@ -1,8 +1,10 @@
 import itertools
 import unittest
 
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
 import numpy as np
-from audio_monotonic_alignment import maximum_path
+
+from extensions.audio_monotonic_alignment import maximum_path
 
 
 class AlignmentTests(unittest.TestCase):

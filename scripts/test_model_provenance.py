@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import model_provenance as provenance
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import model_provenance as provenance
 
 
 class ProvenanceTests(unittest.TestCase):

@@ -6,7 +6,9 @@ import unittest
 import uuid
 from pathlib import Path
 
-import document_renderer
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions import document_renderer
 
 
 class DocumentRendererTests(unittest.TestCase):
@@ -40,8 +42,9 @@ class DocumentRendererTests(unittest.TestCase):
         }
 
     def test_real_pdf_parses_and_renders_without_domain_content(self):
-        import pdf_tools
         from pypdf import PdfReader
+
+        from extensions import pdf_tools
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -67,7 +70,9 @@ class DocumentRendererTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 document_renderer.validate(spec)
 
-    def test_legacy_single_page_authoring_shape_is_normalized_without_inventing_content(self):
+    def test_legacy_single_page_authoring_shape_is_normalized_without_inventing_content(
+        self,
+    ):
         legacy = {
             "page": {
                 "title": "Legacy egg guide",
@@ -279,7 +284,7 @@ class DocumentRendererTests(unittest.TestCase):
             self.assertEqual(before, output.read_bytes())
 
     def test_actual_workspace_broker_can_render_inspect_and_confine_paths(self):
-        import company_tools
+        from service import company_tools
 
         run = str(uuid.uuid4())
         root = company_tools.ROOT / "data/companies/renderer-selftest/runs" / run

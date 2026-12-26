@@ -7,7 +7,9 @@ import socket
 import tempfile
 from pathlib import Path
 
-from task_angular_boundary_smoke import bounded
+import _bootstrap  # noqa: F401 - resolve first-party packages
+
+from helpers.boundary_probe import bounded
 
 SOURCE = r"""
 #include <arpa/inet.h>

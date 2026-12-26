@@ -7,17 +7,17 @@ Never counts as company qualification or real-model planning evidence.
 import json
 import os
 import shutil
-import socket
 import subprocess
 import tempfile
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
+from helpers.fixture_http import free_port, json_client
+from repository import local_sqlite
+
 OUTPUT = REPO / "data/mcp-basement-verification/interactive-owner-ui-fixture.json"
 STOP = REPO / "data/mcp-basement-verification/interactive-owner-ui-fixture.stop"
 assert not STOP.exists(), (
@@ -57,9 +57,7 @@ with tempfile.TemporaryDirectory(prefix="gents-owner-ui-") as temporary:
         "max_run_seconds": 120,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     env = {
         key: value
         for key, value in os.environ.items()
@@ -79,14 +77,7 @@ with tempfile.TemporaryDirectory(prefix="gents-owner-ui-") as temporary:
     )
     base = f"http://127.0.0.1:{port}"
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=10) as response:
-            return json.load(response)
+    request = json_client(base, timeout=10)
 
     process = subprocess.Popen(
         [str(REPO / "target/debug/gents-harness")],

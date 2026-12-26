@@ -5,18 +5,19 @@ No model download, retry, production qualification or source promotion.
 """
 
 import argparse
-import hashlib
 import json
 import time
 import uuid
 from pathlib import Path
 from typing import Any
 
-import local_sqlite as sqlite3
-from experiment_loop import Controller
-from local_trial import local_trial
+from _bootstrap import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+from helpers.integrity import file_sha256 as digest
+from repository import local_sqlite as sqlite3
+from service.experiment_loop import Controller
+from service.local_trial import local_trial
+
 MODELS = {
     "qwen3-4b": (
         "models/qwen3-4b-instruct/Qwen3-4B-Q4_K_M.gguf",
@@ -31,11 +32,6 @@ MODELS = {
         "322e194ff79741c7baa497c240f677f54b201b0efab44ca8e50f122b39123482",
     ),
 }
-
-
-def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def save(path, value):

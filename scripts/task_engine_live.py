@@ -11,27 +11,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from local_trial import local_trial, port
+from _bootstrap import ROOT
+
+from extensions.native_trial_models import MODEL, MODELS
+from helpers.integrity import file_sha256 as file_sha
+from service.local_trial import local_trial, port
 
 __all__ = ["MODEL", "MODELS", "ROOT", "file_sha", "local_trial", "main", "port"]
-
-ROOT = Path(__file__).resolve().parents[1]
-MODEL = "models/qwen3-4b-instruct/Qwen3-4B-Q4_K_M.gguf"
-MODELS = {
-    "qwen3-4b": (
-        MODEL,
-        "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
-    ),
-    "qwen3-8b": (
-        "models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf",
-        "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
-    ),
-}
-
-
-def file_sha(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def main(
@@ -174,7 +160,7 @@ def main(
             criteria.update(
                 config_sha256=file_sha(configpath),
                 probe_sha256=file_sha(Path(__file__)),
-                lifecycle_sha256=file_sha(ROOT / "scripts/local_trial.py"),
+                lifecycle_sha256=file_sha(ROOT / "service/local_trial.py"),
             )
             (output / "probe-source.py").write_bytes(Path(__file__).read_bytes())
             criteria_bytes = (
@@ -315,7 +301,7 @@ def compare():
     """Owner-frozen three-call experiment, never a production admission write."""
     folder = ROOT / "data/task-engine-routing" / str(uuid.uuid4())
     folder.mkdir(parents=True, mode=0o700)
-    plan = {
+    plan: dict[str, Any] = {
         "schema_version": 1,
         "max_model_calls": 3,
         "max_retries": 0,
@@ -332,7 +318,7 @@ def compare():
         "per_phase_deadline_seconds": 120,
         "harness_sha256": file_sha(ROOT / "target/debug/gents-harness"),
         "probe_sha256": file_sha(Path(__file__)),
-        "lifecycle_sha256": file_sha(ROOT / "scripts/local_trial.py"),
+        "lifecycle_sha256": file_sha(ROOT / "service/local_trial.py"),
         "production_profile_admission": False,
         "selection": "Only after both native literal-oracle trials pass, rank their recorded execute-through-status milliseconds; default 4B breaks ties. Validate the existing selector once in a new company. No retries.",
     }

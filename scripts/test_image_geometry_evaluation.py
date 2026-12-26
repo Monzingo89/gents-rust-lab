@@ -2,9 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from image_geometry_evaluation import measure
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
 from PIL import Image, ImageDraw
-from prepare_image_weight_experiment import prepare
+
+from extensions.image_geometry_evaluation import measure
+from extensions.image_geometry_fixtures import prepare
 
 
 class GeometryTests(unittest.TestCase):

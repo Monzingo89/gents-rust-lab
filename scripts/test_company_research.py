@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from company_research import RESEARCH_TOOLS, fresh_access
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service.company_research import RESEARCH_TOOLS, fresh_access
 
 ROOT = Path(__file__).resolve().parents[1]
 

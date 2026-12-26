@@ -10,7 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-import local_sqlite as sql
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from repository import local_sqlite as sql
 
 
 class OwnedSQLiteTests(unittest.TestCase):
@@ -218,7 +220,7 @@ class OwnedSQLiteTests(unittest.TestCase):
                 sql.connect(path, uri=path.startswith("file:"))
 
     def test_runtime_does_not_import_system_sqlite_or_load_extensions(self):
-        code = "import sys;sys.path.insert(0,'scripts');import local_sqlite as s;c=s.connect(':memory:');assert c.execute('select sqlite_version()').fetchone()[0]==c.runtime_info['sqlite_version'];assert 'sqlite3' not in sys.modules and '_sqlite3' not in sys.modules;c.close()"
+        code = "import sys;sys.path.insert(0,'scripts');import _bootstrap;from repository import local_sqlite as s;c=s.connect(':memory:');assert c.execute('select sqlite_version()').fetchone()[0]==c.runtime_info['sqlite_version'];assert 'sqlite3' not in sys.modules and '_sqlite3' not in sys.modules;c.close()"
         process = subprocess.run(
             [sys.executable, "-c", code],
             cwd=Path(__file__).resolve().parents[1],

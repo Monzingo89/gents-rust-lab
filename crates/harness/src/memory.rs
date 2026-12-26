@@ -1,9 +1,9 @@
 //! Private, versioned memory indexes. Canonical context stays in the company
 //! store; snapshots contain source references/hashes, never copied model text.
 use anyhow::{bail, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use tokio::sync::Notify;
 
 pub const QUIET_MS: u64 = 30_000;
@@ -79,7 +79,7 @@ impl SqliteSnapshots<'_> {
             "SELECT manifest,sha256,revision,generation,policy_revision,created FROM memory_snapshots WHERE run_id=?1 AND agent=?2 ORDER BY revision DESC LIMIT 1",
             params![run,agent],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?))).optional()?;
         row.map(|(body, hash, revision, generation, policy, created)| {
-            if format!("{:x}", Sha256::digest(body.as_bytes())) != hash {
+            if gents_local_mcp::digest(body.as_bytes()) != hash {
                 bail!("memory snapshot integrity check failed");
             }
             let manifest: Value = serde_json::from_str(&body)?;
@@ -128,7 +128,7 @@ impl SqliteSnapshots<'_> {
         if body.len() > 64_000 {
             bail!("memory manifest exceeds bounded index size");
         }
-        let hash = format!("{:x}", Sha256::digest(body.as_bytes()));
+        let hash = gents_local_mcp::digest(body.as_bytes());
         self.db.execute(
             "INSERT INTO memory_snapshots VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
             params![
@@ -164,11 +164,11 @@ pub fn project(
         .context("authorized memory records missing")?;
     let refs=records.iter().map(|row|{
         let text=row["text"].as_str().unwrap_or_default();
-        json!({"id":row["id"],"source":row["source"],"tier":row["tier"],"sha256":format!("{:x}",Sha256::digest(text.as_bytes())),"trust":if row["source"]=="model_output"{"advisory_not_verified"}else{"source_reference_not_authority"}})
+        json!({"id":row["id"],"source":row["source"],"tier":row["tier"],"sha256":gents_local_mcp::digest(text.as_bytes()),"trust":if row["source"]=="model_output"{"advisory_not_verified"}else{"source_reference_not_authority"}})
     }).collect::<Vec<_>>();
     Ok(
         json!({"version":1,"company_id":company,"run_id":run,"recipient":agent,
-        "contract_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(contract)?)),
+        "contract_sha256":json_digest(contract)?,
         "source_refs":refs,"model_text_copied":false,"authority":"index only; live authorization and original source records remain authoritative",
         "coverage":"bounded relevance/recent index; complete canonical history remains in authorized company retrieval"}),
     )
@@ -357,7 +357,7 @@ mod tests {
         assert!(!value.to_string().contains("PRIVATE-DUMMY-MARKER"));
         assert_eq!(
             value["source_refs"][0]["sha256"],
-            format!("{:x}", Sha256::digest(b"PRIVATE-DUMMY-MARKER"))
+            gents_local_mcp::digest(b"PRIVATE-DUMMY-MARKER")
         );
     }
 }

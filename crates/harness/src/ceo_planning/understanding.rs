@@ -2,6 +2,7 @@
 //! It can ask an owner question, never select staffing, grant tools or finish work.
 use super::*;
 use crate::provider::{Model, Reply};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::task_engine::{contracts::TaskRequest, intake as analysis, routing};
 use std::sync::atomic::Ordering;
 
@@ -172,7 +173,7 @@ pub(super) async fn analyze(
     let evidence = if body["planning_mode"] == "reasoning" {
         json!({"hits":[]})
     } else {
-        let runtime = gents_local_mcp::digest(&serde_json::to_vec(&app.config)?);
+        let runtime = json_digest(&app.config)?;
         match crate::task_frontdoor::operation(
             root,
             company,

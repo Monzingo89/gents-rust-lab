@@ -6,9 +6,12 @@ The private exact-text oracle is frozen before inference and never sent to model
 import argparse
 import json
 import time
-import urllib.request
 import uuid
 from pathlib import Path
+
+from _bootstrap import ROOT
+
+from helpers.fixture_http import json_client
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--run-local", action="store_true")
@@ -16,7 +19,7 @@ p.add_argument("--conversation-proof", type=Path, required=True)
 a = p.parse_args()
 if not a.run_local:
     p.error("Pass --run-local to start a real local task.")
-ROOT = Path(__file__).resolve().parents[1]
+
 base = "http://127.0.0.1:8788"
 prior = json.loads(a.conversation_proof.read_text())
 assert prior["status"] == "PASS" and "Actual local CEO clarification" in prior["scope"]
@@ -32,14 +35,7 @@ def save(name, value):
     (folder / name).write_text(json.dumps(value, indent=2) + "\n")
 
 
-def api(path, body=None, headers=None):
-    req = urllib.request.Request(
-        base + path,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", **(headers or {})},
-    )
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return json.load(response)
+api = json_client(base, timeout=30)
 
 
 path = "/api/companies/" + company

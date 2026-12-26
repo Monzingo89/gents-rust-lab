@@ -8,20 +8,20 @@ import hashlib
 import io
 import json
 import os
-import socket
 import struct
 import subprocess
 import tempfile
 import time
-import urllib.request
 import uuid
 import wave
 from itertools import pairwise
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
+from helpers.fixture_http import free_port, json_client
+from repository import local_sqlite
+
 # The independent reader/native comparison validates the exact reviewed company
 # fixture before task issuance, without giving its expected values to models.
 fixture_export = subprocess.run(
@@ -68,9 +68,7 @@ with tempfile.TemporaryDirectory(prefix="gents-audio-interop-") as temporary:
     }
     config_path = root / "config.json"
     config_path.write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     env = {
         key: value
         for key, value in os.environ.items()
@@ -88,14 +86,7 @@ with tempfile.TemporaryDirectory(prefix="gents-audio-interop-") as temporary:
     )
     base = f"http://127.0.0.1:{port}"
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     process = subprocess.Popen(
         [str(REPO / "target/debug/gents-harness")],

@@ -3,24 +3,26 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { achievementsSection } from '../site/achievements.mjs';
-import { cookbookPage } from '../site/cookbook.mjs';
-import { pages as contentPages, faq } from '../site/content.mjs';
+import { achievementsSection } from '../web/site/achievements.mjs';
+import { cookbookPage } from '../web/site/cookbook.mjs';
+import { pages as contentPages, faq } from '../web/site/content.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const out = resolve(root, 'site/dist');
+const out = resolve(root, 'web/site/dist');
 const production = process.argv.includes('--production');
 const imageEvidence = JSON.parse(await readFile(resolve(root,'docs/evidence/local-image-showcase-2026-11-15.json'),'utf8'));
-const imageBytes = await readFile(resolve(root,'assets/showcase/local-owl.png'));
+const imageBytes = await readFile(resolve(root,'web/assets/project/showcase/local-owl.png'));
 if(createHash('sha256').update(imageBytes).digest('hex') !== imageEvidence.artifact.sha256) throw Error('Showcase asset differs from accepted evidence.');
+const relocatedSources = new Map([['scripts/public_research.py','helpers/public_research.py'],['scripts/showcase_observer.py','service/showcase_observer.py']]);
+const sourcePath = path => resolve(root,relocatedSources.get(path) ?? path);
 const researchEvidence = JSON.parse(await readFile(resolve(root,'docs/evidence/local-public-research-2026-11-15.json'),'utf8'));
-if(createHash('sha256').update(await readFile(resolve(root,researchEvidence.source.module))).digest('hex') !== researchEvidence.source.sha256) throw Error('Public research source differs from accepted evidence.');
+if(createHash('sha256').update(await readFile(sourcePath(researchEvidence.source.module))).digest('hex') !== researchEvidence.source.sha256) throw Error('Public research source differs from accepted evidence.');
 const pythonReviewEvidence = JSON.parse(await readFile(resolve(root,'docs/evidence/local-python-review-submission-2026-11-15.json'),'utf8'));
 for (const [path, expected] of [[pythonReviewEvidence.candidate.source_path,pythonReviewEvidence.candidate.source_sha256],[pythonReviewEvidence.host_acceptance.source_path,pythonReviewEvidence.host_acceptance.host_suite_sha256]]) {
   if(createHash('sha256').update(await readFile(resolve(root,path))).digest('hex') !== expected) throw Error('Python candidate or host checks differ from accepted evidence.');
 }
 const observerEvidence = JSON.parse(await readFile(resolve(root,'docs/evidence/local-observer-repair-2026-11-15.json'),'utf8'));
 for (const [path, expected] of [[observerEvidence.source.path,observerEvidence.source.sha256],[observerEvidence.independent_acceptance.suite_path,observerEvidence.independent_acceptance.suite_sha256]]) {
-  if(createHash('sha256').update(await readFile(resolve(root,path))).digest('hex') !== expected) throw Error('Observer source or frozen checks differ from reviewed evidence.');
+  if(createHash('sha256').update(await readFile(sourcePath(path))).digest('hex') !== expected) throw Error('Observer source or frozen checks differ from reviewed evidence.');
 }
 const focusedEvidence = JSON.parse(await readFile(resolve(root,'docs/evidence/local-focused-context-2026-11-15.json'),'utf8'));
 const companyTests = focusedEvidence.company_test_repair;
@@ -40,14 +42,14 @@ const version = JSON.parse(await readFile(resolve(root,'package.json'),'utf8')).
 await rm(out, { recursive:true, force:true });
 await mkdir(resolve(out,'assets'),{ recursive:true });
 await mkdir(resolve(out,'.well-known'),{recursive:true});
-await copyFile(resolve(root,'site/security.txt'),resolve(out,'.well-known/security.txt'));
-for (const name of ['styles.css','app.mjs','calculator.mjs','icon.svg','support.mjs','onboarding.mjs']) await copyFile(resolve(root,'site/src',name),resolve(out,name));
-await copyFile(resolve(root,'assets/showcase/local-owl.png'),resolve(out,'assets/local-owl.png'));
-await copyFile(resolve(root,'site/src/office.webp'),resolve(out,'assets/office.webp'));
+await copyFile(resolve(root,'web/site/security.txt'),resolve(out,'.well-known/security.txt'));
+for (const name of ['styles.css','app.mjs','calculator.mjs','icon.svg','support.mjs','onboarding.mjs']) await copyFile(resolve(root,'web/site/src',name),resolve(out,name));
+await copyFile(resolve(root,'web/assets/project/showcase/local-owl.png'),resolve(out,'assets/local-owl.png'));
+await copyFile(resolve(root,'web/site/src/office.webp'),resolve(out,'assets/office.webp'));
 await copyFile(resolve(root,'web/assets/rooms/floor-0.png'),resolve(out,'assets/office.png'));
 await copyFile(resolve(root,'web/assets/computer-readiness.js'),resolve(out,'computer-readiness.js'));
 await copyFile(resolve(root,'web/assets/basic-answers.js'),resolve(out,'basic-answers.js'));
-await copyFile(resolve(root,'assets/brand/gents-icon-transparent.ico'),resolve(out,'favicon.ico'));
+await copyFile(resolve(root,'web/assets/project/brand/gents-icon-transparent.ico'),resolve(out,'favicon.ico'));
 await copyFile(resolve(root,'LICENSE'),resolve(out,'LICENSE.txt'));
 for (const page of pages) {
   const structured = [{ '@context':'https://schema.org', '@type':'SoftwareApplication',name:'Metivolve',applicationCategory:'DeveloperApplication',operatingSystem:'macOS',softwareVersion:version,url:'https://metivolve.com/',downloadUrl:'https://github.com/Monzingo89/gents-rust-lab',sameAs:'https://github.com/Monzingo89/gents-rust-lab',license:'https://opensource.org/license/mit',description:'Free local agent-company project with reviewed permissions and recorded execution. Early access; task support is bounded.',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}];

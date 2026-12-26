@@ -11,7 +11,7 @@ node scripts/company-lifecycle-smoke.mjs
 python3 -m unittest discover -s scripts -p 'test_local_evaluate.py'
 python3 -m unittest discover -s scripts -p 'test_local_trial.py'
 python3 -m unittest discover -s scripts -p 'test_local_process_groups.py'
-RESEARCH_CANDIDATE="$PWD/scripts/public_research.py" python3 scripts/fixtures/public-research/acceptance.py
+RESEARCH_CANDIDATE="$PWD/helpers/public_research.py" python3 scripts/fixtures/public-research/acceptance.py
 python3 -m unittest discover -s scripts -p 'test_company_research.py'
 python3 -m unittest discover -s scripts -p 'test_python_snapshot_check.py'
 python3 -m unittest discover -s scripts -p 'test_showcase_observer.py'

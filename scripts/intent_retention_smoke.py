@@ -2,26 +2,22 @@
 
 import json
 import os
-import shutil
-import socket
 import subprocess
 import tempfile
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT as REPO
+
+from helpers.fixture_harness import stage_company_broker, stop_harness
+from helpers.fixture_http import free_port, json_client
+
 with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
     root = Path(temporary)
     (root / "scripts").mkdir()
     (root / "config").mkdir()
-    for name in ["company_tools.py", "public_network.py", "public_research.py"]:
-        shutil.copyfile(REPO / "scripts" / name, root / "scripts" / name)
-    shutil.copyfile(
-        REPO / "config/public-network-policy.json",
-        root / "config/public-network-policy.json",
-    )
+    stage_company_broker(REPO, root)
     model = {"provider": "mock", "model": "intent-fixture"}
     config = {
         "company_mode": True,
@@ -41,9 +37,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
     }
     config_path = root / "config.json"
     config_path.write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = dict(
         os.environ,
@@ -57,14 +51,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
     env.pop("RUST_OPENAI_API_KEY", None)
     process = None
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     def wait_for(action, predicate):
         deadline = time.monotonic() + 35
@@ -101,12 +88,6 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
             child.wait(timeout=15)
             raise AssertionError("fixture harness did not bind")
         return child
-
-    def stop():
-        if process is None:
-            return
-        process.terminate()
-        assert process.wait(timeout=15) == 0
 
     run = str(uuid.uuid4())
     path = f"/api/runs/{run}"
@@ -146,7 +127,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
         )
         request(path + "/cancel", {})
         wait_for(lambda: request(path), lambda x: x["status"] == "cancelled")
-        stop()
+        stop_harness(process)
         work = root / f"data/companies/one/runs/{run}"
         checkpoint = work / "autonomy.json"
         state = json.loads(checkpoint.read_text())
@@ -183,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
         )
         request(path + "/cancel", {})
         wait_for(lambda: request(path), lambda x: x["status"] == "cancelled")
-        stop()
+        stop_harness(process)
         config["admin_judge"] = model
         config_path.write_text(json.dumps(config))
         process = start()
@@ -232,7 +213,7 @@ with tempfile.TemporaryDirectory(prefix="gents-intent-retention-") as temporary:
         request(path + "/cancel", {})
     finally:
         if process and process.poll() is None:
-            stop()
+            stop_harness(process)
 print(
     "PASS: failed authorization retained exact unexecuted intent across real HTTP restart; fresh review, ordered file write/read, one write, no author replanning; model decisions simulated"
 )

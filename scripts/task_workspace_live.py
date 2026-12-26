@@ -7,10 +7,13 @@ import os
 import sqlite3
 import subprocess
 import time
-import urllib.request
 import uuid
 
-from task_engine_live import MODEL, ROOT, port
+from _bootstrap import ROOT
+
+from extensions.native_trial_models import MODEL
+from helpers.fixture_http import json_client
+from service.local_trial import port
 
 
 def main():
@@ -105,14 +108,7 @@ def main():
     httpport, modelport = port(), port()
     origin = f"http://127.0.0.1:{httpport}"
 
-    def req(url, body=None):
-        request = urllib.request.Request(
-            origin + url,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=20) as r:
-            return json.load(r)
+    req = json_client(origin, timeout=20)
 
     env = {
         k: v

@@ -13,20 +13,16 @@ import sys
 import time
 import urllib.request
 import uuid
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from helpers.fixture_http import free_port
+
 native_conversation = "--native-conversation" in sys.argv
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 probe = str(uuid.uuid4())

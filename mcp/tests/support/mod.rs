@@ -56,6 +56,24 @@ impl Fixture {
             scope,
         }
     }
+    pub fn extend_tools(&self, actors: &[&str], tools: &[&str]) {
+        let db = self.db();
+        let mut policy = governance::load(&db, &self.scope.run.to_string())
+            .unwrap()
+            .unwrap();
+        let previous = policy.revision;
+        policy.revision += 1;
+        for grants in [&mut policy.ceilings, &mut policy.grants] {
+            for actor in actors {
+                grants
+                    .get_mut(*actor)
+                    .unwrap()
+                    .tools
+                    .extend(tools.iter().map(|tool| (*tool).to_owned()));
+            }
+        }
+        governance::save(&db, &self.scope.run.to_string(), &policy, previous).unwrap();
+    }
     pub fn actor(&self, name: &str) -> Scope {
         Scope {
             actor: name.into(),
@@ -91,4 +109,18 @@ pub fn install_files(f: &Fixture) {
             .extend(["files:read".into(), "files:list".into()]);
     }
     governance::save(&db, &f.scope.run.to_string(), &policy, prior).unwrap();
+}
+
+pub fn workspace_file(f: &Fixture, path: &str) -> PathBuf {
+    f.root
+        .join("data/companies/fixture/runs")
+        .join(f.scope.run.to_string())
+        .join("workspace")
+        .join(path)
+}
+
+pub fn immediate_database() -> Connection {
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch("BEGIN IMMEDIATE").unwrap();
+    db
 }

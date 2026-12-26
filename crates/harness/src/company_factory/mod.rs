@@ -1,5 +1,6 @@
 //! Pure composition over replaceable owner-controlled repositories.
 //! A blueprint is a proposal. It neither grants access nor installs a runtime.
+pub use gents_local_mcp::helpers::integrity::json_digest as digest;
 pub mod contracts;
 pub mod guided;
 pub mod preparation;
@@ -9,7 +10,6 @@ mod tests;
 
 use anyhow::{ensure, Result};
 use contracts::*;
-use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
@@ -31,10 +31,6 @@ pub struct CompanyFactory<'a> {
     pub agents: &'a dyn AgentRepository,
     pub tools: &'a dyn ToolRepository,
     pub compliance: &'a dyn ComplianceProfileRepository,
-}
-
-pub fn digest(value: &impl Serialize) -> Result<String> {
-    Ok(gents_local_mcp::digest(&serde_json::to_vec(value)?))
 }
 
 fn text(value: &str, maximum: usize) -> bool {

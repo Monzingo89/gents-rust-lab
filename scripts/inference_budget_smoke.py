@@ -3,7 +3,6 @@
 import json
 import os
 import shutil
-import socket
 import sqlite3
 import subprocess
 import tempfile
@@ -13,7 +12,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT as REPO
+
+from helpers.fixture_harness import stage_company_broker, stop_harness
+from helpers.fixture_http import free_port, json_client
+
 with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
     root = Path(temporary).resolve()
     (root / "target/debug").mkdir(parents=True)
@@ -23,12 +26,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
     (root / "target/debug/gents-local-mcp").chmod(0o700)
     (root / "scripts").mkdir()
     (root / "config").mkdir()
-    for name in ["company_tools.py", "public_network.py", "public_research.py"]:
-        shutil.copyfile(REPO / "scripts" / name, root / "scripts" / name)
-    shutil.copyfile(
-        REPO / "config/public-network-policy.json",
-        root / "config/public-network-policy.json",
-    )
+    stage_company_broker(REPO, root)
     model = {"provider": "mock", "model": "budget-lifecycle-fixture"}
     config = {
         "company_mode": True,
@@ -47,9 +45,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
         "max_run_seconds": 120,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = dict(
         os.environ,
@@ -61,14 +57,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
         GENTS_LOCAL_ONLY="1",
     )
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     def wait_for(action, predicate):
         deadline = time.monotonic() + 35
@@ -97,12 +86,6 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
             child.wait(timeout=15)
             raise
         return child
-
-    def stop():
-        if process is None:
-            return
-        process.terminate()
-        assert process.wait(timeout=15) == 0
 
     def company(op, **fields):
         return request("/api/companies/one", {"op": op, **fields})
@@ -205,7 +188,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
                 )
                 assert arguments == {"op": "read", "path": "missing-fixture.txt"}
             cases.append((run, path, saved, (work / "autonomy.json").read_bytes()))
-        stop()
+        stop_harness(process)
         process = None
         process = start()
         for run, path, saved, checkpoint in cases:
@@ -223,7 +206,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
             assert (
                 root / f"data/companies/one/runs/{run}/autonomy.json"
             ).read_bytes() == checkpoint
-        stop()
+        stop_harness(process)
         process = None
         # Crash-window fixture: stop reason persisted, final terminal write missing.
         run, path, saved, checkpoint = cases[1]
@@ -264,7 +247,7 @@ with tempfile.TemporaryDirectory(prefix="gents-budget-stop-") as temporary:
             current["status"],
             current["events"][-1],
         )
-        stop()
+        stop_harness(process)
         process = None
         # Failed authorization preparation may retry within the allowance only.
         config["admin_judge"] = {

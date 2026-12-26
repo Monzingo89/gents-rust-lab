@@ -8,7 +8,7 @@ import {createRuntimeBundle,bundleEnvironment,bundleExecutable,probeBundle} from
 const root=new URL('../',import.meta.url);
 loadCompanyRuntimeEnv({root:fileURLToPath(root)});
 const bundle=await createRuntimeBundle(root);
-probeBundle(root,bundle);
+probeBundle(root,bundle,{timeoutMs:Number(process.env.GENTS_RUNTIME_PROBE_TIMEOUT_MS||5000)});
 // Under the supervisor all descendants stay in its owned process group. Direct
 // launches own their child groups here instead; nested groups would escape a
 // supervisor's forced cleanup if this wrapper were interrupted mid-shutdown.

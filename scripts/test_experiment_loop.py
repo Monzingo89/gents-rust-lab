@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import experiment_loop as m
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import experiment_loop as m
 
 
 class API:

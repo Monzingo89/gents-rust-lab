@@ -6,7 +6,7 @@ pub mod document_worker;
 pub mod failure;
 pub mod inference_allowance;
 pub mod inference_progress;
-pub mod integrity;
+pub use crate::helpers::integrity;
 #[cfg(unix)]
 pub mod media_lease;
 #[cfg(target_os = "macos")]
@@ -37,14 +37,13 @@ pub(crate) fn support_root() -> anyhow::Result<std::path::PathBuf> {
 pub(crate) fn implementation_identity() -> String {
     let source = concat!(
         include_str!("mod.rs"),
+        include_str!("../lib.rs"),
         include_str!("audit.rs"),
         include_str!("document_worker.rs"),
         include_str!("../workspace.rs"),
         include_str!("../workspace_path.rs"),
         include_str!("../owner_inputs.rs"),
         include_str!("../vision_profiles.rs"),
-        include_str!("../../../scripts/vision_tools.py"),
-        include_str!("../../../scripts/company_tools.py"),
         include_str!("../../../config/vision.local.json"),
         include_str!("../../documents/worker.py"),
         include_str!("../../documents/image_worker.py"),
@@ -63,11 +62,13 @@ pub(crate) fn implementation_identity() -> String {
         include_str!("../../../scripts/public-media.mjs"),
         include_str!("../../../scripts/browser-public-http.mjs"),
         include_str!("../../../scripts/public-network.mjs"),
-        include_str!("../../../config/public-network-policy.json"),
         include_str!("../angular_check/browser_profile.mjs"),
         include_str!("detached.rs"),
         include_str!("failure.rs"),
-        include_str!("integrity.rs"),
+        include_str!("../../../helpers/mod.rs"),
+        include_str!("../../../helpers/broker_sources.rs"),
+        include_str!("../../../helpers/integrity.rs"),
+        include_str!("../../../helpers/identifiers.rs"),
         include_str!("inference_allowance.rs"),
         include_str!("inference_progress.rs"),
         include_str!("media_lease.rs"),
@@ -76,6 +77,10 @@ pub(crate) fn implementation_identity() -> String {
         include_str!("process_group.rs"),
         include_str!("verification.rs")
     );
+    let mut source = source.to_owned();
+    for (_, implementation) in crate::helpers::broker_sources::SOURCES {
+        source.push_str(implementation);
+    }
     integrity::digest(
         format!("{source}{}", crate::repository::implementation_identity()).as_bytes(),
     )

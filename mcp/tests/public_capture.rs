@@ -1,40 +1,23 @@
 #![cfg(target_os = "macos")]
 mod support;
-use gents_local_mcp::{governance, Registry};
+use gents_local_mcp::Registry;
 use serde_json::json;
 use std::path::PathBuf;
 
-fn file(f: &support::Fixture, name: &str) -> PathBuf {
-    f.root
-        .join("data/companies/fixture/runs")
-        .join(f.scope.run.to_string())
-        .join("workspace")
-        .join(name)
-}
+use support::workspace_file as file;
 fn grant(f: &support::Fixture) {
-    let db = f.db();
-    let mut policy = governance::load(&db, &f.scope.run.to_string())
-        .unwrap()
-        .unwrap();
-    let old = policy.revision;
-    policy.revision += 1;
-    for permissions in [&mut policy.ceilings, &mut policy.grants] {
-        for actor in ["Worker", "Reader", "Outsider"] {
-            permissions.get_mut(actor).unwrap().tools.extend(
-                [
-                    "public_capture:page",
-                    "public_media:captions",
-                    "public_media:download",
-                    "transcript_match",
-                    "capture_read",
-                    "image_asset",
-                    "item_batch",
-                ]
-                .map(str::to_owned),
-            );
-        }
-    }
-    governance::save(&db, &f.scope.run.to_string(), &policy, old).unwrap();
+    f.extend_tools(
+        &["Worker", "Reader", "Outsider"],
+        &[
+            "public_capture:page",
+            "public_media:captions",
+            "public_media:download",
+            "transcript_match",
+            "capture_read",
+            "image_asset",
+            "item_batch",
+        ],
+    );
 }
 
 #[test]

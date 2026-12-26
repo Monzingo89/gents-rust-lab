@@ -10,17 +10,18 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-from task_native_smoke import ROOT, Mcp
+from _bootstrap import ROOT
+
+from helpers.fixture_http import free_port, json_client
+from helpers.mcp_fixture_client import Mcp
 
 
 def main():
@@ -117,9 +118,7 @@ def main():
         native = folder / "target/debug/gents-local-mcp"
         native.parent.mkdir(parents=True)
         shutil.copy2(ROOT / "target/debug/gents-local-mcp", native)
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         origin = f"http://127.0.0.1:{port}"
         env = {
             key: value
@@ -141,14 +140,7 @@ def main():
         child = None
         clients = []
 
-        def req(path, body=None):
-            request = urllib.request.Request(
-                origin + path,
-                data=None if body is None else json.dumps(body).encode(),
-                headers={"Content-Type": "application/json"},
-            )
-            with urllib.request.urlopen(request, timeout=20) as response:
-                return json.load(response)
+        req = json_client(origin, timeout=20)
 
         def op(kind, **fields):
             return req("/api/companies/one", {"op": kind, **fields})

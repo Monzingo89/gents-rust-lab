@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import task_model_discovery as discovery
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import task_model_discovery as discovery
 
 
 class DiscoveryTests(unittest.TestCase):

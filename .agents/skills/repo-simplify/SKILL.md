@@ -12,3 +12,5 @@ Prefer a shared function or module when tests establish equivalent behavior. Kee
 Choose one measurable change. Run the representative existing check before and after; preserve denial, cancellation, uncertain-effect and acceptance behavior. Never alter fixed evaluators to make a candidate pass. Report changed behavior, fresh command results, measured costs and uncertainty. Update the bounded backlog in the baseline document.
 
 Use available filesystem/search/terminal tools; no assistant-specific tool names, automatic delegation or provider calls are required. These instructions grant no runtime capabilities or publication permission.
+
+When consolidating local model identity checks, reuse `model_pins.rs` rather than adding a separate hash cache. Split GGUF companions belong to the same admission; preserve all shard pins and warm path/permission revalidation. Identity caching is not execution-path parity or runtime authority.

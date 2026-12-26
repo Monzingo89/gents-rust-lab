@@ -4,9 +4,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import enterprise_campaign as campaign
-import local_sqlite as sqlite3
-from enterprise_campaign import native_children, reference, task_cases
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions import enterprise_campaign as campaign
+from extensions.enterprise_campaign import native_children, reference, task_cases
+from repository import local_sqlite as sqlite3
 
 
 class BankingDatasetTests(unittest.TestCase):
@@ -225,7 +227,8 @@ class BankingDatasetTests(unittest.TestCase):
     def test_fault_injection_targets_only_direct_owned_native_children(self):
         processes = "41 10 /opt/llama-server\n42 11 /opt/llama-server\n43 10 /opt/other\n44 10 /opt/llama-server\n"
         with patch(
-            "enterprise_campaign.subprocess.check_output", return_value=processes
+            "extensions.enterprise_campaign.subprocess.check_output",
+            return_value=processes,
         ) as inspected:
             self.assertEqual(native_children(10), {41, 44})
             self.assertNotIn("args", str(inspected.call_args))

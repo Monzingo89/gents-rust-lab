@@ -4,22 +4,15 @@
 import hashlib
 import json
 import os
-import socket
 import subprocess
 import tempfile
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
 
-
-def free_port():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
-
+from helpers.fixture_http import free_port, json_client
 
 with tempfile.TemporaryDirectory(prefix="gents-local-loop-") as temporary:
     folder = Path(temporary)
@@ -72,14 +65,7 @@ with tempfile.TemporaryDirectory(prefix="gents-local-loop-") as temporary:
         "artifacts": str(directory),
     }
 
-    def request(path, data=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if data is None else json.dumps(data).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=10) as response:
-            return json.load(response)
+    request = json_client(base, timeout=10)
 
     def op(kind, **data):
         return request(f"/api/companies/{company}", {"op": kind, **data})

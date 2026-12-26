@@ -4,7 +4,6 @@ use crate::{now_ms, provider::Model, Shared};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{
     path::PathBuf,
     sync::{
@@ -370,10 +369,8 @@ pub async fn monitor(app: Shared) {
         }
         let evidence =
             json!({"run_counters":stats,"running_tasks":running,"completed_tasks":finished});
-        let fingerprint = format!(
-            "{:x}",
-            Sha256::digest(serde_json::to_vec(&evidence).unwrap_or_default())
-        );
+        let fingerprint =
+            gents_local_mcp::digest(&serde_json::to_vec(&evidence).unwrap_or_default());
         let eligible = app.office.enabled
             && running == 0
             && foreground == 0

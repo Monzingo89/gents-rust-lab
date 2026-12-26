@@ -15,23 +15,12 @@ import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from company_client import CompanyClient
+from _bootstrap import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+from service.company_client import CompanyClient, api, company
+
 DEFAULT_COMPANY = "we-need-gents-lc"
 MAX_TASK_BYTES = 10000  # Match the company intake API's field limit.
-
-
-def api(args, path, body=None, *, client=None):
-    if client is None:
-        client = CompanyClient(args.server)
-    return client(path, body)
-
-
-def company(args, op, *, client=None, **data):
-    if client is None:
-        client = CompanyClient(args.server)
-    return client.company(args.company, op, **data)
 
 
 def safe_path(args, *parts):
@@ -171,7 +160,7 @@ def intake(args, *, client=None):
     evidence = None
     package = getattr(args, "evidence_package", None)
     if package:
-        import task_evidence
+        from service import task_evidence
 
         task_evidence.load(ROOT, args.company, package, reviewed=True)
         evidence = {
@@ -367,7 +356,7 @@ def projection(args, *, client=None):
 
 
 def training_prepare(args, smoke=False, *, client=None):
-    from train_role import digest, samples
+    from extensions.role_training import digest, samples
 
     company(args, "status", client=client)
     run = str(uuid.uuid4())
@@ -539,7 +528,7 @@ def main(*, client=None):
     elif args.command == "intake":
         intake(args, client=client)
     elif args.command == "prepare-task":
-        import task_evidence
+        from service import task_evidence
 
         package, manifest, hit = task_evidence.prepare(ROOT, args.company, args.package)
         directory = task_evidence.package_dir(ROOT, args.company, package)
@@ -550,7 +539,7 @@ def main(*, client=None):
             f"Next: python3 scripts/gents.py --company {args.company} review-task {package}"
         )
     elif args.command == "review-task":
-        import task_evidence
+        from service import task_evidence
 
         task_evidence.load(ROOT, args.company, args.package)
         directory = task_evidence.package_dir(ROOT, args.company, args.package)
@@ -605,7 +594,7 @@ def main(*, client=None):
             f"python3 scripts/gents.py --company {args.company} intake --task-file docs/companies/we-need-getns-llc/CLI-AUDIT-TASK.txt --evidence-package {args.package}"
         )
     elif args.command == "verify-audit":
-        import task_evidence
+        from service import task_evidence
 
         job = job_for(args, client=client)
         binding = job["intake"].get("task_evidence")
@@ -680,7 +669,7 @@ def main(*, client=None):
         job = job_for(args, client=client)
         binding = job["intake"].get("task_evidence")
         if binding:
-            import task_evidence
+            from service import task_evidence
 
             if (
                 api(args, "/api/config", client=client).get("task_evidence_version")

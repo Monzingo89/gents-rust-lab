@@ -10,11 +10,9 @@ task approval or completion claim is involved.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
-import socket
 import subprocess
 import tempfile
 import textwrap
@@ -25,22 +23,15 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from helpers.fixture_http import free_port
+from helpers.integrity import file_sha256 as digest
+
 DEFAULT_FAULTY_MODEL = "models/qwen3-1.7b-instruct/Qwen3-1.7B-Q8_0.gguf"
 DEFAULT_FALLBACK_MODEL = (
     "models/qwen2.5-0.5b-instruct/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 )
-
-
-def digest(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def free_port() -> int:
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
 
 
 def model_definition(path: str, name: str) -> dict[str, Any]:

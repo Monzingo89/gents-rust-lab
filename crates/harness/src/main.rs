@@ -11,6 +11,7 @@ mod banking;
 mod campaign;
 mod candidate_workflow;
 mod capability_provisioning;
+mod ceo_chat;
 mod ceo_contracts;
 mod ceo_fastpath;
 mod ceo_planning;
@@ -28,6 +29,7 @@ mod enterprise;
 mod escalation;
 mod evidence;
 mod file_observations;
+mod gguf_profile;
 mod governance;
 mod implementation_planning;
 mod inference_budget;
@@ -137,6 +139,8 @@ struct Agent {
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    ceo_direct_answers: bool,
     #[serde(default)]
     company_mode: bool,
     #[serde(default)]
@@ -168,12 +172,7 @@ struct Config {
 fn default_run_seconds() -> u64 {
     900
 }
-fn now_ms() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as u64
-}
+use gents_local_mcp::now_ms;
 fn organization_blueprint() -> Value {
     serde_json::from_str(include_str!("../../../config/organization.json"))
         .expect("config/organization.json must contain valid JSON")
@@ -228,6 +227,17 @@ impl Config {
             if !matches!(admin.provider.as_str(), "local" | "mlx" | "mock") {
                 bail!("admin judge must use local inference");
             }
+        }
+        if self.ceo_direct_answers {
+            anyhow::ensure!(
+                self.company_mode
+                    && self.company_tools
+                    && self
+                        .admin_judge
+                        .as_ref()
+                        .is_some_and(|m| m.provider == "local"),
+                "direct CEO answers require the owned local company runtime"
+            );
         }
         if let Some(policy) = &self.planning_model_policy {
             anyhow::ensure!(
@@ -472,15 +482,11 @@ async fn start(
             "idempotency key must be 1..128 ASCII letters, digits, dash or underscore".into(),
         ));
     }
-    use sha2::{Digest, Sha256};
-    let request_digest = format!(
-        "{:x}",
-        Sha256::digest(
-            serde_json::to_vec(
-                &json!({"input":input,"config":serde_json::to_value(&s.config).unwrap()})
-            )
-            .unwrap()
+    let request_digest = gents_local_mcp::digest(
+        &serde_json::to_vec(
+            &json!({"input":input,"config":serde_json::to_value(&s.config).unwrap()}),
         )
+        .unwrap(),
     );
     let id = input.run_id.unwrap_or_else(Uuid::new_v4);
     let cancel = Arc::new(AtomicBool::new(false));
@@ -2155,12 +2161,21 @@ async fn main() -> Result<()> {
 }
 
 async fn public_config(State(s): State<Shared>) -> Json<Value> {
+    let mut organization = organization_blueprint();
+    if s.config.ceo_direct_answers {
+        for role in organization["roles"].as_array_mut().into_iter().flatten() {
+            if role["id"] == "ceo" {
+                role["title"] = json!("CEO - Qwen4-35B-A3B");
+                role["model"] = json!("qwen4-35b-a3b");
+            }
+        }
+    }
     Json(
-        json!({"startup_id":std::env::var("GENTS_STARTUP_ID").ok(),"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"inventory_attachments":cfg!(target_os="macos"),"image_attachments":cfg!(target_os="macos"),"model_access_review":true,"planning_continuation":s.config.planning_model_policy.is_some(),"adaptive_initial_planning":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake_version":2,"planning_tool_ceiling":true,"planning_tool_capabilities":ceo_team::capabilities(),"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.","grounded_answers_enabled":s.config.task_answers.is_some(),
+        json!({"ceo_direct_answers":s.config.ceo_direct_answers,"startup_id":std::env::var("GENTS_STARTUP_ID").ok(),"local_only":std::env::var("GENTS_LOCAL_ONLY").as_deref()!=Ok("0"),"company_mode":s.config.company_mode,"owned_selection_drafts":s.config.company_mode&&s.config.company_tools,"inventory_attachments":cfg!(target_os="macos"),"image_attachments":cfg!(target_os="macos"),"model_access_review":true,"planning_continuation":s.config.planning_model_policy.is_some(),"adaptive_initial_planning":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake":s.config.company_mode&&s.config.planning_model_policy.is_some(),"planning_intake_version":2,"planning_tool_ceiling":true,"planning_tool_capabilities":ceo_team::capabilities(),"company_tools":s.config.company_tools,"admin_judge":s.config.admin_judge.as_ref().map(|m|m.model.clone()),"planning_model_policy":s.config.planning_model_policy.as_ref().map(planning_models::Policy::public_view),"tools":if s.config.company_tools {serde_json::from_str::<Value>(include_str!("../../../config/company-tools.json")).unwrap()}else{Value::Null},"task_evidence_version":1,"company_name":"The Gents Office Co.","grounded_answers_enabled":s.config.task_answers.is_some(),
         "agents":planning_catalog::actor_models(&s.config.agents),
         "catalog_providers":s.config.judges.as_ref().map(|j|j.models.values().map(|c|c.model.provider.clone()).collect::<std::collections::BTreeSet<_>>()).unwrap_or_default(),
         "judges":s.config.judges.as_ref().map(|j|json!({"router_provider":j.router.provider,"router_model":j.router.model,"completion_provider":j.completion.provider,"completion_model":j.completion.model,"max_rounds":j.max_rounds,"max_calls":j.max_calls})),
-        "poc":s.config.poc.as_ref().map(|p|p.public_info()),"organization":organization_blueprint(),"auth":if s.auth.local {"local"}else{"entra"}}),
+        "poc":s.config.poc.as_ref().map(|p|p.public_info()),"organization":organization,"auth":if s.auth.local {"local"}else{"entra"}}),
     )
 }
 

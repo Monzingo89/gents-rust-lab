@@ -10,8 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import company_tools as tools
-import public_network as network
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service import company_tools as tools
+from service import public_network as network
 
 
 class PublicNetworkTests(unittest.TestCase):

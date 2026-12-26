@@ -13,7 +13,9 @@ import time
 import uuid
 from pathlib import Path
 
-import local_sqlite as sqlite3
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from repository import local_sqlite as sqlite3
 
 POLICY = json.loads(
     (

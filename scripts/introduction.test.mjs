@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimate, duration, ownership } from '../site/src/calculator.mjs';
+import { estimate, duration, ownership } from '../web/site/src/calculator.mjs';
 test('scenario math uses supplied input/generation speeds and separate setup time',()=>{
   assert.deepEqual(estimate({inputTokens:1000,outputTokens:100,prefillRate:100,generationRate:10,overheadSeconds:5}),{seconds:25,providerToolFeesUsd:0});
   assert.equal(duration(90),'1.5 minutes');

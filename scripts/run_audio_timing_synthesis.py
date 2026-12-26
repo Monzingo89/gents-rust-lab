@@ -2,10 +2,10 @@
 """Replay native synthesis through the CPU-only experiment sandbox."""
 
 import json
-import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from service.audio_trials import environment, run_program
 
 
 def main():
@@ -15,39 +15,23 @@ def main():
     output = work / "timing-experiment-v1/synthesis"
     if output.exists():
         raise ValueError("existing synthesis; do not overwrite")
-    program = (ROOT / "scripts/audio_timing_synthesis.py").read_text()
-    program += "\nimport resource\nresource.setrlimit(resource.RLIMIT_CPU,(180,180))\n"
-    program += f"synthesize(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}))\n"
-    (work / "timing-synthesis-v1.py").write_text(program)
-    env = {
-        "HOME": str(work),
-        "TMPDIR": str(work),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "OMP_NUM_THREADS": "2",
-        "LC_ALL": "C",
-    }
-    with (work / "timing-synthesis-v1.log").open("xb") as log:
-        result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                (work / "timing-experiment-v1.sb").read_text(),
-                str(ROOT / ".venv-media/bin/python"),
-                "-I",
-                "-u",
-                "-c",
-                program,
-            ],
-            cwd=work,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            timeout=240,
-            check=False,
-        )
-    print(json.dumps({"exit_code": result.returncode}))
+    imports = "from extensions.audio_timing_synthesis import synthesize\n"
+    program = f"synthesize(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}))\n"
+    env = environment(work, cache_home=False)
+    exit_code = run_program(
+        ROOT,
+        work,
+        modules=["helpers.integrity", "extensions.audio_timing_synthesis"],
+        code=program,
+        imports=imports,
+        program_name="timing-synthesis-v1.py",
+        log_name="timing-synthesis-v1.log",
+        profile=(work / "timing-experiment-v1.sb").read_text(),
+        cpu_seconds=180,
+        timeout=240,
+        environment=env,
+    )
+    print(json.dumps({"exit_code": exit_code}))
 
 
 if __name__ == "__main__":

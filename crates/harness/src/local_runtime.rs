@@ -35,6 +35,7 @@ pub struct LocalRuntime {
     port: u16,
     client: reqwest::Client,
     api_key: String,
+    model_pins: crate::model_pins::ModelPins,
     state: Mutex<State>,
 }
 
@@ -64,6 +65,7 @@ impl LocalRuntime {
             bounded_reasoning_supported,
             port,
             api_key: uuid::Uuid::new_v4().to_string(),
+            model_pins: crate::model_pins::ModelPins::default(),
             client: reqwest::Client::builder()
                 // A single large local-model turn can be extremely slow on this Mac.
                 // The company run has its own bounded deadline and explicit cancel path.
@@ -287,6 +289,12 @@ impl LocalRuntime {
             body["chat_template_kwargs"] = mlx_kwargs;
         }
         if let Some(mut schema) = schema_for(system).filter(|_| model.provider != "mlx") {
+            if system.starts_with("LOCAL_CEO_CHAT:") {
+                crate::ceo_chat::bind_schema(
+                    &mut schema,
+                    &crate::context::task_input(&portable_input)?,
+                )?;
+            }
             if system.starts_with("LOCAL_TASK_INTAKE:") {
                 let input: Value = serde_json::from_str(&portable_input)?;
                 schema = task_intake_schema(system, &input)?;
@@ -685,6 +693,9 @@ impl LocalRuntime {
         )?;
         command.args(policy.arguments(path, self.port)?);
         command.args(
+            crate::gguf_profile::arguments(&self.root, path, binary, &self.model_pins).await?,
+        );
+        command.args(
             crate::local_generation::GenerationBudget::new(Some(state.reasoning_tokens), 1)?
                 .arguments(self.bounded_reasoning_supported)?,
         );
@@ -702,6 +713,9 @@ impl LocalRuntime {
             .stdout(Stdio::from(stdout))
             .stderr(Stdio::from(stderr))
             .kill_on_drop(true);
+        if cancel.load(Ordering::Relaxed) {
+            bail!("cancelled during local model identity checks; no backend started");
+        }
         let child = command
             .spawn()
             .with_context(|| format!("start {}", binary.display()))?;
@@ -952,6 +966,9 @@ fn bind_company_review_schema(schema: &mut Value, input: &str) -> Result<()> {
 }
 
 fn schema_for(system: &str) -> Option<Value> {
+    if system.starts_with("LOCAL_CEO_CHAT:") {
+        return Some(crate::ceo_chat::schema());
+    }
     if system.starts_with("LOCAL_TASK_INTAKE:") {
         return Some(intake_schema(
             system,

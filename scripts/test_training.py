@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from train_role import confined, load_owned_model, samples
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.role_training import confined, load_owned_model, samples
 
 
 class TrainingBoundaries(unittest.TestCase):
@@ -36,7 +38,7 @@ class TrainingBoundaries(unittest.TestCase):
             )
 
     def test_training_profiles_are_bounded_and_copied(self):
-        from weight_training_profiles import profile
+        from extensions.weight_training_profiles import profile
 
         self.assertEqual(profile("four-layer-v1")["layers"], 4)
         modified = profile()

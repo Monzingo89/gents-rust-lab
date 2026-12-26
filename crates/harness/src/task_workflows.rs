@@ -6,6 +6,7 @@ use crate::{
     task_frontdoor, Shared,
 };
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::task_engine::{
     adaptive, checkpoint,
     contracts::*,
@@ -275,9 +276,7 @@ fn install(db: &rusqlite::Connection) -> Result<()> {
 fn snapshot(repo: &Repository<'_>, scope: &AccessScope, now: u64) -> Result<String> {
     // Full current authorized source revision/content/freshness snapshot, not
     // query results alone. A corrected/deleted source invalidates delivery.
-    Ok(gents_local_mcp::digest(&serde_json::to_vec(
-        &repo.knowledge_snapshot(scope, now)?,
-    )?))
+    json_digest(&repo.knowledge_snapshot(scope, now)?)
 }
 #[derive(Clone, Deserialize, Serialize)]
 struct Job {
@@ -320,7 +319,7 @@ fn load_checkpoint(
     ensure!(
         body.len() <= checkpoint::MAX_BYTES
             && gents_local_mcp::digest(body.as_bytes()) == sha
-            && gents_local_mcp::digest(&serde_json::to_vec(frozen)?) == job_sha,
+            && json_digest(frozen)? == job_sha,
         "workflow continuation integrity or frozen admission changed; no replay"
     );
     let state: checkpoint::Checkpoint = serde_json::from_str(&body)?;
@@ -636,7 +635,7 @@ impl Service {
             analysis_only || intake.request.input.intent == Intent::Answer,
             "actions require existing reviewed native workflow authorization"
         );
-        let runtime = gents_local_mcp::digest(&serde_json::to_vec(&app.config)?);
+        let runtime = json_digest(&app.config)?;
         let mut active = self.active.lock().await;
         let native = native_packet.as_ref().map(|(n, _)| n);
         let mut db = company::connect(&root, &tenant, job_owner(&subject, native), false)?;
@@ -671,7 +670,7 @@ impl Service {
             native,
         )?;
         if let Some(n) = native {
-            if n.source_scope_sha256 != gents_local_mcp::digest(&serde_json::to_vec(&scope)?)
+            if n.source_scope_sha256 != json_digest(&scope)?
                 || n.corpus_sha256 != snapshot(&repo, &scope, now)?
             {
                 return Err(ExecutionFailure {
@@ -827,9 +826,9 @@ impl Service {
         };
         plan.routing_justification=format!("Selected {selected} from host-admitted profile evaluations and explicit memory reservations; {context_reason}; owner-configured full-path latency {:?} ms. Comparability and optimality are not established by this value.",model.measured_total_latency_ms);
         let validation_bindings = validation_bindings(&tx, &root, native, &plan)?;
-        let key = gents_local_mcp::digest(&serde_json::to_vec(
+        let key = json_digest(
             &json!({"input":intake.request.input,"hints":hints,"validation_bindings":validation_bindings,"analysis_only":analysis_only,"skip_model_intake":skip_model_intake,"template":plan.template,"nodes":plan.nodes,"resolved_models":plan.resolved_models,"evidence_required":intake.analysis.evidence_required,"scope":policy.scope,"runtime":runtime,"corpus":snapshot(&repo,&policy.scope,now)?}),
-        )?);
+        )?;
         tx.execute("DELETE FROM task_workflow_plan_revisions_v1 WHERE tenant=?1 AND subject=?2 AND job IN (SELECT id FROM task_workflow_jobs_v1 WHERE tenant=?1 AND subject=?2 AND state='completed' AND retained_until<=?3)",params![tenant,subject,now as i64])?;
         tx.execute("DELETE FROM task_workflow_subscribers_v1 WHERE tenant=?1 AND subject=?2 AND job IN (SELECT id FROM task_workflow_jobs_v1 WHERE tenant=?1 AND subject=?2 AND state='completed' AND retained_until<=?3)",params![tenant,subject,now as i64])?;
         tx.execute("DELETE FROM task_workflow_jobs_v1 WHERE tenant=?1 AND subject=?2 AND state='completed' AND retained_until<=?3",params![tenant,subject,now as i64])?;
@@ -930,7 +929,7 @@ impl Service {
                 request: intake.request.clone(),
                 plan,
                 evidence,
-                scope_hash: gents_local_mcp::digest(&serde_json::to_vec(&policy.scope)?),
+                scope_hash: json_digest(&policy.scope)?,
                 corpus_hash: snapshot(&repo, &policy.scope, now)?,
                 runtime,
                 deadline_ms: policy.deadline_ms,
@@ -1153,7 +1152,7 @@ impl Service {
             result.answer = None;
         }
         if frozen.runtime != runtime
-            || frozen.scope_hash != gents_local_mcp::digest(&serde_json::to_vec(&scope)?)
+            || frozen.scope_hash != json_digest(&scope)?
             || frozen.corpus_hash != snapshot(&repo, &scope, crate::now_ms())?
         {
             result.answer = None;
@@ -1399,7 +1398,7 @@ impl Adapter {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         install(&tx)?;
         let repo = Repository::new(&tx)?;
-        let runtime = gents_local_mcp::digest(&serde_json::to_vec(&self.app.config)?);
+        let runtime = json_digest(&self.app.config)?;
         let scope = execution_scope(
             &repo,
             &tx,
@@ -1417,7 +1416,7 @@ impl Adapter {
             })?;
         }
         if runtime != self.frozen.runtime
-            || self.frozen.scope_hash != gents_local_mcp::digest(&serde_json::to_vec(&scope)?)
+            || self.frozen.scope_hash != json_digest(&scope)?
             || self.frozen.corpus_hash != snapshot(&repo, &scope, crate::now_ms())?
             || !repo.workspace_task_current(
                 &scope,
@@ -1501,7 +1500,7 @@ impl Adapter {
         if let Some(state) = execution {
             let body = serde_json::to_string(&state)?;
             tx.execute("INSERT INTO task_workflow_checkpoints_v1 VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(tenant,subject,job) DO UPDATE SET body=excluded.body,sha256=excluded.sha256",
-                params![self.tenant,self.subject,self.job_id.to_string(),gents_local_mcp::digest(&serde_json::to_vec(&self.frozen)?),body,gents_local_mcp::digest(body.as_bytes())])?;
+                params![self.tenant,self.subject,self.job_id.to_string(),json_digest(&self.frozen)?,body,gents_local_mcp::digest(body.as_bytes())])?;
         }
         tx.commit()?;
         Ok(())
@@ -1716,8 +1715,7 @@ impl ReadTools for Adapter {
                             tx.commit()?;
                             return Ok(json!({"evidence":evidence}));
                         }
-                        let runtime =
-                            gents_local_mcp::digest(&serde_json::to_vec(&self.app.config)?);
+                        let runtime = json_digest(&self.app.config)?;
                         let value = task_frontdoor::operation(
                             &self.root,
                             &self.tenant,
@@ -2302,7 +2300,7 @@ async fn run(
             || runtime_validation_invalid
             || !receipt_current
             || snapshot(&repo, &scope, crate::now_ms())? != job.corpus_hash
-            || gents_local_mcp::digest(&serde_json::to_vec(&scope)?) != job.scope_hash
+            || json_digest(&scope)? != job.scope_hash
         {
             delivered.status = "evidence_invalidated".into();
             delivered.verification_state = "not_verified".into();

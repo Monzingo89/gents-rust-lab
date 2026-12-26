@@ -2,10 +2,10 @@
 """Owner-invoked, CPU-only sandbox for a fixed speech weight experiment."""
 
 import json
-import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT
+
+from service.audio_trials import environment, run_program
 
 
 def main():
@@ -24,45 +24,28 @@ def main():
         + json.dumps(str(dataset))
         + "))"
     )
-    program = (
-        (ROOT / "scripts/audio_monotonic_alignment.py").read_text()
-        + "\n"
-        + (ROOT / "scripts/audio_timing_experiment.py").read_text()
-    )
-    program += "\nimport resource\nresource.setrlimit(resource.RLIMIT_CPU,(600,600))\n"
-    program += f"run(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}),json.loads({json.dumps(protocol)!r}))\n"
-    (work / "timing-experiment-v1.py").write_text(program)
+    imports = "from extensions.audio_timing_experiment import run\n"
+    program = f"run(Path({str(source)!r}),Path({str(dataset)!r}),Path({str(output)!r}),json.loads({json.dumps(protocol)!r}))\n"
     (work / "timing-experiment-v1.sb").write_text(profile)
-    env = {
-        "HOME": str(work),
-        "TMPDIR": str(work),
-        "HF_HOME": str(work),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "OMP_NUM_THREADS": "2",
-        "LC_ALL": "C",
-    }
-    with (work / "timing-experiment-v1.log").open("xb") as log:
-        result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                profile,
-                str(ROOT / ".venv-media/bin/python"),
-                "-I",
-                "-u",
-                "-c",
-                program,
-            ],
-            cwd=work,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            timeout=900,
-            check=False,
-        )
-    print(json.dumps({"exit_code": result.returncode, "promoted": False}))
+    env = environment(work, cache_home=True)
+    exit_code = run_program(
+        ROOT,
+        work,
+        modules=[
+            "helpers.integrity",
+            "extensions.audio_monotonic_alignment",
+            "extensions.audio_timing_experiment",
+        ],
+        code=program,
+        imports=imports,
+        program_name="timing-experiment-v1.py",
+        log_name="timing-experiment-v1.log",
+        profile=profile,
+        cpu_seconds=600,
+        timeout=900,
+        environment=env,
+    )
+    print(json.dumps({"exit_code": exit_code, "promoted": False}))
 
 
 if __name__ == "__main__":

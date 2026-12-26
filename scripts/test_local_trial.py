@@ -12,10 +12,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import local_sqlite as sqlite3
-from local_trial import local_trial, stop_group, wait_ready
+from _bootstrap import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+from repository import local_sqlite as sqlite3
+from service.local_trial import local_trial, stop_group, wait_ready
 
 
 class ImportContractTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class ImportContractTests(unittest.TestCase):
             binary = root / "target/debug/gents-harness"
             binary.parent.mkdir(parents=True)
             binary.write_bytes(b"not executed")
-            helper = root / "scripts/local_trial.py"
+            helper = root / "service/local_trial.py"
             helper.parent.mkdir()
             helper.write_bytes(b"not executed")
 
@@ -149,10 +149,12 @@ class HarnessTests(unittest.TestCase):
         child = Mock(pid=12345)
         with (
             patch(
-                "process_groups.os.killpg",
+                "helpers.process_groups.os.killpg",
                 side_effect=[None, PermissionError(), PermissionError()],
             ),
-            patch("process_groups.active_group", side_effect=[True, False]) as observed,
+            patch(
+                "helpers.process_groups.active_group", side_effect=[True, False]
+            ) as observed,
         ):
             self.assertFalse(stop_group(child))
         self.assertEqual(observed.call_count, 2)
@@ -162,11 +164,11 @@ class HarnessTests(unittest.TestCase):
         child = Mock(pid=12345)
         with (
             patch(
-                "process_groups.os.killpg",
+                "helpers.process_groups.os.killpg",
                 side_effect=[None, PermissionError(), PermissionError()],
             ),
-            patch("process_groups.active_group", return_value=True),
-            patch("process_groups.time.monotonic", side_effect=[0, 3]),
+            patch("helpers.process_groups.active_group", return_value=True),
+            patch("helpers.process_groups.time.monotonic", side_effect=[0, 3]),
             self.assertRaises(PermissionError),
         ):
             stop_group(child)
@@ -243,8 +245,8 @@ class HarnessTests(unittest.TestCase):
             marker = folder / "owned-pid"
             code = """import sys,time
 from pathlib import Path
-sys.path.insert(0,sys.argv[1]+'/scripts')
-from local_trial import local_trial
+sys.path.insert(0,sys.argv[1])
+from service.local_trial import local_trial
 with local_trial(sys.argv[1],sys.argv[2],sys.argv[3]) as trial:
     Path(sys.argv[4]).write_text(str(trial.child.pid))
     time.sleep(60)

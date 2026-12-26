@@ -5,27 +5,16 @@ use serde_json::{json, Value};
 
 fn setup(rows: usize) -> (support::Fixture, String) {
     let f = support::Fixture::new();
-    let db = f.db();
-    let mut policy = governance::load(&db, &f.scope.run.to_string())
-        .unwrap()
-        .unwrap();
-    let old = policy.revision;
-    policy.revision += 1;
-    for permissions in [&mut policy.ceilings, &mut policy.grants] {
-        for name in ["Worker", "Reader", "Outsider"] {
-            permissions.get_mut(name).unwrap().tools.extend(
-                [
-                    "item_batch",
-                    "item_export",
-                    "transcript_match",
-                    "image_asset",
-                    "table_document",
-                ]
-                .map(str::to_owned),
-            );
-        }
-    }
-    governance::save(&db, &f.scope.run.to_string(), &policy, old).unwrap();
+    f.extend_tools(
+        &["Worker", "Reader", "Outsider"],
+        &[
+            "item_batch",
+            "item_export",
+            "transcript_match",
+            "image_asset",
+            "table_document",
+        ],
+    );
     let mut csv = String::from("ID,Name,Variant,Serial\n");
     for _ in 0..rows {
         csv.push_str("00001,Jordan Smith,blue,11/25\n");
@@ -35,13 +24,7 @@ fn setup(rows: usize) -> (support::Fixture, String) {
     std::fs::write(path, &csv).unwrap();
     (f, gents_local_mcp::digest(csv.as_bytes()))
 }
-fn file(f: &support::Fixture, path: &str) -> std::path::PathBuf {
-    f.root
-        .join("data/companies/fixture/runs")
-        .join(f.scope.run.to_string())
-        .join("workspace")
-        .join(path)
-}
+use support::workspace_file as file;
 fn call(registry: &Registry, f: &support::Fixture, tool: &str, args: Value) -> Value {
     registry.call(&f.authority, &f.scope, tool, args).unwrap()["value"].clone()
 }

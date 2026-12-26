@@ -4,7 +4,6 @@ import copy
 import json
 import os
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -13,11 +12,12 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import experiment_evaluation as evaluation
-import local_sqlite as sqlite3
-from experiment_loop import Controller, LoopbackAPI, canonical
+from _bootstrap import ROOT as REPO
 
-REPO = Path(__file__).resolve().parents[1]
+from helpers.fixture_http import free_port
+from repository import local_sqlite as sqlite3
+from service import experiment_evaluation as evaluation
+from service.experiment_loop import Controller, LoopbackAPI, canonical
 
 
 def main(continuations=False, research=False):
@@ -71,9 +71,7 @@ def main(continuations=False, research=False):
                 }
             )
         (root / "config.json").write_text(json.dumps(config))
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         api = LoopbackAPI(f"http://127.0.0.1:{port}")
         passed_source = "pub fn remaining(used:usize,limit:usize)->usize{limit.saturating_sub(used)}"
         sources = [
@@ -301,7 +299,7 @@ def main(continuations=False, research=False):
                 results.append(result)
             assert controller.status()["independently_accepted_trials"] == 1
             if research:
-                from research_agenda import Agenda
+                from service.research_agenda import Agenda
 
                 envelope = {
                     "version": 1,

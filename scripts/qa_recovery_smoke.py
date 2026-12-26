@@ -2,26 +2,25 @@
 
 import json
 import os
-import shutil
-import socket
-import subprocess
 import tempfile
-import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT as REPO
+
+from helpers.fixture_harness import (
+    stage_company_broker,
+    start_harness,
+    stop_harness,
+    wait_for,
+)
+from helpers.fixture_http import free_port, json_client
+
 with tempfile.TemporaryDirectory(prefix="gents-qa-recovery-") as temporary:
     root = Path(temporary)
     (root / "scripts").mkdir()
     (root / "config").mkdir()
-    for name in ["company_tools.py", "public_network.py", "public_research.py"]:
-        shutil.copyfile(REPO / "scripts" / name, root / "scripts" / name)
-    shutil.copyfile(
-        REPO / "config/public-network-policy.json",
-        root / "config/public-network-policy.json",
-    )
+    stage_company_broker(REPO, root)
     model = {"provider": "mock", "model": "mock-qa-revise"}
     config = {
         "company_mode": True,
@@ -40,9 +39,7 @@ with tempfile.TemporaryDirectory(prefix="gents-qa-recovery-") as temporary:
         "max_run_seconds": 120,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = dict(
         os.environ,
@@ -56,47 +53,10 @@ with tempfile.TemporaryDirectory(prefix="gents-qa-recovery-") as temporary:
     env.pop("RUST_OPENAI_API_KEY", None)
     process = None
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
-
-    def wait_for(action, predicate):
-        deadline = time.monotonic() + 30
-        while time.monotonic() < deadline:
-            try:
-                value = action()
-                if predicate(value):
-                    return value
-            except OSError:
-                pass
-            time.sleep(0.1)
-        raise AssertionError("QA recovery fixture timed out")
+    request = json_client(base, timeout=5)
 
     def start():
-        child = subprocess.Popen(
-            [str(REPO / "target/debug/gents-harness")],
-            cwd=root,
-            env=env,
-            stdout=subprocess.DEVNULL,
-        )
-        try:
-            wait_for(lambda: request("/api/config"), bool)
-            return child
-        except Exception:
-            child.terminate()
-            child.wait(timeout=15)
-            raise
-
-    def stop():
-        if process is None:
-            return
-        process.terminate()
-        assert process.wait(timeout=15) == 0
+        return start_harness(REPO, root, env, request, wait_for)
 
     run = str(uuid.uuid4())
     path = f"/api/runs/{run}"
@@ -133,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix="gents-qa-recovery-") as temporary:
         wait_for(lambda: request(path + "/attention"), lambda x: x.get("attention"))
         request(path + "/cancel", {})
         wait_for(lambda: request(path), lambda x: x["status"] == "cancelled")
-        stop()
+        stop_harness(process)
         work = root / f"data/companies/one/runs/{run}"
         checkpoint = work / "autonomy.json"
         state = json.loads(checkpoint.read_text())
@@ -178,7 +138,7 @@ with tempfile.TemporaryDirectory(prefix="gents-qa-recovery-") as temporary:
         state = json.loads(checkpoint.read_text())
         assert state["repairs_since_progress"] == 12
         assert any("qa_revision_required" in item for item in state["history"])
-        stop()
+        stop_harness(process)
         process = start()
         restored = request(path + "/attention")["attention"]
         assert restored["id"] == attention["id"]

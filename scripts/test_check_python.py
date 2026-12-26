@@ -12,7 +12,7 @@ class CheckConfigurationTests(unittest.TestCase):
     def test_every_target_has_one_group_and_duplicate_fixture_names_stay_separate(self):
         files = [
             "scripts/gents.py",
-            "scripts/audio_voice_parity_probe.py",
+            "extensions/audio_voice_parity_probe.py",
             "mcp/media/worker.py",
             "scripts/fixtures/one/acceptance.py",
             "scripts/fixtures/two/acceptance.py",

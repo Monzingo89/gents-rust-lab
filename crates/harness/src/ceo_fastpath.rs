@@ -1,6 +1,7 @@
 //! Existing CEO entry: answer an eligible new ask before requiring a model.
 //! Constrained/attached/contextual requests remain intact in normal planning.
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::task_engine::{contracts::*, Repository};
 use rusqlite::{params, OptionalExtension, TransactionBehavior};
 use serde_json::{json, Value};
@@ -118,7 +119,7 @@ pub fn try_answer(
     )?;
     tx.execute("INSERT INTO audit(run_id,kind,body,created) VALUES(?1,'ceo_task_answered',?2,?3)", params![id.to_string(),
         json!({"input_sha256":crate::company_factory::digest(input)?,"task_id":result.task_id,"path":result.actual_path,"verification_state":result.verification_state,
-            "generative_model_calls":0,"result_sha256":gents_local_mcp::digest(&serde_json::to_vec(&result)?),"policy_installed":false,"tools_executed":false}).to_string(),now as i64])?;
+            "generative_model_calls":0,"result_sha256":json_digest(&result)?,"policy_installed":false,"tools_executed":false}).to_string(),now as i64])?;
     tx.commit()?;
     Ok(Some(body))
 }
@@ -146,6 +147,9 @@ pub(crate) fn answer_text(result: &TaskResult) -> String {
 
 pub fn refresh_answer(root: &Path, company: &str, owner: &str, body: &mut Value) -> Result<()> {
     if body["status"] != "answered" {
+        return Ok(());
+    }
+    if body["answer_origin"] == "local_ceo_generated" && body["task_result"].is_null() {
         return Ok(());
     }
     let id: Uuid = serde_json::from_value(body["task_result"]["task_id"].clone())?;

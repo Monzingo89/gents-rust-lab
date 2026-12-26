@@ -42,7 +42,7 @@ The actual sequence was retained planning/architecture → read-only guided fact
 
 The read-only Python verifier independently checked the canonical approval/program, exact worker/reviewer packets, native receipt identities, installed weight bytes, unchanged criteria, exact output and memory lifecycle. Local raw evidence is under `data/reasoning-completion-trials/<run>/`. A compact public record is [the evidence snapshot](evidence/reasoning-completion-2026-11-13.json).
 
-![Replay of the verified local writing task](../assets/demos/local-ceo-task-replay.gif)
+![Replay of the verified local writing task](../web/assets/project/demos/local-ceo-task-replay.gif)
 
 The GIF is an **explicitly labeled visual replay** of the real task's retained event prefixes, with presentation motion and compressed timing. It is not a new live model run or a performance benchmark. The display clock follows recorded event timestamps. Historical room/assurance telemetry is unavailable in the replay, rather than replaced with current host totals or invented measurements. The original live browser recording is retained locally as well. Replaying does not call a model, start a task or install permissions.
 

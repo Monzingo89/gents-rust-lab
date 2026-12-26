@@ -5,6 +5,7 @@ use crate::{
     task_frontdoor, Shared,
 };
 use anyhow::{ensure, Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest;
 use gents_local_mcp::task_engine::{contracts::*, grounded, Repository};
 use rusqlite::{params, TransactionBehavior};
 use serde::{Deserialize, Serialize};
@@ -89,7 +90,7 @@ impl Settings {
             "{}/{}@{}",
             self.model.provider,
             self.model.model,
-            gents_local_mcp::digest(&serde_json::to_vec(self)?)
+            json_digest(self)?
         ))
     }
 }
@@ -135,7 +136,7 @@ impl Service {
                 &tenant,
             )
             .await?;
-        let runtime = gents_local_mcp::digest(&serde_json::to_vec(&app.config)?);
+        let runtime = json_digest(&app.config)?;
         // Hold only admission, never inference, under this lock. Status cannot
         // misidentify a just-claimed local job before its active handle exists.
         let mut active = self.active.lock().await;

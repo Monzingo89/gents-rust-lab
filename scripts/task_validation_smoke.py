@@ -10,7 +10,6 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import sqlite3
 import subprocess
 import tempfile
@@ -20,7 +19,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from task_native_smoke import ROOT, Mcp
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+from _bootstrap import ROOT
+
+from helpers.fixture_http import free_port
+from helpers.mcp_fixture_client import Mcp
 
 PROJECT = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><UseAppHost>false</UseAppHost><ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>'
 GOOD = 'Console.WriteLine("Synthetic API build fixture; no app execution");'
@@ -110,9 +113,7 @@ def main():
         binary_sha = hashlib.sha256(native_binary.read_bytes()).hexdigest()
         harness_binary = ROOT / "target/debug/gents-harness"
         harness_sha = hashlib.sha256(harness_binary.read_bytes()).hexdigest()
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        port = free_port()
         origin = f"http://127.0.0.1:{port}"
         env = {
             k: v

@@ -2,7 +2,9 @@
 
 import unittest
 
-from paired_campaign import cases, expected
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from extensions.paired_campaign import cases, expected
 
 
 class EvaluationContractTests(unittest.TestCase):

@@ -1,9 +1,9 @@
 //! Role-specific local compatibility probes, not enterprise admission.
+use gents_local_mcp::helpers::integrity::json_digest;
 pub mod observations;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -101,7 +101,7 @@ pub fn packet(role: &str, input: &Value) -> Result<Value> {
         return Ok(
             serde_json::json!({"case_id":input["case_id"],"required_fields":input["required_fields"],
             "present_fields":record.keys().collect::<Vec<_>>(),
-            "source_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(&input["record"])?)),
+            "source_sha256":json_digest(&input["record"])?,
             "source_view":"actual object keys; values withheld; no missing-field answer supplied"}),
         );
     }
@@ -111,10 +111,13 @@ pub fn packet(role: &str, input: &Value) -> Result<Value> {
     let rows = input["evidence"]
         .as_array()
         .context("audit source records missing")?;
-    let mut refs=rows.iter().map(|row|{
-        anyhow::ensure!(row["id"].is_string(),"audit source identity missing");
-        Ok(serde_json::json!({"id":row["id"],"source_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(row)?))}))
-    }).collect::<Result<Vec<_>>>()?;
+    let mut refs = rows
+        .iter()
+        .map(|row| {
+            anyhow::ensure!(row["id"].is_string(), "audit source identity missing");
+            Ok(serde_json::json!({"id":row["id"],"source_sha256":json_digest(row)?}))
+        })
+        .collect::<Result<Vec<_>>>()?;
     // Canonicalize source presentation, not the model's answer. Keep duplicate
     // source rows and every source hash for independent membership validation.
     refs.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
@@ -154,10 +157,7 @@ pub fn system(role: &Role) -> String {
 
 fn contract_sha256(role: &Role) -> Result<String> {
     // Canonical JSON object order, shared with the offline registry indexer.
-    Ok(format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(&serde_json::to_value(role)?)?)
-    ))
+    json_digest(&serde_json::to_value(role)?)
 }
 
 /// A cached ready flag is insufficient after a protocol change. Check the
@@ -193,7 +193,7 @@ pub fn validate_readiness(actor: &str, pin: &Value, receipt: &Value) -> Result<(
                 .as_str()
                 .context("readiness reply missing")?,
         )?;
-        let source_sha = format!("{:x}", Sha256::digest(serde_json::to_vec(&case.input)?));
+        let source_sha = json_digest(&case.input)?;
         anyhow::ensure!(
             call["case_id"] == case.input["case_id"]
                 && call["source_sha256"] == source_sha
@@ -224,7 +224,7 @@ mod tests {
             .unwrap();
         let pin = json!({"sha256":"unit-weight-hash","path":"unit.gguf","publisher":"unit/model"});
         let calls = role.cases.iter().map(|case| json!({"case_id":case.input["case_id"],
-            "source_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(&case.input).unwrap())),
+            "source_sha256":gents_local_mcp::digest(&serde_json::to_vec(&case.input).unwrap()),
             "reply":{"text":case.expected.to_string(),"usage":{"cost_usd":0},"local_execution":{"fixture":"unit only, not inference proof"}}})).collect::<Vec<_>>();
         let receipt = json!({"id":"risk","passed":true,"passed_cases":2,"total_cases":2,
             "role_contract_sha256":contract_sha256(&role).unwrap(),
@@ -755,8 +755,8 @@ mod tests {
                     passed += usize::from(accepted);
                     calls.push(
                         json!({"case_id":case.input["case_id"],"accepted":accepted,
-                            "packet_sha256":format!("{:x}",Sha256::digest(input.to_string().as_bytes())),
-                            "source_sha256":format!("{:x}",Sha256::digest(case.input.to_string().as_bytes())),"reply":reply}),
+                            "packet_sha256":gents_local_mcp::digest(input.to_string().as_bytes()),
+                            "source_sha256":gents_local_mcp::digest(case.input.to_string().as_bytes()),"reply":reply}),
                     );
                 }
                 _ => {

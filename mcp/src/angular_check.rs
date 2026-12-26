@@ -61,14 +61,7 @@ pub struct Contract {
     pub sdk: SdkPin,
     pub browser: BrowserContract,
 }
-fn component(value: &str) -> bool {
-    !value.is_empty()
-        && value.len() <= 80
-        && !value.starts_with('.')
-        && value
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
-}
+use crate::helpers::identifiers::ascii_component as component;
 use crate::service::integrity::is_sha256 as digest;
 fn version(value: &str) -> bool {
     value.len() <= 24

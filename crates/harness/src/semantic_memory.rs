@@ -2,10 +2,10 @@
 //! The company adapter owns source authorization; this repository owns derived
 //! leases/versions. Summary inference has no tools and cannot grant permissions.
 use anyhow::{Context, Result};
+use gents_local_mcp::helpers::integrity::json_digest as hash;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{path::Path, sync::Arc};
 use uuid::Uuid;
 
@@ -329,9 +329,6 @@ impl GenerationLease {
     fn matches(&self, job: &Job) -> bool {
         self.company == job.company && self.actor == job.actor && self.run == job.run
     }
-}
-fn hash(value: &impl Serialize) -> Result<String> {
-    Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
 }
 impl Job {
     pub fn packet(&self) -> Value {

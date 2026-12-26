@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import sqlite3
 import subprocess
 import tempfile
@@ -14,7 +13,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+from _bootstrap import ROOT as REPO
+
+from helpers.fixture_harness import stage_company_broker, stop_harness
+from helpers.fixture_http import free_port, json_client
+
 with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
     root = Path(temporary).resolve()
     (root / "scripts").mkdir()
@@ -24,12 +27,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
         REPO / "target/debug/gents-local-mcp", root / "target/debug/gents-local-mcp"
     )
     (root / "target/debug/gents-local-mcp").chmod(0o700)
-    for name in ["company_tools.py", "public_network.py", "public_research.py"]:
-        shutil.copyfile(REPO / "scripts" / name, root / "scripts" / name)
-    shutil.copyfile(
-        REPO / "config/public-network-policy.json",
-        root / "config/public-network-policy.json",
-    )
+    stage_company_broker(REPO, root)
     model = {"provider": "mock", "model": "rename-lifecycle-fixture"}
     config = {
         "company_mode": True,
@@ -48,9 +46,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
         "max_run_seconds": 120,
     }
     (root / "config.json").write_text(json.dumps(config))
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = dict(
         os.environ,
@@ -62,14 +58,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
         GENTS_DISABLE_SCHEDULER="1",
     )
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     def wait(action, predicate):
         deadline = time.monotonic() + 40
@@ -98,12 +87,6 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
             child.wait(timeout=15)
             raise
         return child
-
-    def stop():
-        if process is None:
-            return
-        process.terminate()
-        assert process.wait(timeout=15) == 0
 
     def op(operation, **fields):
         return request("/api/companies/one", {"op": operation, **fields})
@@ -157,7 +140,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
         wait(lambda: request(path + "/attention"), lambda x: x.get("attention"))
         request(path + "/cancel", {})
         saved = wait(lambda: request(path), lambda x: x["status"] == "cancelled")
-        stop()
+        stop_harness(process)
         process = None
         folder = root / f"data/companies/one/runs/{run}"
         workspace = folder / "workspace"
@@ -226,7 +209,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
             next(j for j in op("status")["jobs"] if j["run_id"] == run)["state"]
             == "needs_reconciliation"
         )
-        stop()
+        stop_harness(process)
         process = None
         before = checkpoint.read_bytes()
         process = start()
@@ -239,7 +222,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rename-reconcile-") as temporary:
             raise AssertionError("Unconfirmed rename automatically resumed")
         except urllib.error.HTTPError as error:
             assert error.code == 409
-        stop()
+        stop_harness(process)
         process = None
         # Crash-window simulation: native effect happened, but the terminal harness
         # checkpoint was not saved. The retained rename intent must not become advice

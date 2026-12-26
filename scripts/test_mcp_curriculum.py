@@ -7,7 +7,9 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import local_sqlite as sqlite3
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from repository import local_sqlite as sqlite3
 
 spec = importlib.util.spec_from_file_location(
     "curriculum_journal", Path(__file__).with_name("mcp-curriculum-journal.py")

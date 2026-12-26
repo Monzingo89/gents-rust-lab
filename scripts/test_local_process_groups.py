@@ -8,9 +8,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import local_trial
-import process_groups
-from local_evaluate import run_check
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from helpers import process_groups
+from helpers.check_runner import run_check
+from service import local_trial
 
 
 class CheckRunnerTests(unittest.TestCase):
@@ -23,9 +25,11 @@ class CheckRunnerTests(unittest.TestCase):
         child.wait.return_value = 0
         with (
             tempfile.TemporaryDirectory() as folder,
-            patch("local_evaluate.subprocess.Popen", return_value=child),
-            patch("process_groups.os.killpg", side_effect=PermissionError),
-            patch("process_groups.active_group", return_value=False) as observed,
+            patch("helpers.check_runner.subprocess.Popen", return_value=child),
+            patch("helpers.process_groups.os.killpg", side_effect=PermissionError),
+            patch(
+                "helpers.process_groups.active_group", return_value=False
+            ) as observed,
         ):
             result = run_check("fixture", ["fixture-command"], 1, Path(folder), {})
         self.assertTrue(result["passed"])
@@ -42,9 +46,9 @@ class CheckRunnerTests(unittest.TestCase):
             with (
                 self.subTest(failure=type(failure).__name__),
                 tempfile.TemporaryDirectory() as folder,
-                patch("local_evaluate.subprocess.Popen", return_value=child),
-                patch("process_groups.os.killpg", side_effect=PermissionError),
-                patch("process_groups.active_group", side_effect=failure),
+                patch("helpers.check_runner.subprocess.Popen", return_value=child),
+                patch("helpers.process_groups.os.killpg", side_effect=PermissionError),
+                patch("helpers.process_groups.active_group", side_effect=failure),
             ):
                 result = run_check("fixture", ["fixture-command"], 1, Path(folder), {})
             self.assertFalse(result["passed"])
@@ -60,9 +64,9 @@ class CheckRunnerTests(unittest.TestCase):
             with (
                 self.subTest(outcome=type(outcome).__name__),
                 tempfile.TemporaryDirectory() as folder,
-                patch("local_evaluate.subprocess.Popen", return_value=child),
-                patch("process_groups.stop_group", return_value=False) as stop,
-                patch("process_groups.active_group", return_value=False),
+                patch("helpers.check_runner.subprocess.Popen", return_value=child),
+                patch("helpers.process_groups.stop_group", return_value=False) as stop,
+                patch("helpers.process_groups.active_group", return_value=False),
             ):
                 result = run_check("fixture", ["fixture-command"], 1, Path(folder), {})
             self.assertFalse(result["passed"])
@@ -78,9 +82,9 @@ class CheckRunnerTests(unittest.TestCase):
         child.wait.return_value = 0
         with (
             tempfile.TemporaryDirectory() as folder,
-            patch("local_evaluate.subprocess.Popen", return_value=child),
-            patch("process_groups.stop_group", return_value=False),
-            patch("process_groups.active_group", return_value=True),
+            patch("helpers.check_runner.subprocess.Popen", return_value=child),
+            patch("helpers.process_groups.stop_group", return_value=False),
+            patch("helpers.process_groups.active_group", return_value=True),
         ):
             result = run_check("fixture", ["fixture-command"], 1, Path(folder), {})
         self.assertFalse(result["passed"])
@@ -90,8 +94,10 @@ class CheckRunnerTests(unittest.TestCase):
     def test_unstartable_command_does_not_signal_any_group(self):
         with (
             tempfile.TemporaryDirectory() as folder,
-            patch("local_evaluate.subprocess.Popen", side_effect=FileNotFoundError),
-            patch("process_groups.stop_group") as stop,
+            patch(
+                "helpers.check_runner.subprocess.Popen", side_effect=FileNotFoundError
+            ),
+            patch("helpers.process_groups.stop_group") as stop,
         ):
             result = run_check("fixture", ["fixture-command"], 1, Path(folder), {})
         self.assertFalse(result["passed"])

@@ -66,7 +66,7 @@ impl SqliteContextArchive<'_> {
                     &row.get::<_, String>(2)?,
                     &row.get::<_, String>(3)?,
                     &row.get::<_, String>(4)?,
-                    &format!("{:x}", Sha256::digest(body.as_bytes())),
+                    &gents_local_mcp::digest(body.as_bytes()),
                     &row.get::<_, i64>(6)?.to_string(),
                 ],
             );

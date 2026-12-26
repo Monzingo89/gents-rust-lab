@@ -6,8 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from train_role import digest
-from weight_task_evaluation import compare, score
+import _bootstrap  # noqa: F401 - resolve root packages for direct execution
+
+from extensions.role_training import digest
+from extensions.weight_task_evaluation import compare, score
 
 
 def verify(work):

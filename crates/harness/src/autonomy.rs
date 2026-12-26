@@ -255,11 +255,13 @@ fn stage_handoff_ready(state: &Checkpoint) -> bool {
 /// reader intentionally rejects hidden path components. The bytes remain
 /// hash-bound to the renderer output; this is only a confined host copy, not a
 /// new worker-authored artifact.
+type PdfVisualReviewBatch = (Vec<String>, serde_json::Map<String, Value>, Vec<Value>);
+
 fn pdf_visual_review_batch(
     workspace: &Path,
     receipt: &Value,
     reviewed: &std::collections::BTreeMap<String, String>,
-) -> Result<Option<(Vec<String>, serde_json::Map<String, Value>, Vec<Value>)>> {
+) -> Result<Option<PdfVisualReviewBatch>> {
     let pdf_hash = receipt["sha256"]
         .as_str()
         .context("PDF inspection receipt is missing its current hash")?;
@@ -303,7 +305,7 @@ fn pdf_visual_review_batch(
             !bytes.is_empty() && bytes.len() <= 10 * 1024 * 1024,
             "PDF inspection render exceeds the visual-review limit"
         );
-        let hash = format!("{:x}", Sha256::digest(&bytes));
+        let hash = gents_local_mcp::digest(&bytes);
         if reviewed
             .values()
             .any(|reviewed_hash| reviewed_hash == &hash)
@@ -447,7 +449,7 @@ fn premature_preview(root: &Path, evidence: &Ledger, question: &str) -> bool {
         if bytes.is_empty() {
             return false;
         }
-        let hash = format!("{:x}", Sha256::digest(&bytes));
+        let hash = gents_local_mcp::digest(&bytes);
         if evidence
             .downloads
             .values()
@@ -619,8 +621,7 @@ fn finish_artifact_gate<T: AsRef<str>>(
                 bytes.len() >= 128
                     && bytes.starts_with(b"%PDF-")
                     && bytes.windows(5).any(|window| window == b"%%EOF")
-                    && evidence
-                        .pdf_fully_inspected(&relative, &format!("{:x}", Sha256::digest(&bytes)))
+                    && evidence.pdf_fully_inspected(&relative, &gents_local_mcp::digest(&bytes))
             })
         })
         .map(|path| path.display().to_string())
@@ -961,12 +962,7 @@ fn item_claim_repeats(state: &Checkpoint, actor: &str, identity: &str) -> usize 
 fn capability_revision() -> String {
     let mut digest = Sha256::new();
     digest.update(include_str!("security.rs").as_bytes());
-    for path in [
-        "scripts/company_tools.py",
-        "scripts/public_research.py",
-        "scripts/pdf_tools.py",
-        "scripts/document_renderer.py",
-    ] {
+    for &(path, _) in gents_local_mcp::helpers::broker_sources::SOURCES {
         if let Ok(bytes) = std::fs::read(path) {
             digest.update(bytes);
         }
@@ -1912,12 +1908,8 @@ async fn prepare_preview(
     let source = std::fs::read(workspace.join(SOURCE)).ok();
     let output = std::fs::read(workspace.join(OUTPUT)).ok();
     let receipt = state.evidence.artifacts.get(OUTPUT);
-    let current_output = output
-        .as_ref()
-        .map(|bytes| format!("{:x}", Sha256::digest(bytes)));
-    let source_hash = source
-        .as_ref()
-        .map(|bytes| format!("{:x}", Sha256::digest(bytes)));
+    let current_output = output.as_ref().map(|bytes| gents_local_mcp::digest(bytes));
+    let source_hash = source.as_ref().map(|bytes| gents_local_mcp::digest(bytes));
     let authored = receipt.is_some_and(|r| {
         source_hash.as_deref() == r["source_sha256"].as_str()
             && current_output.as_deref() == r["sha256"].as_str()
@@ -1934,10 +1926,7 @@ async fn prepare_preview(
                 .and_then(|pages| pages.first())
                 .and_then(|page| page["render"].as_str())
                 .context("preview inspection lacks a rendered page")?;
-            let image_hash = format!(
-                "{:x}",
-                Sha256::digest(std::fs::read(workspace.join(render))?)
-            );
+            let image_hash = gents_local_mcp::digest(&std::fs::read(workspace.join(render))?);
             if state.evidence.visual_reviewed_images.get(render) != Some(&image_hash) {
                 state.plan_queue.push(json!({"action":"image_review","arguments":{"paths":[render],"question":"Inspect this actual first-build-step preview against the frozen task. Describe what the diagram and instructions show; flag missing assembly content, mismatched subject, illegibility or unsupported claims. This is advisory, not acceptance."},"summary":"Visually review the locally authored preview before presenting it to the operator."}));
             } else {
@@ -4815,7 +4804,7 @@ mod tests {
         let mut evidence = Ledger::default();
         evidence.downloads.insert(
             "reference.pdf".into(),
-            json!({"sha256":format!("{:x}",Sha256::digest(b"reference"))}),
+            json!({"sha256":gents_local_mcp::digest(b"reference")}),
         );
         let baseline = delivery_fingerprint(&root, &evidence).unwrap();
         std::fs::write(root.join(".inspection/render.png"), b"render").unwrap();
@@ -4825,7 +4814,7 @@ mod tests {
         std::fs::write(root.join("preview.pdf"), b"authored preview").unwrap();
         assert_ne!(baseline, delivery_fingerprint(&root, &evidence).unwrap());
         assert!(premature_preview(&root, &evidence, question));
-        evidence.pdf_inspections.insert("preview.pdf".into(), json!({"sha256":format!("{:x}",Sha256::digest(b"authored preview")),"rendered_pages":[{"page":1,"render":".inspection/render.png"}]}));
+        evidence.pdf_inspections.insert("preview.pdf".into(), json!({"sha256":gents_local_mcp::digest(b"authored preview"),"rendered_pages":[{"page":1,"render":".inspection/render.png"}]}));
         assert!(!premature_preview(&root, &evidence, question));
         std::fs::write(root.join("preview.pdf"), b"edited preview").unwrap();
         assert!(premature_preview(&root, &evidence, question));

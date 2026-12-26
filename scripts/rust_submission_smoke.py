@@ -11,16 +11,17 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
-import local_sqlite
+from _bootstrap import ROOT as REPO
+
+from helpers.fixture_http import free_port, json_client
+from repository import local_sqlite
 
 assert all(arg in {"--sse", "--owned"} for arg in sys.argv[1:]), (
     "Unknown private fixture option"
@@ -29,7 +30,6 @@ owned = "--owned" in sys.argv[1:]
 if sys.platform != "darwin":
     print("SKIP: actual isolated Rust execution needs the supported macOS adapter")
     raise SystemExit(0)
-REPO = Path(__file__).resolve().parents[1]
 transport = "sse" if "--sse" in sys.argv[1:] else "stdio"
 compiler = (
     os.environ.get("GENTS_RUSTC")
@@ -72,9 +72,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rust-submission-http-") as tempor
     }
     config_path = root / "config.json"
     config_path.write_text(json.dumps(config))
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
+    port = free_port()
     base = f"http://127.0.0.1:{port}"
     env = {
         key: value
@@ -94,14 +92,7 @@ with tempfile.TemporaryDirectory(prefix="gents-rust-submission-http-") as tempor
         GENTS_RUSTC=compiler,
     )
 
-    def request(path, body=None):
-        req = urllib.request.Request(
-            base + path,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return json.load(response)
+    request = json_client(base, timeout=5)
 
     process = subprocess.Popen(
         [str(REPO / "target/debug/gents-harness")],

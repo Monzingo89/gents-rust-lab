@@ -1,23 +1,10 @@
 #![cfg(target_os = "macos")]
 mod support;
-use gents_local_mcp::{governance, Registry};
+use gents_local_mcp::Registry;
 use serde_json::{json, Value};
 
 fn grant(f: &support::Fixture) {
-    let db = f.db();
-    let mut policy = governance::load(&db, &f.scope.run.to_string())
-        .unwrap()
-        .unwrap();
-    let old = policy.revision;
-    policy.revision += 1;
-    for access in [&mut policy.ceilings, &mut policy.grants] {
-        access
-            .get_mut("Worker")
-            .unwrap()
-            .tools
-            .extend(["audio_transcribe".into(), "transcription_models".into()]);
-    }
-    governance::save(&db, &f.scope.run.to_string(), &policy, old).unwrap();
+    f.extend_tools(&["Worker"], &["audio_transcribe", "transcription_models"]);
 }
 fn freeze(f: &support::Fixture, intake: Value) {
     let encoded = intake.to_string();

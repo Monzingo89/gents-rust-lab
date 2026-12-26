@@ -9,10 +9,7 @@ use serde_json::{json, Value};
 pub struct TableDocument;
 impl Tool for TableDocument {
     fn runtime_requirements(&self) -> crate::RuntimeRequirements {
-        crate::RuntimeRequirements {
-            call_timeout_seconds: 30,
-            ..Default::default()
-        }
+        crate::RuntimeRequirements::document_worker()
     }
     fn source(&self) -> &'static str {
         file!()

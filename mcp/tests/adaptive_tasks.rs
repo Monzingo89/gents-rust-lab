@@ -1,5 +1,6 @@
 //! Held-out cache/routing cases plus adversarial executor contracts. All model
 //! providers here are deterministic fixtures, never live quality benchmarks.
+mod support;
 use gents_local_mcp::task_engine::{
     contracts::*,
     models::{self, ModelEntry, Support},
@@ -10,7 +11,6 @@ use gents_local_mcp::task_engine::{
     workflows::*,
     KnowledgeSource, LookupBinding, Repository,
 };
-use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -61,11 +61,7 @@ fn policy() -> ExecutionPolicy {
     p.deadline_ms = gents_local_mcp::now_ms() + 5000;
     p
 }
-fn database() -> Connection {
-    let db = Connection::open_in_memory().unwrap();
-    db.execute_batch("BEGIN IMMEDIATE").unwrap();
-    db
-}
+use support::immediate_database as database;
 fn rule(now: u64) -> Equivalence {
     Equivalence {
         canonical: input(ASK),

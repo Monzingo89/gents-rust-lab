@@ -2,7 +2,9 @@ import io
 import tarfile
 import unittest
 
-from prepare_audio_weight_dataset import bounded_member, select_records
+import _bootstrap  # noqa: F401 - resolve first-party packages
+
+from extensions.audio_dataset import bounded_member, select_records
 
 
 class AudioDatasetTests(unittest.TestCase):

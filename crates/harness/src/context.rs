@@ -146,10 +146,7 @@ pub fn task_fingerprint(input: &str) -> String {
     if let Some(fields) = task.as_object_mut() {
         fields.remove("_runtime");
     }
-    format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(&task).expect("JSON value encodes"))
-    )
+    gents_local_mcp::digest(&serde_json::to_vec(&task).expect("JSON value encodes"))
 }
 
 /// Coverage of a bounded required input, without logging its data or handles.
@@ -163,7 +160,7 @@ impl InputCoverage {
     fn of(encoded: &[u8], count: usize) -> Self {
         Self {
             count,
-            sha256: format!("{:x}", Sha256::digest(encoded)),
+            sha256: gents_local_mcp::digest(encoded),
         }
     }
 }
@@ -242,12 +239,7 @@ pub fn check_inventory_claim_input_coverage(
 pub fn intern_native_proof_hashes(mut packet: Value) -> Result<Value> {
     use std::collections::BTreeMap;
     const KEY: &str = "$h";
-    fn hash(value: &str) -> bool {
-        value.len() == 64
-            && value
-                .bytes()
-                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-    }
+    use gents_local_mcp::helpers::integrity::is_sha256 as hash;
     fn count(value: &Value, counts: &mut BTreeMap<String, usize>) {
         match value {
             Value::String(text) if hash(text) => {

@@ -22,7 +22,7 @@ The counts below come from `git ls-files` before this audit's changes. Each list
 | Configuration and policies | `config/mock.json`, `company.local.json`, `live.example.json`, `schemas/`, `inference-requirements.txt`; root `.env*.example` templates | 43 under `config` |
 | Custom building UI | `web/index.html`, `app.js`, `assets/tower-scene.js`, `task-workbench.js`, `office-activity.js`, `office-dashboards.js` | 70 under `web` |
 | Optional desktop shell | `src-tauri/Cargo.toml`, `src/main.rs`, `src/lib.rs`, `tauri.conf.json` | 60 excluding vendor sources |
-| Introduction website | `site/src/`, `server/`, `content.mjs`, `achievements.mjs`; builders under `scripts/` | 15 under `site` |
+| Introduction website | `web/site/src/`, `server/`, `content.mjs`, `achievements.mjs`; builders under `scripts/` | 15 under `web/site` |
 
 Orchestration is implemented inside the harness and shared MCP task engine; there is no missing standalone `orchestrator` crate to create. These distinct authority and execution contracts remain as described in [the local execution baseline](162-local-execution-baseline.md).
 
@@ -39,21 +39,21 @@ No separately versioned first-party component or external first-party path depen
 - `cargo metadata --offline --locked --no-deps --format-version 1`, invoked from the root and through each member manifest, confirms these two members and the same workspace root. The MCP package owns its library plus server, SQLite bridge, Rust acceptance and Rust component binaries; these are targets, not additional crates.
 - `src-tauri/Cargo.toml` resolves as its own `gents-office` package with `src-tauri/Cargo.lock` and `src-tauri/target/`. Its `patch.crates-io` entries point to the retained GLib/GTK macro backports under `src-tauri/vendor/`. Keeping that platform-specific dependency/patch graph independent preserves current desktop commands and core checks.
 - Root `package.json`/`package-lock.json` define one private npm package, `gents-office-lab`, with no npm `workspaces` field or pnpm/Yarn workspace configuration. `npm run dev` and `npm run build` operate on `web/`; Tauri's before-dev/build hooks call these same commands. No frontend package belongs in Cargo.
-- The second non-dependency `package.json` is ignored `site/deploy/package.json`. `scripts/build-vercel-introduction.mjs` generates it from tracked site/server sources and `site/dist/`. It is deployment output, not a separately maintained frontend package workspace.
+- The second non-dependency `package.json` is ignored `web/site/deploy/package.json`. `scripts/build-vercel-introduction.mjs` generates it from tracked web/site/server sources and `web/site/dist/`. It is deployment output, not a separately maintained frontend package workspace.
 
 ## Third-party and ignored material
 
 - `src-tauri/vendor/{glib-0.18.5,glib-macros-0.18.5,gtk3-macros-0.18.2}` are 157 tracked third-party source/provenance files, not our application crates or nested repositories. Preserve their notices and reviewed provenance; see [vendor/README.md](../src-tauri/vendor/README.md). Their standalone validation lockfiles are ignored intentionally.
 - `node_modules/`, `.venv*/`, Cargo registry/toolchains and Homebrew applications are dependencies. The current `llama-server` resolves outside the repository to `/opt/homebrew/Cellar/llama.cpp/0.7.0/bin/llama-server`; Ollama resolves to `/Applications/Ollama.app/Contents/Resources/ollama`. Our Rust/Python adapters are in this repository; these installed runtimes are not first-party source to import.
-- `.gitignore` already excludes `models/`, model weight extensions, `.env`/private environment variants, `config/local.json`, signing material, `data/`, SQLite stores, `target/`, `node_modules/`, `.venv*/`, `__pycache__/`, `dist/`, `site/deploy/` and `.vercel/`. `.mypy_cache/` currently also ignores itself through its generated `.gitignore`. Environment examples remain tracked.
-- Ignored source-shaped files were inspected: `data/release-session-1/{source-scan,indexed-source}/` are release audit snapshots; `data/poc-runs/*/expense-cli/` and `data/local-showcase/authorization-qualification/` are task/candidate artifacts. They are not missing runtime workspace members. `site/dist/`, `site/deploy/` and `src-tauri/gen/` are generated output. No ignored canonical first-party runtime source directory was found.
+- `.gitignore` already excludes `models/`, model weight extensions, `.env`/private environment variants, `config/local.json`, signing material, `data/`, SQLite stores, `target/`, `node_modules/`, `.venv*/`, `__pycache__/`, `dist/`, `web/site/deploy/` and `.vercel/`. `.mypy_cache/` currently also ignores itself through its generated `.gitignore`. Environment examples remain tracked.
+- Ignored source-shaped files were inspected: `data/release-session-1/{source-scan,indexed-source}/` are release audit snapshots; `data/poc-runs/*/expense-cli/` and `data/local-showcase/authorization-qualification/` are task/candidate artifacts. They are not missing runtime workspace members. `web/site/dist/`, `web/site/deploy/` and `src-tauri/gen/` are generated output. No ignored canonical first-party runtime source directory was found.
 - `git ls-files --cached --ignored --exclude-standard` returned no tracked ignored files. Index checks found no tracked model weights, private environment files, signing keys, build outputs or dependency directories.
 
 ## Concrete repair and validation
 
 The existing container builder copied root Cargo files and `crates/` only. Reproducing exactly that source layout caused Cargo metadata to fail with exit 101 because `mcp/Cargo.toml` was absent. Even with that member present, both crates embed configuration, the approved skill catalog/bodies and `scripts/python_snapshot_check.py` at compile time.
 
-`infra/Dockerfile` now copies `mcp/`, `config/`, the shared skill source directory and the embedded Python helper into the build stage before its existing locked release build. `.dockerignore` now also excludes downloaded weights, local Python environments/caches, generated frontend/deployment output and private key material. The runtime command, authentication settings, workspace membership, lockfiles and component boundaries are unchanged. `AGENTS.md` records these boundaries for subsequent refactoring.
+`config/deployment/Dockerfile` now copies `mcp/`, `config/`, the shared skill source directory and the embedded Python helper into the build stage before its existing locked release build. `.dockerignore` now also excludes downloaded weights, local Python environments/caches, generated frontend/deployment output and private key material. The runtime command, authentication settings, workspace membership, lockfiles and component boundaries are unchanged. `AGENTS.md` records these boundaries for subsequent refactoring.
 
 Fresh validation for this audit:
 

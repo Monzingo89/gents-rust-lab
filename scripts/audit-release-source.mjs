@@ -12,7 +12,7 @@ for(const name of ['.env','.env.local','.env.company','.env.website.local']){
 const snapshot=resolve(out,'indexed-source');await mkdir(out,{recursive:true});await rm(snapshot,{recursive:true,force:true});await mkdir(snapshot);
 let bytes=0;
 for(const path of paths){
- if(/^(models|data|node_modules|target|\.venv[^/]*|site\/(dist|deploy))\//.test(path)||/(\.gguf|\.safetensors|\.onnx|\.ckpt|\.p8|\.p12|\.pem|\.key|\.sqlite3?)$/i.test(path)||(/(^|\/)\.env($|\.)/.test(path)&&!path.endsWith('.example')))throw Error('Forbidden publication path: '+path);
+ if(/^(models|data|node_modules|target|\.venv[^/]*|(?:site|web\/site)\/(dist|deploy))\//.test(path)||/(\.gguf|\.safetensors|\.onnx|\.ckpt|\.p8|\.p12|\.pem|\.key|\.sqlite3?)$/i.test(path)||(/(^|\/)\.env($|\.)/.test(path)&&!path.endsWith('.example')))throw Error('Forbidden publication path: '+path);
  const stat=await lstat(resolve(root,path));if(!stat.isFile())throw Error('Non-regular publication path: '+path);
  const data=execFileSync('git',['show',':'+path],{cwd:root,maxBuffer:16*1024*1024});
  if(data.length>10*1024*1024)throw Error('Oversized source artifact: '+path);

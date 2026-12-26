@@ -1,6 +1,8 @@
 import unittest
 
-from model_capability_report import classify
+import _bootstrap  # noqa: F401 - resolve first-party packages for direct commands
+
+from service.model_capability_report import classify
 
 
 class ClassificationTests(unittest.TestCase):
