@@ -1,0 +1,2788 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Metivolve private v1 API",
+    "version": "0.5-local-candidate",
+    "description": "Experimental source recovery. Independent raw accuracy/per-card confidence and region targets unmeasured. Historical pooled and exact 2026 Topps separate development head; other modern/non-baseball abstain. Local prototype only: regional/ensemble abstain until independent validation. Read-only documentation; not executable on the public website. No public host or active credentials supplied."
+  },
+  "security": [
+    {
+      "PilotKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "PilotKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Separate named expiring pilot key via approved delivery, not in URL or docs."
+      }
+    },
+    "schemas": {
+      "GradeResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "review_required"
+            ]
+          },
+          "cornersResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frontTopLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontTopLeftNotes": {
+                "type": "string"
+              },
+              "frontTopRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontTopRightNotes": {
+                "type": "string"
+              },
+              "frontBottomLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontBottomLeftNotes": {
+                "type": "string"
+              },
+              "frontBottomRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontBottomRightNotes": {
+                "type": "string"
+              },
+              "backTopLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backTopLeftNotes": {
+                "type": "string"
+              },
+              "backTopRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backTopRightNotes": {
+                "type": "string"
+              },
+              "backBottomLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backBottomLeftNotes": {
+                "type": "string"
+              },
+              "backBottomRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backBottomRightNotes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "frontTopLeft",
+              "frontTopLeftNotes",
+              "frontTopRight",
+              "frontTopRightNotes",
+              "frontBottomLeft",
+              "frontBottomLeftNotes",
+              "frontBottomRight",
+              "frontBottomRightNotes",
+              "backTopLeft",
+              "backTopLeftNotes",
+              "backTopRight",
+              "backTopRightNotes",
+              "backBottomLeft",
+              "backBottomLeftNotes",
+              "backBottomRight",
+              "backBottomRightNotes"
+            ]
+          },
+          "edgesResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frontTop": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontTopNotes": {
+                "type": "string"
+              },
+              "frontRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontRightNotes": {
+                "type": "string"
+              },
+              "frontBottom": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontBottomNotes": {
+                "type": "string"
+              },
+              "frontLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontLeftNotes": {
+                "type": "string"
+              },
+              "backTop": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backTopNotes": {
+                "type": "string"
+              },
+              "backRight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backRightNotes": {
+                "type": "string"
+              },
+              "backBottom": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backBottomNotes": {
+                "type": "string"
+              },
+              "backLeft": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backLeftNotes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "frontTop",
+              "frontTopNotes",
+              "frontRight",
+              "frontRightNotes",
+              "frontBottom",
+              "frontBottomNotes",
+              "frontLeft",
+              "frontLeftNotes",
+              "backTop",
+              "backTopNotes",
+              "backRight",
+              "backRightNotes",
+              "backBottom",
+              "backBottomNotes",
+              "backLeft",
+              "backLeftNotes"
+            ]
+          },
+          "surfaceResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "front": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontNotes": {
+                "type": "string"
+              },
+              "back": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backNotes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "front",
+              "frontNotes",
+              "back",
+              "backNotes"
+            ]
+          },
+          "centeringResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frontScore": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "backScore": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "frontNotes": {
+                "type": "string"
+              },
+              "backNotes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "frontScore",
+              "backScore",
+              "frontNotes",
+              "backNotes"
+            ]
+          },
+          "gradeDebug": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "finalGrade": {
+                "enum": [
+                  null,
+                  1,
+                  1.5,
+                  2,
+                  2.5,
+                  3,
+                  3.5,
+                  4,
+                  4.5,
+                  5,
+                  5.5,
+                  6,
+                  6.5,
+                  7,
+                  7.5,
+                  8,
+                  8.5,
+                  9,
+                  10
+                ]
+              },
+              "rawEstimate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10
+              },
+              "projectionPolicy": {
+                "const": "gents-psa-nearest-tie-lower-v1"
+              },
+              "calculationVersion": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "finalGrade",
+              "rawEstimate",
+              "projectionPolicy",
+              "calculationVersion",
+              "reason"
+            ]
+          },
+          "model": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "artifactSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "datasetRevision": {
+                "type": "string"
+              },
+              "runtime": {
+                "const": "local"
+              },
+              "calibratedConfidence": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "id",
+              "artifactSha256",
+              "datasetRevision",
+              "runtime",
+              "calibratedConfidence"
+            ]
+          },
+          "reviewReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "status",
+          "cornersResponse",
+          "edgesResponse",
+          "surfaceResponse",
+          "centeringResponse",
+          "gradeDebug",
+          "model",
+          "reviewReasons"
+        ]
+      },
+      "GroupEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sport": {
+                "enum": [
+                  "baseball",
+                  "basketball",
+                  "football",
+                  "hockey",
+                  "soccer",
+                  "tcg",
+                  "other",
+                  "non-sport"
+                ]
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 1887,
+                "maximum": 2027
+              },
+              "manufacturer": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              "era": {
+                "enum": [
+                  "modern",
+                  "21st-century",
+                  "pre-21st-century",
+                  "post-vintage",
+                  "vintage",
+                  "old-vintage"
+                ]
+              }
+            },
+            "required": []
+          },
+          "model": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "artifactSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "reportSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "evaluationPlanSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "scope": {
+                "const": "slab_heldout_retrospective"
+              }
+            },
+            "required": [
+              "id",
+              "artifactSha256",
+              "reportSha256",
+              "evaluationPlanSha256",
+              "scope"
+            ]
+          },
+          "registrySha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "inventory": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "reviewedSlabSpecimens": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "exact_company_label_count",
+                  "no_exact_inventory_company_label"
+                ]
+              },
+              "taxonomy": {
+                "const": "exact_source_company_label_not_fit_manufacturer"
+              },
+              "aggregateSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "reviewedSlabSpecimens",
+              "status",
+              "taxonomy",
+              "aggregateSha256"
+            ]
+          },
+          "slabEvidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "enum": [
+                  "slab_heldout_retrospective",
+                  "slab_development",
+                  "raw_independent"
+                ]
+              },
+              "trainingRows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scored": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverage": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "withinOne": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hits": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "ci95": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "lower": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "upper": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "level": {
+                            "const": 0.95
+                          },
+                          "method": {
+                            "const": "Wilson"
+                          }
+                        },
+                        "required": [
+                          "lower",
+                          "upper",
+                          "level",
+                          "method"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hits",
+                  "attempts",
+                  "rate",
+                  "ci95"
+                ]
+              },
+              "within1_75": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hits": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "ci95": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "lower": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "upper": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "level": {
+                            "const": 0.95
+                          },
+                          "method": {
+                            "const": "Wilson"
+                          }
+                        },
+                        "required": [
+                          "lower",
+                          "upper",
+                          "level",
+                          "method"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hits",
+                  "attempts",
+                  "rate",
+                  "ci95"
+                ]
+              },
+              "mae": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "scope",
+              "trainingRows",
+              "attempts",
+              "scored",
+              "coverage",
+              "withinOne",
+              "within1_75",
+              "mae"
+            ]
+          },
+          "rawEvidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "enum": [
+                  "slab_heldout_retrospective",
+                  "slab_development",
+                  "raw_independent"
+                ]
+              },
+              "trainingRows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scored": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverage": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "withinOne": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hits": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "ci95": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "lower": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "upper": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "level": {
+                            "const": 0.95
+                          },
+                          "method": {
+                            "const": "Wilson"
+                          }
+                        },
+                        "required": [
+                          "lower",
+                          "upper",
+                          "level",
+                          "method"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hits",
+                  "attempts",
+                  "rate",
+                  "ci95"
+                ]
+              },
+              "within1_75": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hits": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "ci95": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "lower": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "upper": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "level": {
+                            "const": 0.95
+                          },
+                          "method": {
+                            "const": "Wilson"
+                          }
+                        },
+                        "required": [
+                          "lower",
+                          "upper",
+                          "level",
+                          "method"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hits",
+                  "attempts",
+                  "rate",
+                  "ci95"
+                ]
+              },
+              "mae": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "scope",
+              "trainingRows",
+              "attempts",
+              "scored",
+              "coverage",
+              "withinOne",
+              "within1_75",
+              "mae"
+            ]
+          },
+          "calibratedPerCardConfidence": {
+            "type": "null"
+          },
+          "confidence": {
+            "type": "null"
+          },
+          "confidenceStatus": {
+            "const": "not_calibrated"
+          },
+          "needs_more_data": {
+            "const": true
+          },
+          "needsMoreData": {
+            "const": true
+          },
+          "dataGaps": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "targetWithin1_75": {
+                "const": 0.9
+              },
+              "minimumIndependentRawAttemptsForAssessment": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "additionalRawPairsToMinimum": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verifiedRegionalTargets": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "minimumIsNotQualification": {
+                "const": true
+              },
+              "requestedData": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "targetWithin1_75",
+              "minimumIndependentRawAttemptsForAssessment",
+              "additionalRawPairsToMinimum",
+              "verifiedRegionalTargets",
+              "reasons",
+              "minimumIsNotQualification",
+              "requestedData"
+            ]
+          },
+          "separateDevelopmentEvidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "filters": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "sport": {
+                      "const": "baseball"
+                    },
+                    "year": {
+                      "const": 2026
+                    },
+                    "era": {
+                      "const": "modern"
+                    },
+                    "manufacturer": {
+                      "const": "topps"
+                    }
+                  },
+                  "required": [
+                    "sport",
+                    "year",
+                    "era",
+                    "manufacturer"
+                  ]
+                },
+                "modelId": {
+                  "type": "string"
+                },
+                "artifactSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "reportSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "metrics": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scope": {
+                      "enum": [
+                        "slab_heldout_retrospective",
+                        "slab_development",
+                        "raw_independent"
+                      ]
+                    },
+                    "trainingRows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "scored": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coverage": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "withinOne": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "hits": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "attempts": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "rate": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "ci95": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "lower": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "upper": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "level": {
+                                  "const": 0.95
+                                },
+                                "method": {
+                                  "const": "Wilson"
+                                }
+                              },
+                              "required": [
+                                "lower",
+                                "upper",
+                                "level",
+                                "method"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "hits",
+                        "attempts",
+                        "rate",
+                        "ci95"
+                      ]
+                    },
+                    "within1_75": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "hits": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "attempts": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "rate": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "ci95": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "lower": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "upper": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "level": {
+                                  "const": 0.95
+                                },
+                                "method": {
+                                  "const": "Wilson"
+                                }
+                              },
+                              "required": [
+                                "lower",
+                                "upper",
+                                "level",
+                                "method"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "hits",
+                        "attempts",
+                        "rate",
+                        "ci95"
+                      ]
+                    },
+                    "mae": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "trainingRows",
+                    "attempts",
+                    "scored",
+                    "coverage",
+                    "withinOne",
+                    "within1_75",
+                    "mae"
+                  ]
+                },
+                "appliesToCurrentModel": {
+                  "const": false
+                },
+                "calibratedPerCardConfidence": {
+                  "type": "null"
+                },
+                "developmentBaselineWithin1_75": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "ci95": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "lower": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "upper": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "level": {
+                              "const": 0.95
+                            },
+                            "method": {
+                              "const": "Wilson"
+                            }
+                          },
+                          "required": [
+                            "lower",
+                            "upper",
+                            "level",
+                            "method"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "attempts",
+                    "rate",
+                    "ci95"
+                  ]
+                },
+                "rawIndependentAttempts": {
+                  "const": 0
+                },
+                "exportedHeadSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "taxonomyNote": {
+                  "type": "string"
+                },
+                "appliesToRoutedEstimate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "filters",
+                "modelId",
+                "artifactSha256",
+                "reportSha256",
+                "metrics",
+                "appliesToCurrentModel",
+                "calibratedPerCardConfidence",
+                "developmentBaselineWithin1_75",
+                "rawIndependentAttempts",
+                "exportedHeadSha256",
+                "taxonomyNote",
+                "appliesToRoutedEstimate"
+              ]
+            }
+          }
+        },
+        "required": [
+          "filters",
+          "model",
+          "registrySha256",
+          "inventory",
+          "slabEvidence",
+          "rawEvidence",
+          "calibratedPerCardConfidence",
+          "confidence",
+          "confidenceStatus",
+          "needs_more_data",
+          "needsMoreData",
+          "dataGaps",
+          "separateDevelopmentEvidence"
+        ]
+      },
+      "GroupQueryResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupBy": {
+            "enum": [
+              null,
+              "sport",
+              "year",
+              "manufacturer",
+              "era"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "maxItems": 140,
+            "items": {
+              "$ref": "#/components/schemas/GroupEvidence"
+            }
+          }
+        },
+        "required": [
+          "groupBy",
+          "groups"
+        ]
+      },
+      "PilotFixture": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pilot": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "const": "contract_fixture_only"
+              },
+              "experimental": {
+                "const": true
+              },
+              "releaseQualified": {
+                "const": false
+              },
+              "confidence": {
+                "type": "null"
+              },
+              "photoRetention": {
+                "const": "no_photo_accepted"
+              },
+              "trainingEnrollment": {
+                "const": false
+              }
+            },
+            "required": [
+              "status",
+              "experimental",
+              "releaseQualified",
+              "confidence",
+              "photoRetention",
+              "trainingEnrollment"
+            ]
+          },
+          "gradeReport": {
+            "$ref": "#/components/schemas/GradeResult"
+          },
+          "groupEvidence": {
+            "$ref": "#/components/schemas/GroupEvidence"
+          },
+          "regionDefinitions": {
+            "type": "array",
+            "minItems": 20,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "side": {
+                  "enum": [
+                    "front",
+                    "back"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "corner",
+                    "edge",
+                    "surface",
+                    "centering"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "staticDefinition": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "null"
+                },
+                "scoreBandDefinition": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "field",
+                "side",
+                "category",
+                "position",
+                "staticDefinition",
+                "score",
+                "scoreBandDefinition"
+              ]
+            }
+          },
+          "geometryObservations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "front": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_measured"
+                  },
+                  "leftRight": {
+                    "type": "null"
+                  },
+                  "topBottom": {
+                    "type": "null"
+                  },
+                  "meetsPublishedGemMintCenteringGuideline": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "status",
+                  "leftRight",
+                  "topBottom",
+                  "meetsPublishedGemMintCenteringGuideline"
+                ]
+              },
+              "back": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_measured"
+                  },
+                  "leftRight": {
+                    "type": "null"
+                  },
+                  "topBottom": {
+                    "type": "null"
+                  },
+                  "meetsPublishedGemMintCenteringGuideline": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "status",
+                  "leftRight",
+                  "topBottom",
+                  "meetsPublishedGemMintCenteringGuideline"
+                ]
+              },
+              "isSubgrade": {
+                "const": false
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "front",
+              "back",
+              "isSubgrade",
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "pilot",
+          "gradeReport",
+          "groupEvidence",
+          "regionDefinitions",
+          "geometryObservations"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "GradeUnavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "const": "experimental_model_not_configured"
+          },
+          "experimental": {
+            "const": true
+          },
+          "releaseQualified": {
+            "const": false
+          },
+          "confidence": {
+            "type": "null"
+          },
+          "groupEvidence": {
+            "$ref": "#/components/schemas/GroupEvidence"
+          }
+        },
+        "required": [
+          "error",
+          "experimental",
+          "releaseQualified",
+          "confidence",
+          "groupEvidence"
+        ]
+      },
+      "ExperimentalMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "experimental",
+          "releaseQualified",
+          "confidence",
+          "photoRetention",
+          "trainingEnrollment",
+          "inputDomain",
+          "modelApplicability"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "experimental_unvalidated_estimate",
+              "experimental_abstention"
+            ]
+          },
+          "experimental": {
+            "const": true
+          },
+          "releaseQualified": {
+            "const": false
+          },
+          "confidence": {
+            "type": "null"
+          },
+          "photoRetention": {
+            "enum": [
+              "in_memory_input_only",
+              "no_photo_accepted"
+            ]
+          },
+          "trainingEnrollment": {
+            "const": false
+          },
+          "inputDomain": {
+            "enum": [
+              "unverified_normalized_crop",
+              "not_processed"
+            ]
+          },
+          "modelApplicability": {
+            "enum": [
+              "exact_joint_training_coverage",
+              "era_only_out_of_distribution",
+              "unsupported_era_or_input_class",
+              "development_slab_scope_raw_out_of_distribution"
+            ]
+          }
+        }
+      },
+      "ExperimentalGrade": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pilot": {
+            "$ref": "#/components/schemas/ExperimentalMeta"
+          },
+          "gradeReport": {
+            "$ref": "#/components/schemas/GradeResult"
+          },
+          "groupEvidence": {
+            "$ref": "#/components/schemas/GroupEvidence"
+          },
+          "regionDefinitions": {
+            "type": "array",
+            "minItems": 20,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "side": {
+                  "enum": [
+                    "front",
+                    "back"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "corner",
+                    "edge",
+                    "surface",
+                    "centering"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "staticDefinition": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "null"
+                },
+                "scoreBandDefinition": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "field",
+                "side",
+                "category",
+                "position",
+                "staticDefinition",
+                "score",
+                "scoreBandDefinition"
+              ]
+            }
+          },
+          "geometryObservations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "front": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_measured"
+                  },
+                  "leftRight": {
+                    "type": "null"
+                  },
+                  "topBottom": {
+                    "type": "null"
+                  },
+                  "meetsPublishedGemMintCenteringGuideline": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "status",
+                  "leftRight",
+                  "topBottom",
+                  "meetsPublishedGemMintCenteringGuideline"
+                ]
+              },
+              "back": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_measured"
+                  },
+                  "leftRight": {
+                    "type": "null"
+                  },
+                  "topBottom": {
+                    "type": "null"
+                  },
+                  "meetsPublishedGemMintCenteringGuideline": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "status",
+                  "leftRight",
+                  "topBottom",
+                  "meetsPublishedGemMintCenteringGuideline"
+                ]
+              },
+              "isSubgrade": {
+                "const": false
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "front",
+              "back",
+              "isSubgrade",
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "pilot",
+          "gradeReport",
+          "groupEvidence",
+          "regionDefinitions",
+          "geometryObservations"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/v1/groups": {
+      "get": {
+        "summary": "Query aggregate group evidence",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sport",
+            "required": false,
+            "schema": {
+              "enum": [
+                "baseball",
+                "basketball",
+                "football",
+                "hockey",
+                "soccer",
+                "tcg",
+                "other",
+                "non-sport",
+                "nonsport"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1887,
+              "maximum": 2027
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "era",
+            "required": false,
+            "schema": {
+              "enum": [
+                "modern",
+                "21st-century",
+                "pre-21st-century",
+                "post-vintage",
+                "vintage",
+                "old-vintage"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sport",
+                "year",
+                "manufacturer",
+                "era"
+              ]
+            },
+            "description": "Group by one dimension; counts from disjoint aggregate cells."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid, duplicate, conflicting or unallowlisted query",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired/revoked pilot key",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Minute limit or whole-pilot lifetime ceiling",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Only present for replenishing rolling-minute rate limit; not lifetime ceiling.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization state or verified evidence unavailable",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Exact aggregate dimensions, scoped evidence and needs-more-data gaps",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupQueryResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/contract-fixture": {
+      "post": {
+        "summary": "Synthetic v1-compatible grade object and queried group evidence",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sport",
+            "required": false,
+            "schema": {
+              "enum": [
+                "baseball",
+                "basketball",
+                "football",
+                "hockey",
+                "soccer",
+                "tcg",
+                "other",
+                "non-sport",
+                "nonsport"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1887,
+              "maximum": 2027
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "era",
+            "required": false,
+            "schema": {
+              "enum": [
+                "modern",
+                "21st-century",
+                "pre-21st-century",
+                "post-vintage",
+                "vintage",
+                "old-vintage"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "syntheticFixture": {
+                    "const": "contract-v1"
+                  }
+                },
+                "required": [
+                  "syntheticFixture"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid, duplicate, conflicting or unallowlisted query",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired/revoked pilot key",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Minute limit or whole-pilot lifetime ceiling",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Only present for replenishing rolling-minute rate limit; not lifetime ceiling.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization state or verified evidence unavailable",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Synthetic shape only: null overall and 20 null subgrades, static rubric definitions",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotFixture"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Fixture body too large",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong content type",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Only exact synthetic fixture permitted",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/grades": {
+      "post": {
+        "summary": "Experimental normalized PNG estimate; disabled until release verified",
+        "description": "Requires exact metadata. Exact 2026 Topps separate slab-development head; historical baseball pooled OOD; unsupported group abstains. Canonical RGB8 filter-0 PNG, each dimension 640\u20134096 and \u22648M pixels; total JSON \u22644,500,000 bytes. No URL, data URI, JPEG, HEIF.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "schema": {
+              "enum": [
+                "baseball",
+                "basketball",
+                "football",
+                "hockey",
+                "soccer",
+                "tcg",
+                "other",
+                "non-sport",
+                "nonsport"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1887,
+              "maximum": 2027
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "era",
+            "required": true,
+            "schema": {
+              "enum": [
+                "modern",
+                "21st-century",
+                "pre-21st-century",
+                "post-vintage",
+                "vintage",
+                "old-vintage"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid, duplicate, conflicting or unallowlisted query",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired/revoked pilot key",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Minute limit or whole-pilot lifetime ceiling",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Only present for replenishing rolling-minute rate limit; not lifetime ceiling.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unverified model or authorization unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Experimental grade or abstain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentalGrade"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid normalized PNG or metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "frontBase64",
+                  "backBase64"
+                ],
+                "properties": {
+                  "frontBase64": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "image/png",
+                    "minLength": 1,
+                    "maxLength": 4500000
+                  },
+                  "backBase64": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "image/png",
+                    "minLength": 1,
+                    "maxLength": 4500000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/evaluation": {
+      "get": {
+        "summary": "Original aggregate evidence summary",
+        "responses": {
+          "400": {
+            "description": "Invalid, duplicate, conflicting or unallowlisted query",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired/revoked pilot key",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Minute limit or whole-pilot lifetime ceiling",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Only present for replenishing rolling-minute rate limit; not lifetime ceiling.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization state or verified evidence unavailable",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing summary",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/grades/overall": {
+      "post": {
+        "summary": "Direct experimental overall grade (same internal service as /v1/grades)",
+        "description": "Requires exact metadata. Exact 2026 Topps separate slab-development head; historical baseball pooled OOD; unsupported group abstains. Canonical RGB8 filter-0 PNG, each dimension 640\u20134096 and \u22648M pixels; total JSON \u22644,500,000 bytes. No URL, data URI, JPEG, HEIF.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "schema": {
+              "enum": [
+                "baseball",
+                "basketball",
+                "football",
+                "hockey",
+                "soccer",
+                "tcg",
+                "other",
+                "non-sport",
+                "nonsport"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1887,
+              "maximum": 2027
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          },
+          {
+            "in": "query",
+            "name": "era",
+            "required": true,
+            "schema": {
+              "enum": [
+                "modern",
+                "21st-century",
+                "pre-21st-century",
+                "post-vintage",
+                "vintage",
+                "old-vintage"
+              ]
+            },
+            "description": "Exact allowlisted filter; conjunctive, no SQL."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid, duplicate, conflicting or unallowlisted query",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired/revoked pilot key",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Minute limit or whole-pilot lifetime ceiling",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Only present for replenishing rolling-minute rate limit; not lifetime ceiling.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unverified model or authorization unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Experimental grade or abstain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentalGrade"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid normalized PNG or metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "frontBase64",
+                  "backBase64"
+                ],
+                "properties": {
+                  "frontBase64": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "image/png",
+                    "minLength": 1,
+                    "maxLength": 4500000
+                  },
+                  "backBase64": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "image/png",
+                    "minLength": 1,
+                    "maxLength": 4500000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/grades/regional": {
+      "post": {
+        "summary": "Regional grading (unqualified local candidate)",
+        "security": [
+          {
+            "PilotKey": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Invalid or revoked key"
+          },
+          "429": {
+            "description": "Quota/rate limit"
+          },
+          "503": {
+            "description": "Route not qualified; no image read or estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "route",
+                    "needsMoreData",
+                    "confidence"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "route_unqualified"
+                    },
+                    "route": {
+                      "enum": [
+                        "regional",
+                        "ensemble"
+                      ]
+                    },
+                    "needsMoreData": {
+                      "const": true
+                    },
+                    "confidence": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/grades/ensemble": {
+      "post": {
+        "summary": "Ensemble grading (unqualified local candidate)",
+        "security": [
+          {
+            "PilotKey": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Invalid or revoked key"
+          },
+          "429": {
+            "description": "Quota/rate limit"
+          },
+          "503": {
+            "description": "Route not qualified; no image read or estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "route",
+                    "needsMoreData",
+                    "confidence"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "route_unqualified"
+                    },
+                    "route": {
+                      "enum": [
+                        "regional",
+                        "ensemble"
+                      ]
+                    },
+                    "needsMoreData": {
+                      "const": true
+                    },
+                    "confidence": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/confidence": {
+      "get": {
+        "summary": "Separate versioned confidence evidence rows",
+        "security": [
+          {
+            "PilotKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pinned registry rows and raw/unmeasured status"
+          },
+          "401": {
+            "description": "Invalid key"
+          },
+          "429": {
+            "description": "Quota/rate limit"
+          }
+        }
+      }
+    },
+    "/v1/admin/confidence/query": {
+      "post": {
+        "summary": "Read-only bounded KQL-style filter; no full Kusto engine",
+        "security": [
+          {
+            "PilotKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Confidence | where Sport == \"baseball\" and Band == \"1950-1969\" and N > 0 | project Run,Phase,N,Within1,RawConfidence | take 10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pinned evidence rows only"
+          },
+          "401": {
+            "description": "Invalid key"
+          },
+          "422": {
+            "description": "Invalid bounded query"
+          },
+          "429": {
+            "description": "Rate or quota limit"
+          }
+        }
+      }
+    }
+  }
+}
