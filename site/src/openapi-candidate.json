@@ -1,5 +1,11 @@
 {
   "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "https://metivolve-api.example.invalid",
+      "description": "Documentation only. Replace with the exact privately verified API base URL before adding any X-API-Key."
+    }
+  ],
   "info": {
     "title": "Metivolve private v1 API",
     "version": "0.5-local-candidate",

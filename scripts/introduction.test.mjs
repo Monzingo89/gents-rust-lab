@@ -25,3 +25,18 @@ test('ownership scenarios include electricity and never invent a positive paybac
  assert.equal(ownership({hardwareCost:'',monthlyApiSpend:50,powerWatts:100,monthlyHours:20,electricityPriceKwh:0.2}),null);
  assert.equal(ownership({hardwareCost:1000,monthlyApiSpend:50,powerWatts:100,monthlyHours:745,electricityPriceKwh:0.2}),null);
 });
+
+test('public API schemas are docs-only and cannot default to the marketing host', async()=>{
+  const { readFile } = await import('node:fs/promises');
+  for (const [file,version,paths] of [['staging','0.4-recovery',4],['candidate','0.5-local-candidate',9]]) {
+    const doc=JSON.parse(await readFile(new URL('../site/src/openapi-'+file+'.json',import.meta.url)));
+    assert.equal(doc.info.version,version);
+    assert.equal(Object.keys(doc.paths).length,paths);
+    assert.deepEqual(doc.servers.map(server=>server.url),['https://metivolve-api.example.invalid']);
+    for (const path of Object.values(doc.paths)) {
+      assert.equal(path.servers,undefined);
+      for (const operation of Object.values(path)) if (operation && typeof operation==='object') assert.equal(operation.servers,undefined);
+    }
+    assert.equal(doc.components.securitySchemes.ApiKeyAuth?.name??Object.values(doc.components.securitySchemes)[0].name,'X-API-Key');
+  }
+});
