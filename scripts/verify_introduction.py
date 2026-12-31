@@ -55,13 +55,13 @@ class Page(HTMLParser):
 
 pages = {p.name: Page(p) for p in ROOT.glob('*.html')}
 info = json.loads((ROOT / 'build-info.json').read_text())
-assert set(pages) == set(info['pages']) and len(pages) == 10
+assert set(pages) == set(info['pages']) and len(pages) == 16
 for page in pages.values():
     assert page.h1 == 1 and 'main' in page.ids
     assert page.meta['robots'] == ('index,follow,max-image-preview:large' if info['indexable'] else 'noindex,nofollow')
     assert page.meta['description'] and page.meta['og:title']
     policy = page.meta['Content-Security-Policy']
-    assert ("connect-src 'self'" if page.path.name == "support.html" else "connect-src 'none'") in policy and "form-action 'none'" in policy
+    assert ("connect-src 'self'" if page.path.name in ("support.html", "index.html") else "connect-src 'none'") in policy and "form-action 'none'" in policy
     for raw, structured in page.structured:
         digest = base64.b64encode(hashlib.sha256(raw.encode()).digest()).decode()
         assert f"'sha256-{digest}'" in policy
@@ -87,7 +87,7 @@ assert 'Contact: mailto:robertjmonzingo@gmail.com' in security
 from datetime import datetime, timezone
 expiry = next(line.split(': ', 1)[1] for line in security.splitlines() if line.startswith('Expires: '))
 assert datetime.fromisoformat(expiry.replace('Z', '+00:00')) > datetime.now(timezone.utc), 'Renew security.txt before it expires'
-for name in ('index.html', 'guide.html'):
+for name in ('agents.html', 'guide.html'):
     assert 'https://github.com/Monzingo89/gents-rust-lab' in pages[name].links
 assert not any(p.suffix in ['.sqlite3', '.gguf', '.safetensors'] for p in ROOT.rglob('*'))
-print('PASS: ten introduction pages; local links/anchors, accessible labels, metadata, structured content and CSP hashes; explicit preview/production indexing policy; no remote assets; only support allows same-origin API requests')
+print('PASS: sixteen introduction/card pages; local links/anchors, accessible labels, metadata, structured content and CSP hashes; explicit preview/production indexing policy; no remote assets; only support allows same-origin API requests')
